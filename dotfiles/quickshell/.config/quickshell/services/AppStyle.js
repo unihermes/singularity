@@ -19,10 +19,12 @@ function qss(t) {
     var pill = h => Math.min(h / 2, t.radius) + "px"
 
     // spin boxes stay Fusion's: a sheet on them drops their arrows
-    css += block("QPushButton, QToolButton[popupMode], QComboBox", {
+    // menu tool buttons (popupMode 1/2) look like buttons; plain toolbar ones stay flat
+    var menuTool = 'QToolButton[popupMode="1"], QToolButton[popupMode="2"]'
+    css += block("QPushButton, " + menuTool + ", QComboBox", {
         "border": line, "background": c.surface, "color": c.text, "border-radius": round,
         "min-height": "20px", "padding": "5px 10px" })
-    css += block("QPushButton:hover, QToolButton[popupMode]:hover, QComboBox:hover", { "background": c.overlay })
+    css += block("QPushButton:hover, QToolButton[popupMode=\"1\"]:hover, QToolButton[popupMode=\"2\"]:hover, QComboBox:hover", { "background": c.overlay })
     css += block("QPushButton:pressed, QPushButton:checked, QToolButton:checked", { "background": c.overlay })
     css += block("QPushButton:default", { "background": c.accent, "color": c.onAccent, "border-color": c.accent })
     css += block("QPushButton:disabled, QComboBox:disabled, QLineEdit:disabled", { "color": c.muted })

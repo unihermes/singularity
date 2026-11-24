@@ -887,6 +887,9 @@ Scope {
             "general=\"" + generalSpec + "\"",
             "",
             "[Interface]",
+            // icon-only toolbars, Qt's own default; qt6ct's puts text beside
+            // each icon, which overflows toolbars such as qBittorrent's
+            "toolbutton_style=0",
             "stylesheets=" + root.dir + "/qt6ct.qss"]
         var text = lines.join("\n") + "\n"
         AtomicFileWrite.write({
