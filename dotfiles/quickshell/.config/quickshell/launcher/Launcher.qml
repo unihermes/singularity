@@ -18,6 +18,7 @@
 // layout (`view`): count, move(dx, dy), current() -> { item, kind }.
 
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import "../services"
@@ -112,7 +113,7 @@ OverlayWindow {
     readonly property var hints: (mode === "clipboard" ? ["Enter copy", "Shift+Del remove"]
             : mode === "calc" ? ["Enter copy"]
             : mode === "files" ? ["Enter open", "Shift+Enter folder"]
-            : ["Enter open"]).concat(["Tab " + nextModeName])
+            : ["Enter open", "Shift+Enter new window"]).concat(["Tab " + nextModeName])
 
     readonly property bool full: Theme.launcherPosition === "full"
     readonly property bool underBar: Theme.launcherPosition === "top"
@@ -155,6 +156,8 @@ OverlayWindow {
         if (mode === "clipboard" || layout === "spotlight" || layout === "home") Clipboard.refresh()
         if (mode === "files" || layout === "home") Files.refreshRecent()
         Files.clear()
+        // which window an app's was used last (Apps.windowsOf)
+        Hyprland.refreshToplevels()
         wasReset()
         if (field) Qt.callLater(field.forceFocus)
     }
@@ -187,14 +190,16 @@ OverlayWindow {
         requestClose()
         if (kind === "clip") Clipboard.select(item)
         else if (kind === "file") Files.open(item)
-        else Apps.launch(item)
+        else Apps.focusOrLaunch(item)
     }
 
-    // Shift+Enter: the row's second action, where it has one
+    // Shift+Enter: the row's second action, where it has one (a file's folder,
+    // an app's new window)
     function activateAlt(item, kind) {
-        if (kind !== "file" || !item) return
+        if (!item || (kind !== "file" && kind !== "app")) return
         requestClose()
-        Files.reveal(item)
+        if (kind === "file") Files.reveal(item)
+        else Apps.launch(item)
     }
 
     function remove(item, kind) {

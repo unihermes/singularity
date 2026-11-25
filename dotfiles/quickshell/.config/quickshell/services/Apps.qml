@@ -177,11 +177,42 @@ Singleton {
         })
     }
 
-    function launch(entry) {
+    function countUse(entry) {
         var next = Object.assign({}, counts)
         next[entry.id] = (next[entry.id] || 0) + 1
         counts = next
         usageFile.setText(JSON.stringify(next))
+    }
+
+    // an app's open windows, the most recently focused first; the scratchpad
+    // terminal isn't one of the terminal's
+    function windowsOf(entry) {
+        var order = tl => tl.lastIpcObject.focusHistoryID ?? 999
+        return Hyprland.toplevels.values.filter(tl => {
+            var ipc = tl.lastIpcObject
+            if (!ipc || !ipc.class || ipc.class === "singularity.scratch" || isShellWindow(tl)) return false
+            var tags = ipc.tags || []
+            if (tags.indexOf("menu") >= 0 || tags.indexOf("menu*") >= 0) return false
+            var own = byClass(ipc.class).entry
+            return !!own && own.id === entry.id
+        }).sort((a, b) => order(a) - order(b))
+    }
+
+    // raise the app's last used window, on whatever workspace it's on; start
+    // the app when it has none
+    function focusOrLaunch(entry) {
+        var win = windowsOf(entry)[0]
+        if (!win) {
+            launch(entry)
+            return
+        }
+        countUse(entry)
+        Hyprland.dispatch("hl.dsp.focus({window=\"address:0x" + win.address + "\"})")
+        Hyprland.dispatch("hl.dsp.window.bring_to_top()")
+    }
+
+    function launch(entry) {
+        countUse(entry)
 
         // So the window gets its app's window rule even with another of the
         // app's windows open (windows.lua's markLaunch).
