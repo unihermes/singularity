@@ -493,14 +493,14 @@ Every bar flyout keeps to these (settled 2026-10-20):
   peripherals with a battery (a wireless mouse or keyboard through UPower,
   a headset through headsetcontrol) in one bar module of its own
   (`devices`, out of the tray since 2026-11-24): a slot per device, its
-  glyph (a little under the bar's icon size) and level (a bolt while
+  glyph (a little under the bar's icon size) and level (green while
   charging, red at 15% or under and not charging), the mouse first, then
   the headset, other peripherals and the phone, its glyph red while USB debugging waits and a
   green dot while it's on screen. A click on a slot opens the flyout under
   it with that device picked (the phone's tray open, a peripheral's row
   marked); a middle click on the phone mirrors it. The
   flyout (2026-10-25): one DEVICES section, a row per device (glyph and
-  name, a short level meter and the number, a bolt while charging, red
+  name, a short level meter and the number, green while charging, red
   when low; Off for a headset that's off). The phone's row comes first,
   with a Mirror (Stop) button at its end; a click on the phone's
   row opens its tray (Screenshot, Ring, Send file, then its

@@ -329,7 +329,7 @@ Item {
         // it's decoration -- a chevron, a check -- and stays quiet; a state
         // in flight (connecting) sits between the two.
         color: root.trailingAlert ? Theme.alert
-            : root.trailingIsValue ? Theme.textStrong
+            : root.trailingIsValue ? (root.charging ? Theme.good : Theme.textStrong)
             : root.busy ? Theme.text
             : root.enabled ? Theme.muted : Theme.textDisabled
         // icon glyphs turn up here (the check/ban marks on toggle rows),

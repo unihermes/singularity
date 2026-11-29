@@ -1,6 +1,6 @@
 // The Devices module: one slot per device with a battery, the mouse first,
 // then the headset, any other peripheral (Peripherals) and the phone, each
-// its glyph and level (a bolt
+// its glyph and level (green
 // while charging, red when it runs low). A click on a slot opens the Devices
 // flyout under it, with that device picked (the phone's tray open, a
 // peripheral's row marked); middle on the phone mirrors it. The phone's slot
@@ -89,7 +89,7 @@ ModuleFrame {
                 Text {
                     visible: slot.modelData.level >= 0
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (slot.modelData.charging ? "󱐋" : "") + slot.modelData.level + "%"
+                    text: slot.modelData.level + "%"
                     color: slot.low ? Theme.alert : slot.modelData.charging ? Theme.good : Theme.text
                     font.family: Theme.fontText
                     font.weight: Theme.weightBody

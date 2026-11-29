@@ -78,7 +78,7 @@ FlyoutPanel {
             note: Phone.mirroring ? "On screen" : !root.trayOpen && root.notes.length
                 ? root.notes.length + (root.notes.length === 1 ? " notification" : " notifications") : ""
             trailing: root.awayPhone ? "away" : Phone.shownBattery < 0 ? (root.trayOpen ? "󰅃" : "󰅀")
-                : (Phone.shownCharging ? "󱐋 " : "") + Phone.shownBattery + "%"
+                : Phone.shownBattery + "%"
             trailingIsValue: !root.awayPhone && Phone.shownBattery >= 0
             level: root.awayPhone ? -1 : Phone.shownBattery
             charging: Phone.shownCharging
@@ -344,7 +344,7 @@ FlyoutPanel {
             required property var modelData
             leadingIcon: modelData.glyph
             label: modelData.name
-            trailing: modelData.level < 0 ? "Off" : (modelData.charging ? "󱐋 " : "") + modelData.level + "%"
+            trailing: modelData.level < 0 ? "Off" : modelData.level + "%"
             trailingIsValue: modelData.level >= 0
             level: modelData.level
             charging: modelData.charging
