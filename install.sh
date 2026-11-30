@@ -553,6 +553,12 @@ if feature hibernate-setup; then
   setup_hibernation || warn "couldn't set up the hibernation swapfile, so hibernation won't resume"
 fi
 
+# --- reboot watchdog -----------------------------------------------------
+# systemd arms the hardware watchdog for 10 minutes on every reboot, and it
+# keeps running through the firmware's POST; off here.
+put /etc/systemd/system.conf.d/singularity.conf
+sudo systemctl daemon-reload
+
 # --- zram ----------------------------------------------------------------
 # Compressed swap in RAM (zstd, half of RAM up to 4G), above any swapfile in
 # priority. zswap off, as it would compress pages on their way to zram.
