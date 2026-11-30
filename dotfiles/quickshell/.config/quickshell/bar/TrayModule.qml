@@ -122,21 +122,26 @@ ModuleFrame {
     function showEntry() {
         var entries = trayFrame.showOpener.children.values
         var title = (showItem.title || "").toLowerCase()
+        var name = trayFrame.appName(showItem)
         var best = null, bestRank = 9
         for (var i = 0; i < entries.length; i++) {
             var e = entries[i]
             if (e.isSeparator || e.hasChildren || !e.enabled) continue
             var t = e.text.replace(/_/g, "").replace(/\.+$|…$/, "").trim().toLowerCase()
             var rank = /^(show|restore|unhide)\b/.test(t) ? 0
-                : t === "open" || t === "open " + title || /^open (app|window|main window)$/.test(t) ? 1
+                : t === "open" || t === "open " + title || t === "open " + name
+                    || /^open (app|window|main window)$/.test(t) ? 1
                 : 9
             if (rank < bestRank) { best = e; bestRank = rank }
         }
         return best
     }
+    // the id without a tray suffix ("discord_status_icon_1" -> "discord")
+    function appName(item) {
+        return (item.id || "").replace(/(_status_icon_\d+|[-_]client|[-_]tray)$/i, "").toLowerCase()
+    }
     function desktopEntry(item) {
-        var tries = [item.id, item.title,
-            (item.id || "").replace(/(_status_icon_\d+|[-_]client|[-_]tray)$/i, "")]
+        var tries = [item.id, item.title, appName(item)]
         for (var i = 0; i < tries.length; i++) {
             if (!tries[i]) continue
             var e = DesktopEntries.heuristicLookup(tries[i])

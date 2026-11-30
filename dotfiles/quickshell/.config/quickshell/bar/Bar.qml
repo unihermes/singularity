@@ -365,7 +365,8 @@ PanelWindow {
         for (var pass = 0; pass < 2; pass++) {
             for (var i = 0; i < tls.length; i++) {
                 var ipc = tls[i].lastIpcObject
-                if (!ipc || Apps.isShellWindow(tls[i])) continue
+                // no wayland handle: a closed window Hyprland.toplevels kept
+                if (!ipc || !tls[i].wayland || Apps.isShellWindow(tls[i])) continue
                 var names = [norm(ipc.class), norm(ipc.initialClass)]
                 for (var n = 0; n < names.length; n++) {
                     var c = names[n]
