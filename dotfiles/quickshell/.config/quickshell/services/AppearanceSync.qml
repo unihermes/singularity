@@ -969,20 +969,7 @@ Scope {
         { base: Quickshell.env("HOME") + "/.config/floorp", installs: floorpInstalls, profiles: floorpProfiles,
           userJs: floorpUserJs, chrome: floorpChrome },
     ]
-    component ProfileList: FileView {
-        preload: true
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: debounce.restart()
-    }
-    ProfileList { id: zenInstalls;    path: Quickshell.env("HOME") + "/.config/zen/installs.ini" }
-    ProfileList { id: zenProfiles;    path: Quickshell.env("HOME") + "/.config/zen/profiles.ini" }
-    ProfileList { id: floorpInstalls; path: Quickshell.env("HOME") + "/.config/floorp/installs.ini" }
-    ProfileList { id: floorpProfiles; path: Quickshell.env("HOME") + "/.config/floorp/profiles.ini" }
-
-    // Floorp's prefs and chrome from the repo, plus the look's block, written
-    // into whichever profile is active; watched, so edits rewrite the copy
+    // re-read when it changes, and the configs rendered again
     component ProfileSource: FileView {
         property bool ready: false
         preload: true
@@ -992,6 +979,14 @@ Scope {
         onLoaded: { ready = true; debounce.restart() }
         onLoadFailed: ready = false
     }
+
+    ProfileSource { id: zenInstalls;    path: Quickshell.env("HOME") + "/.config/zen/installs.ini" }
+    ProfileSource { id: zenProfiles;    path: Quickshell.env("HOME") + "/.config/zen/profiles.ini" }
+    ProfileSource { id: floorpInstalls; path: Quickshell.env("HOME") + "/.config/floorp/installs.ini" }
+    ProfileSource { id: floorpProfiles; path: Quickshell.env("HOME") + "/.config/floorp/profiles.ini" }
+
+    // Floorp's prefs and chrome from the repo, plus the look's block, written
+    // into whichever profile is active; watched, so edits rewrite the copy
     ProfileSource { id: floorpUserJs; path: Quickshell.env("HOME") + "/.config/floorp/singularity/user.js" }
     ProfileSource { id: floorpChrome; path: Quickshell.env("HOME") + "/.config/floorp/singularity/userChrome.css" }
     // Discord's layout sheet, the same way
