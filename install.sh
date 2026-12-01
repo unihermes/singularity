@@ -170,6 +170,9 @@ fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/kora 2>/dev/null || true
 xdg-user-dirs-update || true
 xdg-mime default thunar.desktop inode/directory
+# Thunar names / "Linux" rather than "File System" (en_US locale)
+sudo msgfmt -o /usr/share/locale/en_US/LC_MESSAGES/thunar.mo \
+  system/usr/share/locale/en_US/LC_MESSAGES/thunar.po
 xdg-mime default org.pwmt.zathura.desktop application/pdf
 xdg-settings set default-url-scheme-handler file thunar.desktop || true
 

@@ -1,0 +1,8 @@
+# Thunar's labels for an en_US locale: only these differ from its own English.
+# install.sh compiles this to thunar.mo beside it.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "File System"
+msgstr "Linux"
