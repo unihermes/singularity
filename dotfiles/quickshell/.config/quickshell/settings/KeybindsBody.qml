@@ -525,6 +525,51 @@ Column {
     readonly property int keysWidth: Theme.fit(150)
 
     // The presets' heading: the name, the rule, a note, and one chip.
+    // a field's stand-in while keys are recorded: the held modifiers, or the prompt
+    component CaptureBox: Rectangle {
+        property string prompt
+        radius: Theme.radiusInner
+        color: Theme.base
+        border.width: Theme.borderWidth
+        border.color: Theme.strokeFocus
+
+        Label {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.spaceL
+            verticalAlignment: Text.AlignVCenter
+            color: root.captureMods !== "" ? Theme.textStrong : Theme.subtext
+            text: root.captureMods !== "" ? root.captureMods + " + …" : parent.prompt
+        }
+    }
+
+    // takes the keys while recording: held modifiers show in captureMods,
+    // Escape alone cancels, and the first other key gives the combination
+    component KeySink: Item {
+        property bool active
+        signal chord(string keys)
+        signal cancelled()
+        Keys.onPressed: event => {
+            event.accepted = true
+            var mods = event.modifiers
+            if (root.modifierKeys.indexOf(event.key) >= 0) {
+                root.captureMods = root.modsText(mods)
+                return
+            }
+            if (event.key === Qt.Key_Escape && !(mods & ~Qt.KeypadModifier)) {
+                cancelled()
+                return
+            }
+            var name = root.keyName(event.key)
+            if (name === "") return
+            var m = root.modsText(mods)
+            chord(m !== "" ? m + " + " + name : name)
+        }
+        Keys.onReleased: event => {
+            event.accepted = true
+            if (active) root.captureMods = root.modsText(event.modifiers)
+        }
+    }
+
     component PackHeading: Item {
         id: head
         property string text: ""
@@ -608,48 +653,24 @@ Column {
                 }
 
                 // stands in for the field while recording
-                Rectangle {
+                CaptureBox {
                     anchors.fill: keysInput
                     visible: root.capturing
-                    radius: Theme.radiusInner
-                    color: Theme.base
-                    border.width: Theme.borderWidth
-                    border.color: Theme.strokeFocus
-
-                    Label {
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.spaceL
-                        verticalAlignment: Text.AlignVCenter
-                        color: root.captureMods !== "" ? Theme.textStrong : Theme.subtext
-                        text: root.captureMods !== "" ? root.captureMods + " + …" : "Press a combination"
-                    }
+                    prompt: "Press a combination"
                 }
 
-                Item {
+                KeySink {
                     id: captureSink
-                    Keys.onPressed: event => {
-                        event.accepted = true
-                        var mods = event.modifiers
-                        if (root.modifierKeys.indexOf(event.key) >= 0) {
-                            root.captureMods = root.modsText(mods)
-                            return
-                        }
-                        if (event.key === Qt.Key_Escape && !(mods & ~Qt.KeypadModifier)) {
-                            root.capturing = false
-                            keysInput.forceFocus()
-                            return
-                        }
-                        var name = root.keyName(event.key)
-                        if (name === "") return
-                        var m = root.modsText(mods)
-                        root.editKeys = m !== "" ? m + " + " + name : name
+                    active: root.capturing
+                    onCancelled: {
+                        root.capturing = false
+                        keysInput.forceFocus()
+                    }
+                    onChord: keys => {
+                        root.editKeys = keys
                         root.capturing = false
                         if (cmdInput.visible) cmdInput.forceFocus()
                         else descInput.forceFocus()
-                    }
-                    Keys.onReleased: event => {
-                        event.accepted = true
-                        if (root.capturing) root.captureMods = root.modsText(event.modifiers)
                     }
                 }
 
@@ -946,45 +967,19 @@ Column {
             }
         }
 
-        Rectangle {
+        CaptureBox {
             anchors.fill: search
             visible: root.finding
-            radius: Theme.radiusInner
-            color: Theme.base
-            border.width: Theme.borderWidth
-            border.color: Theme.strokeFocus
+            prompt: "Press the keys to look up · Escape to stop"
 
-            Label {
-                anchors.fill: parent
-                anchors.leftMargin: Theme.spaceL
-                verticalAlignment: Text.AlignVCenter
-                color: root.captureMods !== "" ? Theme.textStrong : Theme.subtext
-                text: root.captureMods !== "" ? root.captureMods + " + …" : "Press the keys to look up · Escape to stop"
-            }
-
-            Item {
+            KeySink {
                 id: findSink
-                Keys.onPressed: event => {
-                    event.accepted = true
-                    var mods = event.modifiers
-                    if (root.modifierKeys.indexOf(event.key) >= 0) {
-                        root.captureMods = root.modsText(mods)
-                        return
-                    }
-                    if (event.key === Qt.Key_Escape && !(mods & ~Qt.KeypadModifier)) {
-                        root.stopFind()
-                        return
-                    }
-                    var name = root.keyName(event.key)
-                    if (name === "") return
-                    var m = root.modsText(mods)
+                active: root.finding
+                onCancelled: root.stopFind()
+                onChord: keys => {
                     search.text = ""
-                    root.findKeys = m !== "" ? m + " + " + name : name
+                    root.findKeys = keys
                     root.stopFind()
-                }
-                Keys.onReleased: event => {
-                    event.accepted = true
-                    if (root.finding) root.captureMods = root.modsText(event.modifiers)
                 }
             }
         }
