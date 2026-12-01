@@ -261,7 +261,7 @@ function sameAction(preset, row) {
 
 // A stable identity for selection, since two presets can share a combo.
 function id(preset) {
-    return preset.keys + " " + actionSource(preset)
+    return preset.keys + "\u0000" + actionSource(preset)
 }
 
 // { state, row }, where state is
