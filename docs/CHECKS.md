@@ -10,6 +10,8 @@ The pre-commit hook runs these when relevant files are staged; run them before c
 - `node --test tools/test-js.mjs`: plain-JS modules, Hyprland Lua readers/writers,
   and window geometry/commands in an isolated Lua harness (requires `lua`).
 - `tools/check-hardware.sh`: `packages/hardware/*.txt` against `scripts/hardware.sh`'s capabilities.
+- `python3 tools/test-update.py`: `update.sh` keeps local commits and uncommitted changes,
+  and changes nothing when they conflict.
 - `python3 tools/test-state-paths.py`: XDG migration, conflicts and compatibility paths.
 - `python3 tools/test-tools.py`: compact inventory, syntax detection and pre-commit check selection.
 - `python3 tools/check-syntax.py [files...]`: shell (including extensionless helpers), Python and Lua syntax.

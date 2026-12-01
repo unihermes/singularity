@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bring this clone up to date and apply it: pull, relink, then install what
-# packages/*.txt lists that isn't installed yet. Settings › Software Update
-# runs it from its Singularity row.
+# packages/*.txt lists that isn't installed yet. Local commits and uncommitted
+# changes are kept. The bar's Updates and Settings › Software Update run it.
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,20 +9,69 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # log, warn, die, list
 source ./scripts/lib.sh
 
+scratch=
+drop_scratch() {
+  [[ -z $scratch ]] || git worktree remove --force "$scratch" 2>/dev/null || rm -rf "$scratch"
+  scratch=
+}
+
+# conflict WHAT FILES -- stops before anything has changed
+conflict() {
+  warn "$1 conflict with the new commits in:"
+  sed 's/^/   /' <<< "$2" >&2
+  die "nothing changed: to resolve by hand, run git pull --rebase --autostash"
+}
+
+# Rebases onto commit $1, local commits on top and uncommitted changes put back
+# afterwards. Both are tried off to the side first, so a conflict never reaches
+# the working tree, which is the running config.
+rebase_onto() {
+  local target=$1 result stash out
+  [[ -z $(git ls-files --unmerged) ]] || die "there are unresolved conflicts: resolve them first"
+
+  scratch=$(mktemp -d)
+  trap drop_scratch EXIT
+  git worktree add --quiet --detach "$scratch" HEAD
+  if ! out=$(git -C "$scratch" rebase --no-update-refs "$target" 2>&1); then
+    local files
+    files=$(git -C "$scratch" diff --name-only --diff-filter=U)
+    [[ -n $files ]] || die "can't rebase: $out"
+    conflict "local commits" "$files"
+  fi
+  result=$(git -C "$scratch" rev-parse HEAD)
+  drop_scratch
+
+  stash=$(git stash create)
+  if [[ -n $stash ]]; then
+    # prints the merged tree's id, then the conflicting files
+    out=$(git merge-tree --write-tree --name-only --no-messages \
+      --merge-base="$stash^1" "$result" "$stash") \
+      || conflict "uncommitted changes" "$(tail -n +2 <<< "$out")"
+  fi
+
+  # git itself refuses, changing nothing, if an untracked file is in the way
+  if ! git rebase --quiet --autostash --no-update-refs "$target"; then
+    git rebase --abort 2>/dev/null || true
+    die "couldn't pull -- see above"
+  fi
+}
+
 # Everything sits in main so bash has read the whole script before the pull
 # can rewrite it.
 main() {
-  local upstream before
+  local upstream before target
   upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
     || die "this branch tracks no remote branch"
   before=$(git rev-parse HEAD)
 
   log "pulling $upstream"
-  git pull --ff-only || die "can't fast-forward: commit or stash your changes, or merge by hand"
-  if [[ $(git rev-parse HEAD) == "$before" ]]; then
+  git fetch --quiet || die "couldn't reach the remote"
+  target=$(git rev-parse '@{u}')
+  if git merge-base --is-ancestor "$target" HEAD; then
     log "already up to date"
   else
-    git -P log --format='   %h %s' "$before..HEAD"
+    rebase_onto "$target"
+    git -P log --format='   %h %s' "$before..$target"
   fi
 
   ./link.sh

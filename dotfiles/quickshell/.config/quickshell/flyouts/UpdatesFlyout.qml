@@ -167,14 +167,13 @@ FlyoutPanel {
         }
     }
 
-    // a fast-forward only, as in Settings, so not past local commits
+    // update.sh keeps local commits and uncommitted changes, or stops
     FlyoutChip {
         visible: root.page === "singularity" && Updates.repoBehind > 0
         width: parent.width
         icon: "󰇚"
-        text: Updates.repoUpdating ? "Pulling…"
-            : Updates.repoAhead > 0 ? "Local commits in the way" : "Pull now"
-        enabled: Updates.repoAhead === 0 && !Updates.repoUpdating
+        text: Updates.repoUpdating ? "Pulling…" : "Pull now"
+        enabled: !Updates.repoUpdating
         onClicked: {
             Updates.updateRepo()
             scope.openFlyout = ""

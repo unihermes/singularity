@@ -25,7 +25,7 @@ greeter. Every step is idempotent, so rerunning is safe.
   fixes install only where the hardware is found (`scripts/hardware.sh`).
 - `./install.sh --plan [profile]` previews the selection without changing anything.
 - `./link.sh` links the dotfiles only (no packages, services or sudo).
-- `./update.sh` pulls, relinks and installs newly listed packages.
+- `./update.sh` pulls (keeping local commits and uncommitted changes), relinks and installs newly listed packages.
 - Packages: `packages/pacman.txt`, `aur.txt`, `desktop.txt`, `laptop.txt`,
   `hardware/<capability>.txt`. Root-owned files: `system/`.
 

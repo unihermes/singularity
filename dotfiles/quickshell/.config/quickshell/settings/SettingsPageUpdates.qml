@@ -43,7 +43,7 @@ SettingsPage {
         return from + "  →  " + to.slice(0, i) + "<font color=\"" + Theme.textStrong + "\">" + to.slice(i) + "</font>"
     }
 
-    // "3 commits behind origin/main · 1 local commit: merge by hand"
+    // "3 commits behind origin/main · 1 local commit, kept on top"
     readonly property string repoHint: {
         var behind = Updates.repoBehind, ahead = Updates.repoAhead
         if (Updates.repoState === "") return Updates.repoChecking ? "Checking…" : "Not checked yet"
@@ -53,7 +53,7 @@ SettingsPage {
             : behind + (behind === 1 ? " commit" : " commits") + " behind " + Updates.repoUpstream]
         if (ahead > 0)
             parts.push(ahead + (ahead === 1 ? " local commit" : " local commits")
-                + (behind > 0 ? ": merge them in" : " not pushed"))
+                + (behind > 0 ? ", kept on top" : " not pushed"))
         if (Updates.repoState === "fetch") parts.push("couldn't reach the remote")
         return parts.join(" · ")
     }
@@ -321,30 +321,17 @@ SettingsPage {
         }
     }
 
-    // pulls, relinks and installs new packages; a fast-forward only, so not
-    // while local commits are in the way
+    // pulls, relinks and installs new packages, keeping local changes
     SettingsField {
         label: "Repository"
         hint: page.repoHint
 
-        Row {
+        FlyoutChip {
             anchors.right: parent.right
-            spacing: Theme.spaceXs
-
-            FlyoutChip {
-                visible: Updates.repoBehind > 0 && Updates.repoAhead > 0
-                text: Updates.repoMerging ? "Merging…" : "Merge"
-                icon: "󰘬"
-                spinning: Updates.repoMerging
-                enabled: !Updates.repoMerging
-                onClicked: Updates.mergeRepo()
-            }
-            FlyoutChip {
-                text: Updates.repoUpdating ? "Updating…" : "Update"
-                icon: "󰚰"
-                enabled: Updates.repoBehind > 0 && Updates.repoAhead === 0 && !Updates.repoUpdating
-                onClicked: Updates.updateRepo()
-            }
+            text: Updates.repoUpdating ? "Updating…" : "Update"
+            icon: "󰚰"
+            enabled: Updates.repoBehind > 0 && !Updates.repoUpdating
+            onClicked: Updates.updateRepo()
         }
     }
 
