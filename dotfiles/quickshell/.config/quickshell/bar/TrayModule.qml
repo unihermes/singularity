@@ -5,7 +5,8 @@
 // rebuild the delegates and drop the grab). With the drawer on, only pinned
 // icons show until the chevron opens it, which carries a dot while one of
 // those asks for attention. Apps hidden from the tray
-// (Settings.trayHidden) never show, not even in the drawer.
+// (Settings.trayHidden) never show, not even in the drawer, except while
+// the bar is being edited, when every icon shows.
 
 import Quickshell
 import Quickshell.Hyprland
@@ -25,6 +26,7 @@ ModuleFrame {
     visible: trayRepeater.count > 0 && Settings.widgetVisible("tray")
 
     property bool drawerOpen: false
+    readonly property bool editing: host.bar.editing
     // an icon tucked in the closed drawer is asking for attention
     readonly property bool drawerAttention: Settings.trayDrawer && !drawerOpen
         && ordered.some(it => !isOwn(it) && !shown(it) && it.status === Status.NeedsAttention)
@@ -46,7 +48,7 @@ ModuleFrame {
         var hidden = Settings.trayHidden
         var l = Array.from(SystemTray.items.values)
         if (Cooling.available) l.push(coolingItem)
-        l = l.filter(it => hidden.indexOf(host.bar.trayName(it)) === -1)
+        if (!editing) l = l.filter(it => hidden.indexOf(host.bar.trayName(it)) === -1)
         var rank = l.map((it, i) => {
             var r = saved.indexOf(it.id)
             return r === -1 ? saved.length + i : r
@@ -56,7 +58,7 @@ ModuleFrame {
         return idx.map(i => l[i])
     }
     function shown(it) {
-        return !Settings.trayDrawer || drawerOpen || Settings.trayPinned.indexOf(it.id) !== -1
+        return editing || !Settings.trayDrawer || drawerOpen || Settings.trayPinned.indexOf(it.id) !== -1
     }
     // each item's place among the icons showing, -1 for one hidden in
     // the drawer
