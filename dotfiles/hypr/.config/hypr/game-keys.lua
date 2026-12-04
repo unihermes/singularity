@@ -1,7 +1,8 @@
 -- While a game has focus, fullscreen or windowed, every SUPER bind,
 -- CTRL+SPACE and the bare right-hand modifiers (media taps) are off, so a
 -- stray key can't pull up the launcher, move the game or skip the music;
--- ALT+Tab, the recorder's binds and every other bind stay live. Required before
+-- ALT+Tab, the recorder's binds, closing the window (SUPER+Q) and every
+-- other bind stay live. Required before
 -- binds.lua: it wraps hl.bind to keep each bind's handle with its keys,
 -- and returns the sync for hyprland.lua to run once they're all bound.
 -- The Tabs binds are left to windows.lua's own switch (shared.tabBinds).
@@ -18,7 +19,17 @@ local held = {}
 -- dispatcher to its command; hyprland.lua's exec_cmd wrapper fills it.
 local LIVE_IN_GAME = { "qs ipc call recorder " }
 S.cmdOf = setmetatable({}, { __mode = "k" })
+-- Closing the focused window stays live too, so SUPER+Q still quits a game.
+local liveAction = setmetatable({}, { __mode = "k" })
+local closeWindow = hl.dsp.window.close
+hl.dsp.window.close = function(...)
+    local dispatcher = closeWindow(...)
+    if dispatcher ~= nil then liveAction[dispatcher] = true end
+    return dispatcher
+end
+
 local function liveInGame(action)
+    if action ~= nil and liveAction[action] then return true end
     local cmd = action ~= nil and S.cmdOf[action] or nil
     if type(cmd) ~= "string" then return false end
     for _, prefix in ipairs(LIVE_IN_GAME) do
