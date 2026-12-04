@@ -589,10 +589,10 @@ ModuleFrame {
                         TintedIcon {
                             required property int index
                             readonly property int step: (index + 1) * 2
-                            x: glyphBox.x + step
-                            y: glyphBox.y + (strip.atBottom ? step : -step)
+                            width: Math.round(glyphBox.width * Theme.appIconFill)
+                            x: glyphBox.x + (glyphBox.width - width) / 2 + step
+                            y: glyphBox.y + (glyphBox.height - height) / 2 + (strip.atBottom ? step : -step)
                             z: -1 - index
-                            width: glyphBox.width
                             height: width
                             visible: winIcon.modelData.source !== ""
                             source: winIcon.modelData.source
@@ -621,7 +621,9 @@ ModuleFrame {
                         }
 
                         TintedIcon {
-                            anchors.fill: parent
+                            anchors.centerIn: parent
+                            width: Math.round(parent.width * Theme.appIconFill)
+                            height: width
                             visible: winIcon.modelData.source !== ""
                             source: winIcon.modelData.source
                             grey: winIcon.fade && !winIcon.lit
