@@ -654,7 +654,7 @@ Scope {
     // out like gtkColours); unlayered !important outranks the browser's
     // tokens, including its hard-coded cyan and blue. The selected tab's
     // line (--tab-line-color) is set where Lepton sets it, and the line is
-    // sized here as a 2px bar along the inside of the tab's bottom edge,
+    // sized here as a 2px bar along the inside of the tab's top edge,
     // clipped to its rounded corners, since without Lepton only container
     // tabs give it a size. Tab sound
     // badge: a disc between border and muted, speaker between subtext and bright.
@@ -731,7 +731,7 @@ Scope {
             "  margin: 0 !important;",
             "  border-radius: 0 !important;",
             "  position: absolute !important;",
-            "  inset: auto 0 0 !important;",
+            "  inset: 0 0 auto !important;",
             "  opacity: 1 !important;",
             "  transform: none !important;",
             "}")
