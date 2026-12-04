@@ -654,8 +654,9 @@ Scope {
     // out like gtkColours); unlayered !important outranks the browser's
     // tokens, including its hard-coded cyan and blue. The selected tab's
     // line (--tab-line-color) is set where Lepton sets it, and the line is
-    // sized here as a 2px bar along the tab's bottom edge, since without Lepton
-    // only container tabs give it a size. Tab sound
+    // sized here as a 2px bar inside the tab, 3px above its bottom edge and
+    // inset to the content's padding, since without Lepton only container
+    // tabs give it a size. Tab sound
     // badge: a disc between border and muted, speaker between subtext and bright.
     function browserChrome() {
         var a = hex(Theme.accent), t = hex(onAccent())
@@ -727,9 +728,9 @@ Scope {
             "  background-color: " + a + " !important;",
             "  height: 2px !important;",
             "  margin: 0 !important;",
-            "  border-radius: 2px 2px 0 0 !important;",
+            "  border-radius: 1px !important;",
             "  position: absolute !important;",
-            "  inset: auto calc(var(--tab-border-radius) / 2) 0 !important;",
+            "  inset: auto var(--tab-inline-padding, 8px) 3px !important;",
             "  opacity: 1 !important;",
             "  transform: none !important;",
             "}")
