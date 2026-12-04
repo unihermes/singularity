@@ -54,18 +54,20 @@
   ) !important;
 }
 
-/* Tabs on one line with the toolbar: Floorp sizes the nav-bar to the tab's
-   min-height less 3px and pulls it up by that much, but the tab strip is
-   taller by the tabs' block margins, so the nav-bar sat at the bottom of the
-   strip with a gap above it. It takes the tabs' height and margins instead,
-   so the address bar lines up with the tabs, and is nudged down with them
-   by Floorp's --uc-navbar-block. */
+/* Tabs on one line with the toolbar, packed into one strip a tab high.
+   Floorp sizes the nav-bar to the tab's min-height less 3px and pulls it up
+   by that much, and nudges the tabs down 1.5px (--uc-navbar-block), which
+   left a gap over the address bar. The tabs lose their block margins and the
+   nudge, and the nav-bar takes the tabs' height and sits level with them. */
 @media -moz-pref("userChrome.tabbar.one_liner") {
+  :root {
+    --tab-margin-block: 0px !important;
+    --uc-navbar-block: 0px !important;
+  }
   #nav-bar {
     height: var(--tab-min-height) !important;
-    margin-top: calc(-1 * (var(--tab-min-height) + var(--tab-margin-block))) !important;
-    margin-bottom: var(--tab-margin-block) !important;
-    transform: translateY(var(--uc-navbar-block, 0px));
+    margin-top: calc(-1 * var(--tab-min-height)) !important;
+    margin-bottom: 0 !important;
   }
 }
 
