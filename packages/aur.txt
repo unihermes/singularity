@@ -16,6 +16,8 @@ claude-code
 zen-browser-bin
 floorp-bin
 kora-icon-theme
+# MacTahoe icons, which the Rounded theme (dotfiles/singularity) builds on
+mactahoe-icon-theme-git
 
 # cursor. -bin is the prebuilt theme; plain bibata-cursor-theme renders every
 # cursor from SVG with clickgen and takes a long time.

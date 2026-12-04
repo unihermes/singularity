@@ -890,6 +890,7 @@ fc-match serif
 fc-match monospace
 [[ -n $(fc-list "UbuntuMono Nerd Font") ]] || warn "UbuntuMono Nerd Font not found: install ttf-ubuntu-mono-nerd"
 [[ -d /usr/share/icons/kora ]] || warn "kora icon theme not found in /usr/share/icons"
+[[ -d /usr/share/icons/MacTahoe-dark || -d $HOME/.local/share/icons/MacTahoe-dark ]] || warn "MacTahoe-dark icon theme not found: the Rounded icons need it"
 if [[ ! -d /usr/share/icons/Bibata-Modern-Classic ]]; then
   warn "Bibata-Modern-Classic not found. Variants actually installed:"
   ls /usr/share/icons 2>/dev/null | grep -i bibata || warn "  (none)"

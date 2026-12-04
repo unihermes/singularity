@@ -1,0 +1,21 @@
+[Icon Theme]
+Name=Rounded
+Comment=MacTahoe with rounded-square tiles for the apps it lacks
+Inherits=MacTahoe-dark,hicolor
+Example=folder
+
+Directories=apps/scalable,apps/256
+
+[apps/scalable]
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Applications
+
+[apps/256]
+Size=256
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
