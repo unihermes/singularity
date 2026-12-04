@@ -653,8 +653,9 @@ Scope {
     // Floorp's chrome in the look, as the variables a theme would set (laid
     // out like gtkColours); unlayered !important outranks the browser's
     // tokens, including its hard-coded cyan and blue. The selected tab's
-    // line (--tab-line-color) is set where Lepton sets it, and shown on
-    // tabs with a bare `selected`, which Lepton's rules miss. Tab sound
+    // line (--tab-line-color) is set where Lepton sets it, and the line is
+    // sized here as a 2px bar along the tab's bottom edge, since without Lepton
+    // only container tabs give it a size. Tab sound
     // badge: a disc between border and muted, speaker between subtext and bright.
     function browserChrome() {
         var a = hex(Theme.accent), t = hex(onAccent())
@@ -719,8 +720,16 @@ Scope {
             "  --panel-text-color: " + hex(Theme.text) + " !important;",
             "  --panel-border-color: " + hex(Theme.border) + " !important;",
             "}",
+            ".tabbrowser-tab:is([selected], [multiselected]) .tab-background {",
+            "  position: relative !important;",
+            "}",
             ".tabbrowser-tab:is([selected], [multiselected]) .tab-context-line {",
             "  background-color: " + a + " !important;",
+            "  height: 2px !important;",
+            "  margin: 0 !important;",
+            "  border-radius: 2px 2px 0 0 !important;",
+            "  position: absolute !important;",
+            "  inset: auto calc(var(--tab-border-radius) / 2) 0 !important;",
             "  opacity: 1 !important;",
             "  transform: none !important;",
             "}")
