@@ -1,7 +1,7 @@
 // Where a message is written: what's attached to it (a click takes one
 // off), the slash commands matching a / typed at the start (the sidebar's
 // own: /clear, /new, /model, /mode, /past, /compact; then the CLI's), the
-// box (Enter sends, Shift+Enter is a new line, Ctrl+L or /clear starts
+// box (Enter sends, or queues while a turn runs, Shift+Enter is a new line, Ctrl+L or /clear starts
 // over; ! runs a shell command) under a line saying what it's doing,
 // then a line with 󰐕 for attaching, the model, reasoning and, on Code,
 // the permission mode, and Send or Stop.
@@ -131,8 +131,80 @@ Column {
         if (Ai.send(input.text)) input.text = ""
     }
 
+    // a queued message back into the box, ahead of what's there
+    function editQueued(i) {
+        var q = root.session.unqueue(i)
+        input.text = q.text + (input.text.trim() ? "\n\n" + input.text : "")
+        input.cursorPosition = q.text.length
+        root.session.attachments = q.attachments.concat(root.session.attachments)
+        input.forceActiveFocus()
+    }
+    // Stop: what was queued comes back into the box
+    function stop() {
+        for (var i = root.session.queued.length - 1; i >= 0; i--) editQueued(i)
+        root.session.stop()
+    }
+
     width: parent ? parent.width : 0
     spacing: Theme.spaceM
+
+    // waiting for the turn to end; a click takes one back into the box
+    Column {
+        visible: root.session.queued.length > 0
+        width: parent.width
+        spacing: Theme.spaceXs
+
+        Repeater {
+            model: root.session.queued
+
+            Rectangle {
+                id: queuedRow
+                required property var modelData
+                required property int index
+                width: parent.width
+                height: queuedText.implicitHeight + Theme.spaceS * 2
+                radius: Theme.radiusInner
+                color: queuedMouse.containsMouse ? Theme.hoverFill : Theme.fieldFill
+                border.width: Theme.controlBorder(queuedMouse.containsMouse ? Theme.strokeHover : Theme.stroke)
+                border.color: Theme.controlStroke(queuedMouse.containsMouse ? Theme.strokeHover : Theme.stroke)
+
+                Text {
+                    id: queuedText
+                    x: Theme.spaceM
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - Theme.spaceM * 3 - queuedHint.implicitWidth)
+                    text: [queuedRow.modelData.text].concat(queuedRow.modelData.attachments.map(a => a.label))
+                        .filter(t => t).join("  ·  ")
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    color: Theme.subtext
+                    font.family: Theme.fontText
+                    font.weight: Theme.weightBody
+                    font.pixelSize: Theme.fontSmall
+                }
+                Text {
+                    id: queuedHint
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.spaceM
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: queuedMouse.containsMouse ? "Edit" : "Queued"
+                    color: queuedMouse.containsMouse ? Theme.textStrong : Theme.textDisabled
+                    font.family: Theme.fontText
+                    font.weight: Theme.weightBody
+                    font.pixelSize: Theme.fontCaption
+                }
+
+                MouseArea {
+                    id: queuedMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.editQueued(queuedRow.index)
+                }
+            }
+        }
+    }
 
     // what goes with the next message
     Flow {
@@ -425,7 +497,7 @@ Column {
                     visible: input.text === ""
                     width: parent.width
                     elide: Text.ElideRight
-                    text: root.session.busy ? "Working…"
+                    text: root.session.busy ? "Queue a message…"
                         : Ai.ollama(Ai.tab) ? "Ask Ollama…"
                         : Ai.tab === "code" ? (Ai.codex("code") ? "Ask Codex…" : "Ask Claude Code…")
                         : root.session.empty ? (Ai.codex("chat") ? "Ask Codex…" : "Ask Claude…") : "Reply…"
@@ -550,10 +622,12 @@ Column {
             id: send
             anchors.right: parent.right
             anchors.top: parent.top
-            icon: root.session.busy ? "󰓛" : "󰒊"
-            lit: !root.session.busy && (input.text.trim() !== "" || root.session.attachments.length > 0)
+            readonly property bool hasMessage: input.text.trim() !== "" || root.session.attachments.length > 0
+            readonly property bool stops: root.session.busy && !hasMessage
+            icon: stops ? "󰓛" : "󰒊"
+            lit: !stops && hasMessage
             enabled: Ai.available
-            onClicked: root.session.busy ? root.session.stop() : root.submit()
+            onClicked: stops ? root.stop() : root.submit()
         }
     }
 }

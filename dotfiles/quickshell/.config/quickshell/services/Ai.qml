@@ -296,7 +296,7 @@ Singleton {
     property var commandHistory: []
 
     function send(text) {
-        if (current.busy || !current.send(text)) return false
+        if (!(current.busy ? current.enqueue(text) : current.send(text))) return false
         var command = text.trim()
         if (command[0] === "!" && command.slice(1).trim()) {
             command = command.slice(1).trim()

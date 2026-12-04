@@ -68,6 +68,7 @@ Scope {
 
     function resetCommands() {
         generation++
+        queued = []
         commandRow = -1
         shellContext = ""
         stopCommand()
@@ -96,6 +97,35 @@ Scope {
             root.unseen = true
             root.turnEnded()
         }
+    }
+
+    // Messages written while a turn runs, sent when it ends: [{ text, attachments }]
+    property var queued: []
+    function enqueue(text) {
+        text = (text || "").trim()
+        if (text === "" && attachments.length === 0) return false
+        queued = queued.concat([{ text: text, attachments: attachments }])
+        attachments = []
+        return true
+    }
+    function unqueue(i) {
+        var q = queued.slice()
+        var item = q.splice(i, 1)[0]
+        queued = q
+        return item
+    }
+    onBusyChanged: if (!busy && queued.length > 0) Qt.callLater(sendQueued)
+    // Plain messages at the head go as one; a ! or / line goes on its own.
+    function sendQueued() {
+        if (busy || queued.length === 0) return
+        var alone = t => t.startsWith("!") || t.startsWith("/")
+        var n = alone(queued[0].text) ? 1 : 0
+        while (n < queued.length && !alone(queued[n].text)) n++
+        var take = queued.slice(0, n)
+        var staged = attachments
+        attachments = [].concat.apply([], take.map(q => q.attachments))
+        if (send(take.map(q => q.text).filter(t => t !== "").join("\n\n"))) queued = queued.slice(n)
+        attachments = staged
     }
 
     function attach(a) { if (a) attachments = attachments.concat([a]) }
