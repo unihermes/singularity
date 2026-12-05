@@ -11,6 +11,10 @@
 #   game-tile.py APPID --colors 3a4652 2c3640   tile gradient, top and bottom
 #   game-tile.py APPID --fit 156x156        the box the logo is scaled to fit
 #   game-tile.py APPID -o PATH              write elsewhere (to preview)
+#   game-tile.py --icon NAME --logo PATH   a game outside Steam: saved as icon NAME, the
+#                                           name its desktop entry's Icon= or its window
+#                                           class uses (an APPID instead of --logo takes
+#                                           the logo from Steam)
 #   game-tile.py --all                      a default tile for every Steam game without one
 #                                           (game-tiles.path runs this as Steam installs games)
 #
@@ -92,10 +96,13 @@ def stacked(logo):
     return out
 
 
-def tint(appid):
-    # the hero art's mean hue, dark: lighter at the top
-    src = cached(appid, "library_hero.jpg") or cached(appid, "library_header.jpg")
-    mean = ImageStat.Stat(Image.open(src).convert("RGB")).mean if src else (40, 40, 46)
+def tint(appid, logo):
+    # the hero art's mean hue (else the logo's), dark: lighter at the top
+    src = appid and (cached(appid, "library_hero.jpg") or cached(appid, "library_header.jpg"))
+    if src:
+        mean = ImageStat.Stat(Image.open(src).convert("RGB")).mean
+    else:
+        mean = ImageStat.Stat(logo.convert("RGB"), logo.split()[3]).mean
     h, _, s = colorsys.rgb_to_hls(*(v / 255 for v in mean))
     s = min(s, .45)
     return tuple(tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s)) for l in (.2, .08))
@@ -139,7 +146,7 @@ def tiled(appid):
                for d in ("256", "scalable") for ext in ("png", "svg"))
 
 
-def make(appid, logo_path=None, emblem=False, stack=False, colors=None, fit=None, output=None):
+def make(appid, logo_path=None, emblem=False, stack=False, colors=None, fit=None, output=None, icon=None):
     if logo_path:
         src = logo_path
     elif emblem:
@@ -156,7 +163,7 @@ def make(appid, logo_path=None, emblem=False, stack=False, colors=None, fit=None
 
     square = logo_path or emblem
     fw, fh = map(int, (fit or ("156x156" if square else "196x150")).split("x"))
-    top, bottom = (hexcolor(c) for c in colors) if colors else tint(appid)
+    top, bottom = (hexcolor(c) for c in colors) if colors else tint(appid, logo)
 
     tile = Image.new("RGBA", (SIZE, SIZE))
     draw = ImageDraw.Draw(tile)
@@ -176,7 +183,7 @@ def make(appid, logo_path=None, emblem=False, stack=False, colors=None, fit=None
     out.putalpha(shadow)
     out.alpha_composite(tile)
 
-    path = output or os.path.normpath(os.path.join(OUT_DIR, f"steam_icon_{appid}.png"))
+    path = output or os.path.normpath(os.path.join(OUT_DIR, f"{icon or 'steam_icon_' + appid}.png"))
     out.save(path)
     return path
 
@@ -190,14 +197,21 @@ def main():
     ap.add_argument("--stack", action="store_true", help="what follows the widest gap on its own line")
     ap.add_argument("--colors", nargs=2, metavar=("TOP", "BOTTOM"), help="tile gradient as hex")
     ap.add_argument("--fit", default=None, help="logo box, WxH (default 196x150, emblems 156x156)")
+    ap.add_argument("--icon", help="save as this icon name (a game outside Steam), not steam_icon_APPID")
     ap.add_argument("-o", "--output")
     args = ap.parse_args()
-    if args.all == bool(args.appid):
-        ap.error("give an APPID or --all")
+    if args.all:
+        if args.appid or args.icon:
+            ap.error("--all takes no APPID or --icon")
+    elif not (args.appid or (args.icon and args.logo)):
+        ap.error("give an APPID, --icon NAME with --logo or an APPID, or --all")
+    if args.emblem and not args.appid:
+        ap.error("--emblem takes the APPID whose emblem Steam installed")
 
-    if args.appid:
+    if not args.all:
         try:
-            print(make(args.appid, args.logo, args.emblem, args.stack, args.colors, args.fit, args.output))
+            print(make(args.appid, args.logo, args.emblem, args.stack, args.colors, args.fit,
+                       args.output, args.icon))
         except LookupError as e:
             sys.exit(str(e))
         return
