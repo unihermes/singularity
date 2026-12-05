@@ -178,7 +178,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("qs ipc call media previous"), { locke
 -- The right-hand modifiers alone, on release: a tap plays, skips or goes
 -- back, while one held for another key (SHIFT+a) does nothing. Each names
 -- its own mod, which is still held as it's let go. They still reach apps
--- as modifiers (non_consuming), and are off while a game has focus
+-- as modifiers (non_consuming), and stay live while a game has focus
 -- (game-keys.lua).
 hl.bind("SHIFT + Shift_R", hl.dsp.exec_cmd("qs ipc call media toggle"),   { release = true, non_consuming = true })  -- Play or pause media
 hl.bind("CTRL + Control_R", hl.dsp.exec_cmd("qs ipc call media next"),     { release = true, non_consuming = true })  -- Next track
