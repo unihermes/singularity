@@ -1,8 +1,8 @@
 -- While a game has focus, fullscreen or windowed, every SUPER bind and
 -- CTRL+SPACE are off, so a stray key can't pull up the launcher or move the
 -- game; ALT+Tab, the recorder's and media binds (the right-hand modifier
--- taps included), closing the window (SUPER+Q) and every other bind stay
--- live. Required before
+-- taps included), fullscreen or windowed (SUPER+X), closing the window
+-- (SUPER+Q) and every other bind stay live. Required before
 -- binds.lua: it wraps hl.bind to keep each bind's handle with its keys,
 -- and returns the sync for hyprland.lua to run once they're all bound.
 -- The Tabs binds are left to windows.lua's own switch (shared.tabBinds).
@@ -42,7 +42,7 @@ local bind = hl.bind
 hl.bind = function(keys, action, ...)
     local handle = bind(keys, action, ...)
     local k = type(keys) == "string" and keys:upper():gsub("%s", "") or ""
-    if handle and not liveInGame(action)
+    if handle and not liveInGame(action) and k ~= "SUPER+X"
         and (k:find("SUPER", 1, true) or k == "CTRL+SPACE" or k:match("_R$")) then
         table.insert(held, handle)
     end

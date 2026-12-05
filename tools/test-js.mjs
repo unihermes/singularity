@@ -568,7 +568,7 @@ local function section(first, last)
 end
 local active, state, dispatched, borderChecks
 local timers, hooks = {}, {}
-local env = setmetatable({ G = G, S = { GROUPBAR_HEIGHT = 24 } }, { __index = _G })
+local env = setmetatable({ G = G, S = { GROUPBAR_HEIGHT = 24, isGame = function() return false end } }, { __index = _G })
 env.popupOpts, env.sizes = { remember = true }, {}
 env.screenKind = function() return "normal" end
 env.num = function(n) return string.format("%.4f", n) end

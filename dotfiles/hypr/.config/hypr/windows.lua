@@ -1795,7 +1795,22 @@ end)
 
 -- SUPER+X: every floater restores the same proportional custom shape.
 -- Tiled windows retain Hyprland's maximize state and deliberate shrink flag.
+-- A game switches between fullscreen and a window.
 local function toggleMaximizeWin(win)
+    if S.isGame(win) then
+        local addr = "address:" .. win.address
+        local full = win.fullscreen == 2
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = full and "unset" or "set", window = addr }))
+        local after = full and hl.get_window(addr)
+        local mon = after and after.monitor
+        -- a windowed-fullscreen game comes back screen-sized, which would
+        -- be made fullscreen again (game-keys.lua)
+        if mon and after.floating and after.size.x >= mon.width / mon.scale
+                and after.size.y >= mon.height / mon.scale then
+            applyRect(after, shapeRect(after, mon, centredShape(0.7)))
+        end
+        return
+    end
     if win.floating then
         win = unflagFloating(win)
         local mon = win.monitor or hl.get_active_monitor()
