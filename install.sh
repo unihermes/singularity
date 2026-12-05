@@ -769,6 +769,13 @@ if command -v equicord &>/dev/null; then
     warn "could not enable the Equicord re-patch watcher"
 fi
 
+# Rounded icon tiles for Steam games as they install (tools/game-tile.py)
+if command -v steam &>/dev/null; then
+  log "enabling the Steam game tile watcher"
+  systemctl --user enable --now game-tiles.path ||
+    warn "could not enable the Steam game tile watcher"
+fi
+
 
 # iwd as Type=exec, so the greeter doesn't wait out its module stall
 if has wifi && have_unit iwd.service; then

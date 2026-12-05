@@ -1,0 +1,14 @@
+# Singularity - make Rounded tiles for untiled Steam games (started by
+# game-tiles.path)
+#
+# Steam writes in bursts as it installs, each a trigger: the pause lets a
+# burst land as one run, and runs are never rate-limited, since hitting the
+# limit would fail the path unit and stop the watch.
+[Unit]
+Description=Make Rounded icon tiles for new Steam games
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 5
+ExecStart=%h/.config/singularity/game-tiles.sh

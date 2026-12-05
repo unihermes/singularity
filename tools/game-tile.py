@@ -11,6 +11,8 @@
 #   game-tile.py APPID --colors 3a4652 2c3640   tile gradient, top and bottom
 #   game-tile.py APPID --fit 156x156        the box the logo is scaled to fit
 #   game-tile.py APPID -o PATH              write elsewhere (to preview)
+#   game-tile.py --all                      a default tile for every Steam game without one
+#                                           (game-tiles.path runs this as Steam installs games)
 #
 # A wordmark alone reads poorly at bar size: prefer an emblem where the game has one.
 # Needs Pillow.
@@ -20,6 +22,7 @@ import colorsys
 import glob
 import io
 import os
+import re
 import sys
 import urllib.request
 
@@ -29,8 +32,9 @@ SIZE, T0, T1, SS = 256, 16, 240, 4
 HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".local/share/Steam/appcache/librarycache")
 HICOLOR = os.path.join(HOME, ".local/share/icons/hicolor/256x256/apps")
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+OUT_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..",
                        "dotfiles/singularity/.local/share/icons/Rounded/apps/256")
+TOOLS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks)", re.I)
 
 
 def squircle(n=5.0):
@@ -102,35 +106,57 @@ def hexcolor(s):
     return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def main():
-    ap = argparse.ArgumentParser(description="A Steam game's logo tile for the Rounded icon theme.")
-    ap.add_argument("appid")
-    ap.add_argument("--logo", help="logo or emblem image to use")
-    ap.add_argument("--emblem", action="store_true", help="use the steam_icon Steam installs")
-    ap.add_argument("--stack", action="store_true", help="what follows the widest gap on its own line")
-    ap.add_argument("--colors", nargs=2, metavar=("TOP", "BOTTOM"), help="tile gradient as hex")
-    ap.add_argument("--fit", default=None, help="logo box, WxH (default 196x150, emblems 156x156)")
-    ap.add_argument("-o", "--output")
-    args = ap.parse_args()
-    appid = args.appid
+def games():
+    # Steam's games here: its installed ones (less Proton, runtimes and
+    # redistributables), its desktop shortcuts and the icons it installs
+    steam = os.path.join(HOME, ".local/share/Steam")
+    libraries = {steam}
+    vdf = os.path.join(steam, "steamapps/libraryfolders.vdf")
+    if os.path.exists(vdf):
+        libraries |= set(re.findall(r'"path"\s+"([^"]+)"', open(vdf, errors="replace").read()))
+    found = {}
+    for lib in libraries:
+        for acf in glob.glob(os.path.join(lib, "steamapps/appmanifest_*.acf")):
+            text = open(acf, errors="replace").read()
+            appid = re.search(r'"appid"\s+"(\d+)"', text)
+            name = re.search(r'"name"\s+"([^"]*)"', text)
+            if appid and not (name and TOOLS.search(name.group(1))):
+                found[appid.group(1)] = name.group(1) if name else appid.group(1)
+    for desktop in glob.glob(os.path.join(HOME, ".local/share/applications/*.desktop")):
+        text = open(desktop, errors="replace").read()
+        appid = re.search(r"steam://rungameid/(\d+)", text)
+        name = re.search(r"^Name=(.*)$", text, re.M)
+        if appid:
+            found.setdefault(appid.group(1), name.group(1) if name else appid.group(1))
+    for icon in glob.glob(os.path.join(HOME, ".local/share/icons/hicolor/*/apps/steam_icon_*.png")):
+        found.setdefault(re.search(r"steam_icon_(\d+)", icon).group(1), None)
+    return found
 
-    if args.logo:
-        src = args.logo
-    elif args.emblem:
+
+def tiled(appid):
+    root = os.path.dirname(OUT_DIR)
+    return any(os.path.exists(os.path.join(root, d, f"steam_icon_{appid}.{ext}"))
+               for d in ("256", "scalable") for ext in ("png", "svg"))
+
+
+def make(appid, logo_path=None, emblem=False, stack=False, colors=None, fit=None, output=None):
+    if logo_path:
+        src = logo_path
+    elif emblem:
         src = os.path.join(HICOLOR, f"steam_icon_{appid}.png")
         if not os.path.exists(src):
-            sys.exit(f"no emblem at {src}")
+            raise LookupError(f"no emblem at {src}")
     else:
         src = cached(appid, "logo.png") or download(appid, "logo.png")
         if src is None:
-            sys.exit(f"no logo for {appid} in Steam's cache or on its CDN; pass --logo")
+            raise LookupError(f"no logo for {appid} in Steam's cache or on its CDN; pass --logo")
     logo = trimmed(Image.open(src).convert("RGBA"))
-    if args.stack:
+    if stack:
         logo = stacked(logo)
 
-    square = args.logo or args.emblem
-    fw, fh = map(int, (args.fit or ("156x156" if square else "196x150")).split("x"))
-    top, bottom = (hexcolor(c) for c in args.colors) if args.colors else tint(appid)
+    square = logo_path or emblem
+    fw, fh = map(int, (fit or ("156x156" if square else "196x150")).split("x"))
+    top, bottom = (hexcolor(c) for c in colors) if colors else tint(appid)
 
     tile = Image.new("RGBA", (SIZE, SIZE))
     draw = ImageDraw.Draw(tile)
@@ -150,9 +176,39 @@ def main():
     out.putalpha(shadow)
     out.alpha_composite(tile)
 
-    path = args.output or os.path.normpath(os.path.join(OUT_DIR, f"steam_icon_{appid}.png"))
+    path = output or os.path.normpath(os.path.join(OUT_DIR, f"steam_icon_{appid}.png"))
     out.save(path)
-    print(path)
+    return path
+
+
+def main():
+    ap = argparse.ArgumentParser(description="A Steam game's logo tile for the Rounded icon theme.")
+    ap.add_argument("appid", nargs="?")
+    ap.add_argument("--all", action="store_true", help="tile every Steam game that has no tile yet")
+    ap.add_argument("--logo", help="logo or emblem image to use")
+    ap.add_argument("--emblem", action="store_true", help="use the steam_icon Steam installs")
+    ap.add_argument("--stack", action="store_true", help="what follows the widest gap on its own line")
+    ap.add_argument("--colors", nargs=2, metavar=("TOP", "BOTTOM"), help="tile gradient as hex")
+    ap.add_argument("--fit", default=None, help="logo box, WxH (default 196x150, emblems 156x156)")
+    ap.add_argument("-o", "--output")
+    args = ap.parse_args()
+    if args.all == bool(args.appid):
+        ap.error("give an APPID or --all")
+
+    if args.appid:
+        try:
+            print(make(args.appid, args.logo, args.emblem, args.stack, args.colors, args.fit, args.output))
+        except LookupError as e:
+            sys.exit(str(e))
+        return
+
+    for appid, name in sorted(games().items()):
+        if tiled(appid):
+            continue
+        try:
+            print(f"{name or appid}: {make(appid)}")
+        except LookupError as e:
+            print(f"{name or appid}: skipped, {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":
