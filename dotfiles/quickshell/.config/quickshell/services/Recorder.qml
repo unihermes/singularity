@@ -8,6 +8,7 @@
 //              only the Game and Chat channels, kept in RAM while a game is
 //              open, armed when one takes focus; save() writes it out to
 //              ~/Videos/Replays/<game>
+// Files are named "<game> <date> - <time> Recording" or "... Replay".
 // `qs ipc call recorder toggle|save`, from SUPER+SHIFT+S and SUPER+R, which
 // stay live in games (game-keys.lua). Each says what it did in a toast.
 
@@ -57,6 +58,10 @@ Singleton {
         var entry = isGame(t) ? null : Apps.byClass(o.class || "").entry
         var name = isGame(t) ? t.title : entry ? entry.name : String(o.class || "").replace(/^.*\./, "")
         return String(name || "").replace(/[\/\\:*?"<>|]/g, "").trim() || "Desktop"
+    }
+
+    function fileName(game, kind, date) {
+        return game + " " + Qt.formatDateTime(date, "yyyy.MM.dd - HH.mm.ss") + " " + kind + ".mp4"
     }
 
     readonly property var focusedGame: isGame(Hyprland.activeToplevel) ? Hyprland.activeToplevel : null
@@ -122,8 +127,9 @@ Singleton {
         var mon = Hyprland.focusedMonitor
         if (!available || recording || !mon) return
         var t = Hyprland.activeToplevel
-        var dir = recordDir + "/" + folderFor(t && t.monitor === mon ? t : null)
-        recordProc.file = dir + "/recording_" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss") + ".mp4"
+        var game = folderFor(t && t.monitor === mon ? t : null)
+        var dir = recordDir + "/" + game
+        recordProc.file = dir + "/" + fileName(game, "Recording", new Date())
         elapsed = 0
         launch(recordProc, dir, capture(mon.name, "default_output|default_input").concat(["-o", recordProc.file]))
         toast("󰑊", "Recording")
@@ -173,7 +179,8 @@ Singleton {
     // SIGINT ends a replay without saving it
     function stopReplay() { if (replayProc.running) replayProc.signal(2) }
 
-    // SIGUSR1 writes the buffer out; the recorder prints the file's path
+    // SIGUSR1 writes the buffer out; the recorder names the file itself and
+    // prints its path
     function save() {
         if (replayProc.running) replayProc.signal(10)
         else toast("󰑙", !available ? "Recorder not installed" : wantReplay ? "No game to replay" : "Instant replay off")
@@ -185,9 +192,12 @@ Singleton {
         property bool rearm: false
         stdout: SplitParser {
             onRead: line => {
-                if (!/\.mp4$/.test(line.trim())) return
+                var file = line.trim()
+                if (!/\.mp4$/.test(file)) return
+                var dir = file.slice(0, file.lastIndexOf("/"))
+                var game = dir.slice(dir.lastIndexOf("/") + 1)
                 root.toast("󰑙", "Replay saved")
-                root.announce("Replay saved", line.trim())
+                root.announce("Replay saved", file, dir + "/" + root.fileName(game, "Replay", new Date()))
             }
         }
         stderr: StdioCollector { id: replayErr }
@@ -202,11 +212,13 @@ Singleton {
 
     // --- telling ---
 
-    // a notification with the file; Open plays it, Show in folder opens its folder
-    function announce(title, file) {
+    // a notification with the file; Open plays it, Show in folder opens its
+    // folder. With rename, the file takes that path first, unless it's taken
+    function announce(title, file, rename) {
         Quickshell.execDetached(["sh", "-c",
-            'c=$(notify-send -a Recorder -i video-x-generic -h "string:x-singularity-file:$1" -A open=Open -A folder="Show in folder" "$0" "${1##*/}") || exit 0\n'
-            + 'case $c in open) xdg-open "$1" ;; folder) xdg-open "${1%/*}" ;; esac', title, file])
+            'if [ -n "$2" ] && [ ! -e "$2" ] && mv -- "$1" "$2"; then set -- "$2"; fi\n'
+            + 'c=$(notify-send -a Recorder -i video-x-generic -h "string:x-singularity-file:$1" -A open=Open -A folder="Show in folder" "$0" "${1##*/}") || exit 0\n'
+            + 'case $c in open) xdg-open "$1" ;; folder) xdg-open "${1%/*}" ;; esac', title, file, rename || ""])
     }
 
     function failed(title, err) {
