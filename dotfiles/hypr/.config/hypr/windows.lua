@@ -1479,7 +1479,9 @@ hl.on("window.active", maximizeFocused)
 -- Focusing another window over a fullscreen one drops the fullscreen on
 -- Hyprland's side only (it would keep the workspace's input), so the app
 -- stays fullscreen in its own eyes and refocusing restores it. Only true
--- fullscreen (2); maximized (1) is dwindle's fill.
+-- fullscreen (2); maximized (1) is dwindle's fill. A game keeps its
+-- fullscreen: the window focused is drawn over it, and goes back under when
+-- the game is focused again.
 local function yieldFullscreen()
     local win = hl.get_active_window()
     if not win or not win.workspace then return end
@@ -1493,10 +1495,22 @@ local function yieldFullscreen()
         end
         return
     end
+    if win.fullscreen == 2 and S.isGame(win) then
+        for _, w in ipairs(hl.get_windows()) do
+            if w.address ~= win.address and w.floating and not w.pinned and w.workspace
+                    and w.workspace.id == win.workspace.id then
+                hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = "address:" .. w.address }))
+            end
+        end
+    end
     if win.fullscreen ~= 0 then return end
     for _, w in ipairs(hl.get_windows()) do
         if w.address ~= win.address and w.fullscreen == 2 and w.workspace
                 and w.workspace.id == win.workspace.id then
+            if S.isGame(w) then
+                hl.dispatch(hl.dsp.window.bring_to_top())
+                return
+            end
             stateOf(w.address).yieldedFullscreen = { client = w.fullscreen_client }
             hl.dispatch(hl.dsp.window.fullscreen_state({
                 internal = 0, client = w.fullscreen_client, window = "address:" .. w.address }))

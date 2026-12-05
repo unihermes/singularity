@@ -58,6 +58,8 @@ local function isGame(win)
         or class:match("^Minecraft") ~= nil or win.content_type == "game"
 end
 
+S.isGame = isGame
+
 local inGame = false
 local function sync()
     local on = isGame(hl.get_active_window())
