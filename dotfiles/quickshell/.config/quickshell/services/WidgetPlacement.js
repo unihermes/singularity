@@ -91,3 +91,50 @@ function snap(r, a, margin, reach, others, gap, inset) {
     if (v.at !== null) guides.push({ dir: "h", at: Math.round(v.at) })
     return { x: h.pos, y: v.pos, w: r.w, h: r.h, guides: guides }
 }
+
+function overlaps(r, o) {
+    return r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h
+}
+
+// Every shown widget's rect, kept off one another: rects holds each key's
+// rect from rectOf. The ones nearest an edge of the area keep their place;
+// each other one that lands on them (its size grew with the font or scale)
+// moves the least it can to sit a gap beside them, inside the area. Their
+// stored fractions don't change, so they go back when the sizes do.
+function layout(rects, a, margin, gap) {
+    function edgeDist(r) {
+        return Math.min(r.x - a.x, a.x + a.w - r.x - r.w, r.y - a.y, a.y + a.h - r.y - r.h)
+    }
+    var keys = Object.keys(rects).sort(function (p, q) { return edgeDist(rects[p]) - edgeDist(rects[q]) })
+    var placed = [], out = {}
+    for (var i = 0; i < keys.length; i++) {
+        var r = rects[keys[i]]
+        var free = true
+        for (var j = 0; j < placed.length; j++) if (overlaps(r, placed[j])) { free = false; break }
+        if (!free) {
+            var xs = [r.x], ys = [r.y]
+            for (var k = 0; k < placed.length; k++) {
+                var o = placed[k]
+                xs.push(o.x - gap - r.w, o.x + o.w + gap)
+                ys.push(o.y - gap - r.h, o.y + o.h + gap)
+            }
+            var best = null
+            for (var xi = 0; xi < xs.length; xi++) for (var yi = 0; yi < ys.length; yi++) {
+                var c = {
+                    x: Math.round(clamp(xs[xi], a.x + margin, a.x + a.w - margin - r.w)),
+                    y: Math.round(clamp(ys[yi], a.y + margin, a.y + a.h - margin - r.h)),
+                    w: r.w, h: r.h
+                }
+                var ok = true
+                for (var m = 0; m < placed.length; m++) if (overlaps(c, placed[m])) { ok = false; break }
+                if (!ok) continue
+                var d = (c.x - r.x) * (c.x - r.x) + (c.y - r.y) * (c.y - r.y)
+                if (!best || d < best.d) best = { d: d, r: c }
+            }
+            if (best) r = best.r
+        }
+        placed.push(r)
+        out[keys[i]] = r
+    }
+    return out
+}

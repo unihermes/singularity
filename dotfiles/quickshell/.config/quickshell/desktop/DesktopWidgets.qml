@@ -101,8 +101,14 @@ Scope {
         for (const k of keys) if (shown(k) && sizes[k]) out[k] = sizes[k]
         return out
     }
+    // each shown widget's rect, kept off the others
+    readonly property var rects: {
+        const raw = {}
+        for (const k in shownSizes) raw[k] = Placement.rectOf(k, placeOf(k), shownSizes, area, margin, gap)
+        return Placement.layout(raw, area, margin, gap)
+    }
     function rectOf(key) {
-        return Placement.rectOf(key, placeOf(key), shownSizes, area, margin, gap)
+        return rects[key] || Placement.rectOf(key, placeOf(key), shownSizes, area, margin, gap)
     }
     // the sidebar's rect when it's here, for the widgets to line up with
     readonly property var sidebarRect: !sidebar || !sidebar.here ? null : {
