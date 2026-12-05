@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+# A Steam game's tile for the Rounded icon theme: the game's logo on a plain
+# rounded-square tile (the theme's 224px squircle inside 256, with its drop
+# shadow), saved as Rounded/apps/256/steam_icon_APPID.png.
+#
+#   game-tile.py APPID                      wordmark from Steam's cache (else its CDN),
+#                                           tile tinted from the game's hero art
+#   game-tile.py APPID --logo PATH          another logo or emblem (transparent PNG)
+#   game-tile.py APPID --emblem             the emblem Steam installs as steam_icon_APPID
+#   game-tile.py APPID --stack              what follows the wordmark's widest gap on a line of its own
+#   game-tile.py APPID --colors 3a4652 2c3640   tile gradient, top and bottom
+#   game-tile.py APPID --fit 156x156        the box the logo is scaled to fit
+#   game-tile.py APPID -o PATH              write elsewhere (to preview)
+#
+# A wordmark alone reads poorly at bar size: prefer an emblem where the game has one.
+# Needs Pillow.
+
+import argparse
+import colorsys
+import glob
+import io
+import os
+import sys
+import urllib.request
+
+from PIL import Image, ImageDraw, ImageFilter, ImageStat
+
+SIZE, T0, T1, SS = 256, 16, 240, 4
+HOME = os.path.expanduser("~")
+CACHE = os.path.join(HOME, ".local/share/Steam/appcache/librarycache")
+HICOLOR = os.path.join(HOME, ".local/share/icons/hicolor/256x256/apps")
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                       "dotfiles/singularity/.local/share/icons/Rounded/apps/256")
+
+
+def squircle(n=5.0):
+    big = Image.new("L", (SIZE * SS, SIZE * SS), 0)
+    draw = ImageDraw.Draw(big)
+    c, r = (T0 + T1) / 2 * SS, (T1 - T0) / 2 * SS
+    for y in range(SIZE * SS):
+        dy = abs((y + .5 - c) / r)
+        if dy < 1:
+            w = (1 - dy ** n) ** (1 / n) * r
+            draw.line([(c - w, y), (c + w, y)], fill=255)
+    return big.resize((SIZE, SIZE), Image.LANCZOS)
+
+
+def cached(appid, name):
+    hits = glob.glob(os.path.join(CACHE, appid, "*", name)) + glob.glob(os.path.join(CACHE, appid, name))
+    return hits[0] if hits else None
+
+
+def download(appid, name):
+    url = f"https://shared.steamstatic.com/store_item_assets/steam/apps/{appid}/{name}"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as r:
+            return io.BytesIO(r.read())
+    except OSError:
+        return None
+
+
+def trimmed(im):
+    box = im.split()[3].getbbox()
+    return im.crop(box) if box else im
+
+
+def stacked(logo):
+    # the part after the widest clear gap moves under the rest, doubled
+    alpha = logo.split()[3]
+    cols = [alpha.crop((x, 0, x + 1, logo.height)).getextrema()[1] for x in range(logo.width)]
+    gaps, start = [], None
+    for x, v in enumerate(cols + [255]):
+        if v < 10 and start is None:
+            start = x
+        elif v >= 10 and start is not None:
+            gaps.append((start, x))
+            start = None
+    gaps = [g for g in gaps if g[0] > 0 and g[1] < logo.width]
+    if not gaps:
+        sys.exit("--stack: the logo has no gap to split at")
+    a, b = max(gaps, key=lambda g: g[1] - g[0])
+    head, tail = trimmed(logo.crop((0, 0, a, logo.height))), trimmed(logo.crop((b, 0, logo.width, logo.height)))
+    tail = tail.resize((tail.width * 2, tail.height * 2), Image.LANCZOS)
+    gap = max(4, head.height // 4)
+    out = Image.new("RGBA", (max(head.width, tail.width), head.height + gap + tail.height), (0, 0, 0, 0))
+    out.alpha_composite(head, ((out.width - head.width) // 2, 0))
+    out.alpha_composite(tail, ((out.width - tail.width) // 2, head.height + gap))
+    return out
+
+
+def tint(appid):
+    # the hero art's mean hue, dark: lighter at the top
+    src = cached(appid, "library_hero.jpg") or cached(appid, "library_header.jpg")
+    mean = ImageStat.Stat(Image.open(src).convert("RGB")).mean if src else (40, 40, 46)
+    h, _, s = colorsys.rgb_to_hls(*(v / 255 for v in mean))
+    s = min(s, .45)
+    return tuple(tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s)) for l in (.2, .08))
+
+
+def hexcolor(s):
+    s = s.lstrip("#")
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="A Steam game's logo tile for the Rounded icon theme.")
+    ap.add_argument("appid")
+    ap.add_argument("--logo", help="logo or emblem image to use")
+    ap.add_argument("--emblem", action="store_true", help="use the steam_icon Steam installs")
+    ap.add_argument("--stack", action="store_true", help="what follows the widest gap on its own line")
+    ap.add_argument("--colors", nargs=2, metavar=("TOP", "BOTTOM"), help="tile gradient as hex")
+    ap.add_argument("--fit", default=None, help="logo box, WxH (default 196x150, emblems 156x156)")
+    ap.add_argument("-o", "--output")
+    args = ap.parse_args()
+    appid = args.appid
+
+    if args.logo:
+        src = args.logo
+    elif args.emblem:
+        src = os.path.join(HICOLOR, f"steam_icon_{appid}.png")
+        if not os.path.exists(src):
+            sys.exit(f"no emblem at {src}")
+    else:
+        src = cached(appid, "logo.png") or download(appid, "logo.png")
+        if src is None:
+            sys.exit(f"no logo for {appid} in Steam's cache or on its CDN; pass --logo")
+    logo = trimmed(Image.open(src).convert("RGBA"))
+    if args.stack:
+        logo = stacked(logo)
+
+    square = args.logo or args.emblem
+    fw, fh = map(int, (args.fit or ("156x156" if square else "196x150")).split("x"))
+    top, bottom = (hexcolor(c) for c in args.colors) if args.colors else tint(appid)
+
+    tile = Image.new("RGBA", (SIZE, SIZE))
+    draw = ImageDraw.Draw(tile)
+    for y in range(SIZE):
+        t = y / (SIZE - 1)
+        draw.line([(0, y), (SIZE, y)], fill=tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3)) + (255,))
+    k = min(fw / logo.width, fh / logo.height)
+    logo = logo.resize((round(logo.width * k), round(logo.height * k)), Image.LANCZOS)
+    tile.alpha_composite(logo, ((SIZE - logo.width) // 2, (SIZE - logo.height) // 2))
+    mask = squircle()
+    tile.putalpha(mask)
+
+    shadow = Image.new("L", (SIZE, SIZE), 0)
+    shadow.paste(mask, (0, 4))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .45))
+    out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    out.putalpha(shadow)
+    out.alpha_composite(tile)
+
+    path = args.output or os.path.normpath(os.path.join(OUT_DIR, f"steam_icon_{appid}.png"))
+    out.save(path)
+    print(path)
+
+
+if __name__ == "__main__":
+    main()
