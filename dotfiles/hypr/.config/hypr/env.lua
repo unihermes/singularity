@@ -10,6 +10,8 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("GDK_BACKEND", "wayland,x11")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+-- MangoHud's Vulkan layer in every game, hidden until SUPER+F12 (MangoHud.conf)
+hl.env("MANGOHUD", "1")
 -- adb leaves a phone with wireless debugging alone until asked to join it
 -- (the shell's Mirror and Screenshot), keeping its notification away
 hl.env("ADB_MDNS_AUTO_CONNECT", "0")
