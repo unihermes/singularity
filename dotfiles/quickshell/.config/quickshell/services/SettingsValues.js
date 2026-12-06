@@ -168,7 +168,7 @@ var choices = {
         windowAnim:   ["popin", "zoom", "fade", "fold", "slide", "rise", "drop", "none"],
         barStyle:     ["full", "floating", "islands"],
         workspaceStyle: ["pills", "dots", "lines", "blocks", "numbers", "roman", "names", "apps"],
-        controlIcon:  ["arch", "menu", "apple", "windows", "ubuntu", "kde"],
+        controlIcon:  ["arch", "menu", "apple", "windows", "ubuntu", "terminal"],
         clockStyle:   ["stamp", "time", "seconds", "day", "long", "iso", "stack", "custom"],
         windowStyle:  ["icons", "glide", "lift", "inset", "segmented", "rings", "fade", "viewfinder", "tint", "liquid"],
         windowScope:  ["workspace", "all"],

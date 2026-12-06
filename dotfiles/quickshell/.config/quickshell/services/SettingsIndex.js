@@ -122,7 +122,7 @@ var entries = [
     { page: "appearance", section: "Desktop", label: "Folder", keywords: "wallpaper folder directory images open add" },
     { page: "appearance", section: "Desktop", label: "Fit", keywords: "wallpaper fill fit centre center tile scale swaybg" },
 
-    { page: "appearance", section: "Shape", label: "Style", keywords: "theme frames macos mac apple dock menu bar windows 10 win10 taskbar start menu channel double line solid blocks glass ubuntu gnome yaru dock side left right kde plasma breeze floating panel ruled rail islands capsule bevel lined modules square spines raised recessed" },
+    { page: "appearance", section: "Shape", label: "Style", keywords: "theme frames macos mac apple dock menu bar windows 10 win10 taskbar start menu channel double line solid blocks glass ubuntu gnome yaru dock side left right terminal tui text mode monospace console ruled rail islands capsule bevel lined modules square spines raised recessed" },
     { page: "appearance", section: "Shape", label: "Roundness", keywords: "rounding corners radius panels windows hyprland bar chips" },
     { page: "appearance", section: "Shape", label: "Bar chips", keywords: "modules frame outline outlined bare strip grouped border chip" },
     { page: "appearance", section: "Shape", label: "Finish", keywords: "style options touches tint glow lit inner stroke taskbar heavy blur" },

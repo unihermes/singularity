@@ -4,7 +4,7 @@
 // a dot under it; Ubuntu with a dot per window (up to four) on the edge
 // side, lights the focused app's tile, and ends with Show Apps (the
 // launcher). Ubuntu's Panel mode (Settings.dockPanel) runs the whole edge,
-// square to it. Click raises an app's window (again for the next), or
+// square to it. Click raises an app's window (minimizes the one in focus), or
 // starts it; middle click starts another; dragging a pinned app moves it
 // among the pinned ones; right click opens its menu (windows, new window,
 // pin, close), on the Dock itself its own. Shown while Settings.dockOn. It
@@ -92,13 +92,12 @@ PanelWindow {
     exclusiveZone: Settings.dockAutohide ? 0 : thickness + margin + (panel ? 0 : Theme.sp(4))
     // the strip it keeps from the desktop's widgets
     readonly property int reserve: visible ? exclusiveZone : 0
-    onExclusiveZoneChanged: refit.restart()
     // the strip the Dock reserves reaches Hyprland, then the windows re-tile
-    Timer {
-        id: refit
-        interval: 250
-        onTriggered: Quickshell.execDetached(["hyprctl", "eval", "singularityRefitWindows()"])
-    }
+    onExclusiveZoneChanged: refit.soon()
+    onSideChanged: refit.soon()
+    onVisibleChanged: refit.soon()
+    onPanelChanged: refit.soon()
+    RefitTimer { id: refit }
     // only the pill takes the pointer
     mask: Region { item: hit; Region { item: edge } }
 
@@ -135,14 +134,19 @@ PanelWindow {
 
     readonly property int pinnedCount: items.filter(i => i.pinned).length
 
-    // raise the app's next window, on whatever workspace it's on
+    // raise the app's window, on whatever workspace it's on; the one in
+    // focus minimizes
     function open(item) {
         if (item.windows.length === 0) {
             if (item.entry) Apps.launch(item.entry)
             return
         }
         var at = item.windows.indexOf(Hyprland.activeToplevel)
-        var win = item.windows[(at + 1) % item.windows.length]
+        if (at !== -1) {
+            Quickshell.execDetached(["hyprctl", "eval", "singularityMinimize(\"" + item.windows[at].address + "\")"])
+            return
+        }
+        var win = item.windows[0]
         Hyprland.dispatch("hl.dsp.focus({window=\"address:0x" + win.address + "\"})")
         Hyprland.dispatch("hl.dsp.window.bring_to_top()")
     }

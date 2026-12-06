@@ -400,7 +400,7 @@ Singleton {
     })
     // the Control Centre button's glyph
     readonly property var controlGlyphs: ({
-        arch: "󰣇", menu: "󰍜", apple: "󰀵", windows: "󰖳", ubuntu: "󰕈", kde: "",
+        arch: "󰣇", menu: "󰍜", apple: "󰀵", windows: "󰖳", ubuntu: "󰕈", terminal: "󰆍",
     })
     readonly property string controlGlyph: controlGlyphs[Settings.controlIcon] || "󰣇"
     // the open-windows strip and app icons in the bar -- see Looks.js

@@ -788,6 +788,9 @@ ModuleFrame {
                                 host.screenScope.toggleFlyout("appwindows", winIcon)
                             } else if (mouse.button === Qt.MiddleButton) {
                                 Hyprland.dispatch("hl.dsp.window.close({window=\"" + addr + "\"})")
+                            } else if (Hyprland.activeToplevel && Hyprland.activeToplevel.address === target) {
+                                // the window in focus: minimize it
+                                Quickshell.execDetached(["hyprctl", "eval", "singularityMinimize(\"" + target + "\")"])
                             } else {
                                 // focus and bring to top -- so floating windows stay
                                 // accessible even when behind a monocle-maximized window

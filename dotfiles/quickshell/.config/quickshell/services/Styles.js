@@ -36,7 +36,7 @@
 
 .pragma library
 
-var order = ["channel", "double", "glass", "pane", "ubuntu", "kde", "solid", "capsule", "rail", "bevel"]
+var order = ["channel", "double", "glass", "pane", "ubuntu", "terminal", "solid", "capsule", "rail", "bevel"]
 
 var styles = {
     channel: {
@@ -50,7 +50,7 @@ var styles = {
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
     },
     double: {
-        name: "Double Line", hint: "Outlined chips, a stroke inside each",
+        name: "Double", hint: "Outlined chips, a stroke inside each",
         settings: {
             workspaceStyle: "blocks", windowStyle: "segmented", clockStyle: "day", vizStyle: "rise",
             notifStyle: "compact", powerStyle: "list", levelStyle: "edge",
@@ -156,38 +156,26 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },
     },
-    kde: {
-        name: "KDE Plasma", hint: "A floating panel: the launcher, task icons with a line under the open ones, the tray and the clock",
-        // as Plasma's default panel: Kickoff, the pager and the task
-        // manager at the left; the tray, the clock and Peek at Desktop at
-        // the right
-        bar: {
-            left: ["controlcentre", "workspaces", "windows"],
-            right: ["privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "visualizer", "weather",
-                    "tray", "devices", "bluetooth", "network", "volume", "brightness", "battery", "notifications",
-                    "clock", "desktop"],
-        },
+    terminal: {
+        name: "Terminal", hint: "Text mode: monospace, square boxes, [bracketed] headings, block meters, nothing animated",
         settings: {
-            radius: 8, fontFamily: "Noto Sans", fontSize: 14, controlIcon: "kde",
-            barStyle: "floating", barHeight: 44, barIconSize: 20, windowIconSize: 28, windowIconPadding: 8, modulePad: 3,
-            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line",
-            launcherLayout: "start", notifStyle: "compact", altTabStyle: "previews", powerStyle: "full",
-            windowAnim: "zoom",
+            fontFamily: "JetBrainsMono Nerd Font", fontSize: 15, controlIcon: "terminal",
+            workspaceStyle: "numbers", windowStyle: "segmented", clockStyle: "iso", vizStyle: "rise",
+            launcherLayout: "line", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
+            overviewBackdrop: "solid", windowAnim: "none", animShell: 25,
         },
-        // Breeze's thin slider with a round handle and frosted tracks
-        frame: "single", modules: "taskbar", mark: "pill", controls: "glass",
-        shadow: "soft", lines: true, attach: "floating", anim: "drop", layout: "taskbar",
-        finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
+        // Pane's check boxes, segmented meters and ruled choices read as a TUI's
+        frame: "single", modules: "outline", mark: "pill", controls: "pane",
+        shadow: "none", lines: true, attach: "auto", anim: "none", square: true,
+        finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "shape-brackets", clockIsland: false },
         options: [
-            { id: "taskbar", label: "Panel layout", hint: "The launcher and task icons at the left; the tray and the clock at the right", on: true },
-            { key: "barPosition", value: "bottom", off: "top", label: "Panel at the bottom", hint: "Along the screen's bottom edge", on: true },
-            { key: "barStyle", value: "floating", off: "full", label: "Floating panel", hint: "Clear of the screen's edges; off, it runs edge to edge", on: true },
-            { key: "shadows", label: "Shadows", hint: "Soft shadows under the panel and its pop-ups", on: true },
+            { key: "headingMark", value: "shape-brackets", off: "", label: "[Bracketed] headings", hint: "Each heading's label in brackets", on: true },
+            { key: "heavyLines", label: "Heavy lines", hint: "Every stroke 2px, windows' borders too", on: false },
         ],
-        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
+        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 100 },
     },
     solid: {
-        name: "Solid Blocks", hint: "Filled blocks, no strokes",
+        name: "Solid", hint: "Filled blocks, no strokes",
         settings: {
             radius: 10,
             windowStyle: "lift", clockStyle: "time", vizStyle: "rise", launcherLayout: "grid",

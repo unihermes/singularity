@@ -1704,8 +1704,11 @@ hl.on("monitor.added", onMonitorsChanged)
 hl.on("monitor.removed", onMonitorsChanged)
 hl.on("monitor.layout_changed", onMonitorsChanged)
 
--- The bar calls this after its reserved edge changes. Tiled windows are
--- handled by Hyprland; floating fills and monocle shapes are ours to refit.
+-- The bar and the Dock call this after their reserved edge changes (moved,
+-- resized, shown or hidden). Tiled windows are handled by Hyprland;
+-- floating fills and monocle shapes are ours to refit, and any other
+-- floater that now reaches under a bar or the Dock moves (and shrinks, if
+-- it must) back into the usable area.
 function singularityRefitWindows()
     for _, w in ipairs(hl.get_windows()) do
         if w.floating and w.fullscreen == 0 and w.monitor then
@@ -1715,6 +1718,18 @@ function singularityRefitWindows()
                     placeMonocle(w, w.monitor)
                 elseif hasTag(w, "filled") then
                     sizeToFullFloat(w, w.monitor)
+                elseif w.mapped and not w.hidden and not w.pinned and w.class and w.class ~= ""
+                        and not isMonocleExempt(w) and not hasTag(w, "menu") and not st.refilling then
+                    local area = usableArea(w.monitor)
+                    local x, y, ww, wh = w.at.x, w.at.y, w.size.x, w.size.y
+                    local out = x < area.x - 1 or y < area.y - 1
+                        or x + ww > area.x + area.w + 1 or y + wh > area.y + area.h + 1
+                    if out then
+                        local r = { w = math.min(ww, area.w), h = math.min(wh, area.h) }
+                        r.x = math.max(area.x, math.min(x, area.x + area.w - r.w))
+                        r.y = math.max(area.y, math.min(y, area.y + area.h - r.h))
+                        applyRect(w, r)
+                    end
                 end
             end
         end
@@ -2086,6 +2101,18 @@ function toggleMinimize()
     local win = hl.get_active_window()
     if not win then return end
     if stateOf(win.address).minimized then restoreMinimized(win) else minimizeWindow(win) end
+end
+
+-- The Dock and the open-windows strip: a click on the window in focus
+-- minimizes it. `address` with or without its 0x.
+function singularityMinimize(address)
+    local want = tostring(address):gsub("^0x", "")
+    for _, w in ipairs(hl.get_windows()) do
+        if tostring(w.address):gsub("^0x", "") == want then
+            if not stateOf(w.address).minimized then minimizeWindow(w) end
+            return
+        end
+    end
 end
 
 -- SUPER+D and the bar's show-desktop button: hides every showing window on

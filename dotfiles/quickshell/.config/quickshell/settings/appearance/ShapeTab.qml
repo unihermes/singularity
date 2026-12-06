@@ -314,15 +314,6 @@ SettingsTab {
                 width: ya.width - 4; height: ya.ch + 10
                 Channel { radius: ya.r + 4 }
             }
-            // KDE Plasma: the floating panel the task slots sit in
-            Rectangle {
-                visible: ya.v === "kde"
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width; height: ya.ch + 8
-                radius: ya.r
-                color: Theme.bar
-                border.width: 1; border.color: Theme.border
-            }
             // Ubuntu: the top bar the chips sit in, the dock's edge down the left
             Rectangle {
                 visible: ya.v === "ubuntu"
@@ -345,7 +336,7 @@ SettingsTab {
 
                         Rectangle {
                             anchors.fill: parent
-                            visible: ["channel", "ubuntu", "kde", "rail", "pane", "bevel"].indexOf(ya.v) === -1
+                            visible: ["channel", "ubuntu", "rail", "pane", "bevel"].indexOf(ya.v) === -1
                             radius: ya.r
                             color: ya.v === "glass" ? (chip.lit ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7) : Qt.rgba(1, 1, 1, 0.08))
                                 : ya.v === "double" ? (chip.lit ? Theme.overlay : Theme.panel)
@@ -377,14 +368,6 @@ SettingsTab {
                             radius: ya.r
                             color: Theme.overlay
                             border.width: 2; border.color: Theme.accent
-                        }
-                        // KDE Plasma's open task: a light fill, a line along its foot
-                        Rectangle {
-                            visible: ya.v === "kde" && chip.lit
-                            anchors.fill: parent
-                            radius: Math.min(ya.r, 3)
-                            color: Theme.overlay
-                            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 2; color: Theme.accent }
                         }
                         // Ubuntu's open chip: a light pill, as GNOME's top bar lights it
                         Rectangle {

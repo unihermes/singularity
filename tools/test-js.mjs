@@ -131,13 +131,10 @@ test("Format picks units from the number", () => {
     assert.equal(F.pct(0.456), "46%")
 })
 
-test("Styles: leaving Pane or KDE Plasma puts the bar back at the top", () => {
+test("Styles: leaving Pane puts the bar back at the top", () => {
     const S = load("Styles.js")
     assert.equal(S.finish("pane").barPosition, "bottom")
-    assert.equal(S.finish("kde").barPosition, "bottom")
-    assert.equal(S.finish("kde").barStyle, "floating")
-    assert.equal(S.finish("solid").barStyle, "full")
-    for (const name of S.order.filter(n => n !== "pane" && n !== "kde")) {
+    for (const name of S.order.filter(n => n !== "pane")) {
         assert.equal(S.finish(name).barPosition, "top", name)
         assert.equal(S.finish(name).heavyLines, false, name)
     }
@@ -239,15 +236,14 @@ test("Styles: new defaults reset layout and retain their frame and control famil
         assert.equal(overridden.flyoutAnim, "fade", name)
         assert.equal(overridden.shadow, "none", name)
     }
-    // KDE Plasma: a floating, rounded panel along the bottom with Glass's controls
-    const kde = S.stockOf("kde"), plasma = S.resolve(kde)
-    assert.equal(plasma.moduleStyle, "taskbar")
-    assert.equal(plasma.controlStyle, "glass")
-    assert.equal(plasma.radius, 8)
-    assert.equal(kde.barStyle, "floating")
-    assert.equal(kde.edgeGap, 10)
-    assert.equal(kde.barPosition, "bottom")
-    assert.equal(kde.styleOptions, "taskbar")
+    // Terminal: square, Pane's controls, nothing animated
+    const term = S.stockOf("terminal"), tui = S.resolve(term)
+    assert.equal(tui.radius, 0)
+    assert.equal(tui.controlStyle, "pane")
+    assert.equal(tui.flyoutAnim, "none")
+    assert.equal(tui.shadow, "none")
+    assert.equal(term.headingMark, "shape-brackets")
+    assert.equal(term.windowAnim, "none")
     assert.ok(!S.order.includes("notch"))
     // Pane is the Windows 10 take: a square taskbar along the bottom
     const pane = S.stockOf("pane"), win10 = S.resolve(pane)

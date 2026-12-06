@@ -99,7 +99,7 @@ var looks = {
         settings: { accentText: "white" },
     },
     tokyonight: {
-        name: "Tokyo Night",
+        name: "Tokyo",
         description: "Tokyo Night's deep indigo and its blue",
         palette: {
             base: "#13141c", bar: "#16161e", panel: "#1a1b26", surface: "#1f2335", overlay: "#292e42",
@@ -110,7 +110,7 @@ var looks = {
         settings: { accentText: "white" },
     },
     catppuccin: {
-        name: "Catppuccin Mocha",
+        name: "Catppuccin",
         description: "Mocha's soft darks and Mauve",
         palette: {
             base: "#11111b", bar: "#181825", panel: "#1e1e2e", surface: "#252536", overlay: "#313244",
@@ -121,7 +121,7 @@ var looks = {
         settings: { accentText: "white" },
     },
     onedark: {
-        name: "One Dark",
+        name: "OneDark",
         description: "Atom's One Dark greys and its blue",
         palette: {
             base: "#1b1d23", bar: "#21252b", panel: "#282c34", surface: "#2c313c", overlay: "#353b45",
