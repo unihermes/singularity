@@ -55,45 +55,64 @@ command -v pacman &>/dev/null || die "this is an Arch provisioning script"
 # The lists for this machine type and the hardware found; their `#?` packages
 # and the optional steps below make the checklist.
 mapfile -t lists < <(machine_lists "$machine")
+choice_order=(Kernel Browsers "Office & notes" Communication "Media & creative"
+  Development AI Gaming Utilities "Shell extras" Fonts Boot System)
 choice_packages packages/pacman.txt packages/aur.txt "${lists[@]}"
-choice_add Setup step:quiet-boot "Quiet boot" "kernel messages and systemd's [ OK ] lines hidden while booting"
-choice_add Setup step:boot-menu "Hidden boot menu" "systemd-boot's menu stays hidden; hold Space while booting to show it"
-choice_add Setup step:default-apps "Default apps" "Thunar, imv, mpv, zathura, VSCodium, Floorp and Thunderbird open their file types"
+choice_add Kernel step:cachyos-default "Boot the CachyOS kernel by default" "the first time it is installed it becomes the default boot entry; the stock kernel stays"
+choice_add AI step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab"
+choice_add AI step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"
+choice_add AI step:claude-theme "Claude Code in Singularity's theme" "picks the shell's theme and the fullscreen renderer, unless you chose others"
+choice_add Boot step:quiet-boot "Quiet boot" "kernel messages and systemd's [ OK ] lines hidden while booting"
+choice_add Boot step:boot-menu "Hidden boot menu" "systemd-boot's menu stays hidden; hold Space while booting to show it"
+choice_add Boot step:dual-boot "Keep Linux first next to Windows" "with Windows installed, systemd-boot goes back to the front of the firmware's boot order every boot"
 if feature hibernate-setup; then
-  choice_add Setup step:hibernation "Hibernation" "a swapfile the size of RAM; lid-closed suspend hibernates after an hour"
+  choice_add Boot step:hibernation "Hibernation" "a swapfile the size of RAM; lid-closed suspend hibernates after an hour"
 fi
-choice_add Setup step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab"
-choice_add Setup step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"
+choice_add Boot step:tpm "Skip TPM setup at boot" "masks systemd's TPM key setup (~2s a boot) unless crypttab unlocks with the TPM"
+choice_add System step:network "Network through iwd and systemd-networkd" "turns NetworkManager and wpa_supplicant off; leave off to keep the network as it is"
+choice_add System step:greeter "Greeter setup" "ly in Singularity's colours, with status lines, monitor handling and Settings' autologin switch"
+choice_add System step:default-apps "Default apps" "Thunar, imv, mpv, zathura, VSCodium, Floorp and Thunderbird open their file types"
+choice_add System step:zram "Compressed swap in RAM (zram)" "zstd, half of RAM up to 4G; zswap off"
+choice_add System step:paccache "Weekly package cache cleanup" "keeps the last three versions of each package (paccache.timer)"
+choice_add System step:fstrim "Weekly SSD TRIM" "util-linux's fstrim.timer"
 
 if [[ -t 0 && -t 1 ]]; then
-  choose "$machine profile$($dry_run && echo ' · dry run, nothing is installed')" || die "stopped, nothing installed"
+  if $dry_run; then
+    choose "$machine profile · dry run, nothing is installed" "Show what would be installed" || die "stopped, nothing installed"
+  else
+    choose "$machine profile" "Install" || die "stopped, nothing installed"
+  fi
 fi
 
 # what would be installed, then stop: the choices go to a scratch file
 if $dry_run; then
-  real_skips=$skip_file
-  skip_file=$(mktemp)
-  choice_save "$real_skips" "$skip_file"
+  real_choices=$choices_file
+  choices_file=$(mktemp)
+  choice_save "$real_choices" "$choices_file"
   show() { printf '\033[1m%s\033[0m (%d)\n' "$1" "$(( $# - 1 ))"; shift; [[ $# -gt 0 ]] && echo "$*" | fold -s -w 76 | sed 's/^/    /'; echo; }
+  all_lists=(packages/pacman.txt packages/aur.txt "${lists[@]}")
   echo
   log "dry run for a $machine: nothing below is installed or changed"
   echo
-  printf 'Package lists: %s\n\n' "packages/pacman.txt packages/aur.txt ${lists[*]}"
-  mapfile -t want < <(for f in packages/pacman.txt packages/aur.txt "${lists[@]}"; do wanted "$f"; done)
+  printf 'Package lists: %s\n\n' "${all_lists[*]}"
+  mapfile -t want < <(for f in "${all_lists[@]}"; do wanted "$f"; done)
+  mapfile -t extra < <(wanted packages/extras.txt)
   show "Would install" "${want[@]}"
-  mapfile -t left < <(for f in packages/pacman.txt packages/aur.txt "${lists[@]}"; do list "$f"; done | grep -xF -f "$skip_file" || true)
+  show "Of those, picked from the extras" "${extra[@]}"
+  mapfile -t left < <(for f in "${all_lists[@]}"; do [[ $f == packages/extras.txt ]] || list "$f"; done |
+    grep -xF -f <(sed -n 's/^-//p' "$choices_file") || true)
   show "Left out" "${left[@]}"
   on=() off=()
   for key in "${choice_keys[@]}"; do
     [[ $key == step:* ]] || continue
-    if skipping "$key"; then off+=("${key#step:}"); else on+=("${key#step:}"); fi
+    if skipping "${key}"; then off+=("${key#step:}"); else on+=("${key#step:}"); fi
   done
   show "Steps on" "${on[@]}"
   show "Steps off" "${off[@]}"
-  rm -f "$skip_file"
+  rm -f "$choices_file"
   exit 0
 fi
-choice_save "$skip_file" "$skip_file"
+choice_save "$choices_file" "$choices_file"
 
 # Ask for sudo once up front so the rest of the run is unattended.
 sudo -v
@@ -284,7 +303,7 @@ fi
 
 # Claude Code: selects the Singularity theme the shell writes (unless one
 # was picked with /theme) and the fullscreen renderer (unless /tui picked one).
-python3 - <<'PY' || warn "could not set up Claude Code -- pick Singularity under /theme, then /tui fullscreen"
+skipping step:claude-theme || python3 - <<'PY' || warn "could not set up Claude Code -- pick Singularity under /theme, then /tui fullscreen"
 import json, os
 path = os.path.expanduser("~/.claude/settings.json")
 try:
@@ -418,41 +437,44 @@ if ! skipping step:boot-menu && [[ -e /sys/firmware/efi/efivars/LoaderConfigTime
   sudo bootctl set-timeout "" || true
 fi
 
-# linux-cachyos boots the way linux does: its preset builds a UKI next to
+# Other kernels boot the way linux does: each preset builds a UKI next to
 # linux's, or (ESP at /boot) a systemd-boot entry copies linux's. The first
-# time it is installed it becomes the default entry; Settings > Login &
-# Startup switches kernels after that. The stock linux stays as a fallback.
-cachy_preset=/etc/mkinitcpio.d/linux-cachyos.preset
-if [[ -f $cachy_preset && -n $esp ]]; then
-  cachy_entry=""
+# time linux-cachyos is installed it becomes the default entry; Settings >
+# Login & Startup switches kernels after that. The stock linux stays as a
+# fallback.
+for kernel in linux-cachyos linux-zen linux-lts; do
+  preset=/etc/mkinitcpio.d/$kernel.preset
+  [[ -f $preset && -n $esp ]] || continue
+  entry=""
   linux_uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' /etc/mkinitcpio.d/linux.preset 2>/dev/null || true)
   linux_conf=$(sudo grep -lE '^linux[[:space:]]+/vmlinuz-linux$' "$esp"/loader/entries/*.conf 2>/dev/null | head -n1 || true)
   if [[ -n $linux_uki ]]; then
-    cachy_uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' "$cachy_preset")
-    if [[ -z $cachy_uki ]]; then
-      cachy_uki=${linux_uki%/*}/arch-linux-cachyos.efi
-      log "building linux-cachyos as a unified kernel image"
-      sudo cp "$cachy_preset" "$cachy_preset.singularity.bak"
-      sudo sed -i -E -e "s|^#?default_uki=.*|default_uki=\"$cachy_uki\"|" -e 's|^default_image=|#&|' "$cachy_preset"
+    uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' "$preset")
+    if [[ -z $uki ]]; then
+      uki=${linux_uki%/*}/arch-$kernel.efi
+      log "building $kernel as a unified kernel image"
+      sudo cp "$preset" "$preset.singularity.bak"
+      sudo sed -i -E -e "s|^#?default_uki=.*|default_uki=\"$uki\"|" -e 's|^default_image=|#&|' "$preset"
       rebuild_initramfs=1
     fi
-    cachy_entry=${cachy_uki##*/}
+    entry=${uki##*/}
   elif [[ $esp == /boot && -n $linux_conf ]]; then
-    cachy_conf=${linux_conf%/*}/linux-cachyos.conf
-    if ! sudo test -f "$cachy_conf"; then
-      log "adding a boot entry for linux-cachyos"
-      sudo sed -E -e 's|^title.*|title   Arch Linux (CachyOS)|' -e 's|/vmlinuz-linux$|/vmlinuz-linux-cachyos|' \
-        -e 's|/initramfs-linux\.img$|/initramfs-linux-cachyos.img|' "$linux_conf" | sudo tee "$cachy_conf" >/dev/null
+    conf=${linux_conf%/*}/$kernel.conf
+    if ! sudo test -f "$conf"; then
+      case $kernel in linux-cachyos) title=CachyOS ;; linux-zen) title=Zen ;; linux-lts) title=LTS ;; esac
+      log "adding a boot entry for $kernel"
+      sudo sed -E -e "s|^title.*|title   Arch Linux ($title)|" -e "s|/vmlinuz-linux\$|/vmlinuz-$kernel|" \
+        -e "s|/initramfs-linux\\.img\$|/initramfs-$kernel.img|" "$linux_conf" | sudo tee "$conf" >/dev/null
     fi
-    cachy_entry=${cachy_conf##*/}
+    entry=${conf##*/}
   else
-    warn "linux-cachyos is installed, but no UKI or systemd-boot entry for linux to copy; add a boot entry for it"
+    warn "$kernel is installed, but no UKI or systemd-boot entry for linux to copy; add a boot entry for it"
   fi
-  if (( new_kernel )) && [[ -n $cachy_entry ]]; then
+  if [[ $kernel == linux-cachyos ]] && (( new_kernel )) && [[ -n $entry ]] && ! skipping step:cachyos-default; then
     log "making linux-cachyos the default boot entry"
-    sudo bootctl set-default "$cachy_entry" || warn "could not make $cachy_entry the default"
+    sudo bootctl set-default "$entry" || warn "could not make $entry the default"
   fi
-fi
+done
 
 # The pkexec helpers live in /usr/local/lib/singularity, off PATH, so they
 # don't turn up in shell completion; remove copies from the old location.
@@ -489,7 +511,7 @@ fi
 # every boot.
 if [[ -n $esp && -d /sys/firmware/efi ]]; then
   sudo pacman -S --needed --noconfirm efibootmgr >/dev/null
-  if efibootmgr 2>/dev/null | grep -q 'Windows Boot Manager'; then
+  if ! skipping step:dual-boot && efibootmgr 2>/dev/null | grep -q 'Windows Boot Manager'; then
     log "keeping systemd-boot first in the firmware boot order"
     put /usr/local/lib/singularity/linux-bootmgr-first
     put /etc/systemd/system/linux-bootmgr-first.service
@@ -671,7 +693,7 @@ sudo systemctl daemon-reload
 # --- zram ----------------------------------------------------------------
 # Compressed swap in RAM (zstd, half of RAM up to 4G), above any swapfile in
 # priority. zswap off, as it would compress pages on their way to zram.
-if [[ ! -f /etc/systemd/zram-generator.conf ]] && pacman -Q zram-generator &>/dev/null; then
+if ! skipping step:zram && [[ ! -f /etc/systemd/zram-generator.conf ]] && pacman -Q zram-generator &>/dev/null; then
   log "setting up zram swap"
   put /etc/systemd/zram-generator.conf
   sudo systemctl daemon-reload
@@ -744,46 +766,49 @@ sudo usermod -aG seat "$USER"
 
 # Network: iwd (Wi-Fi), systemd-networkd (addresses, DHCP config only when
 # none exists), systemd-resolved (DNS). Both links count towards online, so
-# timesyncd works on either.
-if ! compgen -G "/etc/systemd/network/*.network" >/dev/null; then
-  log "adding DHCP configs for systemd-networkd"
-  if has wifi; then put /etc/systemd/network/25-wireless.network; fi
-  put /etc/systemd/network/20-wired.network
-elif [[ $(cat /etc/systemd/network/20-wired.network 2>/dev/null) == $'[Match]\nType=ether\n\n[Link]\nRequiredForOnline=no\n\n[Network]\nDHCP=yes' ]]; then
-  # The config an earlier install.sh wrote, unedited: bring it up to date.
-  log "letting the wired link count towards being online"
-  put /etc/systemd/network/20-wired.network
-  systemctl is-active -q systemd-networkd && sudo networkctl reload
-fi
-# --any: one link online is enough, so an unplugged port or idle Wi-Fi never
-# makes boot sit out wait-online's full timeout.
-put /etc/systemd/system/systemd-networkd-wait-online.service.d/singularity.conf
-sudo systemctl daemon-reload
-
-# NetworkManager and wpa_supplicant disabled (not stopped, so this run keeps
-# its connection): they'd fight networkd and iwd.
-for unit in NetworkManager.service NetworkManager-wait-online.service wpa_supplicant.service; do
-  if systemctl is-enabled -q "$unit" 2>/dev/null; then
-    log "disabling $unit (iwd and systemd-networkd manage the network)"
-    sudo systemctl disable "$unit"
-    if [[ $unit == NetworkManager.service ]]; then
-      warn "NetworkManager is off from the next boot: join Wi-Fi again from the bar"
-    fi
+# timesyncd works on either. Left as it is when the choices turn it off.
+if ! skipping step:network; then
+  if ! compgen -G "/etc/systemd/network/*.network" >/dev/null; then
+    log "adding DHCP configs for systemd-networkd"
+    if has wifi; then put /etc/systemd/network/25-wireless.network; fi
+    put /etc/systemd/network/20-wired.network
+  elif [[ $(cat /etc/systemd/network/20-wired.network 2>/dev/null) == $'[Match]\nType=ether\n\n[Link]\nRequiredForOnline=no\n\n[Network]\nDHCP=yes' ]]; then
+    # The config an earlier install.sh wrote, unedited: bring it up to date.
+    log "letting the wired link count towards being online"
+    put /etc/systemd/network/20-wired.network
+    systemctl is-active -q systemd-networkd && sudo networkctl reload
   fi
-done
-# LLMNR is a Windows-era name lookup that resolved answers on every interface
-# (port 5355). Nothing here uses it; mDNS (.local names) stays on.
-put /etc/systemd/resolved.conf.d/singularity.conf
-sudo systemctl enable --now systemd-networkd systemd-resolved
-if has wifi; then
-  sudo systemctl enable --now iwd
+  # --any: one link online is enough, so an unplugged port or idle Wi-Fi never
+  # makes boot sit out wait-online's full timeout.
+  put /etc/systemd/system/systemd-networkd-wait-online.service.d/singularity.conf
+  sudo systemctl daemon-reload
+
+  # NetworkManager and wpa_supplicant disabled (not stopped, so this run keeps
+  # its connection): they'd fight networkd and iwd.
+  for unit in NetworkManager.service NetworkManager-wait-online.service wpa_supplicant.service; do
+    if systemctl is-enabled -q "$unit" 2>/dev/null; then
+      log "disabling $unit (iwd and systemd-networkd manage the network)"
+      sudo systemctl disable "$unit"
+      if [[ $unit == NetworkManager.service ]]; then
+        warn "NetworkManager is off from the next boot: join Wi-Fi again from the bar"
+      fi
+    fi
+  done
+  # LLMNR is a Windows-era name lookup that resolved answers on every interface
+  # (port 5355). Nothing here uses it; mDNS (.local names) stays on.
+  put /etc/systemd/resolved.conf.d/singularity.conf
+  sudo systemctl enable --now systemd-networkd systemd-resolved
+  if has wifi; then
+    sudo systemctl enable --now iwd
+  fi
+  sudo systemctl try-reload-or-restart systemd-resolved
+  # resolv.conf onto resolved's stub, once it's running (a symlink is left)
+  if [[ ! -L /etc/resolv.conf ]]; then
+    [[ -f /etc/resolv.conf ]] && sudo cp /etc/resolv.conf /etc/resolv.conf.singularity.bak
+    sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+  fi
 fi
-sudo systemctl try-reload-or-restart systemd-resolved
-# resolv.conf onto resolved's stub, once it's running (a symlink is left)
-if [[ ! -L /etc/resolv.conf ]]; then
-  [[ -f /etc/resolv.conf ]] && sudo cp /etc/resolv.conf /etc/resolv.conf.singularity.bak
-  sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
-fi
+
 # The user units linked from dotfiles/systemd are new to the user manager.
 systemctl --user daemon-reload || true
 systemctl --user enable --now pipewire pipewire-pulse wireplumber ||
@@ -791,9 +816,25 @@ systemctl --user enable --now pipewire pipewire-pulse wireplumber ||
 
 # Weekly paccache (pacman-contrib) keeps the last three versions of each
 # package, enough to downgrade from, so the cache stops growing forever.
-sudo systemctl enable --now paccache.timer
+skipping step:paccache || sudo systemctl enable --now paccache.timer
 # Weekly TRIM of mounted SSDs (util-linux's timer, off by default)
-sudo systemctl enable --now fstrim.timer
+skipping step:fstrim || sudo systemctl enable --now fstrim.timer
+
+# Docker and libvirt sockets for the opt-in extras, the user in their
+# groups; Syncthing as a user service.
+if pacman -Q docker &>/dev/null; then
+  log "enabling docker"
+  sudo systemctl enable --now docker.socket
+  sudo usermod -aG docker "$USER"
+fi
+if pacman -Q libvirt &>/dev/null; then
+  log "enabling libvirt"
+  sudo systemctl enable --now libvirtd.socket
+  sudo usermod -aG libvirt "$USER"
+fi
+if pacman -Q syncthing &>/dev/null; then
+  systemctl --user enable --now syncthing.service || warn "could not enable syncthing"
+fi
 
 # gamemoderun only reaches its CPU governor and priority tweaks for members
 if feature gaming && getent group gamemode >/dev/null; then
@@ -892,7 +933,7 @@ fi
 
 # TPM SRK setup masked (~2s a boot, unused), with the pcr units that need it,
 # unless crypttab asks for a TPM unlock. The TPM's contents are untouched.
-if ! grep -qs 'tpm2-device' /etc/crypttab; then
+if ! skipping step:tpm && ! grep -qs 'tpm2-device' /etc/crypttab; then
   log "masking systemd TPM setup"
   sudo systemctl mask systemd-tpm2-setup-early.service systemd-tpm2-setup.service \
     systemd-pcrproduct.service systemd-pcrlogin@.service
@@ -923,7 +964,7 @@ if [[ -n $dm_unit ]]; then
   # The greeter in Singularity: the VT has no true colour, so its 16-slot
   # palette becomes the ramp (red and green as alert and good) and ly picks
   # slots by index.
-  if [[ -f /etc/ly/config.ini ]]; then
+  if ! skipping step:greeter && [[ -f /etc/ly/config.ini ]]; then
     log "theming ly"
     put /etc/ly/singularity.sh
     # The console sizes to its smallest screen, so outputs.sh holds monitors

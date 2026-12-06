@@ -194,9 +194,8 @@ Singleton {
             + "if GIT_TERMINAL_PROMPT=0 timeout 60 git fetch --quiet 2>/dev/null; then echo 'STATE ok'; else echo 'STATE fetch'; fi; "
             + "git rev-list --left-right --count 'HEAD...@{u}' | sed 's/^/COUNT /'; "
             + "git log --format='COMMIT %h %ct %s' 'HEAD..@{u}'; "
-            + "s=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-skip; [ -f \"$s\" ] || s=/dev/null; "
-            + "for f in pacman aur; do git show \"@{u}:packages/$f.txt\" 2>/dev/null; done "
-            + "| sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' | grep -vxF -f \"$s\" "
+            + "for f in pacman aur extras; do git show \"@{u}:packages/$f.txt\" 2>/dev/null; done "
+            + "| awk -v choices=\"${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices\" -f scripts/wanted.awk "
             + "| xargs -r pacman -T | sed 's/^/NEW /'"]
         stdout: StdioCollector {
             onStreamFinished: {

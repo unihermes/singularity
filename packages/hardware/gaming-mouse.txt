@@ -2,4 +2,4 @@
 
 # ratbagd sets what the mouse keeps on itself (DPI, polling rate, its
 # buttons) for Settings > Devices (services/Mice.qml); D-Bus starts it.
-libratbag
+libratbag  #? Gaming: Mouse settings (libratbag)

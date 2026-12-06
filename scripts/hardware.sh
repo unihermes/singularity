@@ -2,8 +2,9 @@
 source "$(dirname "${BASH_SOURCE[0]}")/../dotfiles/singularity/.config/singularity/platform.sh"
 
 # the package lists that apply here: packages/hardware/CAP.txt for each CAP
-# this machine has, packages/MACHINE.txt when there is one, then with the
-# gaming policy packages/gaming/base.txt and gaming/CAP.txt per GPU found
+# this machine has, packages/MACHINE.txt when there is one, with the gaming
+# policy packages/gaming/base.txt and gaming/CAP.txt per GPU found, then
+# packages/extras.txt (opt-in, so only what install.sh's menu picked)
 machine_lists() {
   local f cap
   for f in packages/hardware/*.txt; do
@@ -19,7 +20,7 @@ machine_lists() {
       [[ $cap != base ]] && has "$cap" && echo "$f"
     done
   fi
-  return 0
+  echo packages/extras.txt
 }
 
 # [multilib] on in pacman.conf (Steam and the lib32 drivers live there),

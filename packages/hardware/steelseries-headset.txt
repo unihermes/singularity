@@ -2,4 +2,4 @@
 
 # Reads the ChatMix dial, which sets the Game and Chat channels against each
 # other (services/Channels.qml); its udev rule lets the user open the device.
-headsetcontrol
+headsetcontrol  #? Utilities: Headset ChatMix dial (headsetcontrol)

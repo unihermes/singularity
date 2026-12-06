@@ -1,0 +1,94 @@
+# Opt-in packages: none install unless picked in install.sh's menu (each
+# line's `#+ Section: Label`; lines sharing a label are one choice). Repo or
+# AUR, one per line. Every machine is offered them.
+
+# kernels next to linux-cachyos, each with its own boot entry
+linux-zen                   #+ Kernel: Zen kernel (linux-zen)
+linux-zen-headers           #+ Kernel: Zen kernel (linux-zen)
+linux-lts                   #+ Kernel: LTS kernel (linux-lts)
+linux-lts-headers           #+ Kernel: LTS kernel (linux-lts)
+
+firefox                     #+ Browsers: Firefox
+librewolf                   #+ Browsers: LibreWolf
+chromium                    #+ Browsers: Chromium
+brave-bin                   #+ Browsers: Brave
+google-chrome               #+ Browsers: Google Chrome
+vivaldi                     #+ Browsers: Vivaldi
+
+libreoffice-fresh           #+ Office & notes: LibreOffice
+onlyoffice-bin              #+ Office & notes: ONLYOFFICE
+okular                      #+ Office & notes: Okular (PDF annotation)
+xournalpp                   #+ Office & notes: Xournal++ (handwritten notes)
+rnote                       #+ Office & notes: Rnote (sketching and notes)
+logseq-desktop-bin          #+ Office & notes: Logseq
+notion-app-electron         #+ Office & notes: Notion
+anki                        #+ Office & notes: Anki (flashcards)
+calibre                     #+ Office & notes: Calibre (e-books)
+
+discord                     #+ Communication: Discord
+vesktop-bin                 #+ Communication: Vesktop (Discord with Vencord)
+telegram-desktop            #+ Communication: Telegram
+signal-desktop              #+ Communication: Signal
+element-desktop             #+ Communication: Element (Matrix)
+slack-desktop               #+ Communication: Slack
+teams-for-linux             #+ Communication: Microsoft Teams
+zoom                        #+ Communication: Zoom
+
+vlc                         #+ Media & creative: VLC
+stremio                     #+ Media & creative: Stremio
+obs-studio                  #+ Media & creative: OBS Studio
+gimp                        #+ Media & creative: GIMP
+krita                       #+ Media & creative: Krita
+inkscape                    #+ Media & creative: Inkscape
+darktable                   #+ Media & creative: darktable (photos)
+kdenlive                    #+ Media & creative: Kdenlive (video editing)
+handbrake                   #+ Media & creative: HandBrake (video converter)
+audacity                    #+ Media & creative: Audacity
+easyeffects                 #+ Media & creative: EasyEffects (audio effects)
+blender                     #+ Media & creative: Blender
+
+visual-studio-code-bin      #+ Development: Visual Studio Code
+cursor-bin                  #+ Development: Cursor
+zed                         #+ Development: Zed
+jetbrains-toolbox           #+ Development: JetBrains Toolbox
+helix                       #+ Development: Helix
+emacs                       #+ Development: Emacs
+docker                      #+ Development: Docker
+docker-compose              #+ Development: Docker
+docker-buildx               #+ Development: Docker
+podman                      #+ Development: Podman and Distrobox
+distrobox                   #+ Development: Podman and Distrobox
+rustup                      #+ Development: Rust (rustup)
+go                          #+ Development: Go
+jdk-openjdk                 #+ Development: Java (OpenJDK)
+godot                       #+ Development: Godot
+
+hydra-launcher-bin          #+ Gaming: Hydra Launcher
+lutris                      #+ Gaming: Lutris
+heroic-games-launcher-bin   #+ Gaming: Heroic (Epic, GOG, Amazon)
+bottles                     #+ Gaming: Bottles
+prismlauncher               #+ Gaming: Prism Launcher (Minecraft)
+protonplus                  #+ Gaming: ProtonPlus (Proton versions)
+wine                        #+ Gaming: Wine
+winetricks                  #+ Gaming: Wine
+moonlight-qt                #+ Gaming: Moonlight (stream from another PC)
+sunshine-bin                #+ Gaming: Sunshine (stream to another device)
+parsec-bin                  #+ Gaming: Parsec
+
+btop                        #+ Utilities: btop (system monitor)
+keepassxc                   #+ Utilities: KeePassXC
+bitwarden                   #+ Utilities: Bitwarden
+1password                   #+ Utilities: 1Password
+proton-pass-bin             #+ Utilities: Proton Pass
+proton-vpn-gtk-app          #+ Utilities: Proton VPN
+syncthing                   #+ Utilities: Syncthing
+nextcloud-client            #+ Utilities: Nextcloud
+kdeconnect                  #+ Utilities: KDE Connect
+flatpak                     #+ Utilities: Flatpak
+timeshift                   #+ Utilities: Timeshift (system snapshots)
+gparted                     #+ Utilities: GParted
+ventoy-bin                  #+ Utilities: Ventoy (bootable USB)
+virt-manager                #+ Utilities: Virtual machines (virt-manager, QEMU)
+qemu-desktop                #+ Utilities: Virtual machines (virt-manager, QEMU)
+libvirt                     #+ Utilities: Virtual machines (virt-manager, QEMU)
+dnsmasq                     #+ Utilities: Virtual machines (virt-manager, QEMU)

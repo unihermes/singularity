@@ -3,8 +3,9 @@
 # (see scripts/hardware.sh).
 # Regenerate from a known-good system with:  pacman -Qqen > packages/pacman.txt
 #
-# `pkg  #? Section: Label` makes a package optional: install.sh's checklist
-# offers it, and packages sharing a label are one choice (scripts/choices.sh).
+# `pkg  #? Section: Label` makes a package optional: install.sh's menu offers
+# it, on unless turned off; packages sharing a label are one choice. Opt-in
+# ones (`#+`) live in extras.txt. See scripts/choices.sh.
 
 # kernel: linux-cachyos boots by default (CachyOS's repo, install.sh), the
 # stock linux stays as a fallback; headers for both so DKMS modules build
@@ -19,23 +20,23 @@ neovim
 # because Mason installs the bash/json/yaml/html/css/ts servers through npm
 ripgrep
 fd
-tree-sitter-cli
-lazygit
+tree-sitter-cli  #? Development: Neovim IDE extras (tree-sitter, lazygit)
+lazygit  #? Development: Neovim IDE extras (tree-sitter, lazygit)
 nodejs
 npm
 # the two terminals Settings > Terminal picks between (singularity/terminal.sh)
 alacritty
-ghostty
+ghostty  #? Utilities: Ghostty terminal
 stow
 git
 # gh auth login signs git in to GitHub for pushing
-github-cli
+github-cli  #? Development: GitHub CLI
 openssh
 man-db
 unzip
 wget
 xdg-user-dirs
-fastfetch
+fastfetch  #? Utilities: fastfetch
 # alttab-ipc.sh's fast path to alttab-relay (see alttab.lua/alttab-relay.cpp):
 # a small, non-Qt binary to hand it one line over a local socket, instead of
 # spawning a whole shell (and its own process-startup cost) to do the same.
@@ -50,8 +51,8 @@ python-recurring-ical-events
 
 # VSCodium's R extension needs R (gcc-fortran builds its CRAN packages, e.g.
 # languageserver and IRkernel, into ~/.local/share/R)
-r  #? Apps: R, for VSCodium's R extension
-gcc-fortran  #? Apps: R, for VSCodium's R extension
+r  #? Development: R, for VSCodium's R extension
+gcc-fortran  #? Development: R, for VSCodium's R extension
 
 # compositor + session
 # ly is a TUI greeter that reads the wayland-sessions entry hyprland ships,
@@ -83,9 +84,9 @@ qt6ct
 # iwd is in hardware/wifi.txt
 # the VPN (services/Vpn.qml): WireGuard through wg-quick, the kill switch in
 # nftables, natpmpc for the forwarded port
-wireguard-tools
-nftables
-libnatpmp
+wireguard-tools  #? Shell extras: VPN module (WireGuard)
+nftables  #? Shell extras: VPN module (WireGuard)
+libnatpmp  #? Shell extras: VPN module (WireGuard)
 
 # audio
 pipewire
@@ -100,7 +101,7 @@ sound-theme-freedesktop
 # file manager + its extras
 thunar
 thunar-volman
-thunar-archive-plugin
+thunar-archive-plugin  #? Utilities: Archive manager (Xarchiver)
 gvfs
 gvfs-mtp
 tumbler
@@ -111,7 +112,7 @@ poppler-glib
 libgsf
 libgepub
 libopenraw
-xarchiver
+xarchiver  #? Utilities: Archive manager (Xarchiver)
 
 # notifications + secrets
 # gnome-keyring stores app secrets (browsers, VSCodium, Discord). ly's PAM
@@ -128,29 +129,29 @@ cliphist
 grim
 slurp
 # annotates a screenshot from its notification (screenshot.sh)
-satty
+satty  #? Shell extras: Screenshot annotation (satty)
 # reads the text in a screenshot region (screenshot.sh text)
-tesseract
-tesseract-data-eng
+tesseract  #? Shell extras: Text from screenshots (tesseract)
+tesseract-data-eng  #? Shell extras: Text from screenshots (tesseract)
 hyprpicker
 # screen recording and instant replay, encoded on the GPU (services/Recorder.qml)
-gpu-screen-recorder
+gpu-screen-recorder  #? Shell extras: Screen recording and replays
 # phone link: the phone on screen (scrcpy over adb; qrencode draws the
 # wireless-debugging pairing code)
-scrcpy
-android-tools
-android-udev
-qrencode
+scrcpy  #? Shell extras: Phone link (scrcpy, adb)
+android-tools  #? Shell extras: Phone link (scrcpy, adb)
+android-udev  #? Shell extras: Phone link (scrcpy, adb)
+qrencode  #? Shell extras: Phone link (scrcpy, adb)
 # the phone link's picker for files to send (services/PhoneLink.qml)
 zenity
 hypridle
 hyprsunset
-cava
+cava  #? Shell extras: Audio visualizer (cava)
 pacman-contrib
 # compressed swap in RAM; install.sh writes its config when none exists
 zram-generator
 # firmware updates, checked on the System window's Health page
-fwupd
+fwupd  #? Shell extras: Firmware updates (fwupd)
 
 # gtk + theming
 gtk3
@@ -175,20 +176,20 @@ xsettingsd
 # fonts
 ttf-ubuntu-nerd
 ttf-ubuntu-mono-nerd
-otf-commit-mono-nerd
-otf-geist-mono-nerd
-ttf-cascadia-code-nerd
-ttf-firacode-nerd
-ttf-hack-nerd
-ttf-iosevka-nerd
-ttf-ibmplex-mono-nerd
-ttf-jetbrains-mono-nerd
-ttf-martian-mono-nerd
-ttf-mononoki-nerd
-ttf-sourcecodepro-nerd
-ttf-space-mono-nerd
-ttf-terminus-nerd
-ttf-victor-mono-nerd
+otf-commit-mono-nerd  #? Fonts: Commit Mono
+otf-geist-mono-nerd  #? Fonts: Geist Mono
+ttf-cascadia-code-nerd  #? Fonts: Cascadia Code
+ttf-firacode-nerd  #? Fonts: Fira Code
+ttf-hack-nerd  #? Fonts: Hack
+ttf-iosevka-nerd  #? Fonts: Iosevka
+ttf-ibmplex-mono-nerd  #? Fonts: IBM Plex Mono
+ttf-jetbrains-mono-nerd  #? Fonts: JetBrains Mono
+ttf-martian-mono-nerd  #? Fonts: Martian Mono
+ttf-mononoki-nerd  #? Fonts: mononoki
+ttf-sourcecodepro-nerd  #? Fonts: Source Code Pro
+ttf-space-mono-nerd  #? Fonts: Space Mono
+ttf-terminus-nerd  #? Fonts: Terminus
+ttf-victor-mono-nerd  #? Fonts: Victor Mono
 noto-fonts
 noto-fonts-emoji
 
@@ -217,19 +218,19 @@ mpv
 xdg-utils
 
 # apps
-obsidian  #? Apps: Obsidian
+obsidian  #? Office & notes: Obsidian
 # mail; install.sh makes it the mailto: handler
-thunderbird  #? Apps: Thunderbird
+thunderbird  #? Communication: Thunderbird
 # terminal file manager the shell themes (AppearanceSync's yazi flavor)
-yazi
+yazi  #? Utilities: yazi (terminal file manager)
 # disk usage browser, Settings > Storage's "ncdu over /"
-ncdu
+ncdu  #? Utilities: ncdu (disk usage)
 
 # power and brightness (the backlight's brightnessctl is in
 # hardware/backlight.txt, BlueZ in hardware/bluetooth.txt)
 # External monitors' brightness over DDC/CI (services/DdcBrightness.qml); its
 # package loads i2c-dev and gives the seat user the /dev/i2c-* nodes
-ddcutil
+ddcutil  #? Shell extras: External monitor brightness (ddcutil)
 upower
 # Drives both levers this chip actually responds to: the ACPI
 # platform_profile the firmware exposes, and intel_pstate's EPP. The bar's
@@ -241,7 +242,7 @@ starship
 
 
 # local LLM engine for the sidebar (Ollama tab); the service is enabled by install.sh
-ollama  #? Apps: Ollama, the sidebar's local engine
+ollama  #? AI: Ollama, the sidebar's local engine
 
 # torrents; the VPN module can restrict it to the tunnel
-qbittorrent  #? Apps: qBittorrent
+qbittorrent  #? Utilities: qBittorrent

@@ -4,4 +4,4 @@
 
 # Fan curves for the case, CPU and GPU fans, like FanControl on Windows.
 # The motherboard headers need the it87 driver (hardware/ite-superio.txt).
-coolercontrol  #? Apps: CoolerControl
+coolercontrol  #? Utilities: CoolerControl (fan curves)

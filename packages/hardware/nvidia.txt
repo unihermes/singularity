@@ -11,4 +11,4 @@ nvidia-open-dkms
 libva-nvidia-driver
 
 # Ollama on the GPU (CUDA build; the plain ollama package is CPU only)
-ollama-cuda
+ollama-cuda  #? AI: Ollama, the sidebar's local engine

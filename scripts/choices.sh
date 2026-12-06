@@ -1,50 +1,58 @@
-# Singularity - install.sh's choices: a checklist of the optional packages and
-# installer steps, saved to $skip_file (lib.sh) as what was turned off.
+# Singularity - install.sh's choices: a menu of the optional packages and
+# installer steps, saved to $choices_file (lib.sh).
 #
-# A package is optional when its line in a list carries `#? Section: Label`;
-# packages sharing a label are one choice. Plain bash, so it runs on a fresh
-# install before anything else is there.
+# In a package list, `pkg  #? Section: Label` is on unless turned off and
+# `pkg  #+ Section: Label` is off unless turned on; packages sharing a label
+# are one choice, and each section is a submenu. Plain bash, so it runs on a
+# fresh install before anything else is there.
 
 choice_keys=() choice_sections=() choice_labels=() choice_details=()
-declare -A choice_state=() choice_pkgs=()
+declare -A choice_state=() choice_pkgs=() choice_optin=()
+# sections in this order first, any others after
+choice_order=()
 
-# choice_add SECTION KEY LABEL DETAIL [PACKAGES] -- a choice, on unless the
-# skip file has its step or any of its packages
+# choice_add SECTION KEY LABEL DETAIL [PACKAGES] [optin] -- a choice. Opt-out
+# ones are on unless the choices file has -NAME for the step or any package,
+# opt-in ones off unless it has +NAME.
 choice_add() {
-  local section=$1 key=$2 label=$3 detail=$4 pkgs=${5:-} p state=1
-  if [[ -n $pkgs ]]; then
-    for p in $pkgs; do skipping "$p" && state=0; done
+  local section=$1 key=$2 label=$3 detail=$4 pkgs=${5:-} optin=${6:-} p state=1 names
+  names=${pkgs:-$key}
+  if [[ -n $optin ]]; then
+    state=0
+    for p in $names; do picked "$p" && state=1; done
   else
-    skipping "$key" && state=0
+    for p in $names; do skipping "$p" && state=0; done
   fi
   choice_keys+=("$key") choice_sections+=("$section") choice_labels+=("$label")
   choice_details+=("$detail")
   choice_state[$key]=$state
   choice_pkgs[$key]=$pkgs
+  choice_optin[$key]=$optin
 }
 
-# choice_packages FILE... -- one choice per `#? Section: Label` in the lists
+# choice_packages FILE... -- one choice per `#?`/`#+` label in the lists
 choice_packages() {
-  local section label pkg
-  local -A pkgs=() sect=()
+  local mark section label pkg
+  local -A pkgs=() sect=() optin=()
   local -a order=()
-  while IFS=$'\t' read -r section label pkg; do
+  while IFS=$'\t' read -r mark section label pkg; do
     [[ -n ${pkgs[$label]:-} ]] || { order+=("$label"); sect[$label]=$section; }
     pkgs[$label]+="${pkgs[$label]:+ }$pkg"
-  done < <(sed -nE 's/^[[:space:]]*([^#[:space:]]+)[[:space:]]*#\?[[:space:]]*([^:]+):[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\2\t\3\t\1/p' "$@")
+    [[ $mark == + ]] && optin[$label]=optin
+  done < <(sed -nE 's/^[[:space:]]*([^#[:space:]]+)[[:space:]]*#([?+])[[:space:]]*([^:]+):[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\2\t\3\t\4\t\1/p' "$@")
   for label in "${order[@]}"; do
-    choice_add "${sect[$label]}" "pkg:$label" "$label" "${pkgs[$label]}" "${pkgs[$label]}"
+    choice_add "${sect[$label]}" "pkg:$label" "$label" "${pkgs[$label]}" "${pkgs[$label]}" "${optin[$label]:-}"
   done
 }
 
 # choice_save FROM TO -- writes TO as FROM's lines that belong to no choice
-# offered here (another profile's), plus what is off now
+# offered here (another profile's), plus every choice that differs from its
+# default
 choice_save() {
-  local from=$1 to=$2 key p line
+  local from=$1 to=$2 key p line names
   local -A offered=()
   for key in "${choice_keys[@]}"; do
-    offered[$key]=1
-    for p in ${choice_pkgs[$key]}; do offered[$p]=1; done
+    for p in ${choice_pkgs[$key]:-$key}; do offered[-$p]=1 offered[+$p]=1; done
   done
   mkdir -p "${to%/*}"
   {
@@ -54,78 +62,121 @@ choice_save() {
       done < "$from"
     fi
     for key in "${choice_keys[@]}"; do
-      (( choice_state[$key] )) && continue
-      if [[ -n ${choice_pkgs[$key]} ]]; then printf '%s\n' ${choice_pkgs[$key]}; else printf '%s\n' "$key"; fi
+      names=${choice_pkgs[$key]:-$key}
+      if [[ -n ${choice_optin[$key]} ]]; then
+        (( choice_state[$key] )) && printf '+%s\n' $names
+      else
+        (( choice_state[$key] )) || printf -- '-%s\n' $names
+      fi
     done
   } > "$to.new"
   mv "$to.new" "$to"
 }
 
-# --- the checklist -------------------------------------------------------
+# --- the menu ------------------------------------------------------------
 
 _choice_restore() {
   printf '\e[?25h\e[?1049l' > /dev/tty
   stty echo icanon < /dev/tty 2>/dev/null || true
 }
 
-# choose SUBTITLE -- the checklist on the terminal; returns 1 when quit
-choose() {
-  local subtitle=$1 section key i
-  local -a rows=() sections=()
-  # rows: "h<TAB>section" headings, then the index of each choice under it
+# _choice_count SECTION -- "on total" for a section
+_choice_count() {
+  local i on=0 all=0
   for i in "${!choice_keys[@]}"; do
-    [[ " ${sections[*]} " == *" ${choice_sections[i]} "* ]] || sections+=("${choice_sections[i]}")
+    [[ ${choice_sections[i]} == "$1" ]] || continue
+    all=$(( all + 1 ))
+    (( choice_state[${choice_keys[i]}] )) && on=$(( on + 1 ))
   done
-  for section in "${sections[@]}"; do
-    rows+=("h	$section")
-    for i in "${!choice_keys[@]}"; do
-      [[ ${choice_sections[i]} == "$section" ]] && rows+=("$i")
-    done
-  done
-  (( ${#rows[@]} )) || return 0
+  echo "$on $all"
+}
 
-  local cur=1 top=0 lines cols height r n key rest on mark line rule result=0
+# _choice_flip SECTION -- all of a section on, or all off when it already is
+_choice_flip() {
+  local i on=0
+  for i in "${!choice_keys[@]}"; do
+    [[ ${choice_sections[i]} == "$1" ]] && (( ! choice_state[${choice_keys[i]}] )) && on=1
+  done
+  for i in "${!choice_keys[@]}"; do
+    [[ ${choice_sections[i]} == "$1" ]] && choice_state[${choice_keys[i]}]=$on
+  done
+  return 0
+}
+
+# choose SUBTITLE DONE -- the menu on the terminal, DONE naming its last
+# row; returns 1 when quit
+choose() {
+  local subtitle=$1 done_label=$2 section i
+  local -a sections=() items=()
+  local -A offered=() seen=()
+  for section in "${choice_sections[@]}"; do offered[$section]=1; done
+  for section in "${choice_order[@]}" "${choice_sections[@]}"; do
+    [[ -n ${offered[$section]:-} && -z ${seen[$section]:-} ]] || continue
+    seen[$section]=1
+    sections+=("$section")
+  done
+  (( ${#sections[@]} )) || return 0
+
+  # menu: "" is the top level, else the open section; items holds its rows
+  # (section names and "" for DONE, or choice indexes)
+  local menu="" cur=0 top=0 back=0 lines cols height r key rest on all mark line rule result=0
   trap '_choice_restore; exit 130' INT TERM
   printf '\e[?1049h\e[?25l' > /dev/tty
   stty -echo -icanon < /dev/tty
 
   while true; do
+    items=()
+    if [[ -z $menu ]]; then
+      items=("${sections[@]}" "")
+    else
+      for i in "${!choice_keys[@]}"; do
+        [[ ${choice_sections[i]} == "$menu" ]] && items+=("$i")
+      done
+    fi
     read -r lines cols < <(stty size < /dev/tty)
-    height=$(( lines - 6 ))
+    height=$(( lines - 7 ))
     (( height < 3 )) && height=3
     (( cur < top )) && top=$cur
     (( cur >= top + height )) && top=$(( cur - height + 1 ))
-    # a heading just above the top row comes into view with it
-    (( top > 0 )) && [[ ${rows[top-1]} == h* ]] && (( cur - top + 1 < height )) && top=$(( top - 1 ))
 
     {
       printf '\e[H\e[1;34m Singularity install\e[0m  \e[2m%s\e[0m\e[K\n' "$subtitle"
-      printf '\e[2m ↑↓ move · space toggle · a all in section · enter continue · q quit\e[0m\e[K\n\e[K\n'
+      if [[ -z $menu ]]; then
+        printf '\e[2m ↑↓ move · enter open · space all on/off · q quit\e[0m\e[K\n\e[K\n'
+      else
+        printf '\e[2m ↑↓ move · space toggle · a all · enter or ← back · q quit\e[0m\e[K\n'
+        printf ' \e[1m%s\e[0m\e[K\n' "$menu"
+      fi
       for (( r = top; r < top + height; r++ )); do
-        if (( r >= ${#rows[@]} )); then printf '\e[K\n'; continue; fi
-        if [[ ${rows[r]} == h* ]]; then
-          printf ' \e[1m%s\e[0m\e[K\n' "${rows[r]#h	}"
-          continue
+        if (( r >= ${#items[@]} )); then printf '\e[K\n'; continue; fi
+        if [[ -z $menu ]]; then
+          mark=''
+          if [[ -z ${items[r]} ]]; then
+            line=$done_label
+          else
+            read -r on all < <(_choice_count "${items[r]}")
+            printf -v line '%-26s\e[2m%2d of %d\e[0m' "${items[r]} ›" "$on" "$all"
+          fi
+        else
+          i=${items[r]}
+          if (( choice_state[${choice_keys[i]}] )); then mark=$'\e[32m[x]\e[0m'; else mark=$'\e[2m[ ]\e[0m'; fi
+          line=${choice_labels[i]}
         fi
-        i=${rows[r]}
-        on=${choice_state[${choice_keys[i]}]}
-        if (( on )); then mark=$'\e[32m[x]\e[0m'; else mark=$'\e[2m[ ]\e[0m'; fi
-        line=${choice_labels[i]}
         if (( r == cur )); then
           printf ' \e[1;34m›\e[0m %s \e[7m %s \e[0m\e[K\n' "$mark" "$line"
         else
           printf '   %s  %s\e[K\n' "$mark" "$line"
         fi
       done
-      i=${rows[cur]}
-      line=${choice_details[i]}
+      if [[ -z $menu ]]; then
+        if [[ -z ${items[cur]} ]]; then line="go ahead with these choices"; else line="enter opens it to pick what it installs"; fi
+      else
+        line=${choice_details[${items[cur]}]}
+      fi
       (( ${#line} > cols - 4 )) && line="${line:0:cols-5}…"
       printf -v rule '%*s' "$(( cols - 1 ))" ''
       printf '\e[2m%s\e[0m\e[K\n' "${rule// /─}"
-      printf ' \e[2m%s\e[0m\e[K\n' "$line"
-      local off=0
-      for key in "${choice_keys[@]}"; do (( choice_state[$key] )) || off=$(( off + 1 )); done
-      printf ' \e[2m%d of %d on\e[0m\e[K\e[J' "$(( ${#choice_keys[@]} - off ))" "${#choice_keys[@]}"
+      printf ' \e[2m%s\e[0m\e[K\e[J' "$line"
     } > /dev/tty
 
     IFS= read -rsn1 key < /dev/tty || { result=1; break; }
@@ -135,24 +186,29 @@ choose() {
       key+=$rest
     fi
     case $key in
-      $'\e[A'|k)
-        for (( n = cur - 1; n >= 0; n-- )); do [[ ${rows[n]} == h* ]] || { cur=$n; break; }; done ;;
-      $'\e[B'|j)
-        for (( n = cur + 1; n < ${#rows[@]}; n++ )); do [[ ${rows[n]} == h* ]] || { cur=$n; break; }; done ;;
+      $'\e[A'|k) (( cur > 0 )) && cur=$(( cur - 1 )) ;;
+      $'\e[B'|j) (( cur < ${#items[@]} - 1 )) && cur=$(( cur + 1 )) ;;
       ' '|x)
-        key=${choice_keys[${rows[cur]}]}
-        choice_state[$key]=$(( 1 - choice_state[$key] )) ;;
-      a)
-        # all of the section on, or all off when they already are
-        section=${choice_sections[${rows[cur]}]} on=0
-        for i in "${!choice_keys[@]}"; do
-          [[ ${choice_sections[i]} == "$section" ]] && (( ! choice_state[${choice_keys[i]}] )) && on=1
-        done
-        for i in "${!choice_keys[@]}"; do
-          [[ ${choice_sections[i]} == "$section" ]] && choice_state[${choice_keys[i]}]=$on
-        done ;;
-      '') break ;;
-      q|$'\e') result=1; break ;;
+        if [[ -z $menu ]]; then
+          [[ -n ${items[cur]} ]] && _choice_flip "${items[cur]}"
+        else
+          key=${choice_keys[${items[cur]}]}
+          choice_state[$key]=$(( 1 - choice_state[$key] ))
+        fi ;;
+      a) [[ -n $menu ]] && _choice_flip "$menu" ;;
+      ''|$'\e[C'|l)
+        if [[ -n $menu ]]; then
+          [[ $key == '' ]] && menu="" cur=$back top=0
+        elif [[ -z ${items[cur]} ]]; then
+          [[ $key == '' ]] && break
+        else
+          menu=${items[cur]} back=$cur cur=0 top=0
+        fi ;;
+      $'\e[D'|h|$'\x7f')
+        [[ -n $menu ]] && menu="" cur=$back top=0 ;;
+      $'\e')
+        if [[ -n $menu ]]; then menu="" cur=$back top=0; else result=1; break; fi ;;
+      q) result=1; break ;;
     esac
   done
 

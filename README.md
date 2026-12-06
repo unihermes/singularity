@@ -26,9 +26,13 @@ greeter. Every step is idempotent, so rerunning is safe.
   `dotfiles/singularity/.config/singularity/profiles/`; hardware-specific packages and
   fixes install only where the hardware is found (`scripts/hardware.sh`).
 - `./install.sh --plan [profile]` previews the selection without changing anything.
+- On a terminal, `./install.sh` opens a menu first: kernels, apps (optional extras from
+  `packages/extras.txt` included), shell extras, fonts and boot/system steps. Choices are
+  saved in `~/.local/state/singularity/install-choices`, which `update.sh` follows too.
+  `./install.sh --dry-run` shows the menu and what would be installed, changing nothing.
 - `./link.sh` links the dotfiles only (no packages, services or sudo).
 - `./update.sh` pulls (keeping local commits and uncommitted changes), relinks and installs newly listed packages.
-- Packages: `packages/pacman.txt`, `aur.txt`, `desktop.txt`, `laptop.txt`,
+- Packages: `packages/pacman.txt`, `aur.txt`, `desktop.txt`, `laptop.txt`, `extras.txt`,
   `hardware/<capability>.txt`. Root-owned files: `system/`.
 
 ## Use
