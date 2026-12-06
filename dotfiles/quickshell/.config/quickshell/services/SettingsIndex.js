@@ -267,6 +267,7 @@ var entries = [
 
     // --- Startup -----------------------------------------------------------
     { page: "autostart", section: "When the PC starts", label: "Start", keywords: "boot default os operating system windows linux arch dual systemd-boot bootloader grub entry" },
+    { page: "autostart", section: "When the PC starts", label: "Kernel", keywords: "kernel linux cachyos stock lts zen boot default switch performance" },
     { page: "autostart", section: "When the PC starts", label: "Restart into", keywords: "reboot restart windows bios uefi firmware setup once boot" },
     { page: "autostart", section: "When the PC starts", label: "Sign in at boot", keywords: "autologin auto login password greeter ly boot skip sign in" },
     { page: "autostart", section: "At login", label: "At login",     keywords: "autostart startup login run launch desktop entry" },

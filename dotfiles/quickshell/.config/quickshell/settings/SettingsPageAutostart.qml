@@ -1,6 +1,7 @@
 // Which OS boots (systemd-boot's default, or Windows' own firmware entry
 // first in BootOrder, via install.sh's singularity-boot helper and pkexec;
-// shown only with a second OS), a one-off restart into
+// shown only with a second OS), the kernel (one Start entry per OS, its
+// kernels picked under it), a one-off restart into
 // another OS or the BIOS, ly's autologin (singularity-autologin, asks for
 // the password), and what runs at login: ~/.config/autostart and the opt-in
 // /etc/xdg/autostart entries (autostart.sh has the rules). Services are
@@ -29,10 +30,14 @@ SettingsPage {
     // --- boot ------------------------------------------------------------------
 
     readonly property string bootHelper: "/usr/local/lib/singularity/singularity-boot"
-    // [{ id, text }]: the entries an OS boots from, in menu order -- not the
-    // firmware setup, the EFI default loader or the power entries -- then
-    // "windows" for Windows' own firmware entry on another disk
+    // [{ id, text, icon }]: the OSes that boot, in menu order -- not the
+    // firmware setup, the EFI default loader or the power entries -- one per
+    // OS however many kernels it has, then "windows" for Windows' own firmware
+    // entry on another disk
     property var bootEntries: []
+    // [{ id, text, icon, version }]: the kernels of the Linux with more than
+    // one, as their entries; empty with one kernel
+    property var kernels: []
     property string bootDefault: ""
     // what's running now, to say so under the choice
     property string bootSelected: ""
@@ -45,17 +50,36 @@ SettingsPage {
         var t = (id + " " + title).toLowerCase()
         if (/windows/.test(t)) return "󰖳"
         if (/osx|macos/.test(t)) return "󰀵"
-        if (/arch/.test(t)) return "󰣇"
+        if (/arch|cachyos/.test(t)) return "󰣇"
         if (/fedora/.test(t)) return "󰣛"
         if (/ubuntu/.test(t)) return "󰕈"
         if (/debian/.test(t)) return "󰣚"
         return "󰌽"
     }
 
+    // the OS's name, without the kernel version systemd-boot adds to tell
+    // entries apart ("Arch Linux (7.3.7-2-cachyos)" is "Arch Linux")
     function bootName(e) {
         if (e.id === "auto-windows") return "Windows"
         if (e.id === "auto-osx") return "macOS"
-        return e.showTitle || e.title || e.id
+        return (e.title || e.showTitle || e.id).replace(/\s*\([^)]*\)\s*$/, "").replace(/\.(efi|conf)$/, "")
+    }
+
+    // a Linux entry's kernel, by its id, title, version and image
+    function kernelOf(e) {
+        var t = [e.id, e.title, e.showTitle, e.version, e.linux].join(" ").toLowerCase()
+        var v = (String(e.version || e.showTitle || "").match(/\d+\.\d+(\.\d+)?/) || [""])[0]
+        if (/cachyos/.test(t)) return { text: "CachyOS", icon: "󱐋", version: v }
+        if (/-lts\b|\blts\b/.test(t)) return { text: "LTS", icon: "󰒃", version: v }
+        if (/-zen\b|\bzen\b/.test(t)) return { text: "Zen", icon: "󰚀", version: v }
+        if (/hardened/.test(t)) return { text: "Hardened", icon: "󰒘", version: v }
+        return { text: "Stock", icon: "󰣇", version: v }
+    }
+
+    function entryText(id) {
+        var k = kernels.find(b => b.id === id)
+        if (k) return k.text + " kernel"
+        return (bootEntries.find(b => b.id === id) || { text: id }).text
     }
 
     Process {
@@ -70,14 +94,31 @@ SettingsPage {
                 try { fw = JSON.parse(lines[1]) } catch (e) { fw = {} }
                 if (!Array.isArray(list)) list = []
                 var oses = list.filter(e => e.type !== "loader" && e.type !== "auto" || /^auto-(windows|osx)$/.test(e.id))
-                var entries = oses.map(e => {
-                    var name = page.bootName(e)
-                    return { id: e.id, text: name, icon: page.bootIcon(e.id, name) }
-                })
+                // fallback images stay in the boot menu (hold Space), off this page
+                var full = oses.filter(e => !/fallback/i.test(e.id + " " + (e.title || "")))
+                if (full.length > 0) oses = full
                 var d = oses.find(e => e.isDefault), s = oses.find(e => e.isSelected)
+
+                // entries of one OS name are its kernels: one Start entry,
+                // standing for the kernel that boots by default (or runs now)
+                var entries = [], kernels = []
+                oses.forEach(e => {
+                    var name = page.bootName(e)
+                    var same = oses.filter(o => page.bootName(o) === name)
+                    if (same.length > 1 && !/^auto-/.test(e.id)) {
+                        if (same[0] !== e) return
+                        var pick = same.find(o => o === d) || same.find(o => o === s) || same[0]
+                        entries.push({ id: pick.id, text: name, icon: page.bootIcon(pick.id, name) })
+                        if (kernels.length === 0)
+                            kernels = same.map(o => Object.assign({ id: o.id }, page.kernelOf(o)))
+                        return
+                    }
+                    entries.push({ id: e.id, text: name, icon: page.bootIcon(e.id, name) })
+                })
                 var fwWindows = fw.windows === true && !oses.some(e => e.id === "auto-windows")
                 if (fwWindows) entries.push({ id: "windows", text: "Windows", icon: "󰖳" })
                 page.bootEntries = entries
+                page.kernels = kernels
                 page.bootDefault = fwWindows && fw.first ? "windows" : d ? d.id : ""
                 page.bootSelected = s ? s.id : ""
             }
@@ -90,8 +131,9 @@ SettingsPage {
         onExited: code => {
             page.bootBusy = false
             var e = bootErr.text.trim()
-            var name = (page.bootEntries.find(b => b.id === page.bootDefault) || { text: page.bootDefault }).text
-            if (code === 0) page.say(name + " starts from now on", false)
+            var name = page.entryText(page.bootDefault)
+            if (code === 0) page.say(name + (page.kernels.some(k => k.id === page.bootDefault)
+                                             ? " from the next boot" : " starts from now on"), false)
             // 126/127: pkexec was dismissed or refused
             else page.say("Not changed" + (e ? ": " + e : ""), true)
             page.bootRead()
@@ -219,7 +261,16 @@ SettingsPage {
         }
     }
 
-    readonly property bool bootSection: bootEntries.length > 1 || Session.rebootTargets.length > 0
+    // the Start entry standing for the kernels: the one that boots by
+    // default, else the one running
+    readonly property string linuxEntry: (bootEntries.find(b => kernels.some(k => k.id === b.id)) || { id: "" }).id
+    // Start's choice: a kernel entry stands for its OS's entry
+    readonly property string startCurrent: kernels.some(k => k.id === bootDefault) ? linuxEntry : bootDefault
+    function osText(id) {
+        return (bootEntries.find(b => b.id === (kernels.some(k => k.id === id) ? linuxEntry : id)) || { text: id }).text
+    }
+
+    readonly property bool bootSection: bootEntries.length > 1 || kernels.length > 1 || Session.rebootTargets.length > 0
         || autologinAvailable
 
     FlyoutHeading {
@@ -231,16 +282,16 @@ SettingsPage {
         visible: page.bootEntries.length > 1
         label: "Start"
         hint: page.bootSelected === "" ? "Boots straight in, no menu"
-            : "Running " + (page.bootEntries.find(b => b.id === page.bootSelected) || { text: page.bootSelected }).text + " now"
+            : "Running " + page.osText(page.bootSelected) + " now"
 
         FlyoutSegmented {
             visible: page.bootEntries.length <= 3
             anchors.right: parent.right
             fill: false
             model: page.bootEntries.map(b => ({ value: b.id, text: b.text, icon: b.icon }))
-            current: page.bootDefault
+            current: page.startCurrent
             enabled: !page.bootBusy
-            onPicked: v => page.bootSet(v)
+            onPicked: v => { if (v !== page.startCurrent) page.bootSet(v) }
         }
         SettingsDropdown {
             visible: page.bootEntries.length > 3
@@ -249,9 +300,31 @@ SettingsPage {
             model: page.bootEntries.map(b => b.id)
             labelFor: v => (page.bootEntries.find(b => b.id === v) || { text: v }).text
             glyphFor: v => (page.bootEntries.find(b => b.id === v) || { icon: "" }).icon
-            current: page.bootDefault
+            current: page.startCurrent
             enabled: !page.bootBusy
-            onPicked: v => page.bootSet(v)
+            onPicked: v => { if (v !== page.startCurrent) page.bootSet(v) }
+        }
+    }
+
+    // Which kernel the Linux above boots with; shown with more than one
+    SettingsField {
+        visible: page.kernels.length > 1
+        label: "Kernel"
+        hint: {
+            var run = page.kernels.find(k => k.id === page.bootSelected)
+            var next = page.kernels.find(k => k.id === page.bootDefault)
+            var now = run ? "Running " + run.text + (run.version ? " " + run.version : "") : ""
+            if (next && run && next !== run) return now + " · " + next.text + " from the next boot"
+            return now !== "" ? now : "CachyOS is tuned for desktop responsiveness; Stock is Arch's own"
+        }
+
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: page.kernels.map(k => ({ value: k.id, text: k.text, icon: k.icon }))
+            current: page.linuxEntry
+            enabled: !page.bootBusy
+            onPicked: v => { if (v !== page.bootDefault) page.bootSet(v) }
         }
     }
 

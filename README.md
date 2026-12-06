@@ -8,7 +8,9 @@ Turns a fresh Arch **Minimal** install into a finished desktop.
 ## Install
 
 Needs Arch with `sudo`, systemd-boot or GRUB, and a network connection. Run it as
-your user, not root.
+your user, not root. It adds CachyOS's repository and boots the `linux-cachyos`
+kernel by default, keeping the stock `linux` as a fallback (Settings › Login & Startup
+switches between them).
 
 ```bash
 sudo pacman -S --needed git

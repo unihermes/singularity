@@ -46,6 +46,10 @@ sudo -v
 
 # Steam and the lib32 drivers need [multilib] (gaming policy only)
 enable_multilib
+# linux-cachyos, the default kernel, comes from CachyOS's repo
+enable_cachyos
+new_kernel=0
+pacman -Q linux-cachyos &>/dev/null || new_kernel=1
 
 log "syncing and installing base tooling"
 sudo pacman -Syu --needed --noconfirm base-devel git stow
@@ -84,6 +88,12 @@ log "for this machine: ${lists[*]#packages/}"
 log "installing repo packages for a $machine"
 read_list pacman_pkgs packages/pacman.txt
 pacman_pkgs+=("${repo_pkgs[@]}")
+# nvidia-open-dkms (built for every kernel) replaces nvidia-open, which
+# conflicts with it and only fits the stock linux
+if [[ " ${pacman_pkgs[*]} " == *" nvidia-open-dkms "* ]] && pacman -Q nvidia-open &>/dev/null; then
+  log "switching nvidia-open for nvidia-open-dkms"
+  sudo pacman -S --noconfirm --ask 4 nvidia-open-dkms
+fi
 if (( ${#pacman_pkgs[@]} > 0 )); then
   sudo pacman -S --needed --noconfirm "${pacman_pkgs[@]}"
 fi
@@ -347,6 +357,42 @@ if [[ -n $esp ]] && sudo test -f "$loaderconf" && ! sudo grep -Eqx 'timeout[[:sp
 fi
 if [[ -e /sys/firmware/efi/efivars/LoaderConfigTimeout-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f ]]; then
   sudo bootctl set-timeout "" || true
+fi
+
+# linux-cachyos boots the way linux does: its preset builds a UKI next to
+# linux's, or (ESP at /boot) a systemd-boot entry copies linux's. The first
+# time it is installed it becomes the default entry; Settings > Login &
+# Startup switches kernels after that. The stock linux stays as a fallback.
+cachy_preset=/etc/mkinitcpio.d/linux-cachyos.preset
+if [[ -f $cachy_preset && -n $esp ]]; then
+  cachy_entry=""
+  linux_uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' /etc/mkinitcpio.d/linux.preset 2>/dev/null || true)
+  linux_conf=$(sudo grep -lE '^linux[[:space:]]+/vmlinuz-linux$' "$esp"/loader/entries/*.conf 2>/dev/null | head -n1 || true)
+  if [[ -n $linux_uki ]]; then
+    cachy_uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' "$cachy_preset")
+    if [[ -z $cachy_uki ]]; then
+      cachy_uki=${linux_uki%/*}/arch-linux-cachyos.efi
+      log "building linux-cachyos as a unified kernel image"
+      sudo cp "$cachy_preset" "$cachy_preset.singularity.bak"
+      sudo sed -i -E -e "s|^#?default_uki=.*|default_uki=\"$cachy_uki\"|" -e 's|^default_image=|#&|' "$cachy_preset"
+      rebuild_initramfs=1
+    fi
+    cachy_entry=${cachy_uki##*/}
+  elif [[ $esp == /boot && -n $linux_conf ]]; then
+    cachy_conf=${linux_conf%/*}/linux-cachyos.conf
+    if ! sudo test -f "$cachy_conf"; then
+      log "adding a boot entry for linux-cachyos"
+      sudo sed -E -e 's|^title.*|title   Arch Linux (CachyOS)|' -e 's|/vmlinuz-linux$|/vmlinuz-linux-cachyos|' \
+        -e 's|/initramfs-linux\.img$|/initramfs-linux-cachyos.img|' "$linux_conf" | sudo tee "$cachy_conf" >/dev/null
+    fi
+    cachy_entry=${cachy_conf##*/}
+  else
+    warn "linux-cachyos is installed, but no UKI or systemd-boot entry for linux to copy; add a boot entry for it"
+  fi
+  if (( new_kernel )) && [[ -n $cachy_entry ]]; then
+    log "making linux-cachyos the default boot entry"
+    sudo bootctl set-default "$cachy_entry" || warn "could not make $cachy_entry the default"
+  fi
 fi
 
 # The pkexec helpers live in /usr/local/lib/singularity, off PATH, so they

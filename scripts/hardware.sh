@@ -34,6 +34,25 @@ enable_multilib() {
   sudo pacman -Sy
 }
 
+# CachyOS's [cachyos] repo (its generic x86-64 build) for linux-cachyos,
+# the default kernel. It goes after Arch's repos, so it only adds what Arch
+# doesn't have; databases synced after.
+enable_cachyos() {
+  local key=882DCFE48E2051D48E2562ABF3B607488DB35A47
+  grep -q '^\[cachyos\]' /etc/pacman.conf && return 0
+  log "adding the CachyOS repository (for the linux-cachyos kernel)"
+  if ! { sudo pacman-key --recv-keys "$key" --keyserver hkps://keyserver.ubuntu.com &&
+         sudo pacman-key --lsign-key "$key"; }; then
+    warn "could not fetch CachyOS's signing key; linux-cachyos will fail to install"
+    return 0
+  fi
+  [[ -f /etc/pacman.d/cachyos-mirrorlist ]] ||
+    echo 'Server = https://mirror.cachyos.org/repo/$arch/$repo' | sudo tee /etc/pacman.d/cachyos-mirrorlist >/dev/null
+  [[ -f /etc/pacman.conf.singularity.bak ]] || sudo cp /etc/pacman.conf /etc/pacman.conf.singularity.bak
+  printf '\n[cachyos]\nInclude = /etc/pacman.d/cachyos-mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
+  sudo pacman -Sy
+}
+
 # Splits package names into repo_pkgs (in a sync database, for pacman) and
 # aur_pkgs (the rest, for yay), so one list can hold both.
 split_repo_aur() {

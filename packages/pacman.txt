@@ -3,6 +3,12 @@
 # (see scripts/hardware.sh).
 # Regenerate from a known-good system with:  pacman -Qqen > packages/pacman.txt
 
+# kernel: linux-cachyos boots by default (CachyOS's repo, install.sh), the
+# stock linux stays as a fallback; headers for both so DKMS modules build
+linux-cachyos
+linux-cachyos-headers
+linux-headers
+
 # base tooling
 neovim
 # what nvim's IDE setup leans on: rg and fd for the file/text pickers,
