@@ -7,6 +7,7 @@ import Quickshell.Io
 import QtQuick
 import "../services"
 import "../services/Looks.js" as Looks
+import "../services/Styles.js" as Styles
 import "../services/Format.js" as Format
 
 FlyoutPanel {
@@ -600,7 +601,7 @@ FlyoutPanel {
                         // a style's bar layout keeps an arrangement of its own
                         FlyoutRow {
                             visible: Settings.taskbarLayoutOn
-                            label: "Editing the " + ({ menubar: "Menu bar", topbar: "Top bar" }[Settings.layoutKind] || "Taskbar") + " layout"
+                            label: "Editing the " + ({ menubar: "Menu bar", topbar: "Top bar", order: Styles.get(Settings.style).name }[Settings.layoutKind] || "Taskbar") + " layout"
                             enabled: false
                         }
 

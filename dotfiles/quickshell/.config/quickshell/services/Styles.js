@@ -2,7 +2,7 @@
 // Settings.style and its dials into everything Theme hands out (the look
 // cards use it too). Each style:
 //   frame    panel and chip strokes: channel, double, single, none,
-//            rail, ruled, bevel (StyleFrame.qml)
+//            ruled, bevel (StyleFrame.qml)
 //   modules  bar chips: "grouped", "outline", "filled", "taskbar" ("bare" only
 //            from Settings.barChips)
 //   mark     the strip's focused window: "pill" or "ground"
@@ -19,8 +19,9 @@
 //            Settings.styleOptions ids read with Theme.opt(id)
 //   layout   optional bar arrangement the style's option of that id turns on:
 //            "taskbar" (centre moved right, clock last), "menubar" (the same,
-//            with the open windows left to the Dock) or "topbar" (its own
-//            centre kept, the open windows left to the Dock)
+//            with the open windows left to the Dock), "topbar" (its own
+//            centre kept, the open windows left to the Dock) or "order" (its
+//            own module order, nothing else)
 //   bar      optional { left, centre, right }: the arrangement its layout
 //            option turns on, every module named (the centre only what it
 //            names; any left out joins the right), plus `hidden`, modules it
@@ -39,6 +40,8 @@
 var order = ["channel", "double", "glass", "pane", "ubuntu", "terminal", "solid", "capsule", "rail", "bevel"]
 
 var styles = {
+    // the shell's own: Ubuntu Mono, a groove round each bar group, and the
+    // module order Bar Widgets keeps
     channel: {
         name: "Channel", hint: "Grooved bands; flyouts grow from the bar groups",
         frame: "channel", modules: "grouped", mark: "pill",
@@ -49,17 +52,29 @@ var styles = {
         // solid windows; the terminal a touch see-through, as it always was
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
     },
+    // an instrument panel: narrow Iosevka, the readouts (workspaces, the
+    // clock to the second, weather) at the left, the open windows centred
+    // in viewfinder brackets
     double: {
-        name: "Double", hint: "Outlined chips, a stroke inside each",
+        name: "Double", hint: "Outlined chips, a stroke inside each; the open windows centred",
+        layout: "order",
+        bar: {
+            left: ["controlcentre", "workspaces", "clock", "weather"],
+            centre: ["windows"],
+            right: ["visualizer", "privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray", "devices",
+                    "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
+        },
         settings: {
-            workspaceStyle: "blocks", windowStyle: "segmented", clockStyle: "day", vizStyle: "rise",
-            notifStyle: "compact", powerStyle: "list", levelStyle: "edge",
+            fontFamily: "Iosevka Nerd Font", fontSize: 16, barHeight: 34, barIconSize: 17, modulePad: 7,
+            workspaceStyle: "blocks", windowStyle: "viewfinder", clockStyle: "seconds", vizStyle: "rise",
+            notifStyle: "compact", powerStyle: "list", levelStyle: "edge", launcherLayout: "home",
             windowAnim: "fold",
         },
         frame: "double", modules: "outline", mark: "pill",
         shadow: "none", lines: true, attach: "auto", anim: "drop",
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, clockIsland: true },
         options: [
+            { id: "order", label: "Double's module order", hint: "Readouts at the left, the open windows centred", on: true },
             { id: "lit", label: "Inner stroke always lit", hint: "Not only on the open chip", on: false },
             { key: "heavyLines", label: "Heavy lines", hint: "Every stroke 2px, windows' borders too", on: false },
             { key: "headingMark", value: "//", off: "", label: "// before headings", hint: "An accent // ahead of each heading", on: true },
@@ -156,11 +171,22 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },
     },
+    // a tmux status line: Terminus, a short dense bar, the session (the
+    // workspaces and windows) at the left and the status running to the
+    // date and time at the far right
     terminal: {
-        name: "Terminal", hint: "Text mode: monospace, square boxes, [bracketed] headings, block meters, nothing animated",
+        name: "Terminal", hint: "Text mode: Terminus, square boxes, [bracketed] headings, block meters, nothing animated",
+        layout: "order",
+        bar: {
+            left: ["controlcentre", "workspaces", "windows"],
+            centre: [],
+            right: ["visualizer", "failed", "updates", "drives", "vpn", "privacy", "recorder", "claude", "tray", "devices",
+                    "network", "bluetooth", "volume", "brightness", "battery", "weather", "notifications", "clock", "desktop"],
+        },
         settings: {
-            fontFamily: "JetBrainsMono Nerd Font", fontSize: 15, controlIcon: "terminal",
-            workspaceStyle: "numbers", windowStyle: "segmented", clockStyle: "iso", vizStyle: "rise",
+            fontFamily: "Terminess Nerd Font", fontSize: 16, headingSize: "same", controlIcon: "terminal",
+            barHeight: 26, barIconSize: 15, modulePad: 4, windowIconSize: 16, spacing: 80, rowScale: 90,
+            workspaceStyle: "numbers", windowStyle: "segmented", clockStyle: "iso", vizStyle: "dots",
             launcherLayout: "line", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
             overviewBackdrop: "solid", windowAnim: "none", animShell: 25,
         },
@@ -169,51 +195,122 @@ var styles = {
         shadow: "none", lines: true, attach: "auto", anim: "none", square: true,
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "shape-brackets", clockIsland: false },
         options: [
+            { id: "order", label: "Terminal's module order", hint: "A status line: the session at the left, the date and time last", on: true },
             { key: "headingMark", value: "shape-brackets", off: "", label: "[Bracketed] headings", hint: "Each heading's label in brackets", on: true },
             { key: "heavyLines", label: "Heavy lines", hint: "Every stroke 2px, windows' borders too", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 100 },
     },
+    // chunky and roomy: Geist Mono on a tall bar, each workspace showing its
+    // app, the time alone in the middle
     solid: {
-        name: "Solid", hint: "Filled blocks, no strokes",
+        name: "Solid", hint: "Filled blocks, no strokes; the time alone in the middle",
+        layout: "order",
+        bar: {
+            left: ["controlcentre", "workspaces", "windows"],
+            centre: ["clock"],
+            right: ["visualizer", "weather", "tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates",
+                    "claude", "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
+        },
         settings: {
-            radius: 10,
-            windowStyle: "lift", clockStyle: "time", vizStyle: "rise", launcherLayout: "grid",
-            altTabStyle: "previews", powerStyle: "full",
+            radius: 10, fontFamily: "GeistMono Nerd Font", fontSize: 14, headingSize: "larger",
+            barHeight: 38, barIconSize: 19, modulePad: 10, windowIconSize: 20, spacing: 115, rowScale: 105,
+            workspaceStyle: "apps", windowStyle: "lift", clockStyle: "time", vizStyle: "rise", launcherLayout: "grid",
+            notifStyle: "banner", altTabStyle: "previews", powerStyle: "full", windowAnim: "slide",
         },
         frame: "none", modules: "filled", mark: "ground",
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
         finish: { barSeparator: "none", headingUpper: true, headingRule: false, headingMark: "", clockIsland: true },
         options: [
+            { id: "order", label: "Solid's module order", hint: "The time alone in the middle, music and weather at the right", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under chips and panels", on: true },
             { id: "tint", label: "Accent-tinted chips", hint: "The bar's chips take a little of the accent", on: false },
             { key: "gradient", label: "Shaded grounds", hint: "A faint shade down the bar and panels", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 100 },
     },
+    // soft and airy: Cascadia Code on three islands, music and weather at
+    // the left, the workspaces and windows in the middle, the clock with the
+    // notifications at the right
     capsule: {
         name: "Islands", hint: "Rounded islands, soft sections and pill controls",
+        layout: "order",
+        bar: {
+            left: ["controlcentre", "visualizer", "weather"],
+            centre: ["workspaces", "windows"],
+            right: ["tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates", "claude",
+                    "bluetooth", "network", "volume", "brightness", "battery", "clock", "notifications", "desktop"],
+        },
         frame: "none", modules: "filled", mark: "ground", controls: "solid",
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
-        settings: { radius: 14, barStyle: "islands", workspaceStyle: "dots", clockStyle: "time", launcherLayout: "grid", altTabStyle: "previews" },
+        settings: {
+            radius: 14, barStyle: "islands", fontFamily: "CaskaydiaCove Nerd Font", fontSize: 15,
+            barHeight: 36, barIconSize: 18, modulePad: 9, windowIconSize: 20, spacing: 125, rowScale: 110,
+            workspaceStyle: "dots", windowStyle: "liquid", clockStyle: "day", launcherLayout: "mosaic",
+            notifStyle: "banner", altTabStyle: "previews", overviewLayout: "strip", powerStyle: "full", windowAnim: "zoom",
+        },
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: true },
-        options: [{ key: "shadows", label: "Shadows", hint: "Soft shadows under islands and panels", on: true }],
+        options: [
+            { id: "order", label: "Islands' module order", hint: "Music and weather left, the workspaces in the middle, the clock right", on: true },
+            { key: "shadows", label: "Shadows", hint: "Soft shadows under islands and panels", on: true },
+        ],
     },
+    // typeset: Noto Serif, rules as a printed table's (heavy above and below
+    // a panel and under the bar, hairlines between sections and under each
+    // chip, no sides), § before headings, Roman numeral workspaces, and a
+    // masthead: the date and weather at the left, the workspaces centred
     rail: {
-        name: "Ruled", hint: "Leading spines, ruled groups and underline switches",
-        frame: "rail", modules: "grouped", mark: "pill",
-        shadow: "none", lines: true, attach: "floating", anim: "drop",
-        settings: { radius: 3, workspaceStyle: "pills", windowStyle: "icons" },
-        finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "shape-bar", clockIsland: true },
-        options: [],
+        name: "Ruled", hint: "Typeset: serif type, heavy rules top and bottom, hairlines between, no sides",
+        layout: "order",
+        bar: {
+            left: ["controlcentre", "clock", "weather"],
+            centre: ["workspaces"],
+            right: ["windows", "visualizer", "privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray",
+                    "devices", "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
+        },
+        frame: "ruled", modules: "outline", mark: "pill",
+        shadow: "none", lines: true, attach: "floating", anim: "fade", square: true,
+        settings: {
+            fontFamily: "Noto Serif", fontSize: 15, headingSize: "same", controlIcon: "menu",
+            barHeight: 30, barIconSize: 15, modulePad: 9, windowIconSize: 17, spacing: 110, rowScale: 105,
+            workspaceStyle: "roman", windowStyle: "glide", clockStyle: "long", vizStyle: "line",
+            launcherLayout: "drawer", notifStyle: "full", powerStyle: "list", levelStyle: "number",
+            overviewLayout: "strip", windowAnim: "fade",
+        },
+        finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: true, headingMark: "§", clockIsland: false },
+        options: [
+            { id: "order", label: "Ruled's module order", hint: "A masthead: the date at the left, the workspaces centred", on: true },
+            { key: "headingMark", value: "§", off: "", label: "§ before headings", hint: "A section sign ahead of each heading", on: true },
+            { key: "barSeparator", value: "dot", off: "none", label: "Points between modules", hint: "A centred point between the bar's modules", on: false },
+            { key: "heavyLines", label: "Heavy lines", hint: "Hairlines 2px and heavy rules 4px", on: false },
+        ],
+        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },
     },
+    // a workstation's front panel: IBM Plex Mono, the open windows as task
+    // buttons by the menu, the workspaces centred, the clock in the status
+    // well at the right
     bevel: {
         name: "Bevel", hint: "Raised edges, recessed controls and crisp offset shadows",
+        layout: "order",
+        bar: {
+            left: ["controlcentre", "windows"],
+            centre: ["workspaces"],
+            right: ["visualizer", "weather", "tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates",
+                    "claude", "bluetooth", "network", "volume", "brightness", "battery", "clock", "notifications", "desktop"],
+        },
         frame: "bevel", modules: "outline", mark: "pill",
         shadow: "hard", lines: true, attach: "floating", anim: "drop",
-        settings: { radius: 2, workspaceStyle: "blocks", windowStyle: "segmented", vizStyle: "rise" },
+        settings: {
+            radius: 2, fontFamily: "BlexMono Nerd Font", fontSize: 14, controlIcon: "menu",
+            barHeight: 30, barIconSize: 16, modulePad: 5, spacing: 90, rowScale: 95,
+            workspaceStyle: "blocks", windowStyle: "inset", clockStyle: "time", vizStyle: "rise",
+            launcherLayout: "bar", powerStyle: "row", levelStyle: "edge", windowAnim: "drop",
+        },
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "::", clockIsland: true },
-        options: [{ key: "shadows", label: "Shadows", hint: "Crisp offset shadows under panels and chips", on: true }],
+        options: [
+            { id: "order", label: "Bevel's module order", hint: "Task buttons by the menu, the workspaces centred, the clock at the right", on: true },
+            { key: "shadows", label: "Shadows", hint: "Crisp offset shadows under panels and chips", on: true },
+        ],
     },
 }
 

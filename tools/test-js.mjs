@@ -215,7 +215,7 @@ test("All styles default to window previews across workspaces", () => {
 
 test("Styles: new defaults reset layout and retain their frame and control families", () => {
     const S = load("Styles.js")
-    const expected = { rail: ["rail", "grouped"],
+    const expected = { rail: ["ruled", "outline"],
         capsule: ["none", "filled"], bevel: ["bevel", "outline"] }
     for (const [name, [frame, modules]] of Object.entries(expected)) {
         assert.ok(S.order.includes(name), name)
@@ -226,7 +226,7 @@ test("Styles: new defaults reset layout and retain their frame and control famil
         assert.equal(stock.barStyle, name === "capsule" ? "islands" : "full", name)
         assert.equal(stock.edgeGap, name === "capsule" ? 10 : 0, name)
         assert.equal(stock.barPosition, "top", name)
-        assert.equal(stock.styleOptions, "", name)
+        assert.equal(stock.styleOptions, "order", name)
         const plain = S.resolve({ ...stock, plain: true })
         assert.equal(plain.shadow, "none", name)
         assert.equal(plain.moduleStyle, "bare", name)

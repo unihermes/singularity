@@ -226,7 +226,12 @@ Singleton {
     readonly property bool frameNone:   frameStyle === "none"
     // "channel": outer line, dark groove, inner line (Channel.qml)
     readonly property bool frameChannel: frameStyle === "channel"
-    readonly property bool frameCustom: ["rail", "ruled", "bevel"].indexOf(frameStyle) !== -1 && !plain
+    readonly property bool frameCustom: ["ruled", "bevel"].indexOf(frameStyle) !== -1 && !plain
+    // "ruled": horizontal rules only, as a typeset table's: heavy ones above
+    // and below a panel and under the bar, hairlines between sections and
+    // under chips and controls
+    readonly property bool frameRuled: frameStyle === "ruled" && !plain
+    readonly property color ruleHeavy: subtext
     readonly property color bevelLight: Qt.lighter(surface, isLight ? 1.12 : 2)
     readonly property color bevelDark: Qt.darker(surface, isLight ? 1.6 : 2)
     // every style but None draws the plain outer stroke

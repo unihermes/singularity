@@ -632,13 +632,13 @@ PanelWindow {
     }
 
     // hairline on the bar's inner edge, so it reads as a surface
-    // rather than a strip of background
+    // rather than a strip of background; a heavy rule under Ruled
     Rectangle {
         visible: Theme.barFull && !Theme.barPlain
         y: Theme.barPosition === "bottom" ? 0 : parent.height - height
         width: parent.width
-        height: Theme.borderWidth
-        color: Theme.stroke
+        height: Theme.frameRuled ? Theme.borderWidth * 2 : Theme.borderWidth
+        color: Theme.frameRuled ? Theme.ruleHeavy : Theme.stroke
     }
 
 

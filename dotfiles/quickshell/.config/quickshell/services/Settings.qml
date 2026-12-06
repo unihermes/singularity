@@ -564,9 +564,10 @@ Singleton {
     }
 
     // A style's own bar arrangement (Styles' `layout`: Pane's taskbar,
-    // Glass's menu bar, Ubuntu's top bar) while its option of that name is
-    // on: the centre only what the style names. Until rearranged (into
-    // styleLayouts) it's the usual one with the centre moved right.
+    // Glass's menu bar, Ubuntu's top bar, the others' module order) while
+    // its option of that name is on: the centre only what the style names.
+    // Until rearranged (into styleLayouts) it's the style's `bar`, or the
+    // usual one with the centre moved right.
     readonly property string layoutKind: {
         var k = Styles.get(adapter.style).layout || ""
         return k !== "" && Styles.has(adapter.styleOptions, k) ? k : ""
