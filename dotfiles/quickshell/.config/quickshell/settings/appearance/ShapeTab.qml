@@ -314,13 +314,13 @@ SettingsTab {
                 width: ya.width - 4; height: ya.ch + 10
                 Channel { radius: ya.r + 4 }
             }
-            // Flat: the taskbar the slots sit in
+            // Ubuntu: the top bar the chips sit in, the dock's edge down the left
             Rectangle {
-                visible: ya.v === "flat"
+                visible: ya.v === "ubuntu"
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width; height: ya.ch + 8
                 color: Theme.bar
-                Rectangle { width: parent.width; height: 1; color: Theme.border }
+                Rectangle { width: Theme.fs(5); height: parent.height; color: Theme.surface }
             }
 
             Row {
@@ -336,7 +336,7 @@ SettingsTab {
 
                         Rectangle {
                             anchors.fill: parent
-                            visible: ["channel", "flat", "rail", "notch", "pane", "bevel"].indexOf(ya.v) === -1
+                            visible: ["channel", "ubuntu", "rail", "notch", "pane", "bevel"].indexOf(ya.v) === -1
                             radius: ya.r
                             color: ya.v === "glass" ? (chip.lit ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7) : Qt.rgba(1, 1, 1, 0.08))
                                 : ya.v === "double" ? (chip.lit ? Theme.overlay : Theme.panel)
@@ -369,14 +369,12 @@ SettingsTab {
                             color: Theme.overlay
                             border.width: 2; border.color: Theme.accent
                         }
-                        // Flat's open slot: a fill the taskbar's height, an
-                        // accent rule on its bottom edge
+                        // Ubuntu's open chip: a light pill, as GNOME's top bar lights it
                         Rectangle {
-                            visible: ya.v === "flat" && chip.lit
-                            y: -4
-                            width: parent.width; height: ya.ch + 8
+                            visible: ya.v === "ubuntu" && chip.lit
+                            anchors.fill: parent
+                            radius: height / 2
                             color: Theme.overlay
-                            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 2; color: Theme.accent }
                         }
                         // the icon
                         Rectangle {

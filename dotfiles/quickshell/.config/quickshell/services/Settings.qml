@@ -21,6 +21,8 @@ Singleton {
 
     // "top" or "bottom" -- which screen edge the bar is anchored to
     readonly property alias barPosition: adapter.barPosition
+    // the screen edge the Dock (Glass's, Ubuntu's) runs along
+    readonly property alias dockPosition: adapter.dockPosition
     // Roundness: chips, panels, the bar and Hyprland's windows
     readonly property alias radius:      adapter.radius
     // The base text size in px -- the size of body text, which every other
@@ -251,10 +253,10 @@ Singleton {
         "dim": "Dimmed", "clear": "Clear", "solid": "Solid", "banner": "Banner", "centre": "Centre",
         "arch": "Arch", "menu": "Menu", "dashboard": "Dashboard", "cog": "Cog", "home": "Home",
         "star": "Star", "blackhole": "Black hole", "vortex": "Vortex", "horizon": "Event horizon",
-        "radar": "Radar", "moon": "Moon", "atom": "Atom", "apple": "Apple", "windows": "Windows",
+        "radar": "Radar", "moon": "Moon", "atom": "Atom", "apple": "Apple", "windows": "Windows", "ubuntu": "Ubuntu",
         "rocket": "Rocket", "ghost": "Ghost", "planet": "Planet", "sparkle": "Sparkle",
         "infinity": "Infinity", "white": "White", "smaller": "Smaller", "same": "Same",
-        "larger": "Larger", "muted": "Muted", "text": "Text", "alacritty": "Alacritty", "ghostty": "Ghostty", "top": "Top", "corner": "Corner", "small": "Small", "large": "Large", "huge": "Huge",
+        "larger": "Larger", "muted": "Muted", "text": "Text", "alacritty": "Alacritty", "ghostty": "Ghostty", "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right", "corner": "Corner", "small": "Small", "large": "Large", "huge": "Huge",
     })
     // where one value means different things under different settings
     readonly property var keyedLabels: ({
@@ -561,18 +563,21 @@ Singleton {
         return Object.keys(own).length > 0 ? resolveLayout(own) : taskbarOf(resolveLayout(adapter.barLayout))
     }
 
-    // A style's own bar arrangement (Styles' `layout`: Flat's and Pane's
-    // taskbar, Glass's menu bar) while its option of that name is on: nothing
-    // in the centre. Until rearranged (into styleLayouts) it's the usual
-    // one with the centre moved right.
+    // A style's own bar arrangement (Styles' `layout`: Pane's taskbar,
+    // Glass's menu bar, Ubuntu's top bar) while its option of that name is
+    // on: the centre only what the style names. Until rearranged (into
+    // styleLayouts) it's the usual one with the centre moved right.
     readonly property string layoutKind: {
         var k = Styles.get(adapter.style).layout || ""
         return k !== "" && Styles.has(adapter.styleOptions, k) ? k : ""
     }
     readonly property bool taskbarLayoutOn: layoutKind !== ""
-    // Glass's Dock holds the open windows, so the menu bar's strip goes
+    // the Dock (Glass's, Ubuntu's) holds the open windows, so the bar's strip goes
     readonly property bool dockAutohide: dockOn && Styles.has(adapter.styleOptions, "autohide")
-    readonly property bool dockOn: adapter.style === "glass" && Styles.has(adapter.styleOptions, "dock")
+    readonly property bool dockOn: (adapter.style === "glass" || adapter.style === "ubuntu")
+        && Styles.has(adapter.styleOptions, "dock")
+    // Ubuntu's Panel mode: the Dock runs its whole edge, square to it
+    readonly property bool dockPanel: dockOn && Styles.has(adapter.styleOptions, "panel")
     // modules only a style's own arrangement (Styles' `bar`) brings, and the
     // ones the current style names
     readonly property var styleOnlyWidgets: ["activeapp", "appmenu", "search", "taskview"]
@@ -589,15 +594,16 @@ Singleton {
     }
     function ownLayout() {
         var own = (adapter.styleLayouts || {})[adapter.style]
-        if (own) return own
-        return adapter.style === "flat" ? (adapter.taskbarLayout || {}) : {}
+        return own || {}
     }
     function taskbarOf(l) {
         var b = Styles.get(adapter.style).bar
         if (b) {
-            var r = resolveLayout({ left: b.left, centre: [], right: b.right })
-            r.right.splice.apply(r.right, [r.right.length - 1, 0].concat(r.centre))
-            r.centre = []
+            var mid = b.centre || []
+            var r = resolveLayout({ left: b.left, centre: mid, right: b.right })
+            var extra = r.centre.filter(k => mid.indexOf(k) === -1)
+            r.right.splice.apply(r.right, [r.right.length - 1, 0].concat(extra))
+            r.centre = r.centre.filter(k => mid.indexOf(k) !== -1)
             return r
         }
         var lead = l.centre.filter(k => k !== "clock")
@@ -663,8 +669,8 @@ Singleton {
 
     function widgetVisible(key) {
         if (key === "windows" && dockOn) return false
-        // the menu bar has no Show Desktop corner
-        if (key === "desktop" && layoutKind === "menubar") return false
+        // the menu bar and the top bar have no Show Desktop corner
+        if (key === "desktop" && (layoutKind === "menubar" || layoutKind === "topbar")) return false
         if (styleHidden.indexOf(key) !== -1) return false
         if (styleOnlyWidgets.indexOf(key) !== -1 && styleModules.indexOf(key) === -1) return false
         return lockedWidgets.indexOf(key) !== -1
@@ -711,7 +717,6 @@ Singleton {
 
     function resetWidgets() {
         adapter.barLayout = {}
-        adapter.taskbarLayout = {}
         adapter.styleLayouts = {}
         adapter.barHidden = []
         adapter.centreAnchor = "clock"
@@ -1044,6 +1049,8 @@ Singleton {
         onLoaded: {
             root.ready = true
             if (!Looks.looks[adapter.look]) adapter.look = Looks.fallback
+            // Flat gave way to Ubuntu
+            if (!Styles.get(adapter.style)) root.setStyle(adapter.style === "flat" ? "ubuntu" : Values.defaults.style)
             root.foldMedia()
             root.foldPlain()
             root.foldLedger()
@@ -1057,6 +1064,7 @@ Singleton {
         JsonAdapter {
             id: adapter
             property string barPosition: Values.defaults.barPosition
+            property string dockPosition: Values.defaults.dockPosition
             property int radius: Values.defaults.radius
             property int fontSize: Values.defaults.fontSize
 
@@ -1211,8 +1219,6 @@ Singleton {
             property string notifPositionY: Values.defaults.notifPositionY
             property string centreAnchor: Values.defaults.centreAnchor
             property var barLayout: ({})
-            // Flat's Taskbar layout, once rearranged (widgetLayout)
-            property var taskbarLayout: ({})
             // the same per style (Pane's, Glass's), keyed by its name
             property var styleLayouts: ({})
             property var barHidden: []

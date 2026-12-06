@@ -153,30 +153,19 @@ Item {
             }
         }
 
-        // a thin line with a thumb: glass (frosted, a round accent thumb
-        // that glows), flat (an upright rounded thumb)
+        // Glass's thin frosted line with a round accent thumb that glows
         Rectangle {
             id: line
-            visible: track.kind === "glass" || track.kind === "flat"
+            visible: track.kind === "glass"
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: track.kind === "glass" ? 4 : Math.max(2, Theme.borderWidth * 2)
-            radius: track.kind === "glass" ? Theme.pill(height) : 0
-            color: track.kind === "glass" ? (Theme.isLight ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.1))
-                : track.hot ? Theme.subtext : Theme.muted
-            border.width: track.kind === "glass" ? 1 : 0
+            height: 4
+            radius: Theme.pill(height)
+            color: Theme.isLight ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.1)
+            border.width: 1
             border.color: Theme.stroke
 
-            // the part up to the value, in the level colour
-            Rectangle {
-                visible: track.kind !== "glass"
-                width: line.width * track.frac
-                height: parent.height
-                radius: parent.radius
-                color: root.fillColor
-            }
             GlassLevelFill {
-                visible: track.kind === "glass"
                 fraction: track.frac
                 corner: line.radius
                 fillColor: root.fillColor
@@ -186,14 +175,14 @@ Item {
 
         Item {
             visible: line.visible
-            readonly property int size: track.kind === "flat" ? track.height : Math.round(track.height * 0.85)
-            width: track.kind === "flat" ? Math.max(6, Math.round(size * 0.4)) : size
+            readonly property int size: Math.round(track.height * 0.85)
+            width: size
             height: size
             anchors.verticalCenter: parent.verticalCenter
             x: Math.max(0, Math.min(track.width - width, track.width * track.frac - width / 2))
 
             RectangularShadow {
-                visible: track.kind === "glass" && Theme.glow
+                visible: Theme.glow
                 anchors.fill: parent
                 radius: Theme.pill(width)
                 blur: Theme.sp(10)
@@ -202,8 +191,8 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.pill(width)
-                color: track.kind === "flat" && track.hot ? Theme.textStrong : root.fillColor
-                border.width: track.kind === "glass" ? 2 : 0
+                color: root.fillColor
+                border.width: 2
                 border.color: Theme.isLight ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.3)
             }
         }

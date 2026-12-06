@@ -131,11 +131,10 @@ test("Format picks units from the number", () => {
     assert.equal(F.pct(0.456), "46%")
 })
 
-test("Styles: leaving Flat or Pane puts the bar back at the top", () => {
+test("Styles: leaving Pane puts the bar back at the top", () => {
     const S = load("Styles.js")
-    assert.equal(S.finish("flat").barPosition, "bottom")
     assert.equal(S.finish("pane").barPosition, "bottom")
-    for (const name of S.order.filter(n => n !== "flat" && n !== "pane")) {
+    for (const name of S.order.filter(n => n !== "pane")) {
         assert.equal(S.finish(name).barPosition, "top", name)
         assert.equal(S.finish(name).heavyLines, false, name)
     }
@@ -182,7 +181,7 @@ test("KeybindGroups filters bound presets and reports missing tools", () => {
     assert.equal(G.presetGroups(null, "", "", true, {}).length, 0)
 })
 
-test("Styles resolve every style, and Flat is square", () => {
+test("Styles resolve every style, and Pane is square", () => {
     const S = load("Styles.js")
     const base = { radius: 6, barStyle: "full", barHeight: 32, spacing: 100, seeThrough: 100, shadows: true, heavyLines: false }
     for (const name of S.order) {
@@ -190,11 +189,18 @@ test("Styles resolve every style, and Flat is square", () => {
         assert.ok(r.frameStyle && r.moduleStyle, name)
         assert.equal(r.barHeight, 32, name)
     }
-    assert.equal(S.resolve(Object.assign({ style: "flat" }, base)).radius, 0)
+    assert.equal(S.resolve(Object.assign({ style: "pane" }, base)).radius, 0)
     assert.equal(S.resolve(Object.assign({ style: "channel" }, base)).radius, 6)
     assert.equal(S.resolve(Object.assign({ style: "double" }, base)).flyoutAttach, "flush")
     assert.equal(S.resolve(Object.assign({ style: "double" }, base, { barStyle: "floating" })).flyoutAttach, "floating")
     assert.equal(S.resolve(Object.assign({ style: "glass" }, base)).opacity, 70)
+})
+
+test("Ubuntu's dock goes down the left, the rest keep it at the bottom", () => {
+    const S = load("Styles.js")
+    assert.equal(S.stockOf("ubuntu").dockPosition, "left")
+    assert.equal(S.stockOf("glass").dockPosition, "bottom")
+    assert.equal(S.finish("ubuntu").styleOptions, "topbar,dock,panel")
 })
 
 test("All styles default to window previews across workspaces", () => {

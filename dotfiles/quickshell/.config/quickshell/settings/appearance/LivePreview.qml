@@ -53,7 +53,7 @@ ClippingRectangle {
     // the bar on its own edge, the rest off it; the clock at the right
     // end under Flat's Taskbar layout
     readonly property bool atBottom: Theme.barPosition === "bottom"
-    readonly property bool clockRight: Settings.taskbarLayoutOn
+    readonly property bool clockRight: Settings.taskbarLayoutOn && Settings.widgetSection("clock") === "right"
     // below the bar: the flyout, the launcher or the windows
     readonly property Item below: kind === "flyout" ? flyout : kind === "launcher" ? launcher
         : kind === "windows" ? desk : null

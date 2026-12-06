@@ -232,8 +232,8 @@ Singleton {
     readonly property color bevelDark: Qt.darker(surface, isLight ? 1.6 : 2)
     // every style but None draws the plain outer stroke
     readonly property bool frameStroked: !frameNone
-    // rows inside a panel are framed (SectionRuns) in every style but Flat
-    readonly property bool sectionFramed: style !== "flat" && !plain
+    // rows inside a panel are framed (SectionRuns) in every style but Ubuntu
+    readonly property bool sectionFramed: style !== "ubuntu" && !plain
     // from a section frame's edge in to its ground, past its innermost line
     readonly property int sectionDepth: frameChannel ? channelWidth
         : frameDouble ? 2 + borderWidth : frameStroked ? borderWidth : 0
@@ -401,7 +401,7 @@ Singleton {
     })
     // the Control Centre button's glyph
     readonly property var controlGlyphs: ({
-        arch: "󰣇", menu: "󰍜", apple: "󰀵", windows: "󰖳",
+        arch: "󰣇", menu: "󰍜", apple: "󰀵", windows: "󰖳", ubuntu: "󰕈",
     })
     readonly property string controlGlyph: controlGlyphs[Settings.controlIcon] || "󰣇"
     // the open-windows strip and app icons in the bar -- see Looks.js

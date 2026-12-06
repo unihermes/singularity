@@ -54,10 +54,9 @@ Item {
     //   double     a stroked strip; the chosen one ringed in accent
     //   solid      a sunken track with a raised accent pill
     //   glass      a frosted strip
-    //   flat       separate flat blocks
     readonly property string kind: Theme.controlStyle
     // drawn as a row of separate choices rather than one strip
-    readonly property bool loose: kind === "flat" || kind === "rail" || kind === "pane"
+    readonly property bool loose: kind === "rail" || kind === "pane"
     readonly property int gap: loose ? Theme.spaceXs : 0
     readonly property int edge: loose ? 0
         : kind === "solid" || kind === "glass" ? Theme.spaceXs : Theme.borderWidth
@@ -120,7 +119,6 @@ Item {
                                 if (k === "glass") return Theme.isLight ? Qt.rgba(1, 1, 1, 0.7) : Qt.rgba(1, 1, 1, 0.2)
                                 return Theme.accent
                             }
-                            if (k === "flat") return seg.hot ? Theme.muted : Theme.overlay
                             return seg.hot ? Theme.hoverFillSoft : "transparent"
                         }
                         color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : faceFill

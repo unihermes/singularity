@@ -12,7 +12,7 @@ double-lined, with one indigo accent (`#5555c8`) for marks.
 
 How the chrome is drawn is one setting, `style` (`services/Styles.js`):
 Channel, Double, Solid, Glass (settled 2026-10-08 from two rounds of
-mockups), Flat (2026-10-16), and Rail, Notch, Pane, Capsule and Bevel
+mockups), Ubuntu (2026-12-05), and Rail, Notch, Pane, Capsule and Bevel
 (2026-11-01, from the interactive style studies). A style sets the frame,
 bar modules, hover, level chips, focused window mark and where flyouts sit,
 all at once, and starts the Finish switches and the heading mark off its
@@ -37,7 +37,7 @@ part of its default (see Styles and settings).
 | Double | stroked box, square knob turns accent | stroked well, fill inside | stroked strip, chosen ringed in accent | double-stroked chip | tick |
 | Solid | fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
 | Glass | frosted track, knob glows | thin line, glowing round thumb | frosted strip | glass chip | tick |
-| Flat | pill outlined in the text colour; on, accent with a white knob | thin line, upright rounded thumb | separate flat blocks, 2px apart | flat block, heavy outline on hover | tick |
+| Ubuntu | Solid's (`controls`): fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
 | Rail | accent underline when on | slim track, upright marker | separate ruled choices | underlined action | tick |
 | Notch | filled cut-corner box | bar, angled marker | notched strip and choices | cut-corner action | tick |
 | Pane | square box with a check | segmented bar | separate ruled choices | ruled action | tick |
@@ -54,7 +54,7 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 |---|---|---|---|---|---|
 | Rail | accent leading spine / neutral leading rule | ruled groups | title case, bar mark, no rule | drop | Roundness 3 |
 | Notch | opposite cut corners | outlined notched chips | upper, brackets, no rule | drop | angular corners; Blocks, Segmented windows, Rising visualizer |
-| Pane | the Windows 10 take, as Flat: hairline panels, flush on a bottom taskbar | taskbar slots, 40px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 24px task icons |
+| Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 40px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 24px task icons |
 | Capsule | rounded grounds, soft shadow | independent islands, filled chips | title case, no mark or rule | scale | Roundness 14; Dots, Time, Grid launcher, Preview switcher |
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips | upper, `::`, rule | drop | Roundness 2; Blocks, Segmented windows, Rising visualizer |
 
@@ -67,21 +67,19 @@ comparison tables below describe the original five styles.
   faint at rest (lit with `lit`); Solid and Glass fill the open chip with
   the accent, and their open level chips keep the level and take an accent
   ring instead.
-- **Flat** is the Windows 10 take, in the look's own colours: square, one
-  hairline round panels, no frames round the runs of rows inside them
-  (`Theme.sectionFramed`), sentence-case headings with no rule. Its bar
-  modules are `taskbar` slots: bare, the bar's full height, packed with no
-  gap, a fill on hover and while open, a 2px accent rule along the screen
-  edge's side of the open one; level chips fill the whole slot at 70%. The
-  open-windows strip gives each icon a wide slot, the focused one lit, its
-  pip on the screen edge and the slot's full width.
-- Flat's `taskbar` option rearranges the bar (`Settings.widgetLayout`):
-  nothing in the centre, the clock at the right end before Show Desktop,
-  the other centre modules ahead of the right's. Rearranging it in Bar
-  Widgets writes `taskbarLayout`, kept apart from `barLayout`, so turning
-  the option off (or leaving Flat) brings the usual arrangement back. Its
-  `barPosition` option puts the bar at the bottom (an option's `off` is
-  the value it takes when off).
+- **Ubuntu** is the GNOME take: a top bar of bare chips (the `topbar`
+  option: Activities with the Ubuntu logo and the workspace dots at the
+  left, the clock and notifications in the middle, from the style's
+  `bar.centre`, the status at the right), Solid's pill controls, no frames
+  round the runs of rows in panels (`Theme.sectionFramed`), sentence-case
+  headings, Ubuntu Nerd Font at 15px. The open windows move to the Dock
+  (`bar/Dock.qml`), which under Ubuntu runs down the left (`dockPosition`:
+  left, bottom or right, on the Bar tab and in the Dock's own menu). In
+  Panel mode (`panel`) it spans the whole edge, square to it; off, it floats
+  in the middle. Each running app gets an accent dot per window (up to
+  four) on the edge side, the focused app's tile is lit, and Show Apps (the
+  full-screen Grid launcher) ends it. Desktop widgets and the desktop
+  sidebar keep clear of the Dock's strip.
 - Glass is the macOS take (`menubar` and `dock` options): a 28px frosted menu
   bar with bare chips, the Apple button, the focused app's name (the
   `activeapp` module, menu bar only) and its menus (`appmenu`, below) and the
@@ -138,7 +136,7 @@ comparison tables below describe the original five styles.
 
 Across every style, a chosen segment, tab or chip fills with the accent
 (text in `Theme.textOnAccent`) unless its row in the table says otherwise.
-Flat keeps every corner square whatever Roundness says (the style's
+Notch and Pane keep every corner square whatever Roundness says (the style's
 `square`). The shell's layers blur what's behind them (a Hyprland layer rule), so
 Glass and see-through grounds stay readable. Level chips fill the whole chip
 in every style.
@@ -184,43 +182,44 @@ them.
 
 What each style is (Styles.js) and its stock:
 
-| | Channel | Double | Solid | Glass | Flat |
+| | Channel | Double | Solid | Glass | Ubuntu |
 |---|---|---|---|---|---|
-| Frame | channel (line, groove, line) | double stroke | none, grounds mark edges | one light hairline | single stroke |
-| Bar chips | one strip per group | outlined | filled | filled, frosted | taskbar slots |
-| Focused window | pill | pill | ground | ground | pill |
+| Frame | channel (line, groove, line) | double stroke | none, grounds mark edges | one light hairline | single hairline |
+| Bar chips | one strip per group | outlined | filled | filled, frosted | bare, a light pill when open |
+| Focused window | pill | pill | ground | ground | ground |
 | Shadow | none | none | soft | soft | soft |
-| Strokes (Heavy lines) | yes | yes | no | no | yes |
-| Flyouts sit | grown from the group | flush on a full bar, else floating | floating | floating | as Double |
-| Flyouts open | fade | drop | scale | fade | drop |
-| Corners | Roundness (stock 6) | Roundness (6) | Roundness (10) | Roundness (10) | always square |
+| Strokes (Heavy lines) | yes | yes | no | no | no |
+| Flyouts sit | grown from the group | flush on a full bar, else floating | floating | floating | floating |
+| Flyouts open | fade | drop | scale | fade | scale |
+| Corners | Roundness (stock 6) | Roundness (6) | Roundness (10) | Roundness (10) | Roundness (12) |
 | Row frames in panels | yes | yes | yes | yes | no |
-| Current row | tick | tick | tinted ground | tick | tick |
+| Current row | tick | tick | tinted ground | tick | tinted ground |
 | Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER | UPPER | Sentence case |
 | Clock island | on | on | on | on | off |
-| Windows' opacity (focused / unfocused / terminal) | 100 / 100 / 90 | 100 / 100 / 90 | 100 / 100 / 100 | 95 / 85 / 75 | 100 / 100 / 90 |
-| Own options (stock) | none | Inner stroke always lit (off), Heavy lines (off), `//` before headings (on) | Shadows (on), Accent-tinted chips (off), Shaded grounds (off) | Heavy blur (on), Accent-tinted glass (off), Glow on accents (on) | Taskbar layout (on), Bar at the bottom (on), Shadows (on) |
+| Windows' opacity (focused / unfocused / terminal) | 100 / 100 / 90 | 100 / 100 / 90 | 100 / 100 / 100 | 95 / 85 / 75 | 100 / 100 / 95 |
+| Own options (stock) | none | Inner stroke always lit (off), Heavy lines (off), `//` before headings (on) | Shadows (on), Accent-tinted chips (off), Shaded grounds (off) | Heavy blur (on), Accent-tinted glass (off), Glow on accents (on) | Top bar layout (on), Dock (on), Panel mode (on), Auto-hide dock (off), Shadows (on) |
 
 Each style also starts the Bar, Panels and Motion tabs its own way (its
 `settings`; a blank is `Styles.stock`'s, Channel's column):
 
-| | Channel | Double | Solid | Glass | Flat |
+| | Channel | Double | Solid | Glass | Ubuntu |
 |---|---|---|---|---|---|
-| Workspaces | Pills | Blocks | | Dots | Numbers |
-| Open windows | Icons | Segmented | Lift | Icons | |
-| Clock | Time + date | Day + time | Time | Time | |
+| Workspaces | Pills | Blocks | | Dots | Dots |
+| Open windows | Icons | Segmented | Lift | Icons | Icons |
+| Clock | Time + date | Day + time | Time | Time | Day + time |
 | Visualizer | Mirrored | Rising | Rising | | One line |
-| Launcher | List | | Grid | Grid | |
-| Notification popups | Full | Compact | | Compact | |
+| Launcher | List | | Grid | Grid | Grid, full screen |
+| Notification popups | Full | Compact | | Compact | Compact |
 | Window switcher | Previews, all workspaces | | | | |
 | Workspace overview | Grid | | | Strip | |
 | Backdrop (overview, ALT+Tab, full launcher, power menu) | Dimmed | | | Clear | |
 | Power menu | Row | List | Full | Full | List |
-| Level popup | Pill | Screen edge | | | Screen edge |
-| Window animation | Pop | Fold | | Zoom | Rise |
-| Shell and window speed | 100% | | | | 75% |
+| Level popup | Pill | Screen edge | | | |
+| Window animation | Pop | Fold | | Zoom | Zoom |
+| Shell and window speed | 100% | | | | |
 
-The rest of the stock is the same for all five: Ubuntu Mono at 16px,
+The rest of the stock is the same for all five (bar the fonts Glass and
+Ubuntu set): Ubuntu Mono at 16px,
 Normal density (Spacing 100%, Row height 100%, bar 32px), icons 17px,
 padding 6px, a full bar at the top with no edge gap, See-through 100%,
 Shadows on, Heavy lines off, flyouts 100% wide.
@@ -232,9 +231,9 @@ How each setting meets the style:
   bands are Muted, Base and Border. Level colour fills meters, sliders and
   level chips in every style. Border width "Style" is 1px, 2px with Heavy
   lines on a style with strokes.
-- **Shape tab.** Roundness does nothing under Flat. Shadows does nothing
-  under Channel and Double (they have none); under Solid and Flat it's one
-  of the style's own options. Heavy lines does nothing under Solid and
+- **Shape tab.** Roundness does nothing under Notch and Pane. Shadows does nothing
+  under Channel and Double (they have none); under Solid, Pane and Ubuntu it's
+  one of the style's own options. Heavy lines does nothing under Solid and
   Glass; under Double it's an option. Shaded grounds works everywhere and is
   Solid's option. See-through works everywhere; Glass multiplies it by 0.7,
   0.6 with Heavy blur. Window shadow "Style" follows the style's shadow and
@@ -249,14 +248,16 @@ How each setting meets the style:
   flyouts only grow from the group while the chips are a Strip. Plain
   overrides the style's shadow, Heavy lines, Shaded grounds, glow, row
   frames, where flyouts sit and Bar shape (its rows grey out).
-- **Bar tab.** Bar shape decides where Double's and Flat's flyouts sit, and
+- **Bar tab.** Bar shape decides where Double's and Pane's flyouts sit, and
   is fixed at full width under Plain. Height
   sizes the chips (taskbar slots take the bar's full height and 4px more
   padding). Workspaces, Clock, Open windows and Visualizer start at the
   style's (table above) and any choice works under any style; the
   open-windows strip marks its focused window the style's way and widens
   its slots under taskbar chips.
-  Flat's Taskbar layout rearranges the modules while it's on.
+  Pane's Taskbar, Glass's Menu bar and Ubuntu's Top bar layouts rearrange
+  the modules while they're on. Dock position (shown while a Dock is on)
+  puts it on the left, bottom or right edge.
 - **Panels tab.** Launcher, notification, switcher, overview, power and
   level popup styles start at the style's and any works under any style;
   their frames, controls and grounds are always the style's.

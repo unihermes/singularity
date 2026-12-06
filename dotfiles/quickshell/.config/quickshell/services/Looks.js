@@ -65,6 +65,17 @@ var looks = {
         good: "#57a773", alert: "#d9534f",
         settings: { accentText: "white" },
     },
+    yaru: {
+        name: "Yaru",
+        description: "Ubuntu's charcoal greys and its orange",
+        palette: {
+            base: "#171717", bar: "#1d1d1d", panel: "#242424", surface: "#2e2e2e", overlay: "#383838",
+            border: "#454545", muted: "#5e5e5e", subtext: "#9a9a9a", text: "#e6e6e6", bright: "#ffffff",
+        },
+        accent: "#e95420",
+        good: "#3eb34f", alert: "#c7162b",
+        settings: { accentText: "white" },
+    },
     nord: {
         name: "Nord",
         description: "Polar Night greys, Snow Storm text, a Frost blue accent",

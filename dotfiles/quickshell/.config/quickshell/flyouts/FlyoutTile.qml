@@ -39,14 +39,12 @@ Item {
         readonly property color faceFill: root.kind === "solid" ? (root.lit ? Qt.tint(Theme.surface, Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25))
                 : root.hot ? Theme.overlay : Theme.surface)
             : root.kind === "glass" ? (root.hot ? Theme.stroke : frost)
-            : root.kind === "flat" ? (root.hot ? Theme.overlay : Theme.surface)
             : Theme.controlFill(root.hot ? Theme.hoverFillSoft : "transparent")
         color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : faceFill
         border.width: root.kind === "solid" ? 0
-            : root.kind === "flat" ? (root.lit ? Math.max(2, Theme.borderWidth * 2) : 0)
             : Theme.controlBorder(edge)
         border.color: root.kind === "glass" ? (root.lit ? Theme.accent : Theme.stroke)
-            : root.kind === "flat" ? Theme.accent : Theme.controlStroke(edge)
+            : Theme.controlStroke(edge)
 
         ControlEdge {
             visible: root.kind === "channel" || root.kind === "double" || Theme.frameCustom

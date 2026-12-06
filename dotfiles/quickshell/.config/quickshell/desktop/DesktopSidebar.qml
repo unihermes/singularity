@@ -32,11 +32,15 @@ PanelWindow {
     WlrLayershell.namespace: "desktop-widget"
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    // the screen's Dock, whose strip it keeps clear of
+    property var dock: null
+    readonly property int dockRight: dock && dock.side === "right" ? dock.reserve : 0
+    readonly property int dockBottom: dock && dock.side === "bottom" ? dock.reserve : 0
     // down the right edge, from the bar to the other end
     anchors { top: true; right: true; bottom: true }
     margins.top: (Theme.barPosition === "bottom" ? 0 : Theme.barExtent) + gap
-    margins.bottom: (Theme.barPosition === "bottom" ? Theme.barExtent : 0) + gap
-    margins.right: gap
+    margins.bottom: (Theme.barPosition === "bottom" ? Theme.barExtent : 0) + dockBottom + gap
+    margins.right: dockRight + gap
     implicitWidth: columnWidth
     // nothing on it takes the pointer
     mask: Region {}

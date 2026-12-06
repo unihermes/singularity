@@ -31,7 +31,6 @@ Item {
     readonly property color onFill: Theme.meterFill
 
     implicitWidth: kind === "pane" ? h : kind === "solid" ? Theme.row(34)
-        : kind === "flat" ? Theme.row(32)
         : Theme.switchWidth
     implicitHeight: kind === "solid" ? Theme.row(20) : h
     opacity: enabled ? 1 : 0.5
@@ -76,14 +75,11 @@ Item {
             case "double": return "transparent"
             case "glass": return root.checked ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
                 : Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
-            case "flat": return root.checked ? root.onFill : "transparent"
             default: return root.checked ? root.onFill : Theme.overlay
             }
         }
-        border.width: root.kind === "double" || root.kind === "glass" ? Theme.borderWidth
-            : root.kind === "flat" && !root.checked ? root.flatLine : 0
+        border.width: root.kind === "double" || root.kind === "glass" ? Theme.borderWidth : 0
         border.color: root.kind === "glass" ? Theme.stroke
-            : root.kind === "flat" ? (root.hovered ? Theme.textStrong : Theme.text)
             : root.checked ? Theme.accent : root.hovered ? Theme.strokeHover : Theme.stroke
         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
 
@@ -97,13 +93,9 @@ Item {
         }
     }
 
-    // Flat's outline, the knob's gap inside it
-    readonly property int flatLine: Math.max(2, Theme.borderWidth * 2)
-
     Rectangle {
         visible: root.knobbed
-        readonly property int inset: root.kind === "solid" ? 2
-            : root.kind === "flat" ? root.flatLine + 2 : Math.max(2, Math.round(root.h / 5))
+        readonly property int inset: root.kind === "solid" ? 2 : Math.max(2, Math.round(root.h / 5))
         width: root.height - inset * 2
         height: width
         radius: root.kind === "double" ? Math.min(width / 2, Theme.radiusSmall) : Theme.pill(width)
@@ -113,7 +105,6 @@ Item {
             switch (root.kind) {
             case "double": return root.checked ? Theme.accent : Theme.muted
             case "solid": return "#ffffff"
-            case "flat": return root.checked ? "#ffffff" : root.hovered ? Theme.textStrong : Theme.text
             default: return root.checked ? "#ffffff" : Theme.muted
             }
         }

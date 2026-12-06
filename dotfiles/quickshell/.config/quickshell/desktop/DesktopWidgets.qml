@@ -27,14 +27,22 @@ Scope {
 
     // where the desktop's menu was asked for, from the top
     property real menuY: 0
-    // the screen under the bar, less the sidebar's column when it's here
+    // the screen under the bar, less the sidebar's column when it's here and
+    // the Dock's strip
     readonly property var area: {
         const a = Placement.area(screen.width, screen.height, Theme.barExtent, Theme.barPosition === "bottom")
         if (sidebar && sidebar.here) a.w -= sidebar.footprint
+        const d = dock ? dock.reserve : 0
+        if (d > 0) {
+            if (dock.side === "bottom") a.h -= d
+            else a.w -= d
+            if (dock.side === "left") a.x += d
+        }
         return a
     }
-    // the screen's DesktopSidebar
+    // the screen's DesktopSidebar and Dock
     property var sidebar: null
+    property var dock: null
 
     // each widget's drawn size, as it reports it
     property var sizes: ({})
@@ -112,10 +120,10 @@ Scope {
     }
     // the sidebar's rect when it's here, for the widgets to line up with
     readonly property var sidebarRect: !sidebar || !sidebar.here ? null : {
-        x: screen.width - sidebar.gap - sidebar.columnWidth,
+        x: screen.width - sidebar.dockRight - sidebar.gap - sidebar.columnWidth,
         y: (Theme.barPosition === "bottom" ? 0 : Theme.barExtent) + sidebar.gap,
         w: sidebar.columnWidth,
-        h: screen.height - Theme.barExtent - sidebar.gap * 2
+        h: screen.height - Theme.barExtent - sidebar.dockBottom - sidebar.gap * 2
     }
 
     // the bare desktop's right-click, made before the widgets so it sits

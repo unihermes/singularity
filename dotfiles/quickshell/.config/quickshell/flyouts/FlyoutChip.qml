@@ -44,15 +44,12 @@ Item {
             : root.selected ? Theme.accent
             : root.kind === "solid" ? (root.hot ? Theme.overlay : Theme.surface)
             : root.kind === "glass" ? (root.hot ? Theme.stroke : frost)
-            : root.kind === "flat" ? Theme.overlay
             : Theme.controlFill(root.hot ? Theme.hoverFillSoft : "transparent")
         color: !root.transparent && Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : faceFill
         border.width: root.transparent ? 0 : root.kind === "solid" ? 0
             : root.kind === "glass" ? Theme.borderWidth
-            : root.kind === "flat" ? (root.hot && !root.armed && !root.selected ? Math.max(2, Theme.borderWidth * 2) : 0)
             : Theme.controlBorder(edge)
-        border.color: root.kind === "glass" ? Theme.stroke
-            : root.kind === "flat" ? Theme.subtext : Theme.controlStroke(edge)
+        border.color: root.kind === "glass" ? Theme.stroke : Theme.controlStroke(edge)
 
         // a lit chip is a pressed button
         ControlEdge {

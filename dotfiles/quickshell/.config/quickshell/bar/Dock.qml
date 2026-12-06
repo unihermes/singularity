@@ -1,11 +1,16 @@
-// Glass's Dock: a frosted pill floating along the screen's bottom with the
-// pinned apps and whatever else is open, a dot under each running one. Click raises an app's window (again for the
-// next), or starts it; middle click starts another; dragging a pinned app moves it among the
-// pinned ones; right click opens its
-// menu (windows, new window, pin, close), on the Dock itself its own. Shown
-// while Settings.dockOn. It reserves a strip of its own, or with
-// Settings.dockAutohide slides away over the windows, which fill the screen,
-// and returns when the pointer reaches the bottom edge.
+// The Dock: Glass's frosted pill floating along the bottom, or Ubuntu's
+// dock down the side (Settings.dockPosition: left, bottom or right), with
+// the pinned apps and whatever else is open. Glass marks a running app with
+// a dot under it; Ubuntu with a dot per window (up to four) on the edge
+// side, lights the focused app's tile, and ends with Show Apps (the
+// launcher). Ubuntu's Panel mode (Settings.dockPanel) runs the whole edge,
+// square to it. Click raises an app's window (again for the next), or
+// starts it; middle click starts another; dragging a pinned app moves it
+// among the pinned ones; right click opens its menu (windows, new window,
+// pin, close), on the Dock itself its own. Shown while Settings.dockOn. It
+// reserves a strip of its own, or with Settings.dockAutohide slides away
+// over the windows, which fill the screen, and returns when the pointer
+// reaches its edge.
 
 import "../services"
 import "../flyouts"
@@ -25,23 +30,37 @@ PanelWindow {
     readonly property bool unblurred: !!monitor && monitor.scale < 1
     WlrLayershell.namespace: unblurred ? "unblurred-quickshell" : "quickshell"
 
+    readonly property string side: Settings.dockPosition
+    readonly property bool vertical: side !== "bottom"
+    readonly property bool ubuntu: Settings.style === "ubuntu"
+    readonly property bool panel: Settings.dockPanel
+
     visible: Settings.dockOn
-    anchors.bottom: true
-    // hidden, the window spans the screen so the whole bottom edge calls it back
-    anchors.left: Settings.dockAutohide
-    anchors.right: Settings.dockAutohide
+    // hidden or in Panel mode, the window spans the edge, so all of it
+    // calls the Dock back
+    readonly property bool spans: Settings.dockAutohide || panel
+    anchors.bottom: side === "bottom" || (vertical && spans)
+    anchors.top: vertical && spans
+    anchors.left: side === "left" || (!vertical && spans)
+    anchors.right: side === "right" || (!vertical && spans)
     color: "transparent"
 
-    readonly property int iconSize: Theme.sp(46)
-    readonly property int gap: Math.round(iconSize * 0.3)
-    readonly property int pad: Theme.sp(8)
-    readonly property int margin: Theme.sp(8)
-    // room above the pill for swollen icons and the name label
-    readonly property int headroom: Theme.sp(56)
+    readonly property int iconSize: ubuntu ? Theme.sp(44) : Theme.sp(46)
+    readonly property int gap: ubuntu ? Theme.sp(6) : Math.round(iconSize * 0.3)
+    readonly property int pad: ubuntu ? Theme.sp(10) : Theme.sp(8)
+    readonly property int margin: panel ? 0 : Theme.sp(8)
+    // room beside the pill for the name label
+    readonly property int headroom: vertical ? Theme.sp(220) : Theme.sp(56)
     // how far the pointer's pull reaches (it names the icon pointed at)
     readonly property real reach: iconSize * 1.1
+    // the pill across the edge, and along it
+    readonly property int thickness: iconSize + pad * 2 + (ubuntu ? 0 : Theme.sp(6))
+    readonly property int step: iconSize + gap
+    // its own length, and what it takes: Panel mode the whole edge
+    readonly property int runLength: pad * 2 + items.length * step - gap + (ubuntu ? step + gap : 0)
+    readonly property int length: panel ? (vertical ? dock.height : dock.width) : runLength
 
-    // Out of sight until the pointer has rested on the bottom edge a moment,
+    // Out of sight until the pointer has rested on the edge a moment,
     // and for a while after it leaves the edge, the pill and its menu.
     property bool called: false
     readonly property bool pointerIn: edgeHover.hovered || pillHover.hovered
@@ -68,9 +87,11 @@ PanelWindow {
         onTriggered: if (!dock.pointerIn) dock.called = false
     }
 
-    implicitWidth: pill.width
-    implicitHeight: pill.height + margin + headroom
-    exclusiveZone: Settings.dockAutohide ? 0 : pill.height + margin + Theme.sp(4)
+    implicitWidth: vertical ? thickness + margin + headroom : runLength
+    implicitHeight: vertical ? runLength : thickness + margin + headroom
+    exclusiveZone: Settings.dockAutohide ? 0 : thickness + margin + (panel ? 0 : Theme.sp(4))
+    // the strip it keeps from the desktop's widgets
+    readonly property int reserve: visible ? exclusiveZone : 0
     onExclusiveZoneChanged: refit.restart()
     // the strip the Dock reserves reaches Hyprland, then the windows re-tile
     Timer {
@@ -134,10 +155,17 @@ PanelWindow {
     readonly property var menuRows: {
         var it = menuApp
         if (!it) {
-            return [
+            var own = [
                 { kind: "row", label: "Auto-hide", icon: "󰍜", act: "autohide", checked: Settings.dockAutohide },
-                { kind: "row", label: "Dock settings", icon: "󰒓", act: "settings" },
             ]
+            if (dock.ubuntu) own.push({ kind: "row", label: "Panel mode", icon: "󰕰", act: "panel", checked: dock.panel })
+            own.push({ kind: "rule" })
+            own.push({ kind: "header", label: "Position on screen" })
+            ;[["left", "Left", "󰁍"], ["bottom", "Bottom", "󰁅"], ["right", "Right", "󰁔"]].forEach(p =>
+                own.push({ kind: "row", label: p[1], icon: p[2], act: "side", side: p[0], checked: dock.side === p[0] }))
+            own.push({ kind: "rule" })
+            own.push({ kind: "row", label: "Dock settings", icon: "󰒓", act: "settings" })
+            return own
         }
         var n = it.windows.length
         var rows = [{ kind: "header", label: it.name, source: it.source }]
@@ -148,7 +176,8 @@ PanelWindow {
         }
         if (it.entry) rows.push({ kind: "row", label: n > 0 ? "New window" : "Open", icon: "󰐕", act: "new" })
         if (n > 1) rows.push({ kind: "row", label: "Bring all here", icon: "󰁌", act: "here" })
-        if (it.entry) rows.push({ kind: "row", label: Apps.isPinned(it.entry) ? "Unpin from Dock" : "Keep in Dock",
+        if (it.entry) rows.push({ kind: "row", label: Apps.isPinned(it.entry) ? (dock.ubuntu ? "Remove from Favourites" : "Unpin from Dock")
+                                 : (dock.ubuntu ? "Add to Favourites" : "Keep in Dock"),
                                  icon: Apps.isPinned(it.entry) ? "󰤱" : "󰐃", act: "pin" })
         if (n > 0) {
             rows.push({ kind: "rule" })
@@ -163,6 +192,13 @@ PanelWindow {
         confirmKill = false
         menu.anchor.item = slot ? slot : pill
         menu.visible = true
+    }
+    // Show Apps: the launcher, again to close it
+    function showApps() {
+        var sc = dock.screenScope
+        if (sc.openFlyout === "launcher") { sc.openFlyout = ""; return }
+        sc.launcherMode = "apps"
+        sc.openFlyout = "launcher"
     }
     function winCmd(w, verb) { Hyprland.dispatch("hl.dsp.window." + verb + "({window=\"address:0x" + w.address + "\"})") }
     function pick(row) {
@@ -180,14 +216,19 @@ PanelWindow {
         } else if (row.act === "close") it.windows.slice().forEach(w => dock.winCmd(w, "close"))
         else if (row.act === "kill") it.windows.slice().forEach(w => dock.winCmd(w, "kill"))
         else if (row.act === "autohide") Settings.setStyleOption("autohide", !Settings.dockAutohide)
+        else if (row.act === "panel") Settings.setStyleOption("panel", !dock.panel)
+        else if (row.act === "side") Settings.set("dockPosition", row.side)
         else if (row.act === "settings") Quickshell.execDetached(["qs", "ipc", "call", "settings", "open", "appearance"])
     }
 
     PopupWindow {
         id: menu
-        anchor.edges: Edges.Top
-        anchor.gravity: Edges.Top
-        anchor.margins.top: Theme.sp(10)
+        // opens away from the screen edge the Dock is on
+        anchor.edges: dock.side === "left" ? Edges.Right : dock.side === "right" ? Edges.Left : Edges.Top
+        anchor.gravity: anchor.edges
+        anchor.margins.top: dock.side === "bottom" ? Theme.sp(10) : 0
+        anchor.margins.right: dock.side === "left" ? Theme.sp(10) : 0
+        anchor.margins.left: dock.side === "right" ? Theme.sp(10) : 0
         implicitWidth: Theme.sp(250)
         implicitHeight: menuColumn.height + Theme.sp(12)
         color: "transparent"
@@ -253,7 +294,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: menuColumn.width - Theme.sp(50)
                                 elide: Text.ElideRight
-                                text: row.modelData.label
+                                text: row.modelData.label || ""
                                 color: Theme.subtext
                                 font.family: Theme.fontText
                                 font.pixelSize: Theme.barLabelSize
@@ -281,7 +322,7 @@ PanelWindow {
                                 x: Theme.sp(36)
                                 width: parent.width - Theme.sp(46)
                                 elide: Text.ElideRight
-                                text: row.modelData.label
+                                text: row.modelData.label || ""
                                 color: rowMouse.containsMouse ? Theme.textOnAccent : row.modelData.alert ? Theme.alert : Theme.text
                                 font.family: Theme.fontText
                                 font.pixelSize: Theme.barLabelSize
@@ -300,49 +341,55 @@ PanelWindow {
         }
     }
 
-    // The shown dock takes input around the pill; a thin strip across the
-    // screen's foot, there whether the Dock is shown or not, calls it back
-    // and keeps it out while the pointer rests on the edge.
+    // The shown dock takes input over the pill and its margin; a thin strip
+    // along the screen's edge, there whether the Dock is shown or not, calls
+    // it back and keeps it out while the pointer rests on the edge.
     Item {
         id: hit
-        readonly property real restH: pill.height + dock.margin
-        x: Math.round((dock.width - pill.width) / 2)
-        width: pill.width
-        y: dock.height - (dock.shown ? restH : 0)
-        height: dock.shown ? restH : 0
+        x: !dock.shown ? 0 : dock.side === "left" ? 0 : pill.x
+        y: !dock.shown ? 0 : pill.y
+        width: !dock.shown ? 0 : dock.side === "left" ? pill.x + pill.width
+            : dock.side === "right" ? dock.width - pill.x : pill.width
+        height: !dock.shown ? 0 : dock.vertical ? pill.height : dock.height - pill.y
     }
     Item {
         id: edge
-        width: dock.width
-        y: dock.height - height
-        height: Theme.sp(4)
+        readonly property int t: Theme.sp(4)
+        x: dock.side === "right" ? dock.width - t : 0
+        y: dock.side === "bottom" ? dock.height - t : 0
+        width: dock.vertical ? t : dock.width
+        height: dock.vertical ? dock.height : t
 
         HoverHandler { id: edgeHover }
     }
 
     Rectangle {
         id: pill
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: dock.shown ? dock.margin : -(pill.height + Theme.sp(12))
-        Behavior on anchors.bottomMargin {
+        // how far it has slid off the edge
+        property real away: dock.shown ? 0 : dock.thickness + dock.margin + Theme.sp(12)
+        Behavior on away {
             NumberAnimation { duration: Theme.durMedium; easing.type: Theme.ease }
         }
-        width: strip.width + dock.pad * 2
-        height: dock.iconSize + dock.pad * 2 + Theme.sp(6)
-        radius: Theme.radius + Theme.sp(6)
+        width: dock.vertical ? dock.thickness : dock.length
+        height: dock.vertical ? dock.length : dock.thickness
+        x: dock.side === "left" ? dock.margin - away
+            : dock.side === "right" ? dock.width - dock.margin - width + away
+            : Math.round((dock.width - width) / 2)
+        y: dock.side === "bottom" ? dock.height - dock.margin - height + away
+            : Math.round((dock.height - height) / 2)
+        radius: dock.panel ? 0 : Theme.radius + Theme.sp(6)
         color: dock.unblurred ? Qt.alpha(Theme.unfrostedTone(Theme.barTone), Theme.unfrosted(Theme.barOpacity))
             : Qt.rgba(Theme.barTone.r, Theme.barTone.g, Theme.barTone.b, Theme.barOpacity)
-        border.width: 1
+        border.width: dock.panel ? 0 : 1
         border.color: Theme.isLight ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.2)
 
-        Shadow { radius: pill.radius }
+        Shadow { visible: !dock.panel; radius: pill.radius }
 
-        // the pointer's x in the strip, far off while it's away
+        // the pointer's place along the strip, far off while it's away
         HoverHandler {
             id: pillHover
             onHoveredChanged: if (!hovered) strip.pull = -10000
-            onPointChanged: if (hovered) strip.pull = point.position.x - dock.pad
+            onPointChanged: if (hovered) strip.pull = (dock.vertical ? point.position.y : point.position.x) - dock.pad
         }
         // a right click between the icons opens the Dock's own menu
         MouseArea {
@@ -352,12 +399,13 @@ PanelWindow {
             onClicked: dock.openMenu(null)
         }
 
-        Row {
+        Grid {
             id: strip
             x: dock.pad
             y: dock.pad
-            height: dock.iconSize
-            spacing: dock.gap
+            columns: dock.vertical ? 1 : Math.max(1, dock.items.length)
+            rowSpacing: dock.gap
+            columnSpacing: dock.gap
 
             property real pull: -10000
             // a pinned app being dragged, and the place it would land
@@ -372,44 +420,62 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     readonly property bool lead: index > 0 && dock.items[index - 1].pinned && !modelData.pinned
-                    readonly property bool running: modelData.windows.length > 0
-                    readonly property real centreX: x + width / 2
+                    readonly property int count: modelData.windows.length
+                    readonly property bool running: count > 0
+                    readonly property bool focused: running && modelData.windows.indexOf(Hyprland.activeToplevel) !== -1
+                    readonly property real centre: (dock.vertical ? y : x) + dock.iconSize / 2
                     property bool dragging: false
-                    property real dragDx: 0
+                    property real dragD: 0
                     // the others step aside to open the gap
-                    readonly property real shiftX: {
-                        var f = strip.dragFrom, t = strip.dragTo, p = dock.iconSize + dock.gap
+                    readonly property real shift: {
+                        var f = strip.dragFrom, t = strip.dragTo, p = dock.step
                         if (f < 0 || index === f) return 0
                         if (f < t && index > f && index <= t) return -p
                         if (f > t && index >= t && index < f) return p
                         return 0
                     }
-                    readonly property real pulled: Math.exp(-Math.pow((centreX - strip.pull) / dock.reach, 2))
+                    readonly property real pulled: Math.exp(-Math.pow((centre - strip.pull) / dock.reach, 2))
                     width: dock.iconSize
                     height: dock.iconSize
 
                     // a hairline between the pinned apps and the others
                     Rectangle {
                         visible: slot.lead
-                        x: -dock.gap / 2 - width / 2
-                        y: Theme.sp(4)
-                        width: 1
-                        height: parent.height - Theme.sp(8)
+                        x: dock.vertical ? Theme.sp(4) : -dock.gap / 2 - width / 2
+                        y: dock.vertical ? -dock.gap / 2 - height / 2 : Theme.sp(4)
+                        width: dock.vertical ? parent.width - Theme.sp(8) : 1
+                        height: dock.vertical ? 1 : parent.height - Theme.sp(8)
                         color: Theme.stroke
                     }
 
                     Item {
                         width: parent.width
                         height: parent.height
-                        x: slot.dragging ? slot.dragDx : slot.shiftX
+                        readonly property real off: slot.dragging ? slot.dragD : slot.shift
+                        x: dock.vertical ? 0 : off
+                        y: dock.vertical ? off : 0
                         z: slot.dragging ? 10 : 0
                         Behavior on x {
                             enabled: !slot.dragging
                             NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease }
                         }
+                        Behavior on y {
+                            enabled: !slot.dragging
+                            NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease }
+                        }
 
+                        // Ubuntu's tile behind the focused app and the one pointed at
+                        Rectangle {
+                            visible: dock.ubuntu && (slot.focused || slotMouse.containsMouse)
+                            anchors.fill: parent
+                            anchors.margins: -Theme.sp(3)
+                            radius: Theme.radius
+                            color: slot.focused ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, slotMouse.containsMouse ? 0.2 : 0.14)
+                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.1)
+                        }
                         IconImage {
                             anchors.fill: parent
+                            anchors.margins: dock.ubuntu ? Theme.sp(3) : 0
                             visible: slot.modelData.source !== ""
                             source: slot.modelData.source
                         }
@@ -429,55 +495,53 @@ PanelWindow {
                         }
                     }
 
-                    // the app's name over the icon pointed at
-                    Rectangle {
+                    DockTip {
+                        side: dock.side
                         visible: slot.pulled > 0.85
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: -height - Theme.sp(8)
-                        width: tip.implicitWidth + Theme.sp(16)
-                        height: tip.implicitHeight + Theme.sp(8)
-                        radius: Theme.radius
-                        color: Qt.rgba(Theme.bar.r, Theme.bar.g, Theme.bar.b, Math.min(1, Theme.barOpacity + 0.25))
-                        border.width: 1
-                        border.color: pill.border.color
-                        Text {
-                            id: tip
-                            anchors.centerIn: parent
-                            text: slot.modelData.name
-                            color: Theme.text
-                            font.family: Theme.fontText
-                            font.pixelSize: Theme.barLabelSize
+                        text: slot.modelData.name
+                    }
+
+                    // running: Glass a dot under the icon, Ubuntu one per
+                    // window, on the screen edge's side
+                    Grid {
+                        visible: slot.running
+                        readonly property int dot: Theme.sp(dock.ubuntu ? 5 : 4)
+                        readonly property int out: dock.ubuntu ? dock.pad - Theme.sp(1) : Theme.sp(3) + dot
+                        columns: dock.vertical ? 1 : 4
+                        spacing: Theme.sp(3)
+                        x: dock.side === "left" ? -out : dock.side === "right" ? slot.width + out - dot
+                            : (slot.width - width) / 2
+                        y: dock.side === "bottom" ? slot.height + out - dot : (slot.height - height) / 2
+                        Repeater {
+                            model: dock.ubuntu ? Math.min(4, slot.count) : 1
+                            Rectangle {
+                                width: parent.dot
+                                height: width
+                                radius: width / 2
+                                color: dock.ubuntu ? Theme.accent : Theme.text
+                            }
                         }
                     }
 
-                    // running
-                    Rectangle {
-                        visible: slot.running
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: parent.height + Theme.sp(3)
-                        width: Theme.sp(4)
-                        height: width
-                        radius: width / 2
-                        color: Theme.text
-                    }
-
                     MouseArea {
+                        id: slotMouse
                         anchors.fill: parent
                         anchors.margins: -dock.gap / 2
+                        hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
-                        property real pressX: 0
+                        property real pressAt: 0
                         property bool dragged: false
-                        onPressed: mouse => { pressX = mouse.x; dragged = false }
+                        onPressed: mouse => { pressAt = dock.vertical ? mouse.y : mouse.x; dragged = false }
                         onPositionChanged: mouse => {
                             if (!(pressedButtons & Qt.LeftButton) || !slot.modelData.pinned) return
-                            var dx = mouse.x - pressX
-                            if (!slot.dragging && Math.abs(dx) < Theme.sp(8)) return
+                            var d = (dock.vertical ? mouse.y : mouse.x) - pressAt
+                            if (!slot.dragging && Math.abs(d) < Theme.sp(8)) return
                             slot.dragging = true
-                            slot.dragDx = dx
+                            slot.dragD = d
                             strip.dragFrom = slot.index
                             strip.dragTo = Math.max(0, Math.min(dock.pinnedCount - 1,
-                                Math.round(slot.index + dx / (dock.iconSize + dock.gap))))
+                                Math.round(slot.index + d / dock.step)))
                         }
                         onReleased: {
                             if (!slot.dragging) return
@@ -497,6 +561,54 @@ PanelWindow {
                         }
                     }
                 }
+            }
+        }
+
+        // Ubuntu's Show Apps, after the apps or, in Panel mode, at the far end
+        Item {
+            id: showApps
+            visible: dock.ubuntu
+            readonly property int at: dock.panel ? dock.length - dock.pad - dock.iconSize
+                : dock.pad + dock.items.length * dock.step + dock.gap
+            x: dock.vertical ? dock.pad : at
+            y: dock.vertical ? at : dock.pad
+            width: dock.iconSize
+            height: dock.iconSize
+
+            // a hairline between it and the apps, unless the Panel's gap parts them
+            Rectangle {
+                visible: !dock.panel && dock.items.length > 0
+                x: dock.vertical ? Theme.sp(4) : -dock.gap - width / 2
+                y: dock.vertical ? -dock.gap - height / 2 : Theme.sp(4)
+                width: dock.vertical ? parent.width - Theme.sp(8) : 1
+                height: dock.vertical ? 1 : parent.height - Theme.sp(8)
+                color: Theme.stroke
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -Theme.sp(3)
+                radius: Theme.radius
+                readonly property bool lit: dock.screenScope.openFlyout === "launcher"
+                color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, lit ? 0.18 : appsMouse.containsMouse ? 0.1 : 0)
+            }
+            Text {
+                anchors.centerIn: parent
+                text: "󰀻"
+                color: Theme.text
+                font.family: Theme.fontIcon
+                font.pixelSize: Math.round(dock.iconSize * 0.62)
+            }
+            DockTip {
+                side: dock.side
+                visible: appsMouse.containsMouse
+                text: "Show Apps"
+            }
+            MouseArea {
+                id: appsMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: dock.showApps()
             }
         }
     }

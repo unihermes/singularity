@@ -600,7 +600,7 @@ FlyoutPanel {
                         // a style's bar layout keeps an arrangement of its own
                         FlyoutRow {
                             visible: Settings.taskbarLayoutOn
-                            label: Settings.layoutKind === "menubar" ? "Editing the Menu bar layout" : "Editing the Taskbar layout"
+                            label: "Editing the " + ({ menubar: "Menu bar", topbar: "Top bar" }[Settings.layoutKind] || "Taskbar") + " layout"
                             enabled: false
                         }
 

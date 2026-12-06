@@ -18,11 +18,13 @@
 //            for a shared Finish setting (with `value`/`off`), the rest are
 //            Settings.styleOptions ids read with Theme.opt(id)
 //   layout   optional bar arrangement the style's option of that id turns on:
-//            "taskbar" (centre moved right, clock last) or "menubar" (the same,
-//            with the open windows left to the Dock)
-//   bar      optional { left, right }: the arrangement its layout option turns
-//            on, every module named (the centre stays empty; any left out
-//            joins the right), plus `hidden`, modules it never shows. Modules only such an arrangement names
+//            "taskbar" (centre moved right, clock last), "menubar" (the same,
+//            with the open windows left to the Dock) or "topbar" (its own
+//            centre kept, the open windows left to the Dock)
+//   bar      optional { left, centre, right }: the arrangement its layout
+//            option turns on, every module named (the centre only what it
+//            names; any left out joins the right), plus `hidden`, modules it
+//            never shows. Modules only such an arrangement names
 //            (Settings.styleOnlyWidgets) appear only under it
 //   windows  optional { focusedOpacity, unfocusedOpacity, terminalOpacity }
 //   settings optional stock values over `stock` below
@@ -34,7 +36,7 @@
 
 .pragma library
 
-var order = ["channel", "double", "solid", "glass", "flat", "rail", "notch", "pane", "capsule", "bevel"]
+var order = ["channel", "double", "solid", "glass", "ubuntu", "rail", "notch", "pane", "capsule", "bevel"]
 
 var styles = {
     channel: {
@@ -114,23 +116,35 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 80 },
     },
-    flat: {
-        name: "Flat", hint: "Square and flat; a taskbar along the bottom",
-        // quicker, as a desktop OS's taskbar is
-        settings: {
-            workspaceStyle: "numbers", vizStyle: "line", altTabStyle: "previews", powerStyle: "list",
-            levelStyle: "edge", windowAnim: "rise", animShell: 75, animWindows: 75,
+    ubuntu: {
+        name: "Ubuntu", hint: "A top bar with the clock in the middle and a dock down the side, as on Ubuntu",
+        // GNOME's top bar: Activities and the workspaces at the left, the
+        // clock and its notifications in the middle, the status at the right
+        bar: {
+            left: ["controlcentre", "workspaces"],
+            centre: ["clock", "notifications"],
+            right: ["privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray", "devices",
+                    "visualizer", "weather", "bluetooth", "network", "volume", "brightness", "battery"],
         },
-        frame: "single", modules: "taskbar", mark: "pill",
-        shadow: "soft", lines: true, attach: "auto", anim: "drop", square: true, layout: "taskbar",
+        settings: {
+            radius: 12, fontFamily: "Ubuntu Nerd Font", fontSize: 15, controlIcon: "ubuntu",
+            barHeight: 32, barIconSize: 16, modulePad: 8, windowIconSize: 20,
+            workspaceStyle: "dots", windowStyle: "icons", clockStyle: "day", vizStyle: "line",
+            launcherLayout: "grid", launcherPosition: "full", notifStyle: "compact",
+            altTabStyle: "previews", overviewLayout: "grid", powerStyle: "list", levelStyle: "pill",
+            windowAnim: "zoom", dockPosition: "left",
+        },
+        frame: "single", modules: "bare", mark: "ground", controls: "solid",
+        shadow: "soft", lines: false, attach: "floating", anim: "scale", layout: "topbar",
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
         options: [
-            // Settings.widgetLayout() rearranges the bar while this is on
-            { id: "taskbar", label: "Taskbar layout", hint: "Status and the clock packed at the right", on: true },
-            { key: "barPosition", value: "bottom", off: "top", label: "Bar at the bottom", hint: "Along the screen's bottom edge", on: true },
-            { key: "shadows", label: "Shadows", hint: "Soft shadows under flyouts", on: true },
+            { id: "topbar", label: "Top bar layout", hint: "The clock in the middle, the status at the right, apps in the dock", on: true },
+            { id: "dock", label: "Dock", hint: "Pinned and open apps down the side, Show Apps at the end", on: true },
+            { id: "panel", label: "Panel mode", hint: "The dock runs the whole edge; off, it floats in the middle", on: true },
+            { id: "autohide", label: "Auto-hide dock", hint: "Slides away over the windows; point at its edge to bring it back", on: false },
+            { key: "shadows", label: "Shadows", hint: "Soft shadows under menus and the dock", on: true },
         ],
-        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
+        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },
     },
     rail: {
         name: "Rail", hint: "Leading spines, ruled groups and underline switches",
@@ -222,6 +236,7 @@ var stock = {
     notifWidth: 380,
     barStyle: "full",
     barPosition: "top",
+    dockPosition: "bottom",
     seeThrough: 100,
     shadows: true,
     heavyLines: false,
@@ -282,7 +297,7 @@ var deferred = { barChips: "auto", flyoutAnim: "auto", windowBorderWidth: "style
 // what picking the style sets: Finish switches and styleOptions (ids on),
 // and every part drawn its own way handed back to the style (`deferred`).
 // A setting another style's option stands for is put back too, so leaving
-// that style undoes it: a valued one (Flat's bar at the bottom) to its off
+// that style undoes it: a valued one (Pane's bar at the bottom) to its off
 // value, a switch to its default.
 function finish(name) {
     var st = get(name), out = {}

@@ -3,6 +3,7 @@
 
 var defaults = {
     barPosition: "top",
+    dockPosition: "bottom",
     radius: 6,
     fontSize: 16,
     animTime: 100,
@@ -167,7 +168,7 @@ var choices = {
         windowAnim:   ["popin", "zoom", "fade", "fold", "slide", "rise", "drop", "none"],
         barStyle:     ["full", "floating", "islands"],
         workspaceStyle: ["pills", "dots", "lines", "blocks", "numbers", "roman", "names", "apps"],
-        controlIcon:  ["arch", "menu", "apple", "windows"],
+        controlIcon:  ["arch", "menu", "apple", "windows", "ubuntu"],
         clockStyle:   ["stamp", "time", "seconds", "day", "long", "iso", "stack", "custom"],
         windowStyle:  ["icons", "glide", "lift", "inset", "segmented", "rings", "fade", "viewfinder", "tint", "liquid"],
         windowScope:  ["workspace", "all"],
@@ -190,6 +191,7 @@ var choices = {
         launcherLayout: ["list", "grid", "line", "spotlight", "home", "start", "drawer", "bar", "mosaic"],
         flyoutAnim:   ["auto", "drop", "fade", "scale", "none"],
         barPosition: ["top", "bottom"],
+        dockPosition: ["left", "bottom", "right"],
         nightLightSchedule: ["off", "sun", "custom"],
         weatherUnits: ["F", "C"],
         weekStart: [0, 1, 6],

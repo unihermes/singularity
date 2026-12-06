@@ -60,6 +60,21 @@ SettingsTab {
         }
     }
 
+    // the Dock (Glass, Ubuntu) runs along its own edge
+    SettingsField {
+        visible: Settings.dockOn
+        label: "Dock position"
+        defaultKey: "dockPosition"
+
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: [{ value: "left", text: "Left" }, { value: "bottom", text: "Bottom" }, { value: "right", text: "Right" }]
+            current: Settings.dockPosition
+            onPicked: v => Settings.set("dockPosition", v)
+        }
+    }
+
     SettingsField {
         label: "Bar shape"
         hint: Theme.barPlain ? "Plain (Shape) is always full width" : ""

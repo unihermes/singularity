@@ -701,8 +701,9 @@ ShellRoot {
             trayMenu: trayMenu
         }
 
-        // Glass's Dock along the bottom
+        // the Dock (Glass, Ubuntu) along its screen edge
         Dock {
+            id: dock
             screenScope: screenScope
         }
 
@@ -711,11 +712,13 @@ ShellRoot {
             id: deskWidgets
             scope: screenScope
             sidebar: deskSidebar
+            dock: dock
         }
         // the conky-style column down the primary display's right edge
         DesktopSidebar {
             id: deskSidebar
             scope: screenScope
+            dock: dock
         }
 
         // --- flyouts --------------------------------------------------
