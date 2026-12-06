@@ -17,6 +17,8 @@ SettingsPage {
     id: page
 
     sectioned: true
+    // every row showing; the headings still fold their sections
+    essentialRows: 0
 
     title: "Login & Startup"
     description: "What starts when the PC boots and when you log in."
