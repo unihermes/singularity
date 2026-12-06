@@ -4,8 +4,10 @@
 # Regenerate from a known-good system with:  pacman -Qqen > packages/pacman.txt
 #
 # `pkg  #? Section: Label` makes a package optional: install.sh's menu offers
-# it, on unless turned off; packages sharing a label are one choice. Opt-in
-# ones (`#+`) live in extras.txt. See scripts/choices.sh.
+# it, on unless turned off; packages sharing a label are one choice. `#=`
+# lists an always-installed package in a section, so the menu shows what
+# the section already has. Opt-in ones (`#+`) live in extras.txt. See
+# scripts/choices.sh.
 
 # kernel: linux-cachyos boots by default (CachyOS's repo, install.sh), the
 # stock linux stays as a fallback; headers for both so DKMS modules build
@@ -14,7 +16,7 @@ linux-cachyos-headers  #? Kernel: CachyOS kernel (linux-cachyos)
 linux-headers
 
 # base tooling
-neovim
+neovim  #= Development: Neovim
 # what nvim's IDE setup leans on: rg and fd for the file/text pickers,
 # tree-sitter-cli to build syntax parsers, lazygit for <space>gg, and node
 # because Mason installs the bash/json/yaml/html/css/ts servers through npm
@@ -22,13 +24,13 @@ ripgrep
 fd
 tree-sitter-cli  #? Development: Neovim IDE extras (tree-sitter, lazygit)
 lazygit  #? Development: Neovim IDE extras (tree-sitter, lazygit)
-nodejs
-npm
+nodejs  #= Development: Node.js and npm
+npm  #= Development: Node.js and npm
 # the two terminals Settings > Terminal picks between (singularity/terminal.sh)
-alacritty
+alacritty  #= Utilities: Alacritty (terminal)
 ghostty  #? Utilities: Ghostty terminal
 stow
-git
+git  #= Development: git
 # gh auth login signs git in to GitHub for pushing
 github-cli  #? Development: GitHub CLI
 openssh
@@ -43,7 +45,7 @@ fastfetch  #? Utilities: fastfetch
 socat
 # the calendar flyout's events from iCalendar feeds, recurrences included
 # (quickshell/scripts/calendar-events.py)
-python
+python  #= Development: Python
 # the tray's watcher (hypr/tray-watcher.py), on D-Bus through GLib
 python-gobject
 python-icalendar
@@ -94,12 +96,12 @@ pipewire-pulse
 wireplumber
 # realtime priority for the audio threads, so a busy CPU doesn't crackle
 rtkit
-pavucontrol
+pavucontrol  #= Utilities: pavucontrol (audio mixer)
 # the chime when a timer runs out (quickshell/services/Timers.qml)
 sound-theme-freedesktop
 
 # file manager + its extras
-thunar
+thunar  #= Utilities: Thunar (file manager)
 thunar-volman
 thunar-archive-plugin  #? Utilities: Archive manager (Xarchiver)
 gvfs
@@ -174,8 +176,8 @@ adw-gtk-theme
 xsettingsd
 
 # fonts
-ttf-ubuntu-nerd
-ttf-ubuntu-mono-nerd
+ttf-ubuntu-nerd  #= Fonts: Ubuntu and Ubuntu Mono (the shell's fonts)
+ttf-ubuntu-mono-nerd  #= Fonts: Ubuntu and Ubuntu Mono (the shell's fonts)
 otf-commit-mono-nerd  #? Fonts: Commit Mono
 otf-geist-mono-nerd  #? Fonts: Geist Mono
 ttf-cascadia-code-nerd  #? Fonts: Cascadia Code
@@ -190,14 +192,14 @@ ttf-sourcecodepro-nerd  #? Fonts: Source Code Pro
 ttf-space-mono-nerd  #? Fonts: Space Mono
 ttf-terminus-nerd  #? Fonts: Terminus
 ttf-victor-mono-nerd  #? Fonts: Victor Mono
-noto-fonts
-noto-fonts-emoji
+noto-fonts  #= Fonts: Noto, with emoji
+noto-fonts-emoji  #= Fonts: Noto, with emoji
 
 # pdf viewer
 # zathura is keyboard-driven and vim-keyed, which matches the rest of the
 # stack. It is useless without a rendering plugin; mupdf is the fast one.
-zathura
-zathura-pdf-mupdf
+zathura  #= Office & notes: zathura (PDF viewer)
+zathura-pdf-mupdf  #= Office & notes: zathura (PDF viewer)
 
 # images + video
 # Same reasoning as zathura, and the same shape: imv and mpv are both
@@ -209,8 +211,8 @@ zathura-pdf-mupdf
 # mupdf plugin claims image/png, image/jpeg, image/bmp, image/svg+xml and
 # image/tiff in its .desktop, so with nothing else installed it wins every
 # image by default. install.sh hands those to imv explicitly.
-imv
-mpv
+imv  #= Media & creative: imv (image viewer)
+mpv  #= Media & creative: mpv (video and music player)
 
 # xdg-open, used by the launcher's file mode (quickshell/scripts/open-file.sh)
 # and the System window's config links. It arrives anyway as a hard dependency

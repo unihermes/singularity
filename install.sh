@@ -58,6 +58,7 @@ mapfile -t lists < <(machine_lists "$machine")
 choice_order=(Kernel Browsers "Office & notes" Communication "Media & creative"
   Development AI Gaming Utilities "Shell extras" Fonts Boot System)
 choice_packages packages/pacman.txt packages/aur.txt "${lists[@]}"
+choice_add Kernel kernel:linux "Arch's stock kernel (linux)" "already installed; it stays as a fallback boot entry" "" fixed
 choice_add Kernel step:cachyos-default "Boot the CachyOS kernel by default" "the first time it is installed it becomes the default boot entry; the stock kernel stays"
 choice_add AI step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab"
 choice_add AI step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"

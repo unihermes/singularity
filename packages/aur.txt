@@ -12,7 +12,7 @@ quickshell-git
 vscodium-bin  #? Development: VSCodium
 
 # Claude Code CLI
-claude-code
+claude-code  #= AI: Claude Code (the sidebar runs it)
 zen-browser-bin  #? Browsers: Zen Browser
 floorp-bin  #? Browsers: Floorp
 kora-icon-theme
