@@ -50,10 +50,13 @@ ClippingRectangle {
         return ""
     }
     readonly property real sc: kind === "bar" ? 0.8 : 0.62
-    // the bar on its own edge, the rest off it; the clock at the right
-    // end under Flat's Taskbar layout
+    // the bar on its own edge, the rest off it
     readonly property bool atBottom: Theme.barPosition === "bottom"
-    readonly property bool clockRight: Settings.taskbarLayoutOn && Settings.widgetSection("clock") === "right"
+    // the modules the preview draws (the rest show only now and then), and
+    // the ones the Bar tab has settings for
+    readonly property var drawn: ["controlcentre", "activeapp", "search", "taskview", "workspaces", "windows", "clock",
+        "visualizer", "weather", "tray", "notifications", "bluetooth", "network", "volume", "battery"]
+    readonly property var pickable: ["controlcentre", "workspaces", "windows", "clock", "music", "tray"]
     // below the bar: the flyout, the launcher or the windows
     readonly property Item below: kind === "flyout" ? flyout : kind === "launcher" ? launcher
         : kind === "windows" ? desk : null
@@ -87,6 +90,7 @@ ClippingRectangle {
             y: lp.atBottom && lp.below ? lp.below.height + Theme.spaceS : 0
 
             Rectangle {
+                visible: !Theme.barIslands
                 width: parent.width
                 height: Theme.barHeight
                 radius: Theme.barFloating ? Theme.barRadius : Theme.radiusSmall
@@ -95,106 +99,111 @@ ClippingRectangle {
                 border.color: Theme.stroke
             }
 
-            PreviewGroup {
-                x: Theme.barInset + Theme.moduleGap
-                ModuleFrame { visible: lp.kind !== "bar"; PreviewGlyph { text: Theme.controlGlyph } }
-                Pick { pid: "controlcentre"; kind: "controlIcon"; value: Settings.controlIcon; artWidth: Theme.fs(28) }
-                Pick { pid: "workspaces"; kind: "workspaceStyle"; value: Settings.workspaceStyle; artWidth: Theme.fs(130) }
-                Pick { pid: "windows"; kind: "windowStyle"; value: Settings.windowStyle; artWidth: Theme.fs(120) }
-                Pick { pid: "tray"; glyph: Settings.trayDrawer ? "󰅁" : "󰀻  󰒓" }
-                ModuleFrame {
-                    visible: lp.kind !== "bar"
-                    Row {
-                        spacing: Theme.spaceS
-                        anchors.verticalCenter: parent.verticalCenter
+            // the bar's three sections in the order the style and Bar
+            // Widgets give them, each on its own island under Islands
+            Repeater {
+                id: sections
+                model: Settings.widgetSections
+
+                Item {
+                    id: sect
+                    required property string modelData
+                    readonly property var keys: Settings.widgetOrder(modelData)
+                        .filter(k => lp.drawn.indexOf(k) !== -1 && Settings.widgetVisible(k))
+                    readonly property int edge: Theme.barInset + Theme.moduleGap
+                    visible: keys.length > 0
+                    width: grp.width
+                    height: Theme.barHeight
+                    // the centre group in the middle, unless that runs it
+                    // into either side's
+                    x: {
+                        if (modelData === "left") return edge
+                        if (modelData === "right") return barItem.width - width - edge
+                        var l = sections.count > 2 ? sections.itemAt(0) : null
+                        var r = sections.count > 2 ? sections.itemAt(2) : null
+                        var lo = l && l.visible ? l.x + l.width + edge * 2 : 0
+                        var hi = r && r.visible ? r.x - width - edge * 2 : barItem.width - width
+                        return Math.max(lo, Math.min(Math.round((barItem.width - width) / 2), hi))
+                    }
+
+                    Rectangle {
+                        visible: Theme.barIslands
+                        x: -sect.edge
+                        width: parent.width + sect.edge * 2
+                        height: parent.height
+                        radius: Theme.barRadius
+                        color: Qt.rgba(Theme.barTone.r, Theme.barTone.g, Theme.barTone.b, Theme.barOpacity)
+                        border.width: Theme.borderWidth
+                        border.color: Theme.stroke
+                    }
+
+                    PreviewGroup {
+                        id: grp
                         Repeater {
-                            model: 4
-                            Rectangle {
-                                required property int index
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: index === 1 ? 18 : 6
-                                height: 6
-                                radius: 3
-                                color: index === 1 ? Theme.accent : Theme.muted
-                            }
+                            model: sect.keys
+                            PreviewModule {}
                         }
                     }
                 }
             }
-
-            PreviewGroup {
-                visible: !lp.clockRight
-                anchors.horizontalCenter: parent.horizontalCenter
-                Loader { sourceComponent: lp.clockRight || lp.kind === "bar" ? null : clockChip }
-                Pick { pid: "clock"; kind: "clockStyle"; value: Settings.clockStyle; artWidth: Theme.fs(130) }
-            }
-
-            PreviewGroup {
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.barInset + Theme.moduleGap
-                Pick { pid: "music"; kind: Settings.vizShown ? "vizStyle" : ""; value: Settings.vizStyle; artWidth: Theme.fs(60); glyph: Settings.vizShown ? "" : "󰝚" }
-                ModuleFrame { visible: lp.kind === "bar"; PreviewGlyph { text: "󰂚" } }
-                ModuleFrame { visible: lp.kind === "bar"; PreviewGlyph { text: "󰂯" } }
-                ModuleFrame { PreviewGlyph { text: "󰖩" } }
-                ModuleFrame {
-                    fixedWidth: Theme.moduleWidth
-                    fillValue: 0.45
-                    active: lp.kind === "flyout"
-                    PreviewGlyph { text: "󰕾" }
-                }
-                ModuleFrame {
-                    fixedWidth: Theme.moduleWidth
-                    fillValue: 0.8
-                    fillColor: Theme.good
-                    PreviewGlyph { text: "󰂄" }
-                }
-                Loader { sourceComponent: lp.clockRight ? clockChip : null }
-            }
         }
 
-        // the whole bar: a module drawn as it's set, picked by a click
-        component Pick: Item {
-            id: pk
-            property string pid: ""
-            property string kind: ""
-            property string value: ""
-            property real artWidth: Theme.fs(110)
-            property string glyph: ""
-            visible: lp.kind === "bar"
+        // one bar module as it's set; on the Bar tab a click on one with
+        // settings of its own picks it
+        component PreviewModule: Item {
+            id: pm
+            required property string modelData
+            readonly property string key: modelData
+            readonly property string pid: key === "visualizer" ? "music" : key
+            readonly property bool pickable: lp.kind === "bar" && lp.pickable.indexOf(pid) !== -1
+            readonly property bool textClock: key === "clock" && lp.kind !== "bar"
+            readonly property string art: key === "controlcentre" ? (lp.kind === "bar" ? "controlIcon" : "")
+                : key === "workspaces" ? "workspaceStyle" : key === "windows" ? "windowStyle"
+                : key === "clock" && lp.kind === "bar" ? "clockStyle"
+                : key === "visualizer" && Settings.vizShown ? "vizStyle" : ""
+            readonly property string artValue: ({ controlcentre: Settings.controlIcon, workspaces: Settings.workspaceStyle,
+                windows: Settings.windowStyle, clock: Settings.clockStyle, visualizer: Settings.vizStyle })[key] || ""
+            // narrower under the flyout, launcher and windows, where the bar is smaller
+            readonly property real artWidth: Theme.fs((lp.kind === "bar"
+                ? { controlcentre: 28, workspaces: 130, windows: 120, clock: 130, visualizer: 60 }
+                : { workspaces: 80, windows: 70, visualizer: 44 })[key] || 0)
+            readonly property string glyph: key === "controlcentre" ? (art === "" ? Theme.controlGlyph : "")
+                : key === "visualizer" ? (art === "" ? "󰝚" : "")
+                : ({ tray: Settings.trayDrawer ? "󰅁" : "󰀻  󰒓", network: "󰖩", bluetooth: "󰂯", notifications: "󰂚",
+                     weather: "󰖐", search: "󰍉", taskview: "󰕮", activeapp: "󰀵", volume: "󰕾", battery: "󰂄" })[key] || ""
             width: mf.implicitWidth
             height: Theme.barHeight
 
             ModuleFrame {
                 id: mf
-                active: lp.picked === pk.pid
+                active: (lp.kind === "bar" && lp.picked === pm.pid) || (lp.kind === "flyout" && pm.key === "volume")
+                fixedWidth: pm.key === "volume" || pm.key === "battery" ? Theme.moduleWidth : 0
+                fillValue: pm.key === "volume" ? 0.45 : pm.key === "battery" ? 0.8 : -1
+                fillColor: pm.key === "battery" ? Theme.good : Theme.gaugeFill
                 Item {
-                    readonly property string value: pk.value
-                    visible: pk.kind !== ""
+                    visible: pm.art !== ""
+                    readonly property string value: pm.artValue
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                    width: visible ? pk.artWidth : 0
+                    width: visible ? pm.artWidth : 0
                     height: Theme.fs(28)
-                    ModuleArt { kind: pk.kind; width: parent.width }
+                    ModuleArt { kind: pm.art; width: parent.width }
                 }
-                PreviewGlyph { visible: pk.glyph !== ""; text: pk.glyph }
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: lp.pick(pk.pid)
-            }
-        }
-
-        Component {
-            id: clockChip
-            ModuleFrame {
+                PreviewGlyph { visible: pm.glyph !== ""; text: pm.glyph }
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
+                    visible: pm.textClock
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     text: Qt.formatDateTime(new Date(), Theme.timeFormat)
                     color: Theme.textStrong
                     font.family: Theme.fontText
                     font.pixelSize: Theme.barLabelSize
                     font.weight: Theme.weightBody
                 }
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: pm.pickable
+                cursorShape: Qt.PointingHandCursor
+                onClicked: lp.pick(pm.pid)
             }
         }
 

@@ -210,9 +210,9 @@ var fonts = [
     "CaskaydiaCove Nerd Font", "SauceCodePro Nerd Font", "BlexMono Nerd Font", "VictorMono Nerd Font",
     "GeistMono Nerd Font", "CommitMono Nerd Font", "SpaceMono Nerd Font", "MartianMono Nerd Font",
     "Mononoki Nerd Font", "Terminess Nerd Font", "Iosevka Nerd Font",
-    // proportional faces: the desktop OS styles' sans (macOS, Windows,
-    // Ubuntu) and Ruled's serif
-    "Liberation Sans", "Noto Sans", "Ubuntu Nerd Font", "Noto Serif",
+    // proportional faces, for the styles that follow a desktop OS (macOS,
+    // Windows, Ubuntu)
+    "Liberation Sans", "Noto Sans", "Ubuntu Nerd Font",
 ]
 // the fonts' own names, not the Nerd Fonts' renamed families
 var fontLabels = {
@@ -225,7 +225,7 @@ var fontLabels = {
     "Mononoki Nerd Font": "Mononoki", "Terminess Nerd Font": "Terminus",
     "Iosevka Nerd Font": "Iosevka",
     "Liberation Sans": "Liberation Sans", "Noto Sans": "Noto Sans",
-    "Ubuntu Nerd Font": "Ubuntu", "Noto Serif": "Noto Serif",
+    "Ubuntu Nerd Font": "Ubuntu",
 }
 
 // The weight body text is set in, for the fonts that need other than

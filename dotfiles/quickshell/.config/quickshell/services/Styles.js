@@ -255,12 +255,12 @@ var styles = {
             { key: "shadows", label: "Shadows", hint: "Soft shadows under islands and panels", on: true },
         ],
     },
-    // typeset: Noto Serif, rules as a printed table's (heavy above and below
+    // typeset: Space Mono, rules as a printed table's (heavy above and below
     // a panel and under the bar, hairlines between sections and under each
     // chip, no sides), § before headings, Roman numeral workspaces, and a
     // masthead: the date and weather at the left, the workspaces centred
     rail: {
-        name: "Ruled", hint: "Typeset: serif type, heavy rules top and bottom, hairlines between, no sides",
+        name: "Ruled", hint: "Typeset: heavy rules top and bottom, hairlines between, no sides",
         layout: "order",
         bar: {
             left: ["controlcentre", "clock", "weather"],
@@ -269,9 +269,9 @@ var styles = {
                     "devices", "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
         },
         frame: "ruled", modules: "outline", mark: "pill",
-        shadow: "none", lines: true, attach: "floating", anim: "fade", square: true,
+        shadow: "none", lines: true, attach: "auto", anim: "fade", square: true,
         settings: {
-            fontFamily: "Noto Serif", fontSize: 18, headingSize: "same", controlIcon: "menu",
+            fontFamily: "SpaceMono Nerd Font", fontSize: 17, headingSize: "same", controlIcon: "menu",
             barHeight: 32, barIconSize: 17, modulePad: 9, windowIconSize: 17, spacing: 110, rowScale: 105,
             workspaceStyle: "roman", windowStyle: "glide", clockStyle: "long", vizStyle: "line",
             launcherLayout: "drawer", notifStyle: "full", powerStyle: "list", levelStyle: "number",
