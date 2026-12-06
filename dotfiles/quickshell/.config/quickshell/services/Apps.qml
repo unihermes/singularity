@@ -264,6 +264,29 @@ Singleton {
         return c.icon
     }
 
+    // The installed app another desktop entry (an autostart file an app
+    // wrote for itself, often with no Icon=) stands for: the one with the
+    // same id, else the one whose command runs the same program, else by
+    // name (heuristicLookup). null when none matches.
+    function appFor(id, exec, name) {
+        var e = id ? DesktopEntries.byId(String(id).replace(/\.desktop$/, "")) : null
+        if (e) return e
+        var prog = String(exec || "").trim().replace(/^"([^"]*)".*$|^(\S*).*$/, "$1$2")
+        if (prog !== "") {
+            var all = DesktopEntries.applications.values
+            for (var i = 0; i < all.length; i++) {
+                var cmd = all[i].command
+                if (cmd && cmd.length > 0 && String(cmd[0]) === prog) return all[i]
+            }
+            var base = prog.replace(/^.*\//, "")
+            for (var j = 0; j < all.length; j++) {
+                var c = all[j].command
+                if (c && c.length > 0 && String(c[0]).replace(/^.*\//, "") === base) return all[j]
+            }
+        }
+        return name ? DesktopEntries.heuristicLookup(name) : null
+    }
+
     // The desktop entry whose command runs Settings.terminalApp; its id
     // needn't be the command's name (Ghostty's is com.mitchellh.ghostty).
     function terminalEntry() {

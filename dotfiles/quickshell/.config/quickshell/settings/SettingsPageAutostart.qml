@@ -208,6 +208,15 @@ SettingsPage {
         return icon.startsWith("/") ? "file://" + icon : Apps.iconPath(icon, true)
     }
 
+    // an autostart entry's icon: its own, else the installed app's it
+    // starts (apps that write their own entry often leave Icon= out)
+    function entryIcon(entry) {
+        var own = iconSource(entry.icon)
+        if (own !== "") return own
+        var app = Apps.appFor(entry.file, entry.exec, entry.name)
+        return app && app.icon ? iconSource(app.icon) : ""
+    }
+
     // the user units that are enabled, to say which package entries one of
     // them already covers (xdg-user-dirs.desktop and xdg-user-dirs.service)
     property var units: []
@@ -229,7 +238,7 @@ SettingsPage {
         id: row
         required property var entry
 
-        image: page.iconSource(entry.icon)
+        image: page.entryIcon(entry)
         label: entry.name
         // the command is the honest answer to "what is this", and for an
         // entry with no Comment it is the only one available
