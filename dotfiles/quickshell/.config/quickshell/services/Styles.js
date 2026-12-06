@@ -241,7 +241,7 @@ var styles = {
             right: ["tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates", "claude",
                     "bluetooth", "network", "volume", "brightness", "battery", "clock", "notifications", "desktop"],
         },
-        frame: "none", modules: "filled", mark: "ground", controls: "solid",
+        frame: "none", modules: "bare", mark: "ground", controls: "solid",
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
         settings: {
             radius: 14, barStyle: "islands", fontFamily: "CaskaydiaCove Nerd Font", fontSize: 17,

@@ -1005,9 +1005,10 @@ Scope {
 
 
     // Hyprland's state files, read by shared.lua and looks.lua: file name ->
-    // its one line. Hyprland read them when it started, so a file's first
-    // write only writes; later changes are coalesced (steppers fire once per
-    // step) and a config-only reload follows the ones that changed a file.
+    // its one line. Changes are coalesced (steppers fire once per step) and
+    // a config-only reload follows every write that changed a file on disk,
+    // the first after a start or hot reload too: one that matches what's
+    // there leaves Hyprland alone.
     readonly property var hyprFiles: ({
         "animations": Settings.animTime + " " + Settings.animWindows + " " + Settings.animWorkspaces,
         // how windows open, close and minimize
@@ -1038,12 +1039,11 @@ Scope {
         for (const name in hyprFiles) {
             const text = hyprFiles[name] + "\n"
             if (hyprWritten[name] === text) continue
-            const reload = name in hyprWritten
             hyprWritten[name] = text
             AtomicFileWrite.write({
                 path: root.dir + "/" + name,
                 transform: () => text,
-                done: status => { if (reload && status === "ok") hyprReload.restart() },
+                done: status => { if (status === "ok") hyprReload.restart() },
             })
         }
     }
