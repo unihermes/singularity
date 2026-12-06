@@ -164,28 +164,17 @@ Item {
             border.width: Theme.glass && !frame.tabbed ? 1 : 0
             border.color: Theme.glass ? (Theme.isLight ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.10)) : Theme.stroke
 
-            Rectangle {
+            // Clipped from a full-size rounded fill, so the width is the
+            // level's own share even when narrower than the corner.
+            GlassLevelFill {
                 visible: !Theme.glass
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: root.fillValue <= 0
-                    ? 0
-                    : Math.max(radius * 2, parent.width * Math.min(1, root.fillValue))
-                radius: parent.radius
+                fraction: root.fillValue
+                corner: track.radius
                 // softened on Flat's bare taskbar, where a full-strength
                 // fill would outweigh everything round it
-                color: frame.taskbar || Theme.washed ? Qt.alpha(root.fillColor, 0.45) : root.fillColor
-
-                Behavior on width {
-                    NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease }
-                }
-                Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
-
+                fillColor: frame.taskbar || Theme.washed ? Qt.alpha(root.fillColor, 0.45) : root.fillColor
             }
 
-            // Clip a full-size rounded fill so its left edge always matches
-            // the track, even when the level is narrower than the corner.
             GlassLevelFill {
                 visible: Theme.glass
                 fraction: root.fillValue
