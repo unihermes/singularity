@@ -226,8 +226,7 @@ Singleton {
     readonly property bool frameNone:   frameStyle === "none"
     // "channel": outer line, dark groove, inner line (Channel.qml)
     readonly property bool frameChannel: frameStyle === "channel"
-    readonly property bool frameCustom: ["rail", "ruled", "notch", "bevel"].indexOf(frameStyle) !== -1 && !plain
-    readonly property int notchSize: sp(8)
+    readonly property bool frameCustom: ["rail", "ruled", "bevel"].indexOf(frameStyle) !== -1 && !plain
     readonly property color bevelLight: Qt.lighter(surface, isLight ? 1.12 : 2)
     readonly property color bevelDark: Qt.darker(surface, isLight ? 1.6 : 2)
     // every style but None draws the plain outer stroke
@@ -401,7 +400,7 @@ Singleton {
     })
     // the Control Centre button's glyph
     readonly property var controlGlyphs: ({
-        arch: "󰣇", menu: "󰍜", apple: "󰀵", windows: "󰖳", ubuntu: "󰕈",
+        arch: "󰣇", menu: "󰍜", apple: "󰀵", windows: "󰖳", ubuntu: "󰕈", kde: "",
     })
     readonly property string controlGlyph: controlGlyphs[Settings.controlIcon] || "󰣇"
     // the open-windows strip and app icons in the bar -- see Looks.js

@@ -34,15 +34,13 @@ Item {
             : mouse.containsMouse ? Theme.strokeHover : Theme.stroke
         anchors.fill: parent
         radius: Theme.radiusInner
-        color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent"
-            : root.armed ? Qt.rgba(Theme.alert.r, Theme.alert.g, Theme.alert.b, 0.12)
+        color: root.armed ? Qt.rgba(Theme.alert.r, Theme.alert.g, Theme.alert.b, 0.12)
             : Theme.controlFill(mouse.containsMouse ? Theme.hoverFillSoft : "transparent")
         border.width: Theme.controlBorder(edge)
         border.color: Theme.controlStroke(edge)
 
         ControlEdge {
             visible: Theme.controlStyle === "channel" || Theme.controlStyle === "double" || Theme.frameCustom
-            ground: Theme.frameStyle === "notch" ? box.color : "transparent"
             stroke: box.edge; radius: box.radius
             lit: false
         }

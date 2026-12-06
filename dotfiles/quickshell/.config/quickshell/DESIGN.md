@@ -12,8 +12,11 @@ double-lined, with one indigo accent (`#5555c8`) for marks.
 
 How the chrome is drawn is one setting, `style` (`services/Styles.js`):
 Channel, Double, Solid, Glass (settled 2026-10-08 from two rounds of
-mockups), Ubuntu (2026-12-05), and Rail, Notch, Pane, Capsule and Bevel
-(2026-11-01, from the interactive style studies). A style sets the frame,
+mockups), Rail, Pane, Capsule and Bevel (2026-11-01, from the interactive
+style studies), Ubuntu and KDE Plasma (2026-12-05). This file calls them by
+their ids; Settings shows `name`, in `Styles.order`: Channel, Double Line,
+macOS (`glass`), Windows (`pane`), Ubuntu, KDE Plasma (`kde`), Solid Blocks
+(`solid`), Islands (`capsule`), Ruled (`rail`), Bevel. A style sets the frame,
 bar modules, hover, level chips, focused window mark and where flyouts sit,
 all at once, and starts the Finish switches and the heading mark off its
 own way. Beside it are dials that move everything together (Roundness, Bar
@@ -39,13 +42,13 @@ part of its default (see Styles and settings).
 | Glass | frosted track, knob glows | thin line, glowing round thumb | frosted strip | glass chip | tick |
 | Ubuntu | Solid's (`controls`): fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
 | Rail | accent underline when on | slim track, upright marker | separate ruled choices | underlined action | tick |
-| Notch | filled cut-corner box | bar, angled marker | notched strip and choices | cut-corner action | tick |
+| KDE Plasma | Glass's (`controls`): frosted track | thin line, round thumb | frosted strip | glass chip | tick |
 | Pane | square box with a check | segmented bar | separate ruled choices | ruled action | tick |
 | Capsule | pill with a white knob | rounded thick bar, round thumb | pill track and chosen pill | rounded filled action | accent-tinted ground |
 | Bevel | recessed well, accent when on | recessed filled track | recessed strip, pressed choice | raised, pressed when selected | tick |
 
-The five additional styles use the same palette roles and shared components.
-`StyleFrame.qml` draws the leading rail, ruled edges, cut corners and directional
+The additional styles use the same palette roles and shared components.
+`StyleFrame.qml` draws the leading rail, ruled edges and directional
 bevels; `PanelFrame`, `SectionRuns`, `ControlEdge` and the bar reuse it.
 Capsule shares Solid's control family through `Theme.controlStyle`, with its own
 roundness and slider thumb. Plain suppresses the custom frame treatment.
@@ -53,12 +56,12 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 | Additional style | Frame / sections | Bar | Headings | Motion | Stock differences |
 |---|---|---|---|---|---|
 | Rail | accent leading spine / neutral leading rule | ruled groups | title case, bar mark, no rule | drop | Roundness 3 |
-| Notch | opposite cut corners | outlined notched chips | upper, brackets, no rule | drop | angular corners; Blocks, Segmented windows, Rising visualizer |
 | Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 40px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 24px task icons |
+| KDE Plasma | single hairline, soft shadow | taskbar slots in a floating panel along the bottom, 44px | sentence case, no mark or rule | drop | Roundness 8; Noto Sans 14, KDE button, numbered workspaces, stacked clock, Start launcher, full-screen power menu |
 | Capsule | rounded grounds, soft shadow | independent islands, filled chips | title case, no mark or rule | scale | Roundness 14; Dots, Time, Grid launcher, Preview switcher |
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips | upper, `::`, rule | drop | Roundness 2; Blocks, Segmented windows, Rising visualizer |
 
-These inherit the shared stock unless listed above. Notch and Pane keep their
+These inherit the shared stock unless listed above. Pane keeps its
 angular corners regardless of Roundness. Bevel's shell shadows are hard offsets;
 its application-window shadow uses the compositor's Small preset. The stock
 comparison tables below describe the original five styles.
@@ -88,6 +91,11 @@ comparison tables below describe the original five styles.
   a dot under each running one. The focused app name opens the workspace overview,
   so the workspace marks omit its grid button. The Dock reserves its own strip. Liberation
   Sans, 12px corners, Spotlight launcher a fifth down.
+- KDE Plasma's `taskbar` option is Plasma's default panel: Kickoff (the
+  KDE button, Start launcher), the pager and the task manager at the left;
+  the rest of the status, the stacked clock and Show Desktop at the right.
+  Its own options float the panel clear of the edges (`barStyle`) and put it
+  at the bottom (`barPosition`); leaving it puts both back.
 - Pane's `taskbar` and Glass's `menubar` options (Styles' `layout`) arrange the
   bar: Pane as the Windows taskbar (Start, which opens the Start-menu launcher
   layout with the Control Centre on its right-click, a light search box, Task View,
@@ -136,7 +144,7 @@ comparison tables below describe the original five styles.
 
 Across every style, a chosen segment, tab or chip fills with the accent
 (text in `Theme.textOnAccent`) unless its row in the table says otherwise.
-Notch and Pane keep every corner square whatever Roundness says (the style's
+Pane keeps every corner square whatever Roundness says (the style's
 `square`). The shell's layers blur what's behind them (a Hyprland layer rule), so
 Glass and see-through grounds stay readable. Level chips fill the whole chip
 in every style.
@@ -231,7 +239,7 @@ How each setting meets the style:
   bands are Muted, Base and Border. Level colour fills meters, sliders and
   level chips in every style. Border width "Style" is 1px, 2px with Heavy
   lines on a style with strokes.
-- **Shape tab.** Roundness does nothing under Notch and Pane. Shadows does nothing
+- **Shape tab.** Roundness does nothing under Pane. Shadows does nothing
   under Channel and Double (they have none); under Solid, Pane and Ubuntu it's
   one of the style's own options. Heavy lines does nothing under Solid and
   Glass; under Double it's an option. Shaded grounds works everywhere and is
@@ -317,7 +325,7 @@ Style: `channel` (frame `channel` in `Styles.js`).
   its smaller inactive icons relative to that size; Rings fits the icon
   inside its ring. In a closed chip or group frame, slot backgrounds reach
   the inner border, including the first/last icon's padding (both ends for
-  one icon). Only outside corners round off or follow Notch's cuts;
+  one icon). Only outside corners round off;
   dividers join the frame and occur only between icons. Segmented reuses
   that outline instead of drawing a second track inside it. Fills respect
   Channel’s inner stroke and the raised edge of Bevel; Tint reaches

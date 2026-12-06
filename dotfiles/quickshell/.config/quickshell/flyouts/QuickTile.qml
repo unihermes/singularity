@@ -45,7 +45,7 @@ Item {
             : root.kind === "solid" ? (root.hot ? Theme.overlay : Theme.surface)
             : root.kind === "glass" ? (root.hot ? Theme.stroke : frost)
             : Theme.controlFill(root.hot ? Theme.hoverFillSoft : "transparent")
-        color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : faceFill
+        color: faceFill
         border.width: root.kind === "solid" ? 0
             : root.kind === "glass" ? Theme.borderWidth
             : Theme.controlBorder(edge)
@@ -54,7 +54,6 @@ Item {
         // a lit tile is a pressed button
         ControlEdge {
             visible: root.kind === "channel" || root.kind === "double" || Theme.frameCustom
-            ground: Theme.frameStyle === "notch" ? box.faceFill : "transparent"
             stroke: box.edge; sunken: root.lit; radius: box.radius
             lit: false
         }

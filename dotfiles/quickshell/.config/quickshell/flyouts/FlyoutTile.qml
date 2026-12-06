@@ -40,7 +40,7 @@ Item {
                 : root.hot ? Theme.overlay : Theme.surface)
             : root.kind === "glass" ? (root.hot ? Theme.stroke : frost)
             : Theme.controlFill(root.hot ? Theme.hoverFillSoft : "transparent")
-        color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : faceFill
+        color: faceFill
         border.width: root.kind === "solid" ? 0
             : Theme.controlBorder(edge)
         border.color: root.kind === "glass" ? (root.lit ? Theme.accent : Theme.stroke)
@@ -48,7 +48,6 @@ Item {
 
         ControlEdge {
             visible: root.kind === "channel" || root.kind === "double" || Theme.frameCustom
-            ground: Theme.frameStyle === "notch" ? box.faceFill : "transparent"
             stroke: box.edge; radius: box.radius
             lit: root.lit
         }

@@ -2,7 +2,7 @@
 // Settings.style and its dials into everything Theme hands out (the look
 // cards use it too). Each style:
 //   frame    panel and chip strokes: channel, double, single, none,
-//            rail, notch, ruled, bevel (StyleFrame.qml)
+//            rail, ruled, bevel (StyleFrame.qml)
 //   modules  bar chips: "grouped", "outline", "filled", "taskbar" ("bare" only
 //            from Settings.barChips)
 //   mark     the strip's focused window: "pill" or "ground"
@@ -36,7 +36,7 @@
 
 .pragma library
 
-var order = ["channel", "double", "solid", "glass", "ubuntu", "rail", "notch", "pane", "capsule", "bevel"]
+var order = ["channel", "double", "glass", "pane", "ubuntu", "kde", "solid", "capsule", "rail", "bevel"]
 
 var styles = {
     channel: {
@@ -50,7 +50,7 @@ var styles = {
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
     },
     double: {
-        name: "Double", hint: "Outlined chips, a stroke inside each",
+        name: "Double Line", hint: "Outlined chips, a stroke inside each",
         settings: {
             workspaceStyle: "blocks", windowStyle: "segmented", clockStyle: "day", vizStyle: "rise",
             notifStyle: "compact", powerStyle: "list", levelStyle: "edge",
@@ -66,25 +66,8 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
     },
-    solid: {
-        name: "Solid", hint: "Filled blocks, no strokes",
-        settings: {
-            radius: 10,
-            windowStyle: "lift", clockStyle: "time", vizStyle: "rise", launcherLayout: "grid",
-            altTabStyle: "previews", powerStyle: "full",
-        },
-        frame: "none", modules: "filled", mark: "ground",
-        shadow: "soft", lines: false, attach: "floating", anim: "scale",
-        finish: { barSeparator: "none", headingUpper: true, headingRule: false, headingMark: "", clockIsland: true },
-        options: [
-            { key: "shadows", label: "Shadows", hint: "Soft shadows under chips and panels", on: true },
-            { id: "tint", label: "Accent-tinted chips", hint: "The bar's chips take a little of the accent", on: false },
-            { key: "gradient", label: "Shaded grounds", hint: "A faint shade down the bar and panels", on: false },
-        ],
-        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 100 },
-    },
     glass: {
-        name: "Glass", hint: "Frosted menu bar and a floating Dock, as on a Mac",
+        name: "macOS", hint: "A frosted menu bar and a floating Dock",
         frame: "single", modules: "bare", mark: "ground",
         shadow: "soft", lines: false, attach: "floating", anim: "scale", glass: true, layout: "menubar",
         // as the macOS menu bar: the app's name and menus by the logo, then
@@ -116,8 +99,35 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 80 },
     },
+    pane: {
+        name: "Windows", hint: "A taskbar along the bottom: Start menu, search box, square flat tiles",
+        // quicker, as a desktop OS's taskbar is
+        settings: {
+            fontFamily: "Noto Sans", fontSize: 14, barHeight: 44, barIconSize: 22, windowIconSize: 28, windowIconPadding: 8, modulePad: 1, controlIcon: "windows",
+            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line", altTabStyle: "previews",
+            powerStyle: "list", levelStyle: "edge", windowAnim: "rise", launcherLayout: "start", animShell: 75, animWindows: 75,
+        },
+        frame: "single", modules: "taskbar", mark: "pill",
+        shadow: "soft", lines: true, attach: "auto", anim: "drop", square: true, layout: "taskbar",
+        // as the Windows taskbar: Start, the search box, Task View, then the
+        // open windows; the tray, the clock and the Action Centre at the right
+        bar: {
+            left: ["controlcentre", "search", "taskview", "workspaces", "windows"],
+            right: ["tray", "devices", "recorder", "privacy", "drives", "vpn", "failed", "updates", "claude",
+                    "visualizer", "weather", "bluetooth", "network", "battery", "clock", "notifications", "desktop"],
+            // Windows keeps these in its flyouts, not the taskbar
+            hidden: ["volume", "brightness"],
+        },
+        finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
+        options: [
+            { id: "taskbar", label: "Taskbar layout", hint: "Start, search and Task View at the left; the clock at the right", on: true },
+            { key: "barPosition", value: "bottom", off: "top", label: "Bar at the bottom", hint: "Along the screen's bottom edge", on: true },
+            { key: "shadows", label: "Shadows", hint: "Soft shadows under flyouts", on: true },
+        ],
+        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
+    },
     ubuntu: {
-        name: "Ubuntu", hint: "A top bar with the clock in the middle and a dock down the side, as on Ubuntu",
+        name: "Ubuntu", hint: "A top bar with the clock in the middle and a dock down the side",
         // GNOME's top bar: Activities and the workspaces at the left, the
         // clock and its notifications in the middle, the status at the right
         bar: {
@@ -146,56 +156,68 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },
     },
-    rail: {
-        name: "Rail", hint: "Leading spines, ruled groups and underline switches",
-        frame: "rail", modules: "grouped", mark: "pill",
-        shadow: "none", lines: true, attach: "floating", anim: "drop",
-        settings: { radius: 3, workspaceStyle: "pills", windowStyle: "icons" },
-        finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "shape-bar", clockIsland: true },
-        options: [],
-    },
-    notch: {
-        name: "Notch", hint: "Cut corners, bracket headings and angular controls",
-        frame: "notch", modules: "outline", mark: "pill",
-        shadow: "none", lines: true, attach: "floating", anim: "drop", square: true,
-        settings: { workspaceStyle: "blocks", windowStyle: "segmented", vizStyle: "rise" },
-        finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: false, headingMark: "shape-brackets", clockIsland: true },
-        options: [],
-    },
-    pane: {
-        name: "Pane", hint: "A desktop taskbar: Start menu, search box, square flat tiles along the bottom",
-        // quicker, as a desktop OS's taskbar is
-        settings: {
-            fontFamily: "Noto Sans", fontSize: 14, barHeight: 44, barIconSize: 22, windowIconSize: 28, windowIconPadding: 8, modulePad: 1, controlIcon: "windows",
-            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line", altTabStyle: "previews",
-            powerStyle: "list", levelStyle: "edge", windowAnim: "rise", launcherLayout: "start", animShell: 75, animWindows: 75,
-        },
-        frame: "single", modules: "taskbar", mark: "pill",
-        shadow: "soft", lines: true, attach: "auto", anim: "drop", square: true, layout: "taskbar",
-        // as the Windows taskbar: Start, the search box, Task View, then the
-        // open windows; the tray, the clock and the Action Centre at the right
+    kde: {
+        name: "KDE Plasma", hint: "A floating panel: the launcher, task icons with a line under the open ones, the tray and the clock",
+        // as Plasma's default panel: Kickoff, the pager and the task
+        // manager at the left; the tray, the clock and Peek at Desktop at
+        // the right
         bar: {
-            left: ["controlcentre", "search", "taskview", "workspaces", "windows"],
-            right: ["tray", "devices", "recorder", "privacy", "drives", "vpn", "failed", "updates", "claude",
-                    "visualizer", "weather", "bluetooth", "network", "battery", "clock", "notifications", "desktop"],
-            // Windows keeps these in its flyouts, not the taskbar
-            hidden: ["volume", "brightness"],
+            left: ["controlcentre", "workspaces", "windows"],
+            right: ["privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "visualizer", "weather",
+                    "tray", "devices", "bluetooth", "network", "volume", "brightness", "battery", "notifications",
+                    "clock", "desktop"],
         },
+        settings: {
+            radius: 8, fontFamily: "Noto Sans", fontSize: 14, controlIcon: "kde",
+            barStyle: "floating", barHeight: 44, barIconSize: 20, windowIconSize: 28, windowIconPadding: 8, modulePad: 3,
+            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line",
+            launcherLayout: "start", notifStyle: "compact", altTabStyle: "previews", powerStyle: "full",
+            windowAnim: "zoom",
+        },
+        // Breeze's thin slider with a round handle and frosted tracks
+        frame: "single", modules: "taskbar", mark: "pill", controls: "glass",
+        shadow: "soft", lines: true, attach: "floating", anim: "drop", layout: "taskbar",
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
         options: [
-            { id: "taskbar", label: "Taskbar layout", hint: "Start, search and Task View at the left; the clock at the right", on: true },
-            { key: "barPosition", value: "bottom", off: "top", label: "Bar at the bottom", hint: "Along the screen's bottom edge", on: true },
-            { key: "shadows", label: "Shadows", hint: "Soft shadows under flyouts", on: true },
+            { id: "taskbar", label: "Panel layout", hint: "The launcher and task icons at the left; the tray and the clock at the right", on: true },
+            { key: "barPosition", value: "bottom", off: "top", label: "Panel at the bottom", hint: "Along the screen's bottom edge", on: true },
+            { key: "barStyle", value: "floating", off: "full", label: "Floating panel", hint: "Clear of the screen's edges; off, it runs edge to edge", on: true },
+            { key: "shadows", label: "Shadows", hint: "Soft shadows under the panel and its pop-ups", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 90 },
     },
+    solid: {
+        name: "Solid Blocks", hint: "Filled blocks, no strokes",
+        settings: {
+            radius: 10,
+            windowStyle: "lift", clockStyle: "time", vizStyle: "rise", launcherLayout: "grid",
+            altTabStyle: "previews", powerStyle: "full",
+        },
+        frame: "none", modules: "filled", mark: "ground",
+        shadow: "soft", lines: false, attach: "floating", anim: "scale",
+        finish: { barSeparator: "none", headingUpper: true, headingRule: false, headingMark: "", clockIsland: true },
+        options: [
+            { key: "shadows", label: "Shadows", hint: "Soft shadows under chips and panels", on: true },
+            { id: "tint", label: "Accent-tinted chips", hint: "The bar's chips take a little of the accent", on: false },
+            { key: "gradient", label: "Shaded grounds", hint: "A faint shade down the bar and panels", on: false },
+        ],
+        windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 100 },
+    },
     capsule: {
-        name: "Capsule", hint: "Rounded islands, soft sections and pill controls",
+        name: "Islands", hint: "Rounded islands, soft sections and pill controls",
         frame: "none", modules: "filled", mark: "ground", controls: "solid",
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
         settings: { radius: 14, barStyle: "islands", workspaceStyle: "dots", clockStyle: "time", launcherLayout: "grid", altTabStyle: "previews" },
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: true },
         options: [{ key: "shadows", label: "Shadows", hint: "Soft shadows under islands and panels", on: true }],
+    },
+    rail: {
+        name: "Ruled", hint: "Leading spines, ruled groups and underline switches",
+        frame: "rail", modules: "grouped", mark: "pill",
+        shadow: "none", lines: true, attach: "floating", anim: "drop",
+        settings: { radius: 3, workspaceStyle: "pills", windowStyle: "icons" },
+        finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "shape-bar", clockIsland: true },
+        options: [],
     },
     bevel: {
         name: "Bevel", hint: "Raised edges, recessed controls and crisp offset shadows",

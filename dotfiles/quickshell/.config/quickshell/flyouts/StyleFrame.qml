@@ -1,4 +1,4 @@
-// Shared geometry for the rail, ruled, notched and bevelled frames.
+// Shared geometry for the rail, ruled and bevelled frames.
 import QtQuick
 import QtQuick.Shapes
 import "../services"
@@ -13,23 +13,20 @@ Shape {
     property bool control: false
     property bool sunken: false
     readonly property real bw: Theme.borderWidth
-    readonly property real cut: Math.min(Theme.notchSize, width / 4, height / 3)
     property LinearGradient shading: LinearGradient {
         x1: 0; y1: 0; x2: 0; y2: root.height
         GradientStop { position: 0; color: Theme.shadeTop(root.ground) }
         GradientStop { position: 1; color: Theme.shadeBottom(root.ground) }
     }
     readonly property string outline: {
-        var b = bw / 2, w = Math.max(b, width - b), h = Math.max(b, height - b), c = cut
-        if (kind === "notch") return "M " + b + " " + b + " H " + (w - c) + " L " + w + " " + (b + c)
-            + " V " + h + " H " + (b + c) + " L " + b + " " + (h - c) + " Z"
+        var b = bw / 2, w = Math.max(b, width - b), h = Math.max(b, height - b)
         return "M " + b + " " + b + " H " + w + " V " + h + " H " + b + " Z"
     }
 
     ShapePath {
         fillColor: root.ground
         fillGradient: Theme.gradient && root.ground.a > 0 ? root.shading : null
-        strokeColor: root.kind === "notch" || (root.kind === "bevel" && Qt.colorEqual(root.stroke, Theme.strokeFocus))
+        strokeColor: (root.kind === "bevel" && Qt.colorEqual(root.stroke, Theme.strokeFocus))
             || (root.kind === "ruled" && !root.section && !root.control)
             ? root.stroke : "transparent"
         strokeWidth: root.bw

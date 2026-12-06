@@ -205,14 +205,13 @@ Column {
             id: outline
             anchors.fill: parent
             radius: Theme.radiusInner
-            color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : Theme.controlFill("transparent")
+            color: Theme.controlFill("transparent")
             border.width: Theme.controlBorder(Theme.stroke)
             border.color: Theme.controlStroke(Theme.stroke)
 
             ControlEdge {
                 visible: Theme.controlStyle === "channel" || Theme.controlStyle === "double" || Theme.frameCustom
-                ground: Theme.frameStyle === "notch" ? outline.color : "transparent"
-                stroke: Theme.stroke; radius: outline.radius
+                    stroke: Theme.stroke; radius: outline.radius
                 lit: false
             }
         }

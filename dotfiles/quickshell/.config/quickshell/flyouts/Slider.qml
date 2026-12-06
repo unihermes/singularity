@@ -50,7 +50,7 @@ Item {
 
         Rectangle {
             id: customTrack
-            visible: ["rail", "notch", "pane", "bevel"].indexOf(track.kind) !== -1
+            visible: ["rail", "pane", "bevel"].indexOf(track.kind) !== -1
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: track.kind === "rail" ? Theme.meterHeight : Theme.switchHeight
@@ -83,12 +83,11 @@ Item {
             }
 
             Rectangle {
-                visible: track.kind === "notch" || track.kind === "rail"
+                visible: track.kind === "rail"
                 anchors.verticalCenter: parent.verticalCenter
-                width: track.kind === "notch" ? Theme.spaceM : Theme.borderWidth * 2
+                width: Theme.borderWidth * 2
                 height: Theme.switchHeight
                 x: Math.max(0, Math.min(parent.width - width, parent.width * track.frac - width / 2))
-                rotation: track.kind === "notch" ? 15 : 0
                 color: Theme.bright
             }
         }

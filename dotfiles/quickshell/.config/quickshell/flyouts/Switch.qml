@@ -36,18 +36,17 @@ Item {
     opacity: enabled ? 1 : 0.5
 
     // --- tracks with a knob: every style but channel
-    readonly property bool knobbed: ["channel", "rail", "notch", "pane", "bevel"].indexOf(kind) === -1
+    readonly property bool knobbed: ["channel", "rail", "pane", "bevel"].indexOf(kind) === -1
 
     Rectangle {
         visible: !root.knobbed && root.kind !== "channel"
         anchors.fill: parent
-        color: root.kind === "rail" || root.kind === "notch" ? "transparent" : root.checked ? root.onFill : Theme.meterTrack
+        color: root.kind === "rail" ? "transparent" : root.checked ? root.onFill : Theme.meterTrack
         border.width: root.kind === "pane" ? Theme.borderWidth : 0
         border.color: root.hovered ? Theme.strokeHover : Theme.stroke
 
         StyleFrame {
             visible: root.kind !== "pane"
-            ground: root.kind === "notch" ? (root.checked ? root.onFill : Theme.meterTrack) : "transparent"
             control: true
             sunken: true
             stroke: root.checked ? root.onFill : root.hovered ? Theme.strokeHover : Theme.muted

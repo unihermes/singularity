@@ -2,7 +2,7 @@
 // workspace's or every workspace's (Theme.windowScope), drawn per
 // Theme.windowStyle (icons, glide, lift, inset, segmented, rings, fade,
 // viewfinder, tint, liquid), never with text. An app with several windows
-// shows it in each style: pips, notches, a count, arcs, ghost copies,
+// shows it in each style: pips, segments, a count, arcs, ghost copies,
 // ticks or stacked edges.
 // The icons sit dead centre; every mark goes on the screen edge's side of
 // them, above on a top bar and below on a bottom one.
@@ -108,7 +108,7 @@ ModuleFrame {
         readonly property bool atBottom: Theme.barPosition === "bottom"
         // Match the geometry actually drawn by ModuleFrame or the shared group.
         readonly property bool closedFrame: Theme.frameStroked
-            && (!Theme.frameCustom || Theme.frameStyle === "notch" || Theme.frameStyle === "bevel")
+            && (!Theme.frameCustom || Theme.frameStyle === "bevel")
         readonly property bool grouped: Theme.moduleGrouped && closedFrame
         readonly property bool framed: grouped || (closedFrame && (Theme.moduleStyle === "outline"
             || (Theme.frameCustom && Theme.moduleStyle !== "bare")))
@@ -131,9 +131,6 @@ ModuleFrame {
         readonly property real fillRadius: framed ? (Theme.frameCustom ? 0
             : Math.max(0, (grouped ? Theme.groupRadius : Theme.radius) - frameInset)) : Theme.radiusSmall
         readonly property real endBleed: framed ? windowsModule.padH + (grouped ? Theme.channelWidth : 0) - frameInset : 0
-        readonly property var groupFrame: grouped ? host.bar.groupRect(host.bar.sectionOf(windowsModule)) : null
-        readonly property real cut: framed && Theme.frameCustom && Theme.frameStyle === "notch"
-            ? Math.max(0, Math.min(Theme.notchSize, (groupFrame ? groupFrame.w : windowsModule.width) / 4, frameHeight / 3) - frameInset * (2 - Math.SQRT2)) : 0
         readonly property real segmentHeight: fillHeight
         // a full-size icon's top and bottom, centred in the strip
         readonly property int iconTop: Math.round((Theme.moduleHeight - Theme.windowIconSize) / 2)
@@ -159,7 +156,7 @@ ModuleFrame {
 
         // liquid: the blob behind the focused icon; on a move its leading
         // edge goes first and the trailing one catches up
-        WindowSlotFill {
+        Rectangle {
             id: blob
             readonly property Item target: strip.style === "liquid" ? strip.focusItem : null
             readonly property real wantL: target ? stripRow.x + target.x + (strip.framed ? target.fillX : 1) : 0
@@ -178,8 +175,6 @@ ModuleFrame {
             bottomLeftRadius: topLeftRadius
             topRightRadius: strip.framed ? (target && target.last && strip.rightEnd ? strip.fillRadius : 0) : radius
             bottomRightRadius: topRightRadius
-            leftCut: target && target.first && strip.leftEnd ? strip.cut : 0
-            rightCut: target && target.last && strip.rightEnd ? strip.cut : 0
             color: Qt.alpha(Theme.accent, 0.45)
             onWantLChanged: place()
             onWantRChanged: place()
@@ -335,7 +330,7 @@ ModuleFrame {
 
                     // the hover fill under this window, for styles with no
                     // hover of their own (and Flat's focused taskbar slot)
-                    WindowSlotFill {
+                    Rectangle {
                         visible: (winIcon.hovered || winIcon.slotLit) && !winIcon.seg && !winIcon.inset
                             && !winIcon.rings && !winIcon.fade && !winIcon.finder && !winIcon.tint
                             && !(winIcon.liquid && winIcon.focused) && winIcon.mark !== "ground"
@@ -348,8 +343,6 @@ ModuleFrame {
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed || winIcon.seg ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
-                        leftCut: winIcon.first && strip.leftEnd ? strip.cut : 0
-                        rightCut: winIcon.last && strip.rightEnd ? strip.cut : 0
                         color: Theme.washed ? (winIcon.focused ? Theme.washActive : Theme.washHover) : Theme.overlay
                         border.width: winIcon.opened && !strip.framed ? Theme.borderWidth : 0
                         border.color: Theme.strokeFocus
@@ -357,7 +350,7 @@ ModuleFrame {
 
                     // segmented: the slot's ground (accent under the focused
                     // window, hover fill under the rest), inside the track
-                    WindowSlotFill {
+                    Rectangle {
                         visible: winIcon.seg
                         x: winIcon.fillX
                         anchors.verticalCenter: parent.verticalCenter
@@ -368,8 +361,6 @@ ModuleFrame {
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed || winIcon.seg ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
-                        leftCut: winIcon.first && strip.leftEnd ? strip.cut : 0
-                        rightCut: winIcon.last && strip.rightEnd ? strip.cut : 0
                         color: winIcon.focused ? Qt.alpha(Theme.accent, 0.3)
                             : winIcon.hovered ? Theme.overlay : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
@@ -377,7 +368,7 @@ ModuleFrame {
 
                     // inset: the well the focused icon sits in, its inner
                     // stroke echoing the double frame
-                    WindowSlotFill {
+                    Rectangle {
                         visible: winIcon.inset && winIcon.lit
                         x: strip.framed ? winIcon.fillX : glyphBox.x + (glyphBox.width - width) / 2
                         anchors.verticalCenter: parent.verticalCenter
@@ -388,8 +379,6 @@ ModuleFrame {
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
-                        leftCut: winIcon.first && strip.leftEnd ? strip.cut : 0
-                        rightCut: winIcon.last && strip.rightEnd ? strip.cut : 0
                         color: winIcon.focused ? Theme.base : Theme.overlay
                         border.width: winIcon.focused && !strip.framed ? 1 : 0
                         border.color: Theme.stroke
@@ -407,7 +396,7 @@ ModuleFrame {
 
                     // "ground": the hover box's size behind the icon, lit
                     // for the focused window, a hover fill for the rest
-                    WindowSlotFill {
+                    Rectangle {
                         visible: winIcon.mark === "ground"
                         x: strip.framed ? winIcon.fillX : glyphBox.x + (glyphBox.width - width) / 2
                         anchors.verticalCenter: parent.verticalCenter
@@ -418,8 +407,6 @@ ModuleFrame {
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
-                        leftCut: winIcon.first && strip.leftEnd ? strip.cut : 0
-                        rightCut: winIcon.last && strip.rightEnd ? strip.cut : 0
                         color: winIcon.focused ? Theme.selectedFill
                             : winIcon.hovered && !winIcon.focused ? Theme.overlay : "transparent"
                         border.width: winIcon.focused && !strip.framed ? Theme.borderWidth : 0
@@ -428,7 +415,7 @@ ModuleFrame {
                     }
 
                     // Give transparent app icons a continuous ground inside a frame.
-                    WindowSlotFill {
+                    Rectangle {
                         visible: winIcon.tint && (strip.framed || winIcon.modelData.source === "")
                         x: tintLayer.x + tintMask.tileX
                         y: tintMask.tileY - tintLayer.grow
@@ -439,8 +426,6 @@ ModuleFrame {
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed && !(winIcon.last && strip.rightEnd) ? 0 : radius
                         bottomRightRadius: topRightRadius
-                        leftCut: winIcon.first && strip.leftEnd ? strip.cut : 0
-                        rightCut: winIcon.last && strip.rightEnd ? strip.cut : 0
                         color: winIcon.modelData.source === "" ? (winIcon.focused ? Theme.subtext : winIcon.hovered ? Theme.overlay : Theme.surface)
                             : Theme.surface
                     }
@@ -465,7 +450,7 @@ ModuleFrame {
                             readonly property real tileHeight: strip.framed ? strip.fillHeight : winIcon.boxPx
                             width: parent.width
                             height: parent.height
-                            WindowSlotFill {
+                            Rectangle {
                                 x: tintMask.tileX
                                 y: tintMask.tileY
                                 width: tintMask.tileWidth
@@ -475,8 +460,6 @@ ModuleFrame {
                                 bottomLeftRadius: topLeftRadius
                                 topRightRadius: strip.framed && !(winIcon.last && strip.rightEnd) ? 0 : radius
                                 bottomRightRadius: topRightRadius
-                                leftCut: winIcon.first && strip.leftEnd ? strip.cut : 0
-                                rightCut: winIcon.last && strip.rightEnd ? strip.cut : 0
                             }
                         }
                         // Keep cut-corner geometry live while hiding the mask itself.

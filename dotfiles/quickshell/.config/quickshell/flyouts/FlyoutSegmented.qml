@@ -107,7 +107,6 @@ Item {
 
                     // the segment's ground
                     Rectangle {
-                        id: segBox
                         anchors.fill: parent
                         anchors.margins: root.loose || root.edge === 0 || root.kind === "solid" || root.kind === "glass" ? 0 : 1
                         radius: root.kind === "solid" || root.kind === "glass" ? Math.max(0, Theme.radius - 2)
@@ -121,15 +120,14 @@ Item {
                             }
                             return seg.hot ? Theme.hoverFillSoft : "transparent"
                         }
-                        color: Theme.frameCustom && Theme.frameStyle === "notch" ? "transparent" : faceFill
+                        color: faceFill
                         border.width: seg.on && root.kind === "double" ? Theme.borderWidth
                             : seg.on && root.kind === "channel" ? Theme.channelGrooveWidth : 0
                         border.color: root.kind === "channel" ? Theme.channelGroove : Theme.accent
 
                         ControlEdge {
                             visible: Theme.frameCustom
-                            ground: Theme.frameStyle === "notch" ? segBox.faceFill : "transparent"
-                            sunken: seg.on
+                                            sunken: seg.on
                             stroke: seg.on ? Theme.accent : Theme.stroke
                         }
                     }
