@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bring this clone up to date and apply it: pull, relink, then install what
-# packages/*.txt lists that isn't installed yet. Local commits and uncommitted
-# changes are kept. The bar's Updates and Settings › Software Update run it.
+# packages/*.txt lists that isn't installed yet, less what install.sh's
+# choices turned off. Local commits and uncommitted changes are kept. The bar's Updates and Settings › Software Update run it.
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -80,19 +80,19 @@ main() {
   source ./scripts/hardware.sh
   local machine
   select_machine || return
-  enable_multilib
-  enable_cachyos
+  skipping steam || enable_multilib
+  skipping linux-cachyos || enable_cachyos
   local -a lists extra=() more
   local f
   mapfile -t lists < <(machine_lists "$machine")
   for f in "${lists[@]}"; do
-    mapfile -t more < <(list "$f")
+    mapfile -t more < <(wanted "$f")
     extra+=("${more[@]}")
   done
   split_repo_aur "${extra[@]}"
 
   local -a want new
-  mapfile -t want < <(list packages/pacman.txt)
+  mapfile -t want < <(wanted packages/pacman.txt)
   want+=("${repo_pkgs[@]}")
   mapfile -t new < <(pacman -T "${want[@]}" || true)
   if (( ${#new[@]} > 0 )); then
@@ -101,7 +101,7 @@ main() {
   fi
 
   # Not --noconfirm: the PKGBUILD diffs are worth reading, as in install.sh.
-  mapfile -t want < <(list packages/aur.txt)
+  mapfile -t want < <(wanted packages/aur.txt)
   want+=("${aur_pkgs[@]}")
   mapfile -t new < <(pacman -T "${want[@]}" || true)
   if (( ${#new[@]} > 0 )); then

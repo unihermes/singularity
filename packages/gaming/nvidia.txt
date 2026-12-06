@@ -1,2 +1,2 @@
 # 32-bit NVIDIA userspace for Steam and Proton
-lib32-nvidia-utils
+lib32-nvidia-utils  #? Gaming: Steam

@@ -7,6 +7,8 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source ./scripts/lib.sh
 # has CAP, detect_machine, machine_lists, split_repo_aur
 source ./scripts/hardware.sh
+# choice_add, choice_packages, choose, choice_save
+source ./scripts/choices.sh
 
 # put PATH -- installs system/PATH (the repo's root-owned files) at PATH,
 # executable where the repo's copy is
@@ -20,16 +22,24 @@ usage() {
   cat <<'EOF'
 usage: ./install.sh [laptop|desktop|auto]
        ./install.sh --plan [laptop|desktop|auto]
+       ./install.sh --dry-run [laptop|desktop|auto]
 
 First interactive install asks for a profile, with firmware detection as the
 suggestion. Noninteractive installs use detection. Later runs reuse the saved
 choice; auto detects again. --plan previews selection without changing anything.
 Hardware-specific packages and fixes still require matching hardware.
+
+On a terminal, a checklist picks the kernel, optional apps and setup steps;
+what is turned off is remembered for later runs and update.sh. --dry-run shows
+the checklist and what would be installed, then stops, changing nothing.
 EOF
 }
 
-preview=false
-if [[ ${1:-} == --plan ]]; then preview=true; shift; fi
+preview=false dry_run=false
+case ${1:-} in
+  --plan) preview=true; shift ;;
+  --dry-run) dry_run=true; shift ;;
+esac
 case ${1:-} in -h|--help) usage; exit 0 ;; esac
 (( $# <= 1 )) || { usage >&2; exit 2; }
 select_machine "${1:-}" "$([[ $preview == false ]] && echo true || echo false)" || exit $?
@@ -41,15 +51,61 @@ if [[ $EUID -eq 0 ]]; then
 fi
 command -v pacman &>/dev/null || die "this is an Arch provisioning script"
 
+# --- choices -------------------------------------------------------------
+# The lists for this machine type and the hardware found; their `#?` packages
+# and the optional steps below make the checklist.
+mapfile -t lists < <(machine_lists "$machine")
+choice_packages packages/pacman.txt packages/aur.txt "${lists[@]}"
+choice_add Setup step:quiet-boot "Quiet boot" "kernel messages and systemd's [ OK ] lines hidden while booting"
+choice_add Setup step:boot-menu "Hidden boot menu" "systemd-boot's menu stays hidden; hold Space while booting to show it"
+choice_add Setup step:default-apps "Default apps" "Thunar, imv, mpv, zathura, VSCodium, Floorp and Thunderbird open their file types"
+if feature hibernate-setup; then
+  choice_add Setup step:hibernation "Hibernation" "a swapfile the size of RAM; lid-closed suspend hibernates after an hour"
+fi
+choice_add Setup step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab"
+choice_add Setup step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"
+
+if [[ -t 0 && -t 1 ]]; then
+  choose "$machine profile$($dry_run && echo ' · dry run, nothing is installed')" || die "stopped, nothing installed"
+fi
+
+# what would be installed, then stop: the choices go to a scratch file
+if $dry_run; then
+  real_skips=$skip_file
+  skip_file=$(mktemp)
+  choice_save "$real_skips" "$skip_file"
+  show() { printf '\033[1m%s\033[0m (%d)\n' "$1" "$(( $# - 1 ))"; shift; [[ $# -gt 0 ]] && echo "$*" | fold -s -w 76 | sed 's/^/    /'; echo; }
+  echo
+  log "dry run for a $machine: nothing below is installed or changed"
+  echo
+  printf 'Package lists: %s\n\n' "packages/pacman.txt packages/aur.txt ${lists[*]}"
+  mapfile -t want < <(for f in packages/pacman.txt packages/aur.txt "${lists[@]}"; do wanted "$f"; done)
+  show "Would install" "${want[@]}"
+  mapfile -t left < <(for f in packages/pacman.txt packages/aur.txt "${lists[@]}"; do list "$f"; done | grep -xF -f "$skip_file" || true)
+  show "Left out" "${left[@]}"
+  on=() off=()
+  for key in "${choice_keys[@]}"; do
+    [[ $key == step:* ]] || continue
+    if skipping "$key"; then off+=("${key#step:}"); else on+=("${key#step:}"); fi
+  done
+  show "Steps on" "${on[@]}"
+  show "Steps off" "${off[@]}"
+  rm -f "$skip_file"
+  exit 0
+fi
+choice_save "$skip_file" "$skip_file"
+
 # Ask for sudo once up front so the rest of the run is unattended.
 sudo -v
 
 # Steam and the lib32 drivers need [multilib] (gaming policy only)
-enable_multilib
+skipping steam || enable_multilib
 # linux-cachyos, the default kernel, comes from CachyOS's repo
-enable_cachyos
 new_kernel=0
-pacman -Q linux-cachyos &>/dev/null || new_kernel=1
+if ! skipping linux-cachyos; then
+  enable_cachyos
+  pacman -Q linux-cachyos &>/dev/null || new_kernel=1
+fi
 
 log "syncing and installing base tooling"
 sudo pacman -Syu --needed --noconfirm base-devel git stow
@@ -65,18 +121,16 @@ if ! command -v yay &>/dev/null; then
 fi
 yay --version >/dev/null || die "yay bootstrap failed"
 
-# Reads a package list into an array. Not `| xargs`, which gives the child
-# /dev/null as stdin, so any prompt aborts.
+# Reads a package list, less what the choices turned off, into an array.
+# Not `| xargs`, which gives the child /dev/null as stdin, so any prompt aborts.
 read_list() {
   local -n _out=$1
-  mapfile -t _out < <(list "$2")
+  mapfile -t _out < <(wanted "$2")
 }
 
 save_machine
 
-# the lists for this machine type and the hardware found (repo and AUR
-# packages mixed), split between pacman and yay
-mapfile -t lists < <(machine_lists "$machine")
+# the machine's lists (repo and AUR packages mixed), split between pacman and yay
 extra_pkgs=()
 for f in "${lists[@]}"; do
   read_list more "$f"
@@ -179,48 +233,51 @@ log "applying system settings"
 fc-cache -f
 gtk-update-icon-cache -f /usr/share/icons/kora 2>/dev/null || true
 xdg-user-dirs-update || true
-xdg-mime default thunar.desktop inode/directory
 # Thunar names / "linux" rather than "File System" (en_US locale)
 sudo msgfmt -o /usr/share/locale/en_US/LC_MESSAGES/thunar.mo \
   system/usr/share/locale/en_US/LC_MESSAGES/thunar.po
-xdg-mime default org.pwmt.zathura.desktop application/pdf
-xdg-settings set default-url-scheme-handler file thunar.desktop || true
 
-# Image and media types are claimed by name (zathura's plugin lists images
-# too). A handler is only recorded once its .desktop exists.
-set_default() {
-  local desktop=$1; shift
-  if ! [[ -f /usr/share/applications/$desktop || -f $HOME/.local/share/applications/$desktop ]]; then
-    warn "$desktop is not installed -- leaving ${*} to whatever claims them"
-    return
+if ! skipping step:default-apps; then
+  xdg-mime default thunar.desktop inode/directory
+  xdg-mime default org.pwmt.zathura.desktop application/pdf
+  xdg-settings set default-url-scheme-handler file thunar.desktop || true
+
+  # Image and media types are claimed by name (zathura's plugin lists images
+  # too). A handler is only recorded once its .desktop exists.
+  set_default() {
+    local desktop=$1; shift
+    if ! [[ -f /usr/share/applications/$desktop || -f $HOME/.local/share/applications/$desktop ]]; then
+      warn "$desktop is not installed -- leaving ${*} to whatever claims them"
+      return
+    fi
+    local type
+    for type in "$@"; do xdg-mime default "$desktop" "$type" || true; done
+  }
+
+  set_default imv.desktop image/png image/jpeg image/gif image/webp image/bmp \
+    image/tiff image/svg+xml
+  set_default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime \
+    video/x-msvideo audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4
+
+  # structured text inherits from text/plain only, so it's named outright
+  set_default codium.desktop application/json application/xml application/x-yaml
+
+  # Browser and mail only when nothing has claimed them yet, so a later choice
+  # survives reruns.
+  unclaimed() { [[ -z $(xdg-mime query default "$1" 2>/dev/null) ]]; }
+  if unclaimed x-scheme-handler/https; then
+    set_default floorp.desktop x-scheme-handler/http x-scheme-handler/https text/html \
+      application/xhtml+xml
+    [[ -f /usr/share/applications/floorp.desktop ]] && { xdg-settings set default-web-browser floorp.desktop || true; }
   fi
-  local type
-  for type in "$@"; do xdg-mime default "$desktop" "$type" || true; done
-}
-
-set_default imv.desktop image/png image/jpeg image/gif image/webp image/bmp \
-  image/tiff image/svg+xml
-set_default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime \
-  video/x-msvideo audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4
-
-# structured text inherits from text/plain only, so it's named outright
-set_default codium.desktop application/json application/xml application/x-yaml
-
-# Browser and mail only when nothing has claimed them yet, so a later choice
-# survives reruns.
-unclaimed() { [[ -z $(xdg-mime query default "$1" 2>/dev/null) ]]; }
-if unclaimed x-scheme-handler/https; then
-  set_default floorp.desktop x-scheme-handler/http x-scheme-handler/https text/html \
-    application/xhtml+xml
-  [[ -f /usr/share/applications/floorp.desktop ]] && { xdg-settings set default-web-browser floorp.desktop || true; }
-fi
-if unclaimed x-scheme-handler/mailto; then
-  set_default org.mozilla.Thunderbird.desktop x-scheme-handler/mailto message/rfc822
+  if unclaimed x-scheme-handler/mailto; then
+    set_default org.mozilla.Thunderbird.desktop x-scheme-handler/mailto message/rfc822
+  fi
 fi
 
 # Codex CLI for the sidebar's Codex tab: npm's package is the maintained one
 # (the AUR has only forks and stale -git builds).
-if ! command -v codex &>/dev/null; then
+if ! skipping step:codex && ! command -v codex &>/dev/null; then
   log "installing the Codex CLI"
   sudo npm install -g @openai/codex || warn "could not install the Codex CLI (sudo npm install -g @openai/codex)"
 fi
@@ -327,7 +384,9 @@ edit_cmdline() {
 # Quiet by default; BOOT_VERBOSE=1 ./install.sh brings systemd's [ OK ] lines
 # back for debugging a hang.
 BOOT_VERBOSE=${BOOT_VERBOSE:-0}
-if (( BOOT_VERBOSE )); then
+if skipping step:quiet-boot && (( ! BOOT_VERBOSE )); then
+  : # left as it is
+elif (( BOOT_VERBOSE )); then
   log "making the boot verbose"
   edit_cmdline "" "systemd.show_status=1"
 else
@@ -349,13 +408,13 @@ done
 # would beat loader.conf, so it's cleared
 esp=$(sudo bootctl -p 2>/dev/null || true)
 loaderconf=$esp/loader/loader.conf
-if [[ -n $esp ]] && sudo test -f "$loaderconf" && ! sudo grep -Eqx 'timeout[[:space:]]+0' "$loaderconf"; then
+if ! skipping step:boot-menu && [[ -n $esp ]] && sudo test -f "$loaderconf" && ! sudo grep -Eqx 'timeout[[:space:]]+0' "$loaderconf"; then
   log "hiding the boot menu"
   sudo test -f "$loaderconf.singularity.bak" || sudo cp "$loaderconf" "$loaderconf.singularity.bak"
   sudo sed -i -E '/^[[:space:]]*timeout([[:space:]]|$)/d' "$loaderconf"
   echo 'timeout 0' | sudo tee -a "$loaderconf" >/dev/null
 fi
-if [[ -e /sys/firmware/efi/efivars/LoaderConfigTimeout-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f ]]; then
+if ! skipping step:boot-menu && [[ -e /sys/firmware/efi/efivars/LoaderConfigTimeout-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f ]]; then
   sudo bootctl set-timeout "" || true
 fi
 
@@ -598,7 +657,8 @@ setup_hibernation() {
   edit_cmdline resume "resume=UUID=$uuid"
   edit_cmdline resume_offset "resume_offset=$offset"
 }
-if feature hibernate-setup; then
+hibernation() { feature hibernate-setup && ! skipping step:hibernation; }
+if hibernation; then
   setup_hibernation || warn "couldn't set up the hibernation swapfile, so hibernation won't resume"
 fi
 
@@ -636,7 +696,7 @@ fi
 # Suspend lasts 55 min before hibernating (lid.sh suspends after 5 min and
 # wants 1 h in all; change both together).
 sleepconf=/etc/systemd/sleep.conf.d/singularity.conf
-if feature hibernate-setup && ! grep -qsx 'HibernateDelaySec=55min' "$sleepconf"; then
+if hibernation && ! grep -qsx 'HibernateDelaySec=55min' "$sleepconf"; then
   log "hibernating after 55 min of lid-closed suspend"
   sudo mkdir -p "${sleepconf%/*}"
   printf '[Sleep]\nHibernateDelaySec=55min\n' | sudo tee "$sleepconf" >/dev/null
@@ -646,7 +706,7 @@ fi
 # snapshot and resume (single-threaded LZO; Arch has no LZ4) stays quick.
 imageconf=/etc/tmpfiles.d/singularity-hibernate.conf
 image_size=4294967296
-if feature hibernate-setup && ! grep -qs "image_size .* $image_size\$" "$imageconf"; then
+if hibernation && ! grep -qs "image_size .* $image_size\$" "$imageconf"; then
   log "capping the hibernation image at $((image_size / 1024 ** 3))G"
   printf 'w /sys/power/image_size - - - - %s\n' "$image_size" \
     | sudo tee "$imageconf" >/dev/null
@@ -775,7 +835,7 @@ if have_unit ollama.service; then
   # One small model so the Ollama tab has something to run, only when none is
   # there yet; OLLAMA_MODEL=name picks another, OLLAMA_MODEL=none skips it.
   ollama_model=${OLLAMA_MODEL:-qwen3.5:4b}
-  if [[ $ollama_model != none ]] && command -v ollama &>/dev/null; then
+  if [[ $ollama_model != none ]] && ! skipping step:ollama-model && command -v ollama &>/dev/null; then
     for _ in {1..20}; do ollama list &>/dev/null && break; sleep 0.5; done
     if [[ $(ollama list 2>/dev/null | tail -n +2) == "" ]]; then
       log "downloading the $ollama_model model for the Ollama tab"

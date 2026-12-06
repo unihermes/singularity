@@ -2,11 +2,14 @@
 # What only some hardware can use goes in hardware/<capability>.txt instead
 # (see scripts/hardware.sh).
 # Regenerate from a known-good system with:  pacman -Qqen > packages/pacman.txt
+#
+# `pkg  #? Section: Label` makes a package optional: install.sh's checklist
+# offers it, and packages sharing a label are one choice (scripts/choices.sh).
 
 # kernel: linux-cachyos boots by default (CachyOS's repo, install.sh), the
 # stock linux stays as a fallback; headers for both so DKMS modules build
-linux-cachyos
-linux-cachyos-headers
+linux-cachyos  #? Kernel: CachyOS kernel (linux-cachyos)
+linux-cachyos-headers  #? Kernel: CachyOS kernel (linux-cachyos)
 linux-headers
 
 # base tooling
@@ -47,8 +50,8 @@ python-recurring-ical-events
 
 # VSCodium's R extension needs R (gcc-fortran builds its CRAN packages, e.g.
 # languageserver and IRkernel, into ~/.local/share/R)
-r
-gcc-fortran
+r  #? Apps: R, for VSCodium's R extension
+gcc-fortran  #? Apps: R, for VSCodium's R extension
 
 # compositor + session
 # ly is a TUI greeter that reads the wayland-sessions entry hyprland ships,
@@ -214,9 +217,9 @@ mpv
 xdg-utils
 
 # apps
-obsidian
+obsidian  #? Apps: Obsidian
 # mail; install.sh makes it the mailto: handler
-thunderbird
+thunderbird  #? Apps: Thunderbird
 # terminal file manager the shell themes (AppearanceSync's yazi flavor)
 yazi
 # disk usage browser, Settings > Storage's "ncdu over /"
@@ -238,7 +241,7 @@ starship
 
 
 # local LLM engine for the sidebar (Ollama tab); the service is enabled by install.sh
-ollama
+ollama  #? Apps: Ollama, the sidebar's local engine
 
 # torrents; the VPN module can restrict it to the tunnel
-qbittorrent
+qbittorrent  #? Apps: qBittorrent

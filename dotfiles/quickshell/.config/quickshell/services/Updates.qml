@@ -44,7 +44,8 @@ Singleton {
     property int repoAhead: 0
     // [{ hash, time, subject }], newest first
     property var repoCommits: []
-    // packages upstream's packages/*.txt list that aren't installed
+    // packages upstream's packages/*.txt list that aren't installed, less
+    // what install.sh's choices turned off
     property var repoNewPackages: []
     property bool repoChecking: false
     // set when update.sh starts; it calls `updates finished` when it ends
@@ -193,8 +194,10 @@ Singleton {
             + "if GIT_TERMINAL_PROMPT=0 timeout 60 git fetch --quiet 2>/dev/null; then echo 'STATE ok'; else echo 'STATE fetch'; fi; "
             + "git rev-list --left-right --count 'HEAD...@{u}' | sed 's/^/COUNT /'; "
             + "git log --format='COMMIT %h %ct %s' 'HEAD..@{u}'; "
+            + "s=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-skip; [ -f \"$s\" ] || s=/dev/null; "
             + "for f in pacman aur; do git show \"@{u}:packages/$f.txt\" 2>/dev/null; done "
-            + "| sed -e 's/#.*//' -e '/^[[:space:]]*$/d' | xargs -r pacman -T | sed 's/^/NEW /'"]
+            + "| sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' | grep -vxF -f \"$s\" "
+            + "| xargs -r pacman -T | sed 's/^/NEW /'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 var path = "", state = "", upstream = "", ahead = 0, behind = 0, commits = [], fresh = []

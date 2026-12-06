@@ -9,12 +9,12 @@ quickshell-git
 # editor. vscodium-bin is the prebuilt binary; plain `vscodium` compiles
 # Electron from source and takes hours. Add vscodium-bin-marketplace if you
 # want the Microsoft extension marketplace instead of Open VSX.
-vscodium-bin
+vscodium-bin  #? Apps: VSCodium
 
 # Claude Code CLI
 claude-code
-zen-browser-bin
-floorp-bin
+zen-browser-bin  #? Apps: Zen Browser
+floorp-bin  #? Apps: Floorp
 kora-icon-theme
 # MacTahoe icons, which the Rounded theme (dotfiles/singularity) builds on
 mactahoe-icon-theme-git
@@ -24,17 +24,17 @@ mactahoe-icon-theme-git
 bibata-cursor-theme-bin
 
 # apps
-spotify
-claude-desktop
+spotify  #? Apps: Spotify
+claude-desktop  #? Apps: Claude Desktop
 # reference manager
-zotero-bin
+zotero-bin  #? Apps: Zotero
 # sends files to nearby devices over the local network. -bin is the prebuilt
 # release; plain localsend builds the Flutter app from source.
-localsend-bin
+localsend-bin  #? Apps: LocalSend
 # ArtCraft launcher: prebuilt binary, no AppImage manager needed.
-artcraft-launcher-bin
+artcraft-launcher-bin  #? Apps: ArtCraft launcher
 
 # Discord client mod. Read the PKGBUILD before trusting any Discord mod, same
 # as the zen-browser warning above -- these packages run arbitrary code
 # inside your Discord client.
-equicord
+equicord  #? Apps: Equicord (Discord)
