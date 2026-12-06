@@ -835,10 +835,17 @@ do
     end
 end
 
+-- Once per owner in half a second: with follow_mouse = 1 a pointer resting
+-- on the owner takes focus back after every raise, and the two would trade
+-- focus until the app's Wayland connection overflows.
+local redirectedFrom = {}
 hl.on("window.active", function()
     local win = hl.get_active_window()
     local pop = win and blockingPopout(win.address)
-    if not pop then return end
+    if not pop or redirectedFrom[win.address] then return end
+    local owner = win.address
+    redirectedFrom[owner] = true
+    hl.timer(function() redirectedFrom[owner] = nil end, { timeout = 500, type = "oneshot" })
     local addr = "address:" .. pop.address
     -- next tick, after the hooks that raise the window just focused
     hl.timer(function()
