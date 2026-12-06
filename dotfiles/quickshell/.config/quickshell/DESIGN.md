@@ -55,15 +55,15 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 
 | Additional style | Frame / sections | Bar | Headings | Motion | Stock differences |
 |---|---|---|---|---|---|
-| Rail | typeset rules, no sides: heavy above and below a panel and under the bar, a hairline above each section | underlined chips; masthead order (date and weather left, workspaces centred, windows right) | title case, `§`, rule | fade | square corners; Noto Serif 15, menu button, Roman workspaces, Glide windows, long clock, Drawer launcher, number level popup, fade windows |
+| Rail | typeset rules, no sides: heavy above and below a panel and under the bar, a hairline above each section | underlined chips; masthead order (date and weather left, workspaces centred, windows right) | title case, `§`, rule | fade | square corners; Noto Serif 18, menu button, Roman workspaces, Glide windows, long clock, Drawer launcher, number level popup, fade windows |
 | Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 40px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 24px task icons |
-| Terminal | single hairline, no shadow | outlined square chips, 26px; a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | square corners; Terminus 16, compact spacing, terminal button, numbered workspaces, Segmented windows, dots visualizer, One-line launcher, number level popup, no window animation |
-| Capsule | rounded grounds, soft shadow | independent islands, filled chips, 36px; music and weather left, workspaces and windows centred, clock right | title case, no mark or rule | scale | Roundness 14, roomy spacing; Cascadia Code 15, Dots, Liquid windows, day clock, Mosaic launcher, banner notifications |
-| Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 30px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 14, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
+| Terminal | single hairline, no shadow | outlined square chips, 30px; a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | square corners; Terminus 20, compact spacing, terminal button, numbered workspaces, Segmented windows, dots visualizer, One-line launcher, number level popup, no window animation |
+| Capsule | rounded grounds, soft shadow | independent islands, filled chips, 36px; music and weather left, workspaces and windows centred, clock right | title case, no mark or rule | scale | Roundness 14, roomy spacing; Cascadia Code 17, Dots, Liquid windows, day clock, Mosaic launcher, banner notifications |
+| Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 32px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 17, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
 
-Double (Iosevka 16, 34px, readouts left and the open windows centred in
+Double (Iosevka 19, 34px, readouts left and the open windows centred in
 Viewfinder brackets, seconds on the clock, Home launcher) and Solid (Geist
-Mono 14, 38px, roomy, App workspaces, the time alone in the centre, banner
+Mono 17, 38px, roomy, App workspaces, the time alone in the centre, banner
 notifications) differ from the stock the same way. Every style but Channel,
 macOS, Windows and Ubuntu has an `order` option: its `bar` arrangement
 (Settings.layoutKind "order"), kept per style once rearranged; Channel uses

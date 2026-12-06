@@ -65,7 +65,7 @@ var styles = {
                     "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
         },
         settings: {
-            fontFamily: "Iosevka Nerd Font", fontSize: 16, barHeight: 34, barIconSize: 17, modulePad: 7,
+            fontFamily: "Iosevka Nerd Font", fontSize: 19, barHeight: 34, barIconSize: 17, modulePad: 7,
             workspaceStyle: "blocks", windowStyle: "viewfinder", clockStyle: "seconds", vizStyle: "rise",
             notifStyle: "compact", powerStyle: "list", levelStyle: "edge", launcherLayout: "home",
             windowAnim: "fold",
@@ -97,7 +97,7 @@ var styles = {
                     "notifications", "clock"],
         },
         settings: {
-            radius: 12, fontFamily: "Liberation Sans", fontSize: 14, controlIcon: "apple",
+            radius: 12, fontFamily: "Liberation Sans", fontSize: 16, controlIcon: "apple",
             barHeight: 28, barIconSize: 16, modulePad: 5, windowIconSize: 22,
             workspaceStyle: "dots", windowStyle: "icons", clockStyle: "long", launcherLayout: "spotlight",
             notifStyle: "compact", altTabStyle: "previews", overviewLayout: "strip", overviewBackdrop: "clear",
@@ -118,7 +118,7 @@ var styles = {
         name: "Windows", hint: "A taskbar along the bottom: Start menu, search box, square flat tiles",
         // quicker, as a desktop OS's taskbar is
         settings: {
-            fontFamily: "Noto Sans", fontSize: 14, barHeight: 44, barIconSize: 22, windowIconSize: 28, windowIconPadding: 8, modulePad: 1, controlIcon: "windows",
+            fontFamily: "Noto Sans", fontSize: 16, barHeight: 44, barIconSize: 22, windowIconSize: 28, windowIconPadding: 8, modulePad: 1, controlIcon: "windows",
             workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line", altTabStyle: "previews",
             powerStyle: "list", levelStyle: "edge", windowAnim: "rise", launcherLayout: "start", animShell: 75, animWindows: 75,
         },
@@ -152,7 +152,7 @@ var styles = {
                     "visualizer", "weather", "bluetooth", "network", "volume", "brightness", "battery"],
         },
         settings: {
-            radius: 12, fontFamily: "Ubuntu Nerd Font", fontSize: 15, controlIcon: "ubuntu",
+            radius: 12, fontFamily: "Ubuntu Nerd Font", fontSize: 17, controlIcon: "ubuntu",
             barHeight: 32, barIconSize: 16, modulePad: 8, windowIconSize: 20,
             workspaceStyle: "dots", windowStyle: "icons", clockStyle: "day", vizStyle: "line",
             launcherLayout: "grid", launcherPosition: "full", notifStyle: "compact",
@@ -184,8 +184,8 @@ var styles = {
                     "network", "bluetooth", "volume", "brightness", "battery", "weather", "notifications", "clock", "desktop"],
         },
         settings: {
-            fontFamily: "Terminess Nerd Font", fontSize: 16, headingSize: "same", controlIcon: "terminal",
-            barHeight: 26, barIconSize: 15, modulePad: 4, windowIconSize: 16, spacing: 80, rowScale: 90,
+            fontFamily: "Terminess Nerd Font", fontSize: 20, headingSize: "same", controlIcon: "terminal",
+            barHeight: 30, barIconSize: 17, modulePad: 4, windowIconSize: 16, spacing: 80, rowScale: 90,
             workspaceStyle: "numbers", windowStyle: "segmented", clockStyle: "iso", vizStyle: "dots",
             launcherLayout: "line", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
             overviewBackdrop: "solid", windowAnim: "none", animShell: 25,
@@ -213,7 +213,7 @@ var styles = {
                     "claude", "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
         },
         settings: {
-            radius: 10, fontFamily: "GeistMono Nerd Font", fontSize: 14, headingSize: "larger",
+            radius: 10, fontFamily: "GeistMono Nerd Font", fontSize: 17, headingSize: "larger",
             barHeight: 38, barIconSize: 19, modulePad: 10, windowIconSize: 20, spacing: 115, rowScale: 105,
             workspaceStyle: "apps", windowStyle: "lift", clockStyle: "time", vizStyle: "rise", launcherLayout: "grid",
             notifStyle: "banner", altTabStyle: "previews", powerStyle: "full", windowAnim: "slide",
@@ -244,7 +244,7 @@ var styles = {
         frame: "none", modules: "filled", mark: "ground", controls: "solid",
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
         settings: {
-            radius: 14, barStyle: "islands", fontFamily: "CaskaydiaCove Nerd Font", fontSize: 15,
+            radius: 14, barStyle: "islands", fontFamily: "CaskaydiaCove Nerd Font", fontSize: 17,
             barHeight: 36, barIconSize: 18, modulePad: 9, windowIconSize: 20, spacing: 125, rowScale: 110,
             workspaceStyle: "dots", windowStyle: "liquid", clockStyle: "day", launcherLayout: "mosaic",
             notifStyle: "banner", altTabStyle: "previews", overviewLayout: "strip", powerStyle: "full", windowAnim: "zoom",
@@ -271,8 +271,8 @@ var styles = {
         frame: "ruled", modules: "outline", mark: "pill",
         shadow: "none", lines: true, attach: "floating", anim: "fade", square: true,
         settings: {
-            fontFamily: "Noto Serif", fontSize: 15, headingSize: "same", controlIcon: "menu",
-            barHeight: 30, barIconSize: 15, modulePad: 9, windowIconSize: 17, spacing: 110, rowScale: 105,
+            fontFamily: "Noto Serif", fontSize: 18, headingSize: "same", controlIcon: "menu",
+            barHeight: 32, barIconSize: 17, modulePad: 9, windowIconSize: 17, spacing: 110, rowScale: 105,
             workspaceStyle: "roman", windowStyle: "glide", clockStyle: "long", vizStyle: "line",
             launcherLayout: "drawer", notifStyle: "full", powerStyle: "list", levelStyle: "number",
             overviewLayout: "strip", windowAnim: "fade",
@@ -301,8 +301,8 @@ var styles = {
         frame: "bevel", modules: "outline", mark: "pill",
         shadow: "hard", lines: true, attach: "floating", anim: "drop",
         settings: {
-            radius: 2, fontFamily: "BlexMono Nerd Font", fontSize: 14, controlIcon: "menu",
-            barHeight: 30, barIconSize: 16, modulePad: 5, spacing: 90, rowScale: 95,
+            radius: 2, fontFamily: "BlexMono Nerd Font", fontSize: 17, controlIcon: "menu",
+            barHeight: 32, barIconSize: 17, modulePad: 5, spacing: 90, rowScale: 95,
             workspaceStyle: "blocks", windowStyle: "inset", clockStyle: "time", vizStyle: "rise",
             launcherLayout: "bar", powerStyle: "row", levelStyle: "edge", windowAnim: "drop",
         },
