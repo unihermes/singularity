@@ -141,14 +141,19 @@ Item {
         // flush inside the double border (3 is the first clear pixel)
         readonly property int barInset: flush || taskbar ? 0 : 3
 
-        // The bar is the whole interior now, with the icon sitting on top of
-        // it rather than beside it.
+        // The level fills the chip's width with the icon on top, and stays
+        // thinner than the bar under every style.
+        readonly property int trackInset: Theme.glass ? 2 : barInset
+        readonly property real trackHeight: Math.min(height - trackInset * 2, Theme.levelHeight)
+
         Rectangle {
             id: track
             visible: frame.track
-            anchors.fill: parent
             // Glass: a well sunk 2px inside the chip
-            anchors.margins: Theme.glass ? 2 : frame.barInset
+            x: frame.trackInset
+            y: Math.round((parent.height - height) / 2)
+            width: parent.width - frame.trackInset * 2
+            height: frame.trackHeight
         // one less than the inner stroke's radius, concentric, floored at 0
             radius: Theme.glass ? Theme.pill(height) : frame.flush ? frame.radius : Theme.radiusSmall
             color: Theme.glass ? (frame.tabbed ? "transparent" : hover.hovered ? Theme.washHover

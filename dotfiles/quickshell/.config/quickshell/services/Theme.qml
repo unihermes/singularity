@@ -479,6 +479,8 @@ Singleton {
     readonly property real barOpacity: panelOpacity
     // chips follow the bar's height, floored so the frame doesn't eat them
     readonly property int moduleHeight: moduleTaskbar ? barHeight : Math.max(18, barHeight - 6)
+    // the tallest a bar chip's level fill is drawn
+    readonly property int levelHeight: barHeight - 12
     readonly property int modulePadH:   sp(Math.max(0, Settings.modulePad + (moduleTaskbar ? 4 : glass ? -1 : 0)))
     // One open window's slot in the bar's strip, and the hover box's
     // height there and in the tray; slots sit flush, so neighbouring boxes

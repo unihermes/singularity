@@ -304,9 +304,9 @@ Style: `channel` (frame `channel` in `Styles.js`).
   - at rest: nothing
   - hover: overlay fill
   - open (its flyout is showing): overlay fill and a 2px accent ring
-- **Level chips** (volume, brightness, battery) fill the **whole chip** from the
-  left, in the level colour (accent2, green for battery). The icon is centred
-  on top. Never show a level as an underline or thin rule.
+- **Level chips** (volume, brightness, battery) fill the chip from the
+  left, in the level colour (accent2, green for battery), and are always thinner
+  than the bar (`Theme.levelHeight` at most). The icon is centred on top. Never show a level as an underline or thin rule.
 - **Show desktop** ends the right group under every Chips setting: a slim
   slot past a hairline (picked 2026-10-20), whose
   rounded end is the group's own corner. Hover is the overlay fill; while
