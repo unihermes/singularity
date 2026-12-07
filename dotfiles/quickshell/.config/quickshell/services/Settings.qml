@@ -504,7 +504,7 @@ Singleton {
     readonly property var widgetDefaults: ({
         left:   ["controlcentre", "activeapp", "appmenu", "search", "taskview", "workspaces", "windows"],
         centre: ["visualizer", "clock", "weather"],
-        right:  ["recorder", "privacy", "drives", "vpn", "failed", "updates", "claude", "notifications", "tray",
+        right:  ["recorder", "privacy", "drives", "failed", "updates", "claude", "notifications", "tray",
                  "devices", "bluetooth", "network", "volume", "brightness", "battery", "desktop"],
     })
 
@@ -534,7 +534,6 @@ Singleton {
         privacy:       { label: "Privacy",        icon: "󰍬" },
         recorder:      { label: "Recording",      icon: "󰑋" },
         drives:        { label: "Drives",         icon: "󰕓" },
-        vpn:           { label: "VPN",            icon: "󰖂" },
         failed:        { label: "Failed Services", icon: "󰀦" },
         updates:       { label: "Updates",        icon: "󰚰" },
         claude:        { label: "Claude",         icon: "󰚩" },

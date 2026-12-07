@@ -61,7 +61,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "workspaces", "clock", "weather"],
             centre: ["windows"],
-            right: ["visualizer", "privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray", "devices",
+            right: ["visualizer", "privacy", "recorder", "failed", "updates", "drives", "claude", "tray", "devices",
                     "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
         },
         settings: {
@@ -92,7 +92,7 @@ var styles = {
             // as the menu bar reads: live indicators, background services,
             // the tray, media and weather, then the system controls with the
             // network and battery nearest the search, notifications and clock
-            right: ["privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray", "devices",
+            right: ["privacy", "recorder", "failed", "updates", "drives", "claude", "tray", "devices",
                     "visualizer", "weather", "bluetooth", "volume", "brightness", "network", "battery", "search",
                     "notifications", "clock"],
         },
@@ -128,7 +128,7 @@ var styles = {
         // open windows; the tray, the clock and the Action Centre at the right
         bar: {
             left: ["controlcentre", "search", "taskview", "workspaces", "windows"],
-            right: ["tray", "devices", "recorder", "privacy", "drives", "vpn", "failed", "updates", "claude",
+            right: ["tray", "devices", "recorder", "privacy", "drives", "failed", "updates", "claude",
                     "visualizer", "weather", "bluetooth", "network", "battery", "clock", "notifications", "desktop"],
             // Windows keeps these in its flyouts, not the taskbar
             hidden: ["volume", "brightness"],
@@ -148,7 +148,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "workspaces"],
             centre: ["clock", "notifications"],
-            right: ["privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray", "devices",
+            right: ["privacy", "recorder", "failed", "updates", "drives", "claude", "tray", "devices",
                     "visualizer", "weather", "bluetooth", "network", "volume", "brightness", "battery"],
         },
         settings: {
@@ -180,7 +180,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "workspaces", "windows"],
             centre: [],
-            right: ["visualizer", "failed", "updates", "drives", "vpn", "privacy", "recorder", "claude", "tray", "devices",
+            right: ["visualizer", "failed", "updates", "drives", "privacy", "recorder", "claude", "tray", "devices",
                     "network", "bluetooth", "volume", "brightness", "battery", "weather", "notifications", "clock", "desktop"],
         },
         settings: {
@@ -209,7 +209,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "workspaces", "windows"],
             centre: ["clock"],
-            right: ["visualizer", "weather", "tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates",
+            right: ["visualizer", "weather", "tray", "devices", "privacy", "recorder", "drives", "failed", "updates",
                     "claude", "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
         },
         settings: {
@@ -238,7 +238,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "visualizer", "weather"],
             centre: ["workspaces", "windows"],
-            right: ["tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates", "claude",
+            right: ["tray", "devices", "privacy", "recorder", "drives", "failed", "updates", "claude",
                     "bluetooth", "network", "volume", "brightness", "battery", "clock", "notifications", "desktop"],
         },
         frame: "none", modules: "bare", mark: "ground", controls: "solid",
@@ -265,7 +265,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "clock", "weather"],
             centre: ["workspaces"],
-            right: ["windows", "visualizer", "privacy", "recorder", "failed", "updates", "drives", "vpn", "claude", "tray",
+            right: ["windows", "visualizer", "privacy", "recorder", "failed", "updates", "drives", "claude", "tray",
                     "devices", "bluetooth", "network", "volume", "brightness", "battery", "notifications", "desktop"],
         },
         frame: "ruled", modules: "outline", mark: "pill",
@@ -295,7 +295,7 @@ var styles = {
         bar: {
             left: ["controlcentre", "windows"],
             centre: ["workspaces"],
-            right: ["visualizer", "weather", "tray", "devices", "privacy", "recorder", "drives", "vpn", "failed", "updates",
+            right: ["visualizer", "weather", "tray", "devices", "privacy", "recorder", "drives", "failed", "updates",
                     "claude", "bluetooth", "network", "volume", "brightness", "battery", "clock", "notifications", "desktop"],
         },
         frame: "bevel", modules: "outline", mark: "pill",

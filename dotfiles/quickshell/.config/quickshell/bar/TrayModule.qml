@@ -38,15 +38,21 @@ ModuleFrame {
         icon: "", menu: null, hasMenu: true, onlyMenu: false
     })
 
-    // the shell's own icon, opening a flyout of its own
-    function isOwn(it) { return it === coolingItem }
-    function flyoutOf(it) { return "cooling" }
+    readonly property var vpnItem: ({
+        id: "singularity-vpn", title: "VPN", tooltipTitle: "VPN",
+        icon: "", menu: null, hasMenu: true, onlyMenu: false
+    })
+
+    // the shell's own icons, each opening a flyout of its own
+    function isOwn(it) { return it === coolingItem || it === vpnItem }
+    function flyoutOf(it) { return it === vpnItem ? "vpn" : "cooling" }
 
     // the tray's items in the saved order
     readonly property var ordered: {
         var saved = Settings.trayOrder
         var hidden = Settings.trayHidden
         var l = Array.from(SystemTray.items.values)
+        if (Vpn.available && Vpn.servers.length > 0) l.push(vpnItem)
         if (Cooling.available) l.push(coolingItem)
         if (!editing) l = l.filter(it => hidden.indexOf(host.bar.trayName(it)) === -1)
         var rank = l.map((it, i) => {
@@ -273,10 +279,14 @@ ModuleFrame {
                 visible: trayFrame.isOwn(trayIcon.modelData)
                 x: Math.round((parent.width - glyphInk.tightBoundingRect.width) / 2 - glyphInk.tightBoundingRect.x)
                 anchors.verticalCenter: parent.verticalCenter
-                text: "󰈐"
+                // the VPN's lit while up (alert while the server doesn't
+                // answer), dim while off; the fan goes alert when hot
+                text: trayIcon.modelData === trayFrame.vpnItem ? (Vpn.up ? "󰦝" : "󰖂") : "󰈐"
                 font.family: Theme.fontIcon
                 font.pixelSize: Math.round(Theme.trayIconSize * 1.15)
-                color: Cooling.hottest >= Cooling.hotC ? Theme.alert : Theme.text
+                color: trayIcon.modelData === trayFrame.vpnItem
+                    ? (Vpn.stalled ? Theme.alert : Vpn.up ? Theme.text : Theme.textDisabled)
+                    : Cooling.hottest >= Cooling.hotC ? Theme.alert : Theme.text
                 TextMetrics {
                     id: glyphInk
                     font: ownGlyph.font
@@ -321,7 +331,7 @@ ModuleFrame {
                     if (moved) return
                     var item = trayIcon.modelData
                     if (trayFrame.isOwn(item) && mouse.button === Qt.MiddleButton) {
-                        return
+                        if (item === trayFrame.vpnItem) Vpn.toggle()
                     } else if (trayFrame.isOwn(item) && mouse.button !== Qt.RightButton) {
                         trayFrame.showApp(item)
                     } else if (mouse.button === Qt.MiddleButton) {

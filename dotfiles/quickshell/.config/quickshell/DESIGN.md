@@ -780,6 +780,13 @@ the alert colour only when the CPU or GPU reaches 85 °C. The flyout is as
 picked above. Fan names come from the machine's `fan-names.json` in the
 state directory, never the repo.
 
+### VPN
+
+Once a server's imported, the VPN is an icon in the system tray beside Cooling,
+with the same tray controls. Lit while up, dim while off, the alert colour
+while the server doesn't answer. Left click opens the VPN flyout, middle
+click connects or disconnects, right click opens its tray menu.
+
 ### Clock flyout
 
 - The time large (`fontHero`, the seconds quieter) and the whole date sit

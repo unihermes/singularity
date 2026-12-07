@@ -28,7 +28,7 @@ Item {
         network: netBtn, volume: volBtn, brightness: brightBtn,
         battery: battBtn, tray: trayFrame,
         visualizer: musicFrame, weather: weatherBtn,
-        notifications: notifBtn, privacy: privacyBtn, recorder: recorderBtn, vpn: vpnBtn, claude: claudeBtn,
+        notifications: notifBtn, privacy: privacyBtn, recorder: recorderBtn, claude: claudeBtn,
         failed: failedBtn, updates: updatesBtn, drives: drivesBtn, devices: devicesFrame,
         desktop: desktopBtn })
 
@@ -461,18 +461,6 @@ Item {
         }
     }
 
-    // The VPN, once a server's imported: lit while it's up (the alert colour
-    // while the server doesn't answer), dim while off
-    BarModule {
-        id: vpnBtn
-        visible: Vpn.available && Vpn.servers.length > 0 && Settings.widgetVisible("vpn")
-        icon: Vpn.up ? "󰦝" : "󰖂"
-        dimmed: !Vpn.up
-        iconColor: Vpn.stalled ? Theme.alert : "transparent"
-        active: screenScope.openFlyout === "vpn"
-        onActivated: screenScope.toggleFlyout("vpn", vpnBtn)
-        onMiddleClicked: Vpn.toggle()
-    }
 
     // While recording: a red dot and the time, a click stops it. While a
     // replay is held for a game: the replay glyph, a click saves it.

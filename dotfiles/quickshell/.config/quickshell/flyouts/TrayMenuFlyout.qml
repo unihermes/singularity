@@ -126,7 +126,8 @@ FlyoutPanel {
 
         FlyoutRow {
             leadingIcon: "󰖯"
-            label: trayMenu.item && trayMenu.item.id === "singularity-cooling" ? "Cooling controls" : "Show window"
+            label: trayMenu.item && trayMenu.item.id === "singularity-cooling" ? "Cooling controls"
+                : trayMenu.item && trayMenu.item.id === "singularity-vpn" ? "VPN" : "Show window"
             onActivated: {
                 var tray = scope.barWindow.widgetItem("tray")
                 scope.openFlyout = ""
