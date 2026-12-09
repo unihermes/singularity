@@ -81,14 +81,6 @@ hl.window_rule({
     match   = { class = "^(" .. table.concat(browserNames, "|") .. ")$" },
     opacity = "1 override 1 override",
 })
--- Every app window maps transparent until windows.lua tags it "shown"
--- (its first open hook, once the window has its size; at load, every
--- window already open). After the opaque rule, so a browser hides too.
-hl.window_rule({
-    name    = "open-hidden",
-    match   = { class = "negative:^(org\\.quickshell)?$", tag = "negative:shown" },
-    opacity = "0 override 0 override",
-})
 hl.on("window.urgent", function(win)
     local active = hl.get_active_window()
     if not win or not active or win.address == active.address then return end
