@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Ollama agent's proxy: request adaptation and empty-reply retries."""
+"""The Ollama agent's proxy: request adaptation, repeat hints and empty-reply retries."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import importlib.util
 import json
@@ -72,6 +72,32 @@ class AdaptTest(unittest.TestCase):
         self.assertIn('STILL RUNNING', out)
         self.assertIn('session_id 42', out)
         self.assertIn('step 1', out)
+
+
+class RepeatTest(unittest.TestCase):
+    def history(self, calls):
+        items = []
+        for n, (name, args) in enumerate(calls):
+            items.append({'type': 'function_call', 'name': name, 'arguments': args, 'call_id': str(n)})
+            items.append({'type': 'function_call_output', 'call_id': str(n), 'output': f'out {n}'})
+        return {'input': items}
+
+    def test_third_identical_command_is_flagged(self):
+        out = agent.adapt(self.history([('exec_command', '{"cmd":"ls"}')] * 3))['input']
+        self.assertIn('REPEATED', out[-1]['output'])
+        self.assertNotIn('REPEATED', out[1]['output'])
+
+    def test_two_in_a_row_is_left_alone(self):
+        out = agent.adapt(self.history([('exec_command', '{"cmd":"ls"}')] * 2))['input']
+        self.assertNotIn('REPEATED', out[-1]['output'])
+
+    def test_a_different_command_breaks_the_run(self):
+        calls = [('exec_command', '{"cmd":"ls"}')] * 2 + [('exec_command', '{"cmd":"pwd"}')]
+        self.assertNotIn('REPEATED', agent.adapt(self.history(calls))['input'][-1]['output'])
+
+    def test_polling_is_not_a_repeat(self):
+        out = agent.adapt(self.history([('write_stdin', '{"session_id":1,"chars":""}')] * 4))['input']
+        self.assertNotIn('REPEATED', out[-1]['output'])
 
 
 class RetryTest(unittest.TestCase):

@@ -4,7 +4,8 @@
 Codex's tool set assumes a large hosted model. A loopback proxy between Codex
 and Ollama trims the shell tool's schema and spells out what a still-running
 command means, so a model polls it rather than starting it again. It also asks
-again when a model ends its reply after planning, with nothing for Codex to do.
+again when a model ends its reply after planning, with nothing for Codex to do, and
+tells a model that has run the same command three times running to stop repeating it.
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -27,6 +28,8 @@ ESCALATION = {'justification', 'sandbox_permissions'}
 DROPPED_TOOLS = {'request_user_input'}
 # Further tries after a reply with only reasoning in it.
 EMPTY_RETRIES = 2
+# Identical exec_command calls in a row before the model is told to stop.
+REPEAT_LIMIT = 3
 
 
 def input_text(request):
@@ -41,6 +44,18 @@ def running_hint(match):
     return (f'{match.group(0)}\n[STILL RUNNING. The output below is partial; the command has not failed '
             f'or stopped. Do not start it again. Next, call write_stdin with session_id {match.group(1)}, '
             'chars "" and yield_time_ms 300000, and repeat until it reports an exit code.]')
+
+
+def repeat_hint(items):
+    """Text for the output of the latest exec_command when the last REPEAT_LIMIT calls were identical."""
+    calls = [i for i in items if i.get('type') == 'function_call']
+    last = calls[-REPEAT_LIMIT:]
+    if len(last) < REPEAT_LIMIT or any(c.get('name') != 'exec_command' for c in last):
+        return None
+    if len({c.get('arguments') for c in last}) != 1:
+        return None
+    return (f'[REPEATED. This exact command has now run {REPEAT_LIMIT} times in a row with the same result. '
+            'Do not run it again: use what its output shows, try a different command, or finish and reply.]')
 
 
 def adapt(request):
@@ -59,6 +74,10 @@ def adapt(request):
     for item in request.get('input', []):
         if item.get('type') == 'function_call_output' and isinstance(item.get('output'), str):
             item['output'] = RUNNING.sub(running_hint, item['output'])
+    hint = repeat_hint(request.get('input', []))
+    outputs = [i for i in request.get('input', []) if i.get('type') == 'function_call_output' and isinstance(i.get('output'), str)]
+    if hint and outputs:
+        outputs[-1]['output'] += '\n' + hint
     return request
 
 
