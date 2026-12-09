@@ -497,6 +497,15 @@ log "installing the VPN helper"
 put /usr/local/lib/singularity/singularity-vpn
 put /usr/share/polkit-1/actions/org.singularity.vpn.policy
 
+# Floorp's autoconfig (floorp.cfg): it saves its windows' real size, not the
+# maximized state Hyprland reports, so a new window opens at full size rather
+# than small in the corner. Files Floorp's package doesn't own, so updates keep them.
+if [[ -d /usr/lib/floorp ]]; then
+  log "installing Floorp's window size config"
+  put /usr/lib/floorp/defaults/pref/autoconfig.js
+  put /usr/lib/floorp/floorp.cfg
+fi
+
 # singularity-boot: lists systemd-boot's entries and sets the default
 # (LoaderEntryDefault, or Windows' own entry first in the firmware BootOrder)
 # for Settings > Startup, through pkexec with a polkit
