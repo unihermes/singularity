@@ -14,6 +14,30 @@ local monocleRule, edgeGaps, SCRATCH_CLASS, isPrompt, fullscreenRules, appRules,
     = R.monocleRule, R.edgeGaps, R.SCRATCH_CLASS, R.isPrompt, R.fullscreenRules, R.appRules, R.naturalRule,
       R.BROWSER_CLASSES
 
+-- A new window shows the frame its app first drew until the app redraws
+-- at the size Hyprland and the hooks below gave it: Floorp's first frame is
+-- a small box in the corner. Window.size is already the given size, and the
+-- drawn one can't be read, so every app window maps transparent
+-- (window-rules.lua's open-hidden) and is tagged "shown" REVEAL_MS later,
+-- when it fades in drawn at its size. Menus and pinned windows show at once.
+local REVEAL_MS = 120
+local function showWindow(address)
+    if hl.get_window("address:" .. address) then
+        hl.dispatch(hl.dsp.window.tag({ tag = "+shown", window = "address:" .. address }))
+    end
+end
+for _, w in ipairs(hl.get_windows()) do showWindow(w.address) end
+hl.on("window.open", function(win)
+    if not win then return end
+    local address = win.address
+    local menu = win.pinned
+    for _, t in ipairs(type(win.tags) == "table" and win.tags or { win.tags }) do
+        if t == "menu" or t == "menu*" then menu = true end
+    end
+    if menu then return showWindow(address) end
+    hl.timer(function() showWindow(address) end, { timeout = REVEAL_MS, type = "oneshot" })
+end)
+
 -- Popouts (holdPopup below), hooked ahead of monocle's hooks, which would
 -- fill the window. Windows already open at load (a reload) are left alone.
 local holdPopup, fillByHand, browserOpenedThunar, adoptDialog
@@ -968,7 +992,7 @@ holdPopup = function(win)
         -- the ones it picked up here as something else (the rules' carry a *)
         for _, t in ipairs(tagsOf(win)) do
             t = tostring(t)
-            if t:sub(-1) ~= "*" then hl.dispatch(hl.dsp.window.tag({ tag = "-" .. t, window = "address:" .. win.address })) end
+            if t:sub(-1) ~= "*" and t ~= "shown" then hl.dispatch(hl.dsp.window.tag({ tag = "-" .. t, window = "address:" .. win.address })) end
         end
         if x11Popup then
             hl.dispatch(hl.dsp.window.tag({ tag = "+menu", window = "address:" .. win.address }))
