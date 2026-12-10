@@ -1,4 +1,5 @@
-// Two to five short choices as one joined strip, the current one lit.
+// Two to five short choices as one joined strip, the current one lit; in
+// the windows, five become a dropdown.
 //
 //   FlyoutSegmented {
 //       label: "Position"
@@ -10,6 +11,7 @@
 import QtQuick
 import Quickshell
 import "../services"
+import "../settings"
 
 Item {
     id: root
@@ -31,8 +33,15 @@ Item {
     function textOf(m) { return m !== null && typeof m === "object" && "text" in m ? m.text : labelFor(m) }
     function iconOf(m) { return m !== null && typeof m === "object" && m.icon ? m.icon : "" }
 
+    // in the windows, more than four choices are a dropdown instead
+    readonly property bool asDropdown: Theme.isUi(QsWindow.window) && model.length > 4
+    function entryFor(v) {
+        for (var i = 0; i < model.length; i++) if (valueOf(model[i]) === v) return model[i]
+        return v
+    }
+
     width: (fill || label !== "") && parent ? parent.width : implicitWidth
-    implicitWidth: segs.implicitWidth + root.edge * 2
+    implicitWidth: asDropdown ? dropdown.implicitWidth : segs.implicitWidth + root.edge * 2
     implicitHeight: Theme.rowHeightTall
     opacity: enabled ? 1 : 0.5
 
@@ -62,8 +71,22 @@ Item {
     readonly property int edge: loose ? 0
         : kind === "solid" || kind === "glass" ? Theme.spaceXs : Theme.borderWidth
 
+    SettingsDropdown {
+        id: dropdown
+        visible: root.asDropdown
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        enabled: root.enabled
+        model: root.asDropdown ? root.model.map(m => root.valueOf(m)) : []
+        current: root.current
+        labelFor: v => root.textOf(root.entryFor(v))
+        glyphFor: v => root.iconOf(root.entryFor(v))
+        onPicked: v => root.picked(v)
+    }
+
     Rectangle {
         id: strip
+        visible: !root.asDropdown
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: root.fill ? parent.width : segs.implicitWidth + root.edge * 2
