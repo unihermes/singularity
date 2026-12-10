@@ -7,8 +7,7 @@
 // the foot of the rows while `footerVisible`.
 // Every page is laid out in cards (DESIGN.md): `status` (with
 // `statusDetail`, `statusControl`) as a card on top where the page sets
-// one; then framed sections showing their first three rows, the rest under
-// the heading's More (or all of them, with `essentialRows` 0).
+// one; then framed sections showing all their rows.
 
 import QtQuick
 import "../services"
@@ -37,9 +36,6 @@ Item {
     property string hoverKey: ""
     readonly property bool isSettingsPage: true
     property bool sectioned: false
-    // the rows a section shows before its More (FlyoutHeading); 0 shows
-    // them all
-    property int essentialRows: 3
     property string status: ""
     property string statusDetail: ""
     property Component statusControl: null

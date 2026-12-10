@@ -2,9 +2,8 @@
 // hyprland.json through HyprLuaWrite and applied by a reload (`hyprctl
 // keyword` refuses under Lua). Values are read from the file; an unset key
 // shows Hyprland's default. Layouts, variants and XKB options by name from
-// evdev.lst; kb_layout and kb_variant are written together. Other XKB
-// options sit behind an Advanced row; the touchpad's clicking switches are
-// two to a line.
+// evdev.lst; kb_layout and kb_variant are written together. The
+// touchpad's clicking switches are two to a line.
 
 import Quickshell
 import Quickshell.Io
@@ -501,49 +500,34 @@ SettingsPage {
         label: "Num Lock on at login"
     }
 
-    // the rarely touched, folded away; a search for them opens it
-    property bool advancedOpen: false
-    onHighlightChanged: if (highlight === "Other XKB options") advancedOpen = true
+    // anything else in kb_options, as typed; the hint shows the whole
+    // string
+    SettingsField {
+        label: "Other XKB options"
+        hint: page.optionString(page.options) !== "" ? "Written as " + page.optionString(page.options)
+            : "Comma-separated, as XKB writes them"
 
-    FlyoutRow {
-        label: "Advanced…"
-        trailing: page.advancedOpen ? "󰅀" : "󰅂"
-        highlighted: page.advancedOpen
-        onActivated: page.advancedOpen = !page.advancedOpen
-    }
+        FlyoutInput {
+            id: otherOpts
+            anchors.right: parent.right
+            width: Theme.fit(220)
+            echoPassword: false
+            placeholder: "none"
+            enabled: page.field("", "kb_options").editable
+            text: page.options.other.join(",")
+            onAccepted: {
+                var o = Object.assign({}, page.options)
+                o.other = text.split(",").map(s => s.trim()).filter(s => s !== "")
+                if (o.other.join(",") !== page.options.other.join(","))
+                    page.set("", "kb_options", page.optionString(o), "XKB options set")
+            }
+            onEscapePressed: text = page.options.other.join(",")
 
-    SettingsIndent {
-        visible: page.advancedOpen
-
-        // anything else in kb_options, as typed; the hint shows the whole
-        // string
-        SettingsField {
-            label: "Other XKB options"
-            hint: page.optionString(page.options) !== "" ? "Written as " + page.optionString(page.options)
-                : "Comma-separated, as XKB writes them"
-
-            FlyoutInput {
-                id: otherOpts
-                anchors.right: parent.right
-                width: Theme.fit(220)
-                echoPassword: false
-                placeholder: "none"
-                enabled: page.field("", "kb_options").editable
-                text: page.options.other.join(",")
-                onAccepted: {
-                    var o = Object.assign({}, page.options)
-                    o.other = text.split(",").map(s => s.trim()).filter(s => s !== "")
-                    if (o.other.join(",") !== page.options.other.join(","))
-                        page.set("", "kb_options", page.optionString(o), "XKB options set")
-                }
-                onEscapePressed: text = page.options.other.join(",")
-
-                // typing breaks the binding; put the file's value back after
-                // every re-read, which follows every write
-                Connections {
-                    target: page
-                    function onConfChanged() { otherOpts.text = page.options.other.join(",") }
-                }
+            // typing breaks the binding; put the file's value back after
+            // every re-read, which follows every write
+            Connections {
+                target: page
+                function onConfChanged() { otherOpts.text = page.options.other.join(",") }
             }
         }
     }

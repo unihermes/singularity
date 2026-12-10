@@ -108,7 +108,7 @@ SettingsPage {
 
     // --- links ----------------------------------------------------------
 
-    FlyoutHeading { text: "LINKS"; keepAll: true }
+    FlyoutHeading { text: "LINKS" }
 
     // A way onto the network: its icon, name, In use on the one carrying
     // the traffic, what it's doing, and (Wi-Fi) the radio's power button.

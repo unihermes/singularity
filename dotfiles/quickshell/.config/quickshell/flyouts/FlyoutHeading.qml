@@ -5,9 +5,6 @@
 // section (up to the next heading or FlyoutDivider) on click, by moving the
 // rows into a hidden holder. Settings and System keep folds in a
 // `foldedSections` list while open; flyouts unfold as they close.
-// On a Settings page (`essentialRows`), a section longer than that shows
-// its first rows and folds the rest into a second holder, More (n) at the
-// rule's end bringing them back.
 
 import QtQuick
 import "../services"
@@ -153,7 +150,6 @@ Item {
     onVisibleChanged: if (!visible && !mirrorOf && !memory()) expand()
 
     Component.onCompleted: {
-        if (essentials > 0 && !mirrorOf) Qt.callLater(trim)
         var m = memory()
         if (m && m.foldedSections.indexOf(key()) >= 0) {
             folding = true
@@ -168,67 +164,9 @@ Item {
         width: root.width
     }
 
-    // --- cards: the rows past the page's essentialRows -----------------
-
-    Item {
-        id: trimHolder
-        visible: false
-        width: root.width
-    }
-    readonly property bool trimmed: trimHolder.children.length > 0
-    // a section whose rows only make sense together (the idle ladder)
-    property bool keepAll: false
-    // rows a Less would fold again
-    property int untrimmedCount: 0
-    readonly property int essentials: {
-        for (var p = parent; p; p = p.parent)
-            if (typeof p.essentialRows === "number") return p.essentialRows
-        return 0
-    }
-    function trim() {
-        if (essentials <= 0 || keepAll || collapsed || trimmed) return
-        var items = sectionItems(), shown = 0, moving = [], last = null
-        for (var i = 0; i < items.length; i++) {
-            // a Repeater stays put (its rows are made beside it), and so
-            // does anything hidden or with no height yet
-            var it = items[i]
-            if (typeof it.itemAt === "function" || !it.visible || it.height <= 0) continue
-            // part of the row before it (a field's tiles): goes where that goes
-            if (it.withPrevious === true) {
-                if (last && moving.indexOf(last) >= 0) moving.push(it)
-                continue
-            }
-            last = it
-            if (++shown > essentials) moving.push(it)
-        }
-        // a lone row past the cut isn't worth a More
-        if (moving.length < 2) return
-        for (var j = 0; j < moving.length; j++) moving[j].parent = trimHolder
-        untrimmedCount = moving.length
-    }
-    // back after the rows still showing, in their order
-    function untrim() {
-        var moving = []
-        for (var i = 0; i < trimHolder.children.length; i++) moving.push(trimHolder.children[i])
-        if (moving.length === 0) return
-        var col = parent, kids = col.children
-        var end = 0
-        while (end < kids.length && kids[end] !== root) end++
-        var tail = []
-        for (var k = end; k < kids.length; k++) tail.push(kids[k])
-        // a spacer before the next heading goes after the rows too
-        if (tail.length > 0 && end > 0 && /^QQuickItem\(/.test(String(kids[end - 1]))) tail.unshift(kids[end - 1])
-        for (var j = 0; j < moving.length; j++) moving[j].parent = col
-        for (var t = 0; t < tail.length; t++) {
-            tail[t].parent = trimHolder
-            tail[t].parent = col
-        }
-        untrimmedCount = moving.length
-    }
     // a searched row in here: everything showing
     function reveal() {
-        if (trimmed) untrim()
-        else if (collapsed) toggle()
+        if (collapsed) toggle()
     }
 
     readonly property string shape: Theme.headingShape
@@ -408,34 +346,11 @@ Item {
         visible: Theme.headingRule || root.shape === "tab"
         anchors.left: tail.right
         anchors.leftMargin: root.shape === "tab" ? 0 : root.shape === "tag" ? Theme.spaceL + Theme.spaceS : Theme.spaceL
-        anchors.right: controlBox.active ? controlBox.left : more.visible ? more.left : chevron.visible ? chevron.left : hintRow.left
-        anchors.rightMargin: root.hints.length > 0 || chevron.visible || controlBox.active || more.visible ? Theme.spaceL : 0
+        anchors.right: controlBox.active ? controlBox.left : chevron.visible ? chevron.left : hintRow.left
+        anchors.rightMargin: root.hints.length > 0 || chevron.visible || controlBox.active ? Theme.spaceL : 0
         anchors.verticalCenter: label.verticalCenter
         height: Theme.borderWidth
         color: Theme.stroke
-    }
-
-    // cards: the folded-away rows, back or away again
-    Text {
-        id: more
-        visible: !root.collapsed && (root.trimmed || root.untrimmedCount > 0)
-        anchors.right: chevron.visible ? chevron.left : (root.gearShown ? gear.left : root.right)
-        anchors.rightMargin: chevron.visible ? Theme.spaceM : gearGap
-        anchors.verticalCenter: label.verticalCenter
-        z: 1
-        text: root.trimmed ? "More (" + trimHolder.children.length + ") 󰅀" : "Less 󰅃"
-        color: moreMouse.containsMouse ? Theme.textStrong : Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
-        font.pixelSize: Theme.fontSmall
-        MouseArea {
-            id: moreMouse
-            anchors.fill: parent
-            anchors.margins: -Theme.spaceXs
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.trimmed ? root.untrim() : root.trim()
-        }
     }
 
     Text {

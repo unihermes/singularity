@@ -22,7 +22,6 @@ SettingsPage {
 
     title: "Appearance"
     sectioned: true
-    essentialRows: 0
     footer: ChangesBar {}
     footerVisible: !Settings.isDefault
 

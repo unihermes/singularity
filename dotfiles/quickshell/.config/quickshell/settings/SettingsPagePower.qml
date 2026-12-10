@@ -480,7 +480,7 @@ SettingsPage {
     }
 
     Item { width: 1; height: Theme.spaceM }
-    FlyoutHeading { text: "WHEN IDLE"; keepAll: true }
+    FlyoutHeading { text: "WHEN IDLE" }
 
     SettingsNote {
         visible: !page.idleRunning

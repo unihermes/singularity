@@ -27,7 +27,7 @@ status colours, the headings, the bar's height, icons and padding, and the
 windows' borders, corners and shadow.
 
 **Each style has options of its own** (`options` in Styles.js), shown
-first under Advanced in Shape › Style. An option either stands for one of the
+first under Finish in Shape › Style. An option either stands for one of the
 shared Finish settings (`key`), or is an id in `Settings.styleOptions`, read
 with `Theme.opt(id)`. Picking a style sets them all (`Styles.finish`) as
 part of its default (see Styles and settings).
@@ -1014,9 +1014,7 @@ Settings') are laid out the same way.
   now where the page has one worth saying (`status`, `statusDetail`,
   `statusControl`: Lock Screen; a lone "Off" was tried and dropped, and
   Appearance's was dropped with its tabs), then framed sections
-  showing their first three rows; the rest fold away behind More (n) at
-  the heading's rule end (Less folds them again). A search hit in the
-  folded rows brings them back.
+  showing every row: nothing folds behind More or Advanced (2026-12-10).
 - **Search** (Settings): the box at the top of the sidebar. Typed into,
   the sidebar lists the hits under a RESULTS count in place of the pages
   (the page beside it stays). With the box focused and nothing typed, the
@@ -1046,11 +1044,7 @@ Settings') are laid out the same way.
   module; MUSIC AND TRAY), Panels (POPUPS; LAUNCHER; OVERLAYS; DESKTOP
   WIDGETS), Motion (SPEED; ANIMATIONS: window animation, flyouts open) and
   Type last (SHELL FONT; HEADINGS; APPS: system font, icons, cursor). No status
-  card. Every section shows all its rows (`essentialRows: 0`). Colour,
-  Shape, Bar, Panels and Motion were redone on 2026-10-31 and fold nothing
-  behind Advanced; Type was left as it was, its rarely changed rows still
-  behind an Advanced (n) row at the section's foot (`SettingsAdvanced`; a
-  search for one opens it), Headings being only that one row. Cut in the same round: Text on the
+  card. Every section shows all its rows. Cut in the 2026-10-31 round: Text on the
   accent (Auto decides), Your mark (a mark set before stays on the Mark
   list), Colours from it (Palette does it). Neighbours still go two to a
   line. While anything differs from the baseline, the changes
@@ -1334,9 +1328,8 @@ Settings') are laid out the same way.
   kb_variant are always written together. The common XKB options are
   named: Caps Lock key and Compose key dropdowns, and Switch layouts with
   (segments) once there are two layouts; the rest of kb_options is Other
-  XKB options, whose hint shows the whole string, folded behind an
-  Advanced… row at the end of the keyboard section (a search for it opens
-  the row). Repeat delay and rate,
+  XKB options, whose hint shows the whole string, at the end of the
+  keyboard section. Repeat delay and rate,
   Pointer speed (a tick at the device's own speed) and Scroll speed are
   levels written when the drag ends, with a Try it field for the repeat.
   Focus follows mouse is four tiles drawing two windows, the keyboard's in
