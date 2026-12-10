@@ -159,27 +159,22 @@ SettingsPage {
         return starts.concat(rest)
     }
 
-    FlyoutHeading { text: "TIME ZONE" }
+    // how the clock is kept, first
+    SettingsField {
+        label: "Network time"
+        hint: !page.canNtp ? "No network time service" : !page.ntp ? "Set by hand"
+            : page.synced ? "Synchronised" : "Waiting for a time server"
 
-    // the time now, large and ticking, and where and how it's kept
-    HeadCard {
-        glyph: "󰥔"
-        title: Qt.formatTime(clock.date, Theme.hours("HH:mm:ss"))
-        lines: [[Qt.formatDate(clock.date, "ddd d MMM yyyy"),
-                 page.zone === "" ? "" : page.cityOf(page.canonical) + ", " + page.zoneAbbrev.replace(/, UTC.*/, "")
-                     + (page.current ? " (" + page.offText(page.current.offset) + ")" : ""),
-                 !page.canNtp ? "no network time service" : !page.ntp ? "set by hand" : page.synced ? "synchronised over the network" : "waiting for a time server"
-                ].filter(t => t !== "").join("  ·  ")]
-        rule: true
-
-        // network time: the line above says whether it's synchronised
         Switch {
+            anchors.right: parent.right
             checked: page.ntp
             enabled: page.canNtp && !change.running
             onToggled: page.run(["set-ntp", page.ntp ? "false" : "true"],
                 page.ntp ? "Network time off" : "Network time on")
         }
     }
+
+    FlyoutHeading { text: "TIME ZONE" }
 
     // the zone; it opens to a search of every place
     FlyoutRow {

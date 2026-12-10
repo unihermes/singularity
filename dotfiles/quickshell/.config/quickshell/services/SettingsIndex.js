@@ -21,7 +21,7 @@ var entries = [
     { page: "network", section: "Networks", label: "Auto-join",   keywords: "autoconnect automatic connect known network" },
 
     // --- Bluetooth ---------------------------------------------------------
-    { page: "bluetooth", section: "Adapter",  label: "Adapter",      keywords: "bt radio bluez power on off rfkill name hci interface" },
+    { page: "bluetooth", section: "",  label: "Bluetooth",    keywords: "bt radio bluez power on off rfkill adapter name hci interface" },
     { page: "bluetooth", section: "Adapter",  label: "Discoverable", keywords: "visible advertise findable timeout" },
     { page: "bluetooth", section: "Adapter",  label: "Pairable",     keywords: "accept pairing requests" },
     { page: "bluetooth", section: "Your devices", label: "Your devices", keywords: "paired connect disconnect rename remove forget trusted address battery level charge earbuds case left right percent" },
@@ -41,12 +41,11 @@ var entries = [
     { page: "power", section: "When idle", label: "Hibernate",         keywords: "idle timeout hibernation suspend-then-hibernate disk power off battery" },
 
     // --- VPN ---------------------------------------------------------------
-    { page: "vpn", section: "Connection", label: "VPN", keywords: "proton wireguard tunnel privacy connect" },
-    { page: "vpn", section: "What goes through it", label: "qBittorrent only", keywords: "split tunnel route torrent" },
-    { page: "vpn", section: "What goes through it", label: "Everything", keywords: "route everything full tunnel split all traffic dns" },
+    { page: "vpn", section: "", label: "VPN", keywords: "proton wireguard tunnel privacy connect" },
+    { page: "vpn", section: "What goes through it", label: "Route", keywords: "qbittorrent only everything split full tunnel torrent all traffic dns" },
     { page: "vpn", section: "What goes through it", label: "Kill switch", keywords: "block leak drop firewall nftables" },
     { page: "vpn", section: "What goes through it", label: "Connect at login", keywords: "auto reconnect startup" },
-    { page: "vpn", section: "Servers", label: "Import from Downloads", keywords: "proton wireguard conf file server add country p2p" },
+    { page: "vpn", section: "Servers", label: "Servers", keywords: "import from downloads proton wireguard conf file server add country p2p" },
     { page: "vpn", section: "qBittorrent", label: "Only over the VPN", keywords: "qbittorrent torrent bind interface leak" },
     { page: "vpn", section: "qBittorrent", label: "Forwarded port", keywords: "port forwarding nat-pmp natpmp seed listening" },
 
@@ -296,7 +295,8 @@ var entries = [
     { page: "shell", section: "Bash aliases", label: "Add an alias…", keywords: "bashrc bash_aliases new shortcut command" },
 
     // --- Date & Time -------------------------------------------------------
-    { page: "datetime", section: "Time zone", label: "Time zone",    keywords: "timezone tz city country region location clock current time utc offset timedatectl network time ntp set automatically sync timesyncd" },
+    { page: "datetime", section: "", label: "Network time", keywords: "ntp set automatically sync timesyncd synchronise clock" },
+    { page: "datetime", section: "Time zone", label: "Time zone",    keywords: "timezone tz city country region location clock current time utc offset timedatectl" },
     { page: "datetime", section: "Clock and calendar", label: "Hour format", keywords: "12 24 hour am pm clock" },
     { page: "datetime", section: "Clock and calendar", label: "First day of the week", keywords: "calendar monday sunday saturday week start" },
 

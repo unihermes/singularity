@@ -202,11 +202,16 @@ Singleton {
     // acronyms title case leaves alone
     readonly property var headingKeep: ["AUR", "CPU", "GPU", "RAM", "MEM", "IP", "DND", "USB",
                                         "HDMI", "VPN", "UI", "SSD", "OS", "WIFI"]
-    // the windows' quiet headings: a capital to start, acronyms kept
+    // the windows' quiet headings: a capital to start, acronyms and names kept
+    readonly property var sentenceNames: ({ "qbittorrent": "qBittorrent", "wi-fi": "Wi-Fi", "bluetooth": "Bluetooth",
+        "proton": "Proton", "wireguard": "WireGuard", "hyprland": "Hyprland", "linux": "Linux", "windows": "Windows",
+        "xkb": "XKB", "flatpak": "Flatpak", "steam": "Steam", "ghostty": "Ghostty" })
     function sentence(t) {
         var first = true
         return String(t).split(/(\s+)/).map(w => {
             if (/^\s*$/.test(w)) return w
+            var named = sentenceNames[w.toLowerCase()]
+            if (named) { first = false; return named }
             if (headingKeep.indexOf(w.replace(/[^A-Za-z]/g, "").toUpperCase()) !== -1) { first = false; return w.toUpperCase() }
             var lw = w.toLowerCase()
             if (first && /[a-z]/.test(lw)) { first = false; return lw.charAt(0).toUpperCase() + lw.slice(1) }

@@ -1,9 +1,8 @@
-// Proton VPN over WireGuard (services/Vpn.qml). A card pinned on top says
-// whether it's up, where it comes out and what goes through it, with the
-// round power button. Then tiles: what goes through it (qBittorrent only
-// or Everything, the kill switch, at login), every imported server (a
-// click connects to it; Remove on hover) and Import, and qBittorrent kept
-// on the tunnel with the forwarded port.
+// Proton VPN over WireGuard (services/Vpn.qml): its switch, saying whether
+// it's up and where it comes out; what goes through it (qBittorrent only or
+// Everything, the kill switch, at login); every imported server as a row (a
+// click connects to it; Remove on hover), Import on the heading; and
+// qBittorrent kept on the tunnel with the forwarded port.
 
 import Quickshell
 import QtQuick
@@ -35,194 +34,164 @@ SettingsPage {
     // "CA" from "CA#816", "US" from "US-CA#98"
     function code(name) { return name.split(/[#\- ]/)[0].slice(0, 3).toUpperCase() }
 
-    pinned: ConnHero {
-        glyph: Vpn.up ? "󰦝" : "󰖂"
-        eyebrow: Vpn.busy ? "Working"
-            : !Vpn.up ? "Not connected"
-            : Vpn.stalled ? "No answer from the server"
-            : "Connected  ·  " + page.upFor()
-        title: Vpn.up ? (Vpn.current && Vpn.current.country ? Vpn.current.country + "  ·  " : "") + Vpn.currentName
-            : Vpn.servers.length > 0 ? "Off" : "No servers yet"
-        line: !Vpn.available ? Vpn.missing
-            : !Vpn.up ? (Vpn.error !== "" ? Vpn.error
-                : Vpn.picked ? "Connects to " + Vpn.picked.name : "Import a server below")
-            : Vpn.mode === "full" ? "Everything goes through it" + (Vpn.killSwitchOn ? "  ·  kill switch on" : "")
-            : "Only qBittorrent goes through it"
-        on: Vpn.up
-        powerEnabled: Vpn.available && Vpn.servers.length > 0
-        busy: Vpn.busy
-        onToggled: Vpn.toggle()
+    SettingsField {
+        label: "VPN"
+        hint: Vpn.busy ? "Working…"
+            : !Vpn.available ? Vpn.missing
+            : Vpn.up ? (Vpn.stalled ? "No answer from " : "Connected to ") + Vpn.currentName
+                + (Vpn.stalled ? "" : " for " + page.upFor())
+            : Vpn.error !== "" ? Vpn.error
+            : Vpn.servers.length === 0 ? "Import a server below"
+            : Vpn.picked ? "Off; connects to " + Vpn.picked.name : "Off"
+
+        Switch {
+            anchors.right: parent.right
+            checked: Vpn.up
+            enabled: Vpn.available && Vpn.servers.length > 0 && !Vpn.busy
+            onToggled: Vpn.toggle()
+        }
     }
 
     // --- what goes through it -------------------------------------------
 
     FlyoutHeading { text: "WHAT GOES THROUGH IT" }
 
-    TileGrid {
-        columns: 4
+    SettingsField {
+        label: "Route"
+        hint: Settings.vpnFull ? "Every app, and DNS" : "qBittorrent only, nothing else"
 
-        ConnTile {
-            width: parent.cell
-            label: "qBittorrent only"
-            glyph: "󰇚"
-            title: "qBittorrent only"
-            caption: "Nothing else"
-            lit: !Settings.vpnFull
-            clickable: !Vpn.busy
-            onClicked: if (Settings.vpnFull) Vpn.setFull(false)
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: [{ value: "qbit", text: "qBittorrent only" }, { value: "full", text: "Everything" }]
+            current: Settings.vpnFull ? "full" : "qbit"
+            enabled: !Vpn.busy
+            onPicked: v => { if ((v === "full") !== Settings.vpnFull) Vpn.setFull(v === "full") }
         }
-        ConnTile {
-            width: parent.cell
-            label: "Everything"
-            glyph: "󰇧"
-            title: "Everything"
-            caption: "Every app, and DNS"
-            lit: Settings.vpnFull
-            clickable: !Vpn.busy
-            onClicked: if (!Settings.vpnFull) Vpn.setFull(true)
+    }
+
+    SettingsField {
+        label: "Kill switch"
+        hint: !Settings.vpnFull ? "With Everything only" : "No internet if it drops"
+        dimmed: !Settings.vpnFull
+
+        Switch {
+            anchors.right: parent.right
+            checked: Settings.vpnFull && Settings.vpnKillSwitch
+            enabled: Settings.vpnFull && !Vpn.busy
+            onToggled: Vpn.setKillSwitch(!Settings.vpnKillSwitch)
         }
-        ConnTile {
-            width: parent.cell
-            label: "Kill switch"
-            glyph: "󰒃"
-            title: "Kill switch"
-            caption: !Settings.vpnFull ? "With Everything only"
-                : Settings.vpnKillSwitch ? "No internet if it drops" : "Off"
-            lit: Settings.vpnFull && Settings.vpnKillSwitch
-            dimmed: !Settings.vpnFull
-            clickable: Settings.vpnFull && !Vpn.busy
-            onClicked: Vpn.setKillSwitch(!Settings.vpnKillSwitch)
-        }
-        ConnTile {
-            width: parent.cell
-            label: "Connect at login"
-            glyph: "󰐥"
-            title: "Connect at login"
-            caption: Settings.vpnAtLogin ? "If on when you left" : "Off"
-            lit: Settings.vpnAtLogin
-            onClicked: Settings.setVpnAtLogin(!Settings.vpnAtLogin)
+    }
+
+    SettingsField {
+        label: "Connect at login"
+        hint: "If it was on when you left"
+
+        Switch {
+            anchors.right: parent.right
+            checked: Settings.vpnAtLogin
+            onToggled: Settings.setVpnAtLogin(!Settings.vpnAtLogin)
         }
     }
 
     // --- servers ----------------------------------------------------------
 
-    Item { width: 1; height: Theme.spaceM }
-    FlyoutHeading { text: "SERVERS" + (Vpn.servers.length > 0 ? "  " + Vpn.servers.length : "") }
-
-    // each a tile with its country's code, the arrows on the ones that
-    // forward a port; a click connects, Remove on hover
-    TileGrid {
-        columns: 4
-
-        Repeater {
-            model: Vpn.servers
-
-            ConnTile {
-                id: server
-                required property var modelData
-                readonly property bool on: Vpn.up && Vpn.upServer === modelData.id
-                width: parent.cell
-                glyph: page.code(modelData.name)
-                title: modelData.name
-                caption: on ? (Vpn.stalled ? "No answer" : "Connected") : modelData.country || modelData.id
-                lit: on
-                clickable: !on && !Vpn.busy && Vpn.available
-                onClicked: Vpn.connect(modelData.id)
-
-                corner: [
-                    IconButton {
-                        visible: (server.hovered || armed) && !server.on
-                        implicitWidth: Theme.chipHeight
-                        implicitHeight: Theme.chipHeight
-                        icon: "󰆴"
-                        confirm: true
-                        onClicked: {
-                            Vpn.remove(server.modelData.id)
-                            page.say("Removed " + server.modelData.name, false)
-                        }
-                    },
-                    Text {
-                        visible: server.modelData.pf === true
-                        height: Theme.chipHeight
-                        verticalAlignment: Text.AlignVCenter
-                        text: "󰓢"
-                        color: Theme.subtext
-                        font.family: Theme.fontIcon
-                        font.pixelSize: Theme.fontIconSize
-                    }
-                ]
+    FlyoutHeading {
+        text: "SERVERS" + (Vpn.servers.length > 0 ? "  " + Vpn.servers.length : "")
+        control: Component {
+            FlyoutChip {
+                icon: "󰐕"
+                text: Vpn.importCount === 0 ? "None in Downloads"
+                    : Vpn.importCount > 0 ? "Moved in " + Vpn.importCount
+                    : "Import"
+                onClicked: Vpn.importDownloads()
             }
-        }
-
-        ConnTile {
-            width: parent.cell
-            label: "Import from Downloads"
-            glyph: "󰈠"
-            title: "Import"
-            caption: Vpn.importCount === 0 ? "None in Downloads"
-                : Vpn.importCount > 0 ? "Moved in " + Vpn.importCount
-                : "From Downloads"
-            onClicked: Vpn.importDownloads()
         }
     }
 
+    // a click connects; Remove on hover; 󰓢 forwards a port
+    Repeater {
+        model: Vpn.servers
+
+        FlyoutRow {
+            id: server
+            required property var modelData
+            readonly property bool on: Vpn.up && Vpn.upServer === modelData.id
+            leadingIcon: "󰖂"
+            label: modelData.name
+            note: (modelData.country || modelData.id) + (modelData.pf === true ? "  ·  󰓢 forwards a port" : "")
+            highlighted: on
+            trailing: on ? (Vpn.stalled ? "No answer" : "Connected") : ""
+            enabled: !on && !Vpn.busy && Vpn.available
+            actionIcon: on ? "" : "󰆴"
+            actionHint: "Remove"
+            onActivated: Vpn.connect(modelData.id)
+            onAction: {
+                Vpn.remove(modelData.id)
+                page.say("Removed " + modelData.name, false)
+            }
+        }
+    }
+
+    FlyoutRow {
+        visible: Vpn.servers.length === 0
+        enabled: false
+        label: "No servers yet"
+    }
+
     SettingsNote {
-        text: "From account.protonvpn.com › Downloads › WireGuard, NAT-PMP on  ·  󰓢 forwards a port"
+        text: "Import takes them from Downloads: account.protonvpn.com › Downloads › WireGuard, NAT-PMP on"
     }
 
     // --- qBittorrent --------------------------------------------------------
 
-    Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "QBITTORRENT" }
 
-    Row {
-        id: qbit
-        readonly property real cell: (width - spacing * 2) / 3
-        readonly property real tileHeight: Math.max(port.implicitHeight, only.implicitHeight)
-        width: parent.width
-        spacing: Theme.spaceS
+    SettingsField {
+        label: "Forwarded port"
+        hint: Vpn.port > 0 ? "qBittorrent's listening port"
+            : !Vpn.hasNatpmp ? "libnatpmp isn't installed"
+            : !Vpn.connected ? "While the VPN is on"
+            : Vpn.current && Vpn.current.pf === false ? "This server doesn't forward ports"
+            : Vpn.portError !== "" ? Vpn.portError
+            : "Asking…"
+        dimmed: Vpn.port === 0
 
-        ConnTile {
-            id: port
-            width: qbit.cell * 2 + qbit.spacing
-            height: qbit.tileHeight
-            label: "Forwarded port"
-            glyph: "󰓢"
-            title: Vpn.port > 0 ? String(Vpn.port) : "No port"
-            big: true
-            clickable: false
-            dimmed: Vpn.port === 0
-            caption: Vpn.port > 0 ? "qBittorrent's listening port"
-                : !Vpn.hasNatpmp ? "libnatpmp isn't installed"
-                : !Vpn.connected ? "While the VPN is on"
-                : Vpn.current && Vpn.current.pf === false ? "This server doesn't forward ports"
-                : Vpn.portError !== "" ? Vpn.portError
-                : "Asking…"
+        Row {
+            anchors.right: parent.right
+            spacing: Theme.spaceM
 
-            corner: FlyoutChip {
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Vpn.port > 0 ? String(Vpn.port) : "—"
+                color: Vpn.port > 0 ? Theme.textStrong : Theme.subtext
+                font.family: Theme.fontText
+                font.pixelSize: Theme.fontBody
+            }
+            FlyoutChip {
                 visible: Vpn.port > 0
                 icon: "󰆏"
                 text: "Copy"
                 onClicked: Quickshell.execDetached(["wl-copy", String(Vpn.port)])
             }
         }
-        ConnTile {
-            id: only
-            width: qbit.cell
-            height: qbit.tileHeight
-            label: "Only over the VPN"
-            glyph: "󰒃"
-            title: "Only over the VPN"
-            caption: !Vpn.hasQbit ? "qBittorrent isn't installed"
-                : !Settings.vpnQbit ? "Off; it uses any connection"
-                : Vpn.qbitState === "restart" ? "Quit it once to apply"
-                : Vpn.qbitState === "saved" ? "Downloads only while it's on"
-                : Vpn.qbitState === "set" ? (Vpn.up ? "On the VPN" : "Waiting for the VPN")
-                : "Checking…"
-            lit: Settings.vpnQbit && Vpn.hasQbit
-            dimmed: !Vpn.hasQbit
-            clickable: Vpn.hasQbit
-            onClicked: Settings.setVpnQbit(!Settings.vpnQbit)
+    }
+
+    SettingsField {
+        label: "Only over the VPN"
+        hint: !Vpn.hasQbit ? "qBittorrent isn't installed"
+            : !Settings.vpnQbit ? "Off; it uses any connection"
+            : Vpn.qbitState === "restart" ? "Quit it once to apply"
+            : Vpn.qbitState === "saved" ? "Downloads only while it's on"
+            : Vpn.qbitState === "set" ? (Vpn.up ? "On the VPN" : "Waiting for the VPN")
+            : "Checking…"
+        dimmed: !Vpn.hasQbit
+
+        Switch {
+            anchors.right: parent.right
+            checked: Settings.vpnQbit && Vpn.hasQbit
+            enabled: Vpn.hasQbit
+            onToggled: Settings.setVpnQbit(!Settings.vpnQbit)
         }
     }
 

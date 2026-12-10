@@ -99,35 +99,19 @@ SettingsPage {
     // stopped on the way out -- the flyout does the same when it closes.
     Component.onDestruction: if (scanning) adapter.discovering = false
 
-    pinned: ConnHero {
-        glyph: !page.poweredOn ? BtKind.adapterOff
-            : page.connectedCount > 0 ? BtKind.adapterLinked : BtKind.adapterOn
-        eyebrow: page.adapter ? "Adapter" + "  ·  " + page.adapter.adapterId : ""
-        title: !page.adapter ? "No adapter found"
-            : page.blocked ? "Blocked by rfkill"
-            : page.poweredOn ? "Bluetooth is on" : "Bluetooth is off"
-        line: !page.adapter ? "BlueZ reports no Bluetooth adapter"
-            : page.blocked ? "Unblock it to power on"
-            : !page.poweredOn ? "Turn it on to reach your devices"
-            : "Others see it as " + page.adapter.name + "  ·  "
-                + (page.connectedCount > 0 ? page.connectedCount + " connected" : "nothing connected")
-        on: page.poweredOn
-        powerEnabled: !!page.adapter && !page.blocked
-        onToggled: page.setPowered(!page.poweredOn)
+    // the radio's switch, first; the adapter's own settings close the page
+    SettingsField {
+        label: "Bluetooth"
+        hint: !page.adapter ? "BlueZ reports no Bluetooth adapter"
+            : page.blocked ? "Blocked by rfkill; unblock it to power on"
+            : !page.poweredOn ? "Off"
+            : page.connectedCount > 0 ? page.connectedCount + " connected" : "On, nothing connected"
 
-        FlyoutChip {
-            visible: page.poweredOn
-            text: !page.discoverable ? "Discoverable"
-                : page.discTimeout > 0 ? "Visible " + page.clock((page.discUntil - page.now) / 1000)
-                : "Visible"
-            selected: page.discoverable
-            onClicked: page.adapter.discoverable = !page.discoverable
-        }
-        FlyoutChip {
-            visible: page.poweredOn
-            text: "Pairable"
-            selected: !!page.adapter && page.adapter.pairable
-            onClicked: page.adapter.pairable = !page.adapter.pairable
+        Switch {
+            anchors.right: parent.right
+            checked: page.poweredOn
+            enabled: !!page.adapter && !page.blocked
+            onToggled: page.setPowered(!page.poweredOn)
         }
     }
 
@@ -429,5 +413,38 @@ SettingsPage {
         visible: page.rangeShown && page.nearby.length === 0
         enabled: false
         label: "Nothing found yet"
+    }
+
+    // --- adapter ------------------------------------------------------------
+
+    FlyoutHeading { text: "ADAPTER" + (page.adapter ? "  " + page.adapter.adapterId : "") }
+
+    SettingsField {
+        label: "Discoverable"
+        hint: !page.poweredOn ? "While Bluetooth is on"
+            : !page.discoverable ? "Others can find this PC" + (page.adapter ? " as " + page.adapter.name : "")
+            : page.discTimeout > 0 ? "Visible for " + page.clock((page.discUntil - page.now) / 1000)
+            : "Visible" + (page.adapter ? " as " + page.adapter.name : "")
+        dimmed: !page.poweredOn
+
+        Switch {
+            anchors.right: parent.right
+            checked: page.discoverable
+            enabled: page.poweredOn
+            onToggled: page.adapter.discoverable = !page.discoverable
+        }
+    }
+
+    SettingsField {
+        label: "Pairable"
+        hint: page.poweredOn ? "New devices can pair" : "While Bluetooth is on"
+        dimmed: !page.poweredOn
+
+        Switch {
+            anchors.right: parent.right
+            checked: !!page.adapter && page.adapter.pairable
+            enabled: page.poweredOn
+            onToggled: page.adapter.pairable = !page.adapter.pairable
+        }
     }
 }

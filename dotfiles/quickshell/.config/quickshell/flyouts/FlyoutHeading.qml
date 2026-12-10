@@ -62,7 +62,7 @@ Item {
     // in a sectioned flyout, room round the heading for the sections' frames:
     // below it, and above it too unless it opens the column
     readonly property int sectionRoom: !parent || parent.sectioned !== true ? 0
-        : inFlyout ? Theme.flyoutSpacing : Theme.spaceM
+        : inFlyout ? Theme.flyoutSpacing : quiet ? Theme.spaceL : Theme.spaceM
     readonly property int outdent: mirrorOf ? mirrorOf.outdent
         : !parent || quiet ? 0
         : !parent || parent.sectioned !== true ? 0
