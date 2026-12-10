@@ -29,6 +29,7 @@ ALLOW = {
     ("audio", "Plays on"): "a dropdown under each app playing",
     ("notifications", "Popups"): "a switch under each app",
     ("display", "Status"): "a readout under each display that's off",
+    ("power", "Balanced"): "a radio row built from PpdProfile.choices",
     ("display", "Showing"): "a readout under each duplicated display",
     ("display", "Keep this?"): "only while a display change waits to be kept",
     ("display", "Resolution"): "a dropdown under each display",

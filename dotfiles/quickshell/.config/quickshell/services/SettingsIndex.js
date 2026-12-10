@@ -30,7 +30,7 @@ var entries = [
     { page: "bluetooth", section: "In range", label: "In range",     keywords: "scan discover pair headphones mouse keyboard nearby unnamed" },
 
     // --- Power & Idle ------------------------------------------------------
-    { page: "power", section: "Power", label: "Profile",       keywords: "performance balanced power saver battery ppd" },
+    { page: "power", section: "Power", label: "Balanced",      keywords: "profile power mode performance power saver battery ppd" },
     { page: "power", section: "Power", label: "Power",               keywords: "battery level percent charging health time left stop at resume below limit band" },
     { page: "power", section: "Power", label: "Charging",            keywords: "battery charge mode limit cap bios standard adaptive express custom threshold 80 percent" },
     { page: "power", section: "When idle", label: "Dim the screen",    keywords: "idle brightness timeout hypridle" },

@@ -442,22 +442,30 @@ SettingsPage {
         }
     }
 
-    SettingsField {
-        label: "Profile"
-        hint: PpdProfile.profile === "" ? "power-profiles-daemon isn't answering"
-            : page.profileHints[PpdProfile.profile] || ""
+    // the profiles as a choice of rows, each saying what it does
+    Repeater {
+        model: PpdProfile.choices
 
-        FlyoutSegmented {
-            anchors.right: parent.right
-            fill: false
-            model: PpdProfile.choices.map(c => ({ value: c.value, text: page.glyphs[c.value] + " " + c.text }))
-            current: PpdProfile.profile
+        SettingsRadio {
+            required property var modelData
+            label: modelData.text
+            hint: page.profileHints[modelData.value] || ""
+            glyph: page.glyphs[modelData.value] || ""
+            selected: PpdProfile.profile === modelData.value
+            dimmed: PpdProfile.profile === ""
             enabled: PpdProfile.profile !== "" && !PpdProfile.busy
-            onPicked: v => {
+            onClicked: {
+                if (selected) return
                 page.profilePending = true
-                PpdProfile.set(v)
+                PpdProfile.set(modelData.value)
             }
         }
+    }
+
+    SettingsNote {
+        visible: PpdProfile.profile === ""
+        text: "power-profiles-daemon isn't answering"
+        alert: true
     }
 
     SettingsField {

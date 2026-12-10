@@ -70,6 +70,20 @@ Item {
     }
 
     default property alias control: slot.data
+    // items before the label (a radio row's ring and icon)
+    property alias leading: leadSlot.data
+    // the whole row takes the click (a radio row)
+    property bool clickable: false
+    signal clicked()
+
+    TapHandler {
+        enabled: root.clickable
+        onTapped: root.clicked()
+    }
+    HoverHandler {
+        enabled: root.clickable
+        cursorShape: Qt.PointingHandCursor
+    }
     // small items on the label's line, after it (an icon theme's samples)
     property alias labelExtras: extras.data
     // small items in the hint's place, under the label (a week's days)
@@ -123,10 +137,19 @@ Item {
         source: root.image
     }
 
+    Item {
+        id: leadSlot
+        readonly property bool shown: children.length > 0
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: childrenRect.width
+        height: childrenRect.height
+    }
+
     Column {
         id: labels
-        anchors.left: leadImage.visible ? leadImage.right : parent.left
-        anchors.leftMargin: leadImage.visible ? Theme.spaceM : 0
+        anchors.left: leadImage.visible ? leadImage.right : leadSlot.shown ? leadSlot.right : parent.left
+        anchors.leftMargin: leadImage.visible || leadSlot.shown ? Theme.spaceM : 0
         width: root.labelWidth - Theme.spaceXl - x
 
         anchors.verticalCenter: parent.verticalCenter
