@@ -1206,15 +1206,14 @@ Settings') are laid out the same way.
   copyable).
 - **Bluetooth:** the Bluetooth row (Off, or how many are connected) first;
   ADAPTER, last, holds Discoverable (counting down to BlueZ's timeout,
-  Visible for 2:59) and Pairable, dimmed while off. YOUR DEVICES: a card per paired device,
-  three across (type icon lit while connected, name, kind and state, the
-  battery as bars in a fixed space so closed cards line up, Connect /
-  Disconnect); its ⋯ opens the rest in the card: Rename, Reconnect by
-  itself (toggle chip), the address (copies; the advertised name after
-  it) and Remove (two clicks). Pair a new device is the last tile and
-  starts a scan. Scan sits on the IN RANGE heading, its icon turning while
-  it runs (`FlyoutChip.icon` and `spinning`); devices in range are pills
-  (icon, name, Pair), the unnamed behind a last "Show N unnamed" pill.
+  Visible for 2:59) and Pairable, dimmed while off. YOUR DEVICES: a row
+  per paired device (type icon, name, kind and state, the battery as a
+  level at the end) that opens in place: Connect / Disconnect, the battery
+  bars (L, R and Case for earbuds), Name, Reconnect by itself, the address
+  (copies) and Remove (two clicks); Pair a new device… is the last row and
+  starts a scan (2026-12-10). Scan sits on the IN RANGE heading, its icon
+  turning while it runs; devices in range are rows with Pair at the end,
+  the unnamed behind a last "Show N unnamed" row.
 - **VPN:** the VPN row (connected to which server and for how long, or
   Off and the server it would use) first. WHAT GOES THROUGH IT: Route
   (qBittorrent only · Everything), Kill switch (dimmed without

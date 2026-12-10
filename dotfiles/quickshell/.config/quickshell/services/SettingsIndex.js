@@ -26,7 +26,7 @@ var entries = [
     { page: "bluetooth", section: "Adapter",  label: "Pairable",     keywords: "accept pairing requests" },
     { page: "bluetooth", section: "Your devices", label: "Your devices", keywords: "paired connect disconnect rename remove forget trusted address battery level charge earbuds case left right percent" },
     { page: "bluetooth", section: "Your devices", label: "Reconnect by itself", keywords: "trusted auto connect automatic" },
-    { page: "bluetooth", section: "Your devices", label: "Pair a new device", keywords: "add pair scan discover new" },
+    { page: "bluetooth", section: "Your devices", label: "Pair a new device…", keywords: "add pair scan discover new" },
     { page: "bluetooth", section: "In range", label: "In range",     keywords: "scan discover pair headphones mouse keyboard nearby unnamed" },
 
     // --- Power & Idle ------------------------------------------------------

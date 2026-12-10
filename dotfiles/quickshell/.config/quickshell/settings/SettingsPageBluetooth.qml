@@ -119,169 +119,119 @@ SettingsPage {
 
     FlyoutHeading { text: "YOUR DEVICES" + (page.poweredOn ? "  " + page.paired.length : "") }
 
-    // A paired device's card; its ⋯ opens the rest in the card.
-    component DeviceCard: ConnTile {
-        id: card
+    // A paired device as a row: its type, name, kind and state, the battery
+    // at the end; a click opens the rest under it.
+    component DeviceRow: Column {
+        id: dev
         required property var modelData
         readonly property var d: modelData
         readonly property string name: page.labelOf(d)
         readonly property bool isOpen: page.openAddr === d.address
         readonly property bool settling: d.state === BluetoothDeviceState.Connecting
             || d.state === BluetoothDeviceState.Disconnecting
+        width: parent ? parent.width : 0
 
-        width: parent ? parent.cell : 0
-        clickable: false
-        glyph: BtKind.glyph(d.icon)
-        lit: d.connected
-        title: name
-        caption: BtKind.word(d.icon) + "  ·  " + (d.state === BluetoothDeviceState.Connecting ? "Connecting…"
-            : d.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
-            : d.connected ? "Connected" : "Not connected")
-
-        corner: IconButton {
-            implicitWidth: Theme.chipHeight
-            implicitHeight: Theme.chipHeight
-            icon: "󰇘"
-            lit: card.isOpen
-            onClicked: {
-                page.openAddr = card.isOpen ? "" : card.d.address
+        FlyoutRow {
+            leadingIcon: BtKind.glyph(dev.d.icon)
+            label: dev.name
+            note: BtKind.word(dev.d.icon) + "  ·  " + (dev.d.state === BluetoothDeviceState.Connecting ? "Connecting…"
+                : dev.d.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
+                : dev.d.connected ? "Connected" : "Not connected")
+            highlighted: dev.isOpen
+            level: dev.d.connected ? BtBattery.level(dev.d) : -1
+            trailing: (dev.isOpen ? "󰅀" : "󰅂")
+            onActivated: {
+                page.openAddr = dev.isOpen ? "" : dev.d.address
                 page.renaming = ""
             }
         }
 
-        // the battery, in a fixed space so closed cards line up
-        Item {
-            width: parent.width
-            height: Theme.fontCaption * 3 + Theme.spaceS * 3
+        SettingsIndent {
+            visible: dev.isOpen
+
+            SettingsField {
+                label: dev.d.connected ? "Connected" : "Not connected"
+                hint: dev.d.connected ? "" : "Connect to use it"
+
+                FlyoutChip {
+                    anchors.right: parent.right
+                    text: dev.d.state === BluetoothDeviceState.Connecting ? "Connecting…"
+                        : dev.d.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
+                        : dev.d.connected ? "Disconnect" : "Connect"
+                    selected: !dev.d.connected && !dev.settling
+                    enabled: !dev.settling
+                    onClicked: dev.d.connected ? dev.d.disconnect() : dev.d.connect()
+                }
+            }
 
             BatteryBars {
-                id: bars
-                anchors.verticalCenter: parent.verticalCenter
+                visible: bars.length > 0
                 width: parent.width
-                device: card.d
+                device: dev.d
             }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: bars.bars.length === 0
-                text: card.d.connected ? "No battery reading" : "Battery shows while connected"
-                color: Theme.subtext
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontCaption
-            }
-        }
 
-        FlyoutChip {
-            text: card.d.state === BluetoothDeviceState.Connecting ? "Connecting…"
-                : card.d.state === BluetoothDeviceState.Disconnecting ? "Disconnecting…"
-                : card.d.connected ? "Disconnect" : "Connect"
-            selected: !card.d.connected && !card.settling
-            enabled: !card.settling
-            onClicked: card.d.connected ? card.d.disconnect() : card.d.connect()
-        }
+            SettingsField {
+                label: "Name"
+                hint: dev.d.deviceName !== "" && dev.d.deviceName !== dev.name ? "It calls itself " + dev.d.deviceName : ""
 
-        // opened: Rename, Reconnect by itself, the address, Remove
-        Column {
-            visible: card.isOpen
-            width: parent.width
-            topPadding: Theme.spaceS
-            spacing: Theme.spaceS
-
-            Rectangle { width: parent.width; height: Theme.borderWidth; color: Theme.stroke }
-
-            Flow {
-                width: parent.width
-                spacing: Theme.spaceS
-
-                FlyoutChip {
-                    icon: BtKind.rename
-                    text: "Rename"
-                    selected: page.renaming === card.d.address
-                    onClicked: {
-                        if (page.renaming === card.d.address) { page.renaming = ""; return }
-                        page.renaming = card.d.address
-                        newName.text = card.name
-                        Qt.callLater(newName.forceFocus)
-                    }
-                }
-                FlyoutChip {
-                    icon: card.d.trusted ? "󰄬" : ""
-                    text: "Reconnect by itself"
-                    selected: card.d.trusted
-                    onClicked: card.d.trusted = !card.d.trusted
+                FlyoutInput {
+                    anchors.right: parent.right
+                    width: Theme.fit(240)
+                    echoPassword: false
+                    text: dev.name
+                    placeholder: dev.d.deviceName !== "" ? dev.d.deviceName : "name"
+                    hints: focused ? ["Enter save"] : []
+                    // an empty name goes back to the one the device advertises
+                    onAccepted: dev.d.name = text.trim()
                 }
             }
 
-            // an empty name goes back to the one the device advertises
-            FlyoutInput {
-                id: newName
-                visible: page.renaming === card.d.address
-                width: parent.width
-                echoPassword: false
-                placeholder: card.d.deviceName !== "" ? card.d.deviceName : "name"
-                hints: ["Enter save"]
-                onAccepted: {
-                    card.d.name = text.trim()
-                    page.renaming = ""
+            SettingsField {
+                label: "Reconnect by itself"
+                hint: dev.d.trusted ? "Joins whenever it's in range" : "Only when you connect it"
+
+                Switch {
+                    anchors.right: parent.right
+                    checked: dev.d.trusted
+                    onToggled: dev.d.trusted = !dev.d.trusted
                 }
-                onEscapePressed: page.renaming = ""
             }
 
-            // the address copies on a click
-            Text {
-                width: parent.width
-                elide: Text.ElideRight
-                text: addrMouse.copied ? "Copied" : card.d.address
-                    + (card.d.deviceName !== "" && card.d.deviceName !== card.name ? "  ·  " + card.d.deviceName : "")
-                color: addrMouse.copied ? Theme.good : addrMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontCaption
-
-                MouseArea {
-                    id: addrMouse
-                    property bool copied: copiedTimer.running
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        Quickshell.execDetached(["wl-copy", "--", card.d.address])
-                        copiedTimer.restart()
-                    }
-                    Timer { id: copiedTimer; interval: 1200 }
-                }
+            SettingsValue {
+                label: "Address"
+                value: dev.d.address
+                copyable: true
             }
 
             // unpair and drop it from BlueZ, so it has to be paired again
-            FlyoutChip {
-                text: "󰆴 Remove"
-                confirmText: "Remove " + card.name + "?"
-                onClicked: {
-                    page.openAddr = ""
-                    card.d.forget()
+            SettingsField {
+                label: "Remove"
+                hint: "It has to be paired again"
+
+                FlyoutChip {
+                    anchors.right: parent.right
+                    text: "󰆴 Remove"
+                    confirmText: "Remove " + dev.name + "?"
+                    onClicked: {
+                        page.openAddr = ""
+                        dev.d.forget()
+                    }
                 }
             }
         }
     }
 
-    TileGrid {
+    Repeater {
+        model: ScriptModel { values: page.poweredOn ? page.paired : []; objectProp: "address" }
+        DeviceRow {}
+    }
+
+    FlyoutRow {
         visible: page.poweredOn
-        columns: 3
-
-        Repeater {
-            model: ScriptModel { values: page.poweredOn ? page.paired : []; objectProp: "address" }
-            DeviceCard {}
-        }
-
-        ConnTile {
-            width: parent.cell
-            label: "Pair a new device"
-            glyph: page.scanning ? BtKind.scanning : "󰐕"
-            title: "Pair a new device"
-            caption: page.scanning ? "Scanning; pick it in range below" : "Starts a scan"
-            lit: page.scanning
-            onClicked: page.adapter.discovering = true
-        }
+        leadingIcon: page.scanning ? BtKind.scanning : "󰐕"
+        label: "Pair a new device…"
+        note: page.scanning ? "Scanning; pick it in range below" : ""
+        onActivated: page.adapter.discovering = true
     }
 
     FlyoutRow {
@@ -325,88 +275,25 @@ SettingsPage {
         }
     }
 
-    // each a pill: its icon and name, then Pair; the unnamed behind the last
-    component NearbyPill: Rectangle {
-        id: pill
-        property string glyph: ""
-        property string name: ""
-        property bool faint: false
-        default property alias trailing: end.data
-        signal clicked()
+    // each a row: its icon and name, Pair at the end; the unnamed behind
+    // the last row
+    Repeater {
+        model: ScriptModel { values: page.rangeShown && page.poweredOn ? page.nearby : []; objectProp: "address" }
 
-        width: row.implicitWidth + Theme.spaceL + Theme.spaceS
-        height: Theme.chipHeight + Theme.spaceS * 2
-        radius: Theme.pill(height)
-        color: Theme.controlFill(pillMouse.containsMouse ? Theme.hoverFillSoft : "transparent")
-        border.width: Theme.borderWidth
-        border.color: pillMouse.containsMouse ? Theme.strokeHover : Theme.stroke
-
-        MouseArea {
-            id: pillMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: pill.clicked()
-        }
-
-        Row {
-            id: row
-            x: Theme.spaceL
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.spaceM
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: text !== ""
-                text: pill.glyph
-                color: pill.faint ? Theme.subtext : Theme.textStrong
-                font.family: Theme.fontIcon
-                font.pixelSize: Theme.fontIconSize
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: pill.name
-                color: pill.faint ? Theme.subtext : Theme.textStrong
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontSmall
-            }
-            Row {
-                id: end
-                anchors.verticalCenter: parent.verticalCenter
-            }
+        FlyoutRow {
+            required property var modelData
+            leadingIcon: BtKind.glyph(modelData.icon)
+            label: page.labelOf(modelData)
+            trailing: modelData.pairing ? "Pairing…" : "Pair"
+            enabled: !modelData.pairing
+            onActivated: BtPairing.pair(modelData)
         }
     }
 
-    Flow {
-        visible: page.rangeShown && (page.nearby.length > 0 || page.unnamedCount > 0)
-        width: parent.width
-        spacing: Theme.spaceS
-
-        Repeater {
-            model: ScriptModel { values: page.poweredOn ? page.nearby : []; objectProp: "address" }
-
-            NearbyPill {
-                id: near
-                required property var modelData
-                glyph: BtKind.glyph(modelData.icon)
-                name: page.labelOf(modelData)
-                onClicked: BtPairing.pair(modelData)
-
-                FlyoutChip {
-                    text: near.modelData.pairing ? "Pairing…" : "Pair"
-                    enabled: !near.modelData.pairing
-                    onClicked: BtPairing.pair(near.modelData)
-                }
-            }
-        }
-
-        NearbyPill {
-            visible: page.unnamedCount > 0
-            faint: true
-            name: page.showUnnamed ? "Hide unnamed" : "Show " + page.unnamedCount + " unnamed"
-            onClicked: page.showUnnamed = !page.showUnnamed
-        }
+    FlyoutRow {
+        visible: page.rangeShown && page.unnamedCount > 0
+        label: page.showUnnamed ? "Hide unnamed" : "Show " + page.unnamedCount + " unnamed"
+        onActivated: page.showUnnamed = !page.showUnnamed
     }
 
     FlyoutRow {
