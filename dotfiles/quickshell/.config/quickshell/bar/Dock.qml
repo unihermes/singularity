@@ -116,7 +116,7 @@ PanelWindow {
         var tls = Hyprland.toplevels.values
         for (var j = 0; j < tls.length; j++) {
             var tl = tls[j], ipc = tl.lastIpcObject
-            if (!ipc || !ipc.class || Apps.isShellWindow(tl) || Apps.isBackTabToplevel(tl)) continue
+            if (!ipc || !ipc.class || ipc.class === "singularity.scratch" || Apps.isShellWindow(tl) || Apps.isBackTabToplevel(tl)) continue
             var tags = ipc.tags || []
             if (tags.indexOf("menu") >= 0 || tags.indexOf("menu*") >= 0) continue
             var cls = ipc.class
