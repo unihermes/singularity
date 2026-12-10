@@ -33,6 +33,9 @@ pre)
     at=$open
   fi
   echo "$at" > "$stamp"
+  # an earlier alarm someone else armed stays; its wake finds the window not due
+  armed=$(< "$alarm")
+  [[ -n $armed ]] && (( armed < at )) && exit 0
   echo 0 > "$alarm"
   echo "+$((at - now))" > "$alarm"
   ;;
