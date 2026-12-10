@@ -209,27 +209,16 @@ SettingsPage {
     }
 
     // a row of two, and each one's half
-    Grid {
-        id: quietTimes
+    QuietTime {
         visible: Settings.notifQuiet
-        width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl * 2
-        readonly property real half: (width - columnSpacing) / 2
-
-        QuietTime {
-            width: quietTimes.half
-            labelWidth: width - Theme.fit(190) - Theme.spaceL
-            key: "notifQuietFrom"
-            label: "Starts"
-            hint: page.inQuiet ? "In quiet hours now" : ""
-        }
-        QuietTime {
-            width: quietTimes.half
-            labelWidth: width - Theme.fit(190) - Theme.spaceL
-            key: "notifQuietTo"
-            label: "Ends"
-        }
+        key: "notifQuietFrom"
+        label: "Starts"
+        hint: page.inQuiet ? "In quiet hours now" : ""
+    }
+    QuietTime {
+        visible: Settings.notifQuiet
+        key: "notifQuietTo"
+        label: "Ends"
     }
 
     // --- popups --------------------------------------------------------------
@@ -327,13 +316,9 @@ SettingsPage {
         id: sec
         property string key: ""
         readonly property int current: Settings[key]
-        width: durations.third
-        labelWidth: width - secPick.width - Theme.spaceL
 
         SettingsDropdown {
-            id: secPick
             anchors.right: parent.right
-            width: Theme.fit(110)
             model: {
                 var v = [4, 8, 16, 30]
                 if (sec.current > 0 && v.indexOf(sec.current) < 0) v = v.concat([sec.current]).sort((a, b) => a - b)
@@ -345,17 +330,9 @@ SettingsPage {
         }
     }
 
-    Grid {
-        id: durations
-        width: parent.width
-        columns: 3
-        columnSpacing: Theme.spaceXl
-        readonly property real third: (width - columnSpacing * 2) / 3
-
-        Seconds { key: "notifTimeout"; label: "Normal" }
-        Seconds { key: "notifTimeoutLow"; label: "Low" }
-        Seconds { key: "notifTimeoutCritical"; label: "Critical" }
-    }
+    Seconds { key: "notifTimeout"; label: "Normal" }
+    Seconds { key: "notifTimeoutLow"; label: "Low priority" }
+    Seconds { key: "notifTimeoutCritical"; label: "Critical" }
 
     // --- apps ------------------------------------------------------------------
 

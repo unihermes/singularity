@@ -715,45 +715,34 @@ SettingsPage {
         }
     }
 
-    Grid {
-        id: lidPair
+    SettingsField {
         visible: lid.hasLid
-        width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl * 2
-        readonly property real half: (width - columnSpacing) / 2
+        label: "Lock right away"
+        hint: lid.lockOnClose ? "The moment it shuts" : "Only when it sleeps"
 
-        SettingsField {
-            width: lidPair.half
-            labelWidth: width - Theme.switchWidth - Theme.spaceL
-            label: "Lock right away"
-            hint: lid.lockOnClose ? "The moment it shuts" : "Only when it sleeps"
-
-            Switch {
-                anchors.right: parent.right
-                checked: lid.lockOnClose
-                onToggled: lid.setLid("lock_on_close", lid.lockOnClose ? 0 : 1,
-                    lid.lockOnClose ? "Locks when it goes to sleep" : "Locks as soon as the lid closes")
-            }
+        Switch {
+            anchors.right: parent.right
+            checked: lid.lockOnClose
+            onToggled: lid.setLid("lock_on_close", lid.lockOnClose ? 0 : 1,
+                lid.lockOnClose ? "Locks when it goes to sleep" : "Locks as soon as the lid closes")
         }
+    }
 
-        // lid.sh's suspend-then-hibernate; the power menu's Hibernate stays
-        SettingsField {
-            width: lidPair.half
-            labelWidth: width - Theme.switchWidth - Theme.spaceL
-            label: "Hibernate when shut"
-            hint: !Session.canHibernate ? "Needs hibernation (install.sh)"
-                : lid.closeAction !== "suspend" ? "Only when the lid suspends"
-                : lid.hibernate ? "After an hour shut"
-                : "Stays asleep"
+    // lid.sh's suspend-then-hibernate; the power menu's Hibernate stays
+    SettingsField {
+        visible: lid.hasLid
+        label: "Hibernate when shut"
+        hint: !Session.canHibernate ? "Needs hibernation (install.sh)"
+            : lid.closeAction !== "suspend" ? "Only when the lid suspends"
+            : lid.hibernate ? "After an hour shut"
+            : "Stays asleep"
 
-            Switch {
-                anchors.right: parent.right
-                checked: lid.hibernate && Session.canHibernate
-                enabled: Session.canHibernate && lid.closeAction === "suspend"
-                onToggled: lid.setLid("hibernate", lid.hibernate ? 0 : 1,
-                    lid.hibernate ? "A shut lid only suspends" : "A lid shut an hour hibernates")
-            }
+        Switch {
+            anchors.right: parent.right
+            checked: lid.hibernate && Session.canHibernate
+            enabled: Session.canHibernate && lid.closeAction === "suspend"
+            onToggled: lid.setLid("hibernate", lid.hibernate ? 0 : 1,
+                lid.hibernate ? "A shut lid only suspends" : "A lid shut an hour hibernates")
         }
     }
 }

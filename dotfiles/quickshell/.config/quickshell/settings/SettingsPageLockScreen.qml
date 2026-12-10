@@ -431,43 +431,29 @@ SettingsPage {
         }
     }
 
-    Grid {
-        id: clockPair
-        width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl * 2
-        readonly property real half: (width - columnSpacing) / 2
+    SettingsField {
+        label: "Clock size"
 
-        SettingsField {
-            width: clockPair.half
-            labelWidth: width - sizeChoice.width - Theme.spaceL
-            label: "Clock size"
-
-            FlyoutSegmented {
-                id: sizeChoice
-                anchors.right: parent.right
-                fill: false
-                model: Settings.choices.lockClockSize
-                labelFor: v => Settings.choiceLabel(v, "lockClockSize")
-                current: Settings.lockClockSize
-                onPicked: v => Settings.set("lockClockSize", v)
-            }
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: Settings.choices.lockClockSize
+            labelFor: v => Settings.choiceLabel(v, "lockClockSize")
+            current: Settings.lockClockSize
+            onPicked: v => Settings.set("lockClockSize", v)
         }
+    }
 
-        SettingsField {
-            width: clockPair.half
-            labelWidth: width - placeChoice.width - Theme.spaceL
-            label: "Clock place"
+    SettingsField {
+        label: "Clock place"
 
-            FlyoutSegmented {
-                id: placeChoice
-                anchors.right: parent.right
-                fill: false
-                model: Settings.choices.lockClockPlace
-                labelFor: v => Settings.choiceLabel(v, "lockClockPlace")
-                current: Settings.lockClockPlace
-                onPicked: v => Settings.set("lockClockPlace", v)
-            }
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: Settings.choices.lockClockPlace
+            labelFor: v => Settings.choiceLabel(v, "lockClockPlace")
+            current: Settings.lockClockPlace
+            onPicked: v => Settings.set("lockClockPlace", v)
         }
     }
 

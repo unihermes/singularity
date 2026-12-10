@@ -521,30 +521,20 @@ SettingsPage {
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "POPUPS AND DIALOGS" }
 
-    Grid {
-        id: popupSwitches
-        width: parent.width
-        columns: 3
-        columnSpacing: Theme.spaceXl
-        readonly property real third: (width - columnSpacing * 2) / 3
+    component PopupSwitch: SettingsField {
+        id: popupSwitch
+        property string key: ""
 
-        component PopupSwitch: SettingsField {
-            id: popupSwitch
-            property string key: ""
-            width: popupSwitches.third
-            labelWidth: width - Theme.switchWidth - Theme.spaceL
-
-            Switch {
-                anchors.right: parent.right
-                checked: page.popupOpts[popupSwitch.key]
-                onToggled: page.setPopupOpt(popupSwitch.key, !page.popupOpts[popupSwitch.key])
-            }
+        Switch {
+            anchors.right: parent.right
+            checked: page.popupOpts[popupSwitch.key]
+            onToggled: page.setPopupOpt(popupSwitch.key, !page.popupOpts[popupSwitch.key])
         }
-
-        PopupSwitch { key: "block"; label: "Block their window" }
-        PopupSwitch { key: "over"; label: "Open over it" }
-        PopupSwitch { key: "remember"; label: "Remember sizes" }
     }
+
+    PopupSwitch { key: "block"; label: "Block their window" }
+    PopupSwitch { key: "over"; label: "Open over it" }
+    PopupSwitch { key: "remember"; label: "Remember sizes" }
 
     SettingsSubhead { visible: page.titleEntries.length > 0; caption: "Matched by title" }
 
@@ -575,7 +565,6 @@ SettingsPage {
                 : rule && rule.float ? "float" : byTitle ? "tiled" : "left"
             readonly property string first: rule && !rule.own ? "fill" : "own"
             // a field's width two to a line in the indented settings
-            readonly property real half: (width - Theme.spaceS - Theme.indicatorWidth - Theme.spaceL - Theme.spaceXl * 2) / 2
 
             width: parent.width
 
@@ -690,20 +679,16 @@ SettingsPage {
                     }
                 }
 
-                // Opens beside Workspace, and for As left the first time
-                // beside how it was last left
-                Grid {
+                // Opens and Workspace, and for As left the first time and how
+                // it was last left
+                Column {
                     width: parent.width
-                    columns: 2
-                    columnSpacing: Theme.spaceXl * 2
+                    spacing: Theme.spaceM
 
                     SettingsField {
-                        width: entry.half
-                        labelWidth: width - opensChoice.width - Theme.spaceL
                         label: "Opens"
 
                         FlyoutSegmented {
-                            id: opensChoice
                             anchors.right: parent.right
                             fill: false
                             enabled: !AtomicFileWrite.busy
@@ -715,13 +700,10 @@ SettingsPage {
                     }
 
                     SettingsField {
-                        width: entry.half
-                        labelWidth: width - Theme.fit(160) - Theme.spaceL
                         label: "Workspace"
 
                         SettingsDropdown {
                             anchors.right: parent.right
-                            width: Theme.fit(160)
                             // Any, then every workspace the bar shows
                             model: [0].concat(Array.from({ length: Settings.workspaceCount }, (_, i) => i + 1))
                             current: entry.rule ? entry.rule.workspace || 0 : 0
@@ -731,19 +713,15 @@ SettingsPage {
                     }
                 }
 
-                Grid {
+                Column {
                     visible: entry.opensAs === "left"
                     width: parent.width
-                    columns: 2
-                    columnSpacing: Theme.spaceXl * 2
+                    spacing: Theme.spaceM
 
                     SettingsField {
-                        width: entry.half
-                        labelWidth: width - firstChoice.width - Theme.spaceL
                         label: "First time"
 
                         FlyoutSegmented {
-                            id: firstChoice
                             anchors.right: parent.right
                             fill: false
                             enabled: !AtomicFileWrite.busy
@@ -754,13 +732,10 @@ SettingsPage {
                     }
 
                     SettingsField {
-                        width: entry.half
-                        labelWidth: width - forgetChip.width - Theme.spaceL
                         label: "Last left"
                         hint: entry.mem ? page.memWords(entry.mem) + ", next time too" : "Nothing remembered yet"
 
                         FlyoutChip {
-                            id: forgetChip
                             visible: !!entry.mem
                             anchors.right: parent.right
                             text: "Forget"

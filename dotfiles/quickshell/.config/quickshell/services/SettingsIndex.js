@@ -251,7 +251,7 @@ var entries = [
     { page: "notifications", section: "Popups", label: "Popup width",          keywords: "wider narrower width px size" },
     { page: "notifications", section: "Popups", label: "Position",              keywords: "corner where popups appear" },
     { page: "notifications", section: "Popups", label: "Normal",  keywords: "how long timeout duration" },
-    { page: "notifications", section: "Popups", label: "Low", keywords: "low priority how long timeout duration" },
+    { page: "notifications", section: "Popups", label: "Low priority", keywords: "low priority how long timeout duration" },
     { page: "notifications", section: "Popups", label: "Critical", keywords: "how long timeout duration urgent" },
 
     // --- Audio -------------------------------------------------------------

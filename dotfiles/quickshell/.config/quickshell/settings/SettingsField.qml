@@ -31,12 +31,15 @@ Item {
     // On an open page (the windows) the controls get one fixed column and
     // the label the rest, a wider control taking from the label.
     property int labelWidth: hostPage && hostPage.openSections
-            ? Math.max(Theme.fit(200), width - Math.max(Theme.fit(300), controlWidth) - Theme.spaceXl)
+            ? (controlWidth === 0 ? width + Theme.spaceXl
+               : Math.max(Theme.fit(200), width - Math.max(Theme.fit(300), controlWidth) - Theme.spaceXl))
         : hostPage && hostPage.sectioned ? Theme.fit(320) : Theme.fit(240)
+    // what the controls ask for (implicitWidth: one that fills the slot
+    // would otherwise size the label by itself)
     readonly property real controlWidth: {
         var w = 0
         for (var i = 0; i < slot.children.length; i++)
-            if (slot.children[i].visible) w = Math.max(w, slot.children[i].width)
+            if (slot.children[i].visible) w = Math.max(w, slot.children[i].implicitWidth)
         return w
     }
     readonly property bool oneLineHint: !!hostPage && hostPage.sectioned

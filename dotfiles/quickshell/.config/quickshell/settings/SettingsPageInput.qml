@@ -2,8 +2,7 @@
 // hyprland.json through HyprLuaWrite and applied by a reload (`hyprctl
 // keyword` refuses under Lua). Values are read from the file; an unset key
 // shows Hyprland's default. Layouts, variants and XKB options by name from
-// evdev.lst; kb_layout and kb_variant are written together. The
-// touchpad's clicking switches are two to a line.
+// evdev.lst; kb_layout and kb_variant are written together.
 
 import Quickshell
 import Quickshell.Io
@@ -201,11 +200,6 @@ SettingsPage {
     }
 
     // a Toggle in the touchpad's two columns
-    component HalfToggle: Toggle {
-        width: (clicking.width - clicking.columnSpacing) / 2
-        labelWidth: width - Theme.switchWidth - Theme.spaceL
-    }
-
     // A level over a range in steps, written when the drag ends. `readout`
     // turns a value into the words beside it.
     component Level: SettingsField {
@@ -647,34 +641,29 @@ SettingsPage {
 
     SettingsSubhead { visible: page.hasTouchpad; caption: "CLICKING" }
 
-    // two to a line
-    Grid {
-        id: clicking
+    Toggle {
         visible: page.hasTouchpad
-        width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl * 2
-
-        HalfToggle {
-            sub: "touchpad"; key: "tap_to_click"
-            label: "Tap to click"
-            hint: on ? "A light tap clicks" : "Press the pad down to click"
-        }
-        HalfToggle {
-            sub: "touchpad"; key: "clickfinger_behavior"
-            label: "Click by finger count"
-            hint: on ? "Two fingers right-click, three middle" : "Where you press decides the button"
-        }
-        HalfToggle {
-            sub: "touchpad"; key: "drag_lock"
-            label: "Drag lock"
-            hint: "Lifting mid-drag doesn't drop it"
-        }
-        HalfToggle {
-            sub: "touchpad"; key: "middle_button_emulation"
-            label: "Middle-click emulation"
-            hint: "Left and right pressed together"
-        }
+        sub: "touchpad"; key: "tap_to_click"
+        label: "Tap to click"
+        hint: on ? "A light tap clicks" : "Press the pad down to click"
+    }
+    Toggle {
+        visible: page.hasTouchpad
+        sub: "touchpad"; key: "clickfinger_behavior"
+        label: "Click by finger count"
+        hint: on ? "Two fingers right-click, three middle" : "Where you press decides the button"
+    }
+    Toggle {
+        visible: page.hasTouchpad
+        sub: "touchpad"; key: "drag_lock"
+        label: "Drag lock"
+        hint: "Lifting mid-drag doesn't drop it"
+    }
+    Toggle {
+        visible: page.hasTouchpad
+        sub: "touchpad"; key: "middle_button_emulation"
+        label: "Middle-click emulation"
+        hint: "Left and right pressed together"
     }
 
     SettingsSubhead { visible: page.hasTouchpad; caption: "SCROLLING AND TYPING" }
