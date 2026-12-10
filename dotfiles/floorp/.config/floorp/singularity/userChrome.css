@@ -11,8 +11,7 @@
    same on pinned and normal tabs. Normal tabs draw it with
    .tab-audio-button, pinned ones with .tab-icon-overlay; Lepton also shows
    the audio button on pinned tabs, where it has no icon and sits on top of
-   the overlay, so it's hidden there. The overlay is nudged and padded to
-   match the button's position and 12px icon. The colours come from the
+   the overlay, so it's hidden there. The colours come from the
    look, in AppearanceSync's block below. */
 .tab-audio-button:is([soundplaying], [muted], [activemedia-blocked]):not([pinned], [crashed]) {
   --button-background-color-ghost: var(--sound-badge-background-color) !important;
@@ -23,10 +22,13 @@
   --button-text-color-ghost-active: var(--sound-badge-icon-color) !important;
   --button-icon-fill: var(--sound-badge-icon-color) !important;
   fill-opacity: 1 !important;
+  margin-inline-end: 6px !important;
+  --button-size-icon-small: 20px !important;
+  --button-min-height-small: 20px !important;
 }
 .tab-icon-overlay:is([soundplaying], [muted], [activemedia-blocked]):not([crashed]) {
-  inset-inline-end: -10px !important;
-  padding: 2.5px !important;
+  inset-inline-end: -11px !important;
+  padding: 1.5px !important;
   background-color: var(--sound-badge-background-color) !important;
   background-image: none !important;
   fill: var(--sound-badge-icon-color) !important;
@@ -67,6 +69,7 @@
   #TabsToolbar {
     position: relative;
     z-index: 1;
+    overflow: visible !important;
   }
   #nav-bar {
     height: var(--tab-min-height) !important;
@@ -89,49 +92,56 @@
   border-start-start-radius: 0 !important;
   border-end-start-radius: 0 !important;
 }
-.tabbrowser-tab .tab-background {
-  border-end-start-radius: 0 !important;
-  border-end-end-radius: 0 !important;
-}
 #nav-bar,
 #urlbar-container,
 #PanelUI-button {
   border-end-end-radius: 0 !important;
 }
 
-/* The selected tab flares out at its bottom corners. The tab's box is a foot
-   wider than its background on each side (padding, pulled back by an equal
-   negative margin so the layout is unchanged), and the feet are drawn in that
-   padding: a quarter-circle of the tab's colour, hollowed on the outside. The
-   tab's own ::before and ::after (separators) are off on it, and its outline
-   is off, so no line crosses a foot. */
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned]) {
-  --tab-flare: 8px;
-  margin-inline: calc(-1 * var(--tab-flare)) !important;
-  padding-inline: var(--tab-flare) !important;
-  position: relative;
-  z-index: 3;
-  background-image:
-    radial-gradient(circle at 0 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected) var(--tab-flare)),
-    radial-gradient(circle at 100% 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected) var(--tab-flare)) !important;
-  background-size: var(--tab-flare) var(--tab-flare) !important;
-  background-position: left bottom, right bottom !important;
-  background-repeat: no-repeat !important;
+/* Tabs: every tab has the same box, selected or not, hovered or not, so
+   nothing shifts when you click between them. State is paint only
+   (background, inset shadow, colour), never margin, padding, border or
+   font weight. The selected tab is the toolbar's colour with an accent
+   line along its top, and runs on into the nav-bar below it. */
+.tabbrowser-tab:not([pinned]) {
+  --tab-accent: var(--color-accent-primary, var(--lwt-toolbar-field-highlight));
 }
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::before,
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::after {
-  content: none !important;
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned]) .tab-background {
+.tabbrowser-tab .tab-background {
+  border-start-start-radius: 8px !important;
+  border-start-end-radius: 8px !important;
   border-end-start-radius: 0 !important;
   border-end-end-radius: 0 !important;
   outline: none !important;
+  box-shadow: inset 0 2px 0 transparent !important;
+  transition: background-color 120ms, box-shadow 120ms;
 }
+.tabbrowser-tab:not([selected], [multiselected]):hover .tab-background {
+  background-color: var(--toolbarbutton-background-color-hover) !important;
+}
+.tabbrowser-tab:is([selected], [multiselected]) .tab-background {
+  background-color: var(--tab-background-color-selected) !important;
+  box-shadow: inset 0 2px 0 var(--tab-accent) !important;
+}
+.tabbrowser-tab .tab-label {
+  font-weight: normal !important;
+}
+/* Lepton's tab separators and its selected-tab outline are off. */
+.tabbrowser-tab::before,
+.tabbrowser-tab::after {
+  content: none !important;
+}
+@media -moz-pref("userChrome.tabbar.one_liner") {
+  #nav-bar {
+    border-start-end-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+  }
+}
+
 
 /* GitHub's favicon is a black octocat, invisible on a dark look. Its bookmarks
    draw a copy that is white on a dark look and near-black on a light one. */
 .bookmark-item[image^="page-icon:https://github.com/"] > :is(.toolbarbutton-icon, .menu-icon, .menu-iconic-icon) {
-  content: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><style>path{fill:%231f2328}@media (prefers-color-scheme:dark){path{fill:%23fff}}</style><path d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z'/></svg>") !important;
+  content: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><style>path{fill:%231f2328}@media (prefers-color-scheme:dark){path{fill:%23fff}}</style><path d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15.08-.2.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z'/></svg>") !important;
 }
 
 /* tracker.gg's favicon is an SVG whose gradient animates forever, so with
@@ -203,3 +213,4 @@
   margin: var(--menuitem-margin) !important;
 }
 /* END WORKAROUND (Floorp 12.19.0) */
+
