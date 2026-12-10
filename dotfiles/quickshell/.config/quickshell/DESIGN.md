@@ -975,8 +975,26 @@ Every page sets `sectioned: true` on its `SettingsPage`. The System
 window's pages (`SystemPage`) and the Keybinds window (the same page as
 Settings') are laid out the same way.
 
-- **Header (untabbed pages):** the page's heading and a one-line
-  description, eliding if needed.
+- **The windows' design language** (Settings, and the shared parts System
+  and Keybinds use; picked 2026-12-10 from the whole-app "Settings,
+  modern" mockup): text in the system font (`uiText` on the window,
+  `Theme.textFont(QsWindow.window)`; previews of the shell keep its own
+  via `shellFont` / `shellStyle`). Sections are open, unframed
+  (`SettingsPage.openSections`), under quiet headings: no mark or rule,
+  small, subtext, in sentence case (`Theme.sentence`, which keeps
+  acronyms and names like qBittorrent). Hairlines run between rows. One
+  setting to a line, never two across. Controls sit in one fixed column
+  (`fit(300)`) at the right and the label takes the rest; a row with no
+  control gives its label the full width. On/off is always a switch, a
+  set of on/offs is chips; switches are round pills, sliders a thin line
+  with a round knob; more than four choices is a dropdown
+  (`FlyoutSegmented.asDropdown`). A choice of modes that each want saying
+  is radio rows (`SettingsRadio`). Pictures sit on a full-width stage
+  above their rows (`SettingsPicture`). Nothing hides: a setting that
+  doesn't apply rests dimmed, its hint saying why. No status cards: a
+  page's on/off is its first row, and buttons for the page as a whole sit
+  on the title line (`SettingsPage.actions`).
+- **Header:** no description under the page's name.
 - **Notes and empty states:** a note under a heading is one line of
   `SettingsNote` (`alert` for a problem); an empty list is a disabled
   `FlyoutRow`, as in the flyouts. No paragraphs.
@@ -988,9 +1006,8 @@ Settings') are laid out the same way.
   flat sidebar of short pages under headings (Connections, Device, Look,
   Apps, System), the search box at its top; it opens on the last page used
   (Network the first time). Appearance is one page with six tabs
-  (2026-10-30, below); Window Rules is a sub-page of it (its row under
-  Shape › WINDOWS; the sidebar keeps Appearance lit, the title reads
-  "Appearance › Window Rules", the name or Escape goes back); the lid is
+  (2026-10-30, below); Window Rules has its own row under Apps
+  (2026-12-10; Shape › WINDOWS still links to it); the lid is
   on Battery & Idle. Old page names still open (`aliases`: theme, bar, …
   → appearance and the tab now holding them; `open("appearance/bar")`
   opens a tab).
@@ -1003,18 +1020,15 @@ Settings') are laid out the same way.
   chevron, under its four headline cards.
 - **A page** (Settings and System; picked 2026-10-18): one framed panel
   split by a hairline: the pages on the left (`WindowSidebar`, `fit(260)`),
-  the open page on the right. The sidebar groups the pages under `//`
-  headings; a row is the page's icon and name over what it's set to or
-  reading now (in its colour), or what's inside where there's nothing
-  (`SettingsSectionRow`). The page on show has the hover fill and the
-  accent tick. The page opens under its icon (lightened accent) and name
-  at `fontTitle` (`WindowPageTitle`), then its own one-line description.
-- **Page layout** (2026-10-30: every page, after a per-page mix was
-  tried and dropped): cards. A card on top says what the page is set to
-  now where the page has one worth saying (`status`, `statusDetail`,
-  `statusControl`: Lock Screen; a lone "Off" was tried and dropped, and
-  Appearance's was dropped with its tabs), then framed sections
-  showing every row: nothing folds behind More or Advanced (2026-12-10).
+  the open page on the right. The sidebar groups the pages under quiet
+  group names; a row is one line, `fieldHeight` tall: the page's icon,
+  its name, and what it's set to or reading now at the right in its
+  colour, eliding first (`SettingsSectionRow.oneLine`; only live values,
+  no descriptions). The page on show sits on a soft accent pill
+  (2026-12-10). The page opens under its icon (lightened accent) and name
+  at `fontTitle` (`WindowPageTitle`), the page's `actions` at the right.
+- **Page layout:** open sections showing every row: nothing folds behind
+  More or Advanced, and no status card (2026-12-10).
 - **Search** (Settings): the box at the top of the sidebar. Typed into,
   the sidebar lists the hits under a RESULTS count in place of the pages
   (the page beside it stays). With the box focused and nothing typed, the
@@ -1029,11 +1043,10 @@ Settings') are laid out the same way.
 
 - **Tabs:** one segmented strip at the top, an icon and a name per tab
   (names elide when tight), replacing the page heading and description.
-- **Sections:** each group of rows between headings sits in its own channel
-  (`SectionRuns`, as in the flyouts). Rows are inset to clear it.
+- **Sections:** in the windows, open (above); elsewhere each group of rows
+  between headings sits in its own channel (`SectionRuns`).
 - **Hints:** one line, eliding if needed. Write them short, at most about 42
   characters ("Frames, chips and dividers"), with no lists of every choice.
-  The label column is wider (`fit(320)`).
 - **Appearance's tabs** (picked 2026-10-30: tabs C, strip A, preview A,
   sections B): one page, the tabs grouped by what they change, in the
   segmented strip under the page's name. Colour (SCHEME: look, palette,
@@ -1046,22 +1059,22 @@ Settings') are laid out the same way.
   Type last (SHELL FONT; HEADINGS; APPS: system font, icons, cursor). No status
   card. Every section shows all its rows. Cut in the 2026-10-31 round: Text on the
   accent (Auto decides), Your mark (a mark set before stays on the Mark
-  list), Colours from it (Palette does it). Neighbours still go two to a
-  line. While anything differs from the baseline, the changes
+  list), Colours from it (Palette does it). While anything differs from the baseline, the changes
   bar (`ChangesBar`, picked 2026-10-18) floats at the page's foot
   (`SettingsPage.footer`): "N changed from …", Review (the list opening
   above it, with Undo all and Factory reset), Save as default, Reset. A
   changed field's ● names the value it puts back when hovered.
 - **Colour tab** (picked 2026-10-31, B "palette workshop" for every
   section): SCHEME is Palette (the look's own or the wallpaper's), Look
-  (its description), the looks in a horizontal carousel (name and the look's
-  greys and accent as a strip, the current one marked), Shade and
+  (a dropdown, each look by name with its greys and accent as a strip;
+  2026-12-10), Shade and
   Intensity while the wallpaper palette is on, then the palette in use as
   a ramp: the ten greys, a gap, accent, good and alert, each a swatch
   with its name and hex (a dot on one set apart from the look's own). A
-  click opens that swatch in the editor under it: its hex (Custom accent
-  for the accent), and for the accent the presets (the look's own first,
-  None last), Hue and Lightness; then Level colour. WINDOW BORDERS:
+  click on a grey, good or alert opens its hex under the ramp. Accent is
+  one row of round swatches (the look's own first, the presets, your own,
+  None); your own opens Custom accent (hex), Hue and Lightness in place
+  under it (2026-12-10). Then Level colour. WINDOW BORDERS:
   Focused border and Unfocused border, each with a swatch of the colour
   it comes to before its choice (the hex row under it on Custom), then
   Border width. WALLPAPER: the image's name and the previous, shuffle and
@@ -1121,17 +1134,16 @@ Settings') are laid out the same way.
   sliders, on/off as lit On chips, and a setting another choice leaves idle
   (Workspace names, Clock format) dimmed in place. A search for one of a
   module's settings picks that module.
-- **Lock Screen:** four sections (picked 2026-10-18). BACKGROUND has a
-  live preview of the lock screen, with a Lock now chip on its corner,
-  beside Background, Blur and Dim, so Background and Clock place are plain
-  segments. CLOCK puts Clock size beside Clock place; under the clock's
+- **Lock Screen:** four sections (picked 2026-10-18), Lock now on the
+  title line. BACKGROUND has a live preview of the lock screen on a stage
+  over Background, Blur and Dim. CLOCK has Clock, Clock size and Clock
+  place a row each; under the clock's
   hint is the line as it will read, its parts as chips. FINGERPRINT (picked
   2026-10-20) has the unlock switch, then two drawn hands (`FingerHands`)
   whose fingers are the buttons: lit when enrolled, a dark one enrolls and
   fills from the palm as the touches pass (the Fingers hint counts them,
   Cancel beside it), a lit one removes in two clicks. LOCKING holds the
-  grace period, then the lid under a LID subhead: one row [Suspend |
-  Screen off] after [N min], and Lock right away beside Hibernate.
+  grace period, then the lid under a LID subhead.
 - **Visual pickers:** a choice judged by eye (Style, Workspaces, Open
   windows, Clock, Control Centre icon, Visualizer, Launcher layout, Power
   menu, Window animation; `ModuleArt` draws the pictures) is a grid of tiles
@@ -1139,8 +1151,8 @@ Settings') are laid out the same way.
   screen. Each tile draws what its value does; the current one has the lit
   groove. Numbers stay steppers, and on/off stays a switch.
 - **Spot pickers:** a place on the screen (where notification popups
-  appear) is one small screen beside the label with a spot per choice,
-  drawing the thing where it is (`PopupSpot`).
+  appear) is a small screen with a spot per choice, drawing the thing
+  where it is (`PopupSpot`), on a stage over its rows.
 - **Which pages are tabbed:** only Appearance. Every other page is one
   page with sections; prefer that over tabs.
 - **Window Rules** (picked 2026-10-18, 1B 2B 3B 4B 5A): the Apps list
@@ -1149,21 +1161,21 @@ Settings') are laid out the same way.
   a good-coloured dot while it has a window open, and how it opens in
   words (Filled, Fullscreen, 21% × 43%, Float 960×540). A row opens in
   place: Name (what it matches as the hint, the pencil, Remove rule),
-  Opens (As left · Float · Full · On top) beside Workspace, for As left
-  First time (Own size · Filled) beside Last left with Forget, a note on
+  Opens (As left · Float · Full · On top), Workspace, for As left
+  First time (Own size · Filled) and Last left with Forget, a note on
   what the choice does, and Size for Float and On top. An app with only a
   remembered size gets its rule on its first change. Add a rule… is the
   last row, as Other network… is. Popups and dialogs is its own section:
-  three switches on one line (Block their window, Open over it, Remember
-  sizes), then the rules matched by title. Workspace layouts are segments
+  Block their window, Open over it and Remember sizes, then the rules
+  matched by title. Workspace layouts are segments
   per workspace.
   No reordering: new rules go on top of the file.
   The tab showing has white text on its accent fill, never dark. Two tabs at least, each with more than one row; a page
   whose sections are short stays one page. Tab content is `SettingsTab`.
 - **Rows that open in place:** a row whose action needs more input (a
   network's passphrase, a hidden network)
-  opens a block under itself, set in by a rule down its left side, and
-  takes the accent tick while open. Not a prompt elsewhere on the page.
+  opens a block under itself, set in by an accent rule down its left side
+  (`SettingsIndent`), and takes the accent tick while open. Not a prompt elsewhere on the page.
 - **Marks that line up:** icons at a row's end that repeat down a list (a
   network's lock and strength) go in `FlyoutRow.trailingIcons`, one fixed
   cell each, so every row's marks sit in the same columns.
@@ -1171,17 +1183,10 @@ Settings') are laid out the same way.
   `SettingsValue` with `copyable`: hover fills it, a click copies it, and it
   reads Copied in the good colour for a moment.
 - **Long lists:** the ten most useful rows, then a "Show all N" row.
-- **Connection pages** (Network, Bluetooth, VPN; picked 2026-10-31, A
-  "cards and tiles" on all three): not every setting a row with a switch.
-  A connection's on/off is a round `PowerButton` (an accent disc with a
-  ring while on). Bluetooth and VPN pin a `ConnHero` card above their
-  rows (big glyph, a spaced-out line, the state large, what it means, the
-  page's chips, the power button), tinted with the accent while on. A
-  choice or a thing to act on is a `ConnTile` (a `FlyoutTile` with corner
-  items and the search ring) in a `TileGrid`; a click does it. On/off
-  extras on a row are toggle chips (lit while on), not switches.
-  Batteries are bars (`BatteryBars`), never rings; Wi-Fi networks are
-  rows, never cards.
+- **Connection pages** (Network, Bluetooth, VPN): the connection's on/off
+  is the page's first row, a switch whose hint says the state
+  (2026-12-10). Batteries are bars (`BatteryBars`), never rings; Wi-Fi
+  networks and VPN servers are rows, never cards.
 - **Network:** LINKS: the cable and Wi-Fi as rows (icon, name, In use on
   the one carrying the traffic, what it's doing; Wi-Fi's power button at
   its row's end), a click picking whose readings show under them as
@@ -1200,10 +1205,9 @@ Settings') are laid out the same way.
   filesystems set in under it with Open and Mount / Unmount) and USB (a
   row per device, its kind and speed as the hint, its vendor:product id
   copyable).
-- **Bluetooth:** the adapter's `ConnHero` (its hci id, Bluetooth is on
-  or off, the name others see and how many are connected) with
-  Discoverable and Pairable as toggle chips; Discoverable's counts down to
-  BlueZ's timeout (Visible 2:59). YOUR DEVICES: a card per paired device,
+- **Bluetooth:** the Bluetooth row (Off, or how many are connected) first;
+  ADAPTER, last, holds Discoverable (counting down to BlueZ's timeout,
+  Visible for 2:59) and Pairable, dimmed while off. YOUR DEVICES: a card per paired device,
   three across (type icon lit while connected, name, kind and state, the
   battery as bars in a fixed space so closed cards line up, Connect /
   Disconnect); its ⋯ opens the rest in the card: Rename, Reconnect by
@@ -1212,14 +1216,13 @@ Settings') are laid out the same way.
   starts a scan. Scan sits on the IN RANGE heading, its icon turning while
   it runs (`FlyoutChip.icon` and `spinning`); devices in range are pills
   (icon, name, Pair), the unnamed behind a last "Show N unnamed" pill.
-- **VPN:** the tunnel's `ConnHero` (Connected and for how long, the
-  country and server, what goes through it; Off and the server it would
-  use). WHAT GOES THROUGH IT: four tiles, qBittorrent only and Everything
-  (one lit), Kill switch (dimmed without Everything) and Connect at login.
-  SERVERS: a tile per server (its country code, name, country, 󰓢 when it
-  forwards a port, Remove on hover in two clicks; a click connects), then
-  Import. QBITTORRENT: the forwarded port large with Copy, two tiles wide,
-  beside Only over the VPN.
+- **VPN:** the VPN row (connected to which server and for how long, or
+  Off and the server it would use) first. WHAT GOES THROUGH IT: Route
+  (qBittorrent only · Everything), Kill switch (dimmed without
+  Everything), Connect at login. SERVERS, Import on the heading: a row per
+  server (name, country, 󰓢 when it forwards a port, Remove on hover; a
+  click connects). QBITTORRENT: Forwarded port with Copy, then Only over
+  the VPN.
 - **Display** (picked 2026-10-18, 1B 2B 3B 4B 5A): with one display, THIS
   DISPLAY is a card (type icon, name, connector, what it's running) with
   its settings straight under it, nothing to open: Resolution (a dropdown,
@@ -1236,15 +1239,14 @@ Settings') are laid out the same way.
   Keep this?, Revert / Keep, and an accent line draining as the 15 s run
   out. Every change writes a rule for that display alone, so nothing on
   the page names hl.monitor() rules.
-- **Notifications** (three sections, picked 2026-10-18): STATUS is a
-  status card (the bell large, Notifications on or Do Not Disturb, why and
-  until when, the history's count, the switch), a History row (Open, and
-  Clear all in two clicks), then Quiet hours (the switch; on, a
-  midnight-to-midnight strip with the window filled and a marker at now,
-  then Starts beside Ends). POPUPS has the spot picker on the left with
-  Position (and Send a test) and Group by app beside it, then a HOW LONG
-  THEY STAY subhead: Normal, Low and Critical as three dropdowns on one
-  line. APPS: each app in the history is a row with its Popups switch; a
+- **Notifications** (three sections, picked 2026-10-18), Open history on
+  the title line: STATUS is Do Not Disturb (why and until when as its
+  hint), History (the count, Clear all in two clicks), then Quiet hours
+  (the switch; on, a midnight-to-midnight strip with the window filled and
+  a marker at now, then Starts and Ends). POPUPS has the spot picker on
+  its stage over Position (and Send a test) and Group by app, then a HOW
+  LONG THEY STAY subhead: Normal, Low priority and Critical, a dropdown
+  each. APPS: each app in the history is a row with its Popups switch; a
   silent app's notifications go straight to the history (critical ones
   still pop up).
 - **Audio** (picked 2026-10-18, 1B 2B 3B 4A 5A): OUTPUT and INPUT each
@@ -1292,10 +1294,8 @@ Settings') are laid out the same way.
   row, its command lined up in a column after the name
   (`FlyoutRow.labelColumn`), that opens to the name and command with
   Save, and Remove alias in two clicks; Add an alias… is the last row.
-- **Date & Time:** a clock card heads the page (the time large and
-  ticking, then the date, the place with its abbreviation and offset, and
-  whether it's synchronised, with the Network time switch; picked
-  2026-10-18). Time zone is a row (the city and offset as
+- **Date & Time:** Network time heads the page (its hint whether it's
+  synchronised; 2026-12-10). Time zone is a row (the city and offset as
   its note) that opens to a search by city, country or abbreviation; each
   place shows its time now and offset, and a click sets it. A zone set by
   an old alias (US/Eastern) offers its current name. Hour format's hint
@@ -1303,10 +1303,9 @@ Settings') are laid out the same way.
   day of the week's hint line (`SettingsField.hintExtras`) shows where the
   calendar's week starts.
 - **Software Update** (three sections, picked 2026-10-18: STATUS,
-  PACKAGES, UPKEEP): a status card heads STATUS (the update icon,
-  accent while there are some and a green tick when up to date, the count
-  large, when it last checked, the last upgrade and how many packages it
-  changed, then Check now and Update now). Singularity's Repository row follows in it
+  PACKAGES, UPKEEP), Check now and Update now on the title line: STATUS
+  opens on Packages (the count at the right, when it last checked and the
+  last upgrade as its hint). Singularity's Repository row follows in it
   says how far the clone is behind its upstream (and local commits, which
   disable Update since update.sh only fast-forwards), then a row naming
   packages the pull would install, then the incoming commits, newest first
@@ -1335,8 +1334,7 @@ Settings') are laid out the same way.
   Focus follows mouse is four tiles drawing two windows, the keyboard's in
   accent and the wheel's dashed: Click, Always, Hover scrolls, Apart. The
   touchpad's rows are grouped by `SettingsSubhead` (Clicking, Scrolling
-  and typing) inside the one section, the four clicking switches two to a
-  line, and every hint says what the current setting does.
+  and typing) inside the one section, a row each, and every hint says what the current setting does.
 - **Keybinds:** one page, no tabs: your binds, then SUGGESTED (the
   presets you don't have yet; Show added brings the rest). Each
   bind is one line (keycaps, the description, a lock on the few that
@@ -1355,7 +1353,7 @@ Settings') are laid out the same way.
   the battery card (charge large, then state, time left, the Custom band
   and health) over a full-fill level chip of the charge (in Custom the
   resume-to-stop band sits on it and its ends drag, in steps of 5), then
-  Profile (segments with their icons, the hint saying what it does) and
+  the profiles as radio rows (icon, name, what it does; 2026-12-10) and
   Charging. WHEN IDLE: a timeline of the steps (each step's icon at its
   time, muted when off) whose dots drag to set the time, snapping to the
   times on offer; then a row per step with its time as a dropdown (1 min
@@ -1451,6 +1449,9 @@ Laid out like the sectioned Settings pages (`SystemPage`).
   pointer is on it, or while the section is folded (picked 2026-10-11).
 - In sectioned flyouts they get room above and below so the section frames
   clear them.
+- In the Settings, System and Keybinds windows they are quiet
+  (`FlyoutHeading.quiet`): no mark, shape or rule, small, in the subtext
+  colour, in sentence case (2026-12-10).
 
 ## Rows and selection
 
