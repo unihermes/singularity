@@ -3,10 +3,10 @@
 // to jump), a round search field, and the apps as large icons. Frequent
 // shows two rows of the most used with the recent files and last copies
 // under them; All every app, in pages with dots at the foot (the wheel
-// turns them). Typing swaps them for the results of apps, files, clipboard
-// and sums together, under their section titles (Launcher.blendedItems),
-// in one card with the field, which stays where it was; Tab narrows to
-// one kind.
+// turns them). Typing searches apps, files, clipboard and sums together
+// (Launcher.blendedItems), laid out as GNOME's search: the matching apps as
+// a row of icons, then each other kind in its own card with its name at
+// the left. Tab narrows to one kind.
 
 import Quickshell.Hyprland
 import Quickshell.Widgets
@@ -25,13 +25,45 @@ Item {
     property bool frequent: true
     readonly property var apps: frequent ? launcher.items.slice(0, columns * 2) : Apps.list("", true)
 
-    // rows as { item, kind, section }, whatever the mode
-    readonly property var rows: launcher.blended ? launcher.blendedItems
-        : launcher.items.map(i => ({ item: i, kind: launcher.kind, section: "" }))
+    // the search, as GNOME lays it out: the apps as a row of icons, then a
+    // card per other kind. Every result has a place in one order (`flat`)
+    // the keys walk.
+    readonly property bool searching: !gridOn && launcher.open
+    readonly property var found: {
+        if (!searching) return { apps: [], groups: [] }
+        var rows = launcher.blended ? launcher.blendedItems
+            : launcher.items.map(i => ({ item: i, kind: launcher.kind, section: launcher.modeNames[launcher.mode] }))
+        var apps = launcher.blended ? Apps.list(launcher.query).slice(0, Math.floor(resultsW / cellW)) : []
+        var order = ["Calculator", "Files", "Clipboard", "Applications"]
+        var glyphs = { Calculator: "󰃬", Files: "󰉋", Clipboard: "󰅍", Applications: "󰀻" }
+        var byName = {}
+        rows.forEach(r => {
+            if (r.kind === "app" && launcher.blended) return
+            var name = r.section === "Top hit" ? "Files" : r.section
+            if (!byName[name]) byName[name] = []
+            byName[name].push(r)
+        })
+        var n = apps.length
+        var groups = order.filter(name => byName[name]).map(name => ({
+            name: name, glyph: glyphs[name],
+            rows: byName[name].map(r => ({ item: r.item, kind: r.kind, flat: n++ }))
+        }))
+        return { apps: apps, groups: groups }
+    }
+    readonly property int foundCount: found.apps.length + found.groups.reduce((t, g) => t + g.rows.length, 0)
+    property int hit: 0
+
+    function foundAt(i) {
+        if (i < found.apps.length) return { item: found.apps[i], kind: "app" }
+        for (var g of found.groups)
+            for (var r of g.rows) if (r.flat === i) return { item: r.item, kind: r.kind }
+        return null
+    }
 
     // the column everything lines up in: the field, the results, the grid
     readonly property real contentW: Math.min(Theme.fs(1080), width - Theme.spaceXl * 4)
     readonly property real fieldW: Math.min(Theme.fs(760), contentW)
+    readonly property real resultsW: Math.min(Theme.fs(1050), contentW)
 
     // the grid's cells and how many fit a page
     readonly property real cellW: Theme.fs(150)
@@ -43,20 +75,25 @@ Item {
     property int sel: 0
     readonly property int page: Math.floor(sel / pageSize)
 
-    readonly property int count: gridOn ? apps.length : list.count
-    readonly property bool sideways: gridOn
+    readonly property int count: gridOn ? apps.length : foundCount
+    readonly property bool sideways: gridOn || (searching && hit < found.apps.length)
     readonly property var chords: []
     function move(dx, dy) {
         if (gridOn) sel = Math.max(0, Math.min(apps.length - 1, sel + dy * columns + dx))
-        else list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + dy))
+        else if (hit < found.apps.length) {
+            if (dx !== 0) hit = Math.max(0, Math.min(found.apps.length - 1, hit + dx))
+            else if (dy > 0 && foundCount > found.apps.length) hit = found.apps.length
+        } else if (dy !== 0) {
+            var to = hit + dy
+            hit = to < found.apps.length ? 0 : Math.min(foundCount - 1, to)
+        }
     }
     function turn(by) {
         sel = Math.max(0, Math.min(apps.length - 1, sel + by * pageSize))
     }
     function current() {
         if (gridOn) return apps.length > 0 ? { item: apps[Math.min(sel, apps.length - 1)], kind: "app" } : null
-        var r = rows[list.currentIndex]
-        return list.count > 0 && r ? { item: r.item, kind: r.kind } : null
+        return foundAt(hit)
     }
     function chord(name) {}
 
@@ -66,10 +103,10 @@ Item {
     Connections {
         target: view.launcher
         function onWasReset() {
-            view.sel = 0; list.currentIndex = 0; view.frequent = true
+            view.sel = 0; view.hit = 0; view.frequent = true
             Hyprland.refreshMonitors()
         }
-        function onWasTyped() { view.sel = 0; list.currentIndex = 0 }
+        function onWasTyped() { view.sel = 0; view.hit = 0 }
     }
 
     // a monitor's logical box, which window positions are in
@@ -194,17 +231,7 @@ Item {
         }
     }
 
-    // --- the field, and the results in one card with it ------------------------
-
-    PanelFrame {
-        visible: !view.gridOn
-        x: field.x - Theme.panelPad
-        y: field.y - Theme.panelPad
-        width: field.width + Theme.panelPad * 2
-        height: field.height + Theme.panelPad * 2 + (list.height + Theme.spaceM)
-
-        Absorber {}
-    }
+    // --- the field --------------------------------------------------------------
 
     LauncherField {
         id: field
@@ -221,60 +248,134 @@ Item {
         hints: launcher.blended ? [] : [launcher.modeNames[launcher.mode]]
     }
 
-    LauncherEmpty {
-        launcher: view.launcher
-        x: field.x + Theme.spaceL
-        y: list.y
-        visible: !view.gridOn && list.count === 0
+    // --- the search ---------------------------------------------------------------
+
+    Text {
+        visible: view.searching && view.foundCount === 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: field.y + field.height + Theme.fs(48)
         text: view.launcher.blended && Files.searching ? "Searching…" : view.launcher.emptyText
+        color: Theme.subtext
+        font.family: Theme.fontText
+        font.weight: Theme.weightBody
+        font.pixelSize: Theme.fontHeadingSize
     }
 
-    ListView {
-        id: list
-        visible: !view.gridOn
-        x: field.x
-        y: field.y + field.height + Theme.spaceM
-        width: field.width
-        // as tall as the rows, to the foot of the screen at most
-        height: Math.max(list.count > 0 ? 0 : view.launcher.rowHeight,
-            Math.min(contentHeight, view.height - y - Theme.fs(60)))
+    Flickable {
+        id: results
+        visible: view.searching
+        x: Math.round((parent.width - width) / 2)
+        y: field.y + field.height + Theme.spaceXl
+        width: view.resultsW
+        height: parent.height - y - Theme.fs(40)
+        contentHeight: resultColumn.implicitHeight
         clip: true
-        spacing: 2
         boundsBehavior: Flickable.StopAtBounds
-        model: view.gridOn ? [] : view.rows
-        onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
-        section.property: "section"
-        section.delegate: Item {
-            required property string section
-            width: list.width
-            height: section !== "" ? sectionLabel.implicitHeight + Theme.spaceL : 0
-            Text {
-                color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightStrong
-                font.pixelSize: Theme.fontEyebrow
-                font.letterSpacing: 1
-                id: sectionLabel
-                visible: parent.section !== ""
-                x: Theme.spaceL
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Theme.spaceS
-                text: parent.section.toUpperCase()
-            }
+        // keep the current result on show
+        function reveal(item) {
+            var top = item.mapToItem(resultColumn, 0, 0).y
+            if (top < contentY) contentY = Math.max(0, top - Theme.spaceM)
+            else if (top + item.height > contentY + height)
+                contentY = Math.min(contentHeight - height, top + item.height - height + Theme.spaceM)
         }
 
-        delegate: LauncherRow {
-            required property var modelData
-            required property int index
-            launcher: view.launcher
-            item: modelData.item
-            kind: modelData.kind
-            large: modelData.section === "Top hit"
-            current: ListView.isCurrentItem
-            width: list.width
-            onHovered: list.currentIndex = index
-            onClicked: view.launcher.activate(modelData.item, modelData.kind)
+        Column {
+            id: resultColumn
+            width: results.width
+            spacing: Theme.spaceXl
+
+            // the apps, as a row of icons
+            Row {
+                visible: view.found.apps.length > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+
+                Repeater {
+                    model: view.found.apps
+
+                    LauncherTile {
+                        required property var modelData
+                        required property int index
+                        launcher: view.launcher
+                        entry: modelData
+                        iconScale: 0.55
+                        width: view.cellW
+                        height: view.cellH
+                        current: view.hit === index
+                        onCurrentChanged: if (current) results.reveal(this)
+                        onHovered: view.hit = index
+                        onClicked: view.launcher.activate(modelData, "app")
+                    }
+                }
+            }
+
+            // each other kind: its glyph and name, then its results in a card
+            Repeater {
+                model: view.found.groups
+
+                Item {
+                    id: group
+                    required property var modelData
+                    width: resultColumn.width
+                    height: groupCard.height
+                    readonly property real labelW: Theme.fs(150)
+
+                    Column {
+                        width: group.labelW - Theme.spaceL
+                        y: Theme.spaceL
+                        spacing: Theme.spaceXs
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: group.modelData.glyph
+                            color: Theme.text
+                            font.family: Theme.fontIcon
+                            font.pixelSize: Theme.fontTitle + Theme.fs(6)
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: group.modelData.name
+                            elide: Text.ElideRight
+                            color: Theme.subtext
+                            font.family: Theme.fontText
+                            font.weight: Theme.weightStrong
+                            font.pixelSize: Theme.fontSmall
+                        }
+                    }
+
+                    PanelFrame {
+                        id: groupCard
+                        x: group.labelW
+                        width: group.width - group.labelW
+                        height: groupRows.implicitHeight + Theme.panelPad * 2
+
+                        Column {
+                            id: groupRows
+                            x: Theme.panelPad
+                            y: Theme.panelPad
+                            width: parent.width - Theme.panelPad * 2
+                            spacing: 2
+
+                            Repeater {
+                                model: group.modelData.rows
+
+                                LauncherRow {
+                                    required property var modelData
+                                    launcher: view.launcher
+                                    item: modelData.item
+                                    kind: modelData.kind
+                                    current: view.hit === modelData.flat
+                                    onCurrentChanged: if (current) results.reveal(this)
+                                    width: groupRows.width
+                                    onHovered: view.hit = modelData.flat
+                                    onClicked: view.launcher.activate(modelData.item, modelData.kind)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

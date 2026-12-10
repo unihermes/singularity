@@ -92,8 +92,9 @@ comparison tables below describe the original five styles.
   full-screen Activities launcher, `launcher/LauncherActivities.qml`: workspace
   miniatures with their windows, a round search field, a Frequent/All switch
   (Frequent: two rows of icons over recent files and last copies; All: paged
-  icons with dots), and typed search grouped by Applications, Files, Clipboard
-  and sums in one card with the field, which stays put)
+  icons with dots), and typed search laid out as GNOME's: the matching apps
+  as a row of icons, then a card each for sums, Files and Clipboard with the
+  kind's glyph and name at its left; the field stays put)
   ends it. Desktop widgets and the desktop
   sidebar keep clear of the Dock's strip.
 - Glass is the macOS take (`menubar` and `dock` options): a 28px frosted menu
