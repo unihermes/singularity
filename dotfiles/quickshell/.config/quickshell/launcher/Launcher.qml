@@ -13,7 +13,7 @@
 //   list, grid, line  LauncherClassic   spotlight  LauncherSpotlight
 //   home              LauncherHome      start      LauncherStart
 //   drawer            LauncherDrawer    bar        LauncherBar
-//   mosaic            LauncherMosaic
+//   mosaic            LauncherMosaic    activities  LauncherActivities
 // Every layout's field is a LauncherField, which hands the keys to the
 // layout (`view`): count, move(dx, dy), current() -> { item, kind }.
 
@@ -57,8 +57,8 @@ OverlayWindow {
     })
     readonly property var prefixes: ({ "/": "files", ";": "clipboard", "=": "calc" })
 
-    // Spotlight's apps mode searches everything at once
-    readonly property bool blended: layout === "spotlight" && mode === "apps"
+    // Spotlight's and Activities' apps mode search everything at once
+    readonly property bool blended: (layout === "spotlight" || layout === "activities") && mode === "apps"
 
     // a mode's rows for a query
     function listFor(m, q) {
@@ -120,7 +120,7 @@ OverlayWindow {
     readonly property bool atBottom: Theme.barPosition === "bottom"
     readonly property bool details: Theme.launcherDetails && layout !== "line"
     // the desktop dimmed behind: full screen, and Mosaic always
-    readonly property bool dimmed: (full && Theme.launcherPlaced) || layout === "mosaic"
+    readonly property bool dimmed: (full && Theme.launcherPlaced) || layout === "mosaic" || layout === "activities"
 
     // the field the layout shows, for focus and for typing into
     property Item field: null
@@ -242,7 +242,7 @@ OverlayWindow {
         anchors.fill: parent
         sourceComponent: ({
             spotlight: spotlight, home: home, start: start,
-            drawer: drawer, bar: bar, mosaic: mosaic,
+            drawer: drawer, bar: bar, mosaic: mosaic, activities: activities,
         })[root.layout] || classic
     }
 
@@ -253,4 +253,5 @@ OverlayWindow {
     Component { id: drawer; LauncherDrawer { launcher: root } }
     Component { id: bar; LauncherBar { launcher: root } }
     Component { id: mosaic; LauncherMosaic { launcher: root } }
+    Component { id: activities; LauncherActivities { launcher: root } }
 }

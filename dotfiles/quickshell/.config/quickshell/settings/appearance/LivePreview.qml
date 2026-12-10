@@ -253,7 +253,7 @@ ClippingRectangle {
             readonly property int pad: Theme.channelWidth * 2 + 3 + Theme.spaceL
             // the newer layouts as the nearest of these three
             readonly property string layout: ({ spotlight: "list", bar: "list", drawer: "list",
-                home: "grid", start: "grid", mosaic: "grid" })[Theme.launcherLayout] || Theme.launcherLayout
+                home: "grid", start: "grid", mosaic: "grid", activities: "grid" })[Theme.launcherLayout] || Theme.launcherLayout
             x: Math.round((parent.width - width) / 2)
             y: lp.atBottom ? 0 : Theme.barHeight + Theme.spaceS
             width: Math.min(parent.width, Theme.fit(Theme.launcherPosition === "full" ? 760 : 600))

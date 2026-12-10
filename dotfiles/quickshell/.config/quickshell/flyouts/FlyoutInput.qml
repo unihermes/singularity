@@ -14,6 +14,7 @@ Item {
     property bool echoPassword: true
     property bool bleed: false
     property bool borderless: false
+    property real wellRadius: Theme.radiusInner
     property string glyph: ""
     property int glyphSize: Theme.fontIconSize
     property bool glyphQuiet: false
@@ -82,7 +83,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: root.bleed ? -Theme.spaceS : 0
         anchors.rightMargin: root.bleed ? -Theme.spaceS : 0
-        radius: Theme.radiusInner
+        radius: root.wellRadius
         color: Theme.fieldFill
         border.width: Theme.controlBorder(edge)
         border.color: Theme.controlStroke(edge)

@@ -209,4 +209,39 @@ Item {
             Dot { x: 1.5 * art.u; y: 1.5 * art.u; n: parent.index; width: parent.modelData[3] > 1 ? 7 * art.u : 4 * art.u }
         }
     }
+
+    // activities: the desktop dimmed, workspace cards, a round field, icons
+    Rectangle {
+        visible: art.value === "activities"
+        x: 1; y: art.barH; width: parent.width - 2; height: parent.height - y - 1
+        color: "black"
+        opacity: 0.35
+    }
+    Row {
+        visible: art.value === "activities"
+        x: 20 * art.u; y: art.barH + 3 * art.u
+        spacing: 3 * art.u
+        Repeater {
+            model: 4
+            Rectangle {
+                required property int index
+                width: 14 * art.u; height: 8 * art.u; radius: 1.5 * art.u
+                color: Theme.panel
+                border.width: 1
+                border.color: index === 0 ? Theme.accent : Theme.stroke
+            }
+        }
+    }
+    Field {
+        visible: art.value === "activities"
+        x: 32 * art.u; y: art.barH + 14 * art.u
+        width: 36 * art.u; radius: height / 2
+    }
+    Grid {
+        visible: art.value === "activities"
+        x: 22 * art.u; y: art.barH + 24 * art.u
+        columns: 6
+        spacing: 4 * art.u
+        Repeater { model: 12; Dot { required property int index; n: index; width: 8 * art.u } }
+    }
 }

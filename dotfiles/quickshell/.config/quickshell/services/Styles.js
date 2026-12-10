@@ -155,7 +155,7 @@ var styles = {
             radius: 12, fontFamily: "Ubuntu Nerd Font", fontSize: 17, controlIcon: "ubuntu",
             barHeight: 32, barIconSize: 16, modulePad: 8, windowIconSize: 20,
             workspaceStyle: "dots", windowStyle: "icons", clockStyle: "day", vizStyle: "line",
-            launcherLayout: "grid", launcherPosition: "full", notifStyle: "compact",
+            launcherLayout: "activities", launcherPosition: "full", notifStyle: "compact",
             altTabStyle: "previews", overviewLayout: "grid", powerStyle: "list", levelStyle: "pill",
             windowAnim: "zoom", dockPosition: "left",
         },

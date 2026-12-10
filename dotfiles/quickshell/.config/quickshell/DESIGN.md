@@ -89,7 +89,10 @@ comparison tables below describe the original five styles.
   Panel mode (`panel`) it spans the whole edge, square to it; off, it floats
   in the middle. Each running app gets an accent dot per window (up to
   four) on the edge side, the focused app's tile is lit, and Show Apps (the
-  full-screen Grid launcher) ends it. Desktop widgets and the desktop
+  full-screen Activities launcher, `launcher/LauncherActivities.qml`: workspace
+  cards, a round search field, a Frequent/All switch over paged icons with
+  dots, and typed search grouped by Applications, Files, Clipboard and sums)
+  ends it. Desktop widgets and the desktop
   sidebar keep clear of the Dock's strip.
 - Glass is the macOS take (`menubar` and `dock` options): a 28px frosted menu
   bar with bare chips, the Apple button, the focused app's name (the
