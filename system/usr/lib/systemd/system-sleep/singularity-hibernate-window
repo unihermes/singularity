@@ -1,0 +1,49 @@
+#!/bin/bash
+# Hibernation limited to the evening and night, for /etc/singularity/hibernate.conf
+# (absent: nothing here, and suspends use suspend-then-hibernate).
+#   HibernateFrom=19    hour the window opens
+#   HibernateUntil=5    hour it closes
+#   HibernateAfter=3600 seconds asleep before hibernating, inside the window
+# A plain suspend arms the RTC for the later of the delay and the window's
+# opening; if that alarm is what wakes the machine, it hibernates.
+conf=/etc/singularity/hibernate.conf
+stamp=/run/singularity-hibernate-at
+alarm=/sys/class/rtc/rtc0/wakealarm
+[[ $2 == suspend && -r $conf ]] || exit 0
+
+from=19 until=5 after=3600
+while IFS='=' read -r k v; do
+  [[ $v =~ ^[0-9]+$ ]] || continue
+  case $k in HibernateFrom) from=$v ;; HibernateUntil) until=$v ;; HibernateAfter) after=$v ;; esac
+done < "$conf"
+
+# 0 when the hour falls inside the window (which may wrap midnight)
+inside() {
+  local h=$((10#$(date -d "@$1" +%H)))
+  if (( from > until )); then (( h >= from || h < until )); else (( h >= from && h < until )); fi
+}
+
+case $1 in
+pre)
+  now=$(date +%s) at=$((now + after))
+  if ! inside "$at"; then
+    # next time the window opens, today or tomorrow
+    open=$(date -d "today $from:00" +%s)
+    (( open > at )) || open=$(date -d "tomorrow $from:00" +%s)
+    at=$open
+  fi
+  echo "$at" > "$stamp"
+  echo 0 > "$alarm"
+  echo "+$((at - now))" > "$alarm"
+  ;;
+post)
+  [[ -r $stamp ]] || exit 0
+  at=$(< "$stamp"); rm -f "$stamp"
+  fired=0
+  # the alarm clears itself when it fires; a manual wake leaves it armed
+  [[ -z $(< "$alarm") ]] && (( $(date +%s) + 5 >= at )) && fired=1
+  echo 0 > "$alarm"
+  (( fired )) && systemd-run --quiet --collect --on-active=3 systemctl hibernate
+  ;;
+esac
+exit 0

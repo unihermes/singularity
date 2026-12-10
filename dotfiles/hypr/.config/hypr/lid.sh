@@ -23,6 +23,8 @@
 # - Hibernation is systemd's suspend-then-hibernate (an RTC alarm), delay
 #   in sleep.conf.d (install.sh); the close time is wall-clock, so a wake
 #   past the hour hibernates at once. Plain suspend without hibernation.
+#   With /etc/singularity/hibernate.conf (hibernate-window.sh) suspends are
+#   plain and only hibernate inside its hours, via the sleep hook's alarm.
 # - While shut, key/mouse DPMS wake is off (the lid presses on them); back
 #   on at open.
 # - blank()/unblank() assert DPMS for a couple of seconds, since Hyprland's
@@ -70,6 +72,8 @@ if [[ -r $lid_conf ]]; then
         esac
     done < "$lid_conf"
 fi
+
+window() { "$HOME/.config/hypr/hibernate-window.sh" "$1"; }
 
 log() { logger -t singularity-lid -- "$*"; }
 
@@ -349,9 +353,14 @@ fire)
     if (( ! hibernate )); then
         log "lid closed for ${shut_for}s: suspending (hibernation off)"
         action=suspend
-    elif (( shut_for >= hibernate_after )) && can Hibernate; then
+    elif (( shut_for >= hibernate_after )) && can Hibernate \
+            && { ! window active || window open; }; then
         log "lid closed for ${shut_for}s: hibernating"
         action=hibernate
+    elif window active; then
+        # the sleep hook arms the wake that hibernates, once the window is open
+        log "lid closed for ${shut_for}s: suspending, hibernating inside the window"
+        action=suspend
     elif can SuspendThenHibernate; then
         log "lid closed for ${shut_for}s: suspending, then hibernating"
         action=suspend-then-hibernate

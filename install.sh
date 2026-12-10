@@ -725,6 +725,11 @@ if (( rebuild_initramfs )); then
   sudo mkinitcpio -P
 fi
 
+# Links behind Intel VMD stay at full power when the firmware denies ASPM,
+# which keeps s2idle out of S0ix; the hook turns ASPM L1 on around each sleep.
+put /usr/lib/systemd/system-sleep/singularity-vmd-aspm
+put /usr/lib/systemd/system-sleep/singularity-hibernate-window
+
 # Suspend lasts 55 min before hibernating (lid.sh suspends after 5 min and
 # wants 1 h in all; change both together).
 sleepconf=/etc/systemd/sleep.conf.d/singularity.conf
