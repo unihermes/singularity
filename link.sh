@@ -46,6 +46,8 @@ unfold() {
 }
 unfold .config/floorp floorp
 unfold .local/share/icons singularity
+unfold .local/share/applications singularity
+unfold .local/bin singularity
 
 # Real files in the way (an app's self-written default) are moved to a
 # timestamped backup before stowing; the safe version of `stow --adopt`.

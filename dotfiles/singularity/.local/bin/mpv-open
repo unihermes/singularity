@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Open files in the running mpv: they're added to its playlist and its window
+is focused. With no mpv running, or no files given, starts a new one that
+listens on the socket for later opens."""
+import json, os, socket, subprocess, sys
+
+SOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mpv-open.sock")
+MPV = ["mpv", "--player-operation-mode=pseudo-gui", f"--input-ipc-server={SOCK}"]
+
+
+def target(arg):
+    # URLs (file:// included) pass through; relative paths are made absolute
+    # since the running mpv has its own working directory
+    return arg if "://" in arg else os.path.abspath(arg)
+
+
+def send(conn, *commands):
+    f = conn.makefile("rwb")
+    replies = []
+    for cmd in commands:
+        f.write(json.dumps({"command": cmd}).encode() + b"\n")
+        f.flush()
+        while True:  # skip event lines until the command's reply
+            msg = json.loads(f.readline() or "{}")
+            if "event" not in msg:
+                replies.append(msg)
+                break
+    return replies
+
+
+files = [a for a in sys.argv[1:] if a != "--"]
+if files:
+    try:
+        conn = socket.socket(socket.AF_UNIX)
+        conn.settimeout(2)
+        conn.connect(SOCK)
+    except OSError:
+        conn = None
+    if conn:
+        replies = send(conn, *[["loadfile", target(f), "append-play"] for f in files],
+                       ["get_property", "pid"])
+        pid = replies[-1].get("data")
+        if pid:
+            subprocess.run(["hyprctl", "dispatch", f'hl.dsp.focus({{ window = "pid:{pid}" }})'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        sys.exit(0)
+    if os.path.exists(SOCK):
+        os.unlink(SOCK)  # left by an mpv that crashed
+
+os.execvp("mpv", MPV + ["--"] + files)
