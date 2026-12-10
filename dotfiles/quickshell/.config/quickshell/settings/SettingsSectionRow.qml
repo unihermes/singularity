@@ -26,7 +26,7 @@ Item {
 
     width: parent ? parent.width : 0
     // just clear of the two lines of text, so a long list fits unscrolled
-    implicitHeight: oneLine ? Theme.fieldHeight + Theme.spaceXs
+    implicitHeight: oneLine ? Theme.fieldHeight
         : Math.max(Theme.fieldHeight, texts.implicitHeight + Theme.spaceS)
 
     Item {

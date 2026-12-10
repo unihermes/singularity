@@ -80,11 +80,11 @@ FloatingWindow {
         { heading: "Look",        ids: ["appearance", "lockscreen", "notifications"] },
         { heading: "Device",      ids: ["display", "audio", "input", "keybinds", "devices", "power", "recording"] },
         { heading: "Connections", ids: ["network", "bluetooth", "vpn"] },
-        { heading: "Apps",        ids: ["autostart", "filetypes", "shell"] },
+        { heading: "Apps",        ids: ["autostart", "filetypes", "windowrules", "shell"] },
         { heading: "System",      ids: ["datetime", "updates"] },
     ]
     // pages reached from another page, with the sidebar showing that one
-    readonly property var subpages: ({ windowrules: "appearance" })
+    readonly property var subpages: ({})
     readonly property string navCurrent: subpages[currentPage] || currentPage
     readonly property var pages: [
         { id: "network",       label: "Network",       icon: "󰤨", blurb: "Wi-Fi and the link",               source: "../settings/SettingsPageNetwork.qml" },
