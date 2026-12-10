@@ -17,10 +17,7 @@ SettingsPage {
     id: page
 
     sectioned: true
-    status: (page.fingerprint ? "Fingerprint or password" : "Password") + " · "
-        + (page.grace === 0 ? "no grace" : page.graceLabel(page.grace) + " grace")
-    statusDetail: "When it locks is Battery & Idle's Lock step"
-    statusControl: FlyoutChip {
+    actions: FlyoutChip {
         icon: "󰌾"
         text: "Lock now"
         onClicked: Quickshell.execDetached(["sh", "-c", "pidof hyprlock || hyprlock"])
@@ -332,8 +329,7 @@ SettingsPage {
 
     FlyoutHeading { text: "BACKGROUND" }
 
-    // the lock screen as set now, with Lock now on its corner to try it,
-    // beside the rows that set its background
+    // the lock screen as set now, beside the rows that set its background
     Row {
         width: parent.width
         spacing: Theme.spaceXl
@@ -346,15 +342,6 @@ SettingsPage {
             blur: page.blurPasses
             dim: page.dim
             clock: page.clockKind
-
-            FlyoutChip {
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Theme.spaceS
-                icon: "󰌾"
-                text: "Lock now"
-                onClicked: Quickshell.execDetached(["sh", "-c", "pidof hyprlock || hyprlock"])
-            }
         }
 
         Column {

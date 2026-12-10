@@ -445,6 +445,7 @@ FloatingWindow {
             WindowPageTitle {
                 id: pageTitle
                 icon: root.openPage ? root.openPage.icon : ""
+                actions: pane.item ? pane.item.actions : null
                 // a sub-page under its parent's name
                 label: !root.openPage ? ""
                     : root.subpages[root.currentPage] ? root.pages.find(p => p.id === root.subpages[root.currentPage]).label + " › " + root.openPage.label

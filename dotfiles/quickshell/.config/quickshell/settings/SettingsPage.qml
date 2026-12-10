@@ -41,6 +41,9 @@ Item {
     property string statusDetail: ""
     property Component statusControl: null
     property Component pinned: null
+    // buttons for the page as a whole (Lock now, Check now), on the
+    // window's title line
+    property Component actions: null
     property bool pinnedVisible: true
     property Component footer: null
     property bool footerVisible: true
@@ -205,7 +208,7 @@ Item {
 
         Text {
             width: parent.width
-            visible: text !== "" && !(root.sectioned && root.tabs.length > 0)
+            visible: text !== "" && !(root.sectioned && root.tabs.length > 0) && !root.openSections
             text: root.description
             wrapMode: root.sectioned ? Text.NoWrap : Text.WordWrap
             elide: root.sectioned ? Text.ElideRight : Text.ElideNone

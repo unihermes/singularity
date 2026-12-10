@@ -242,6 +242,7 @@ var entries = [
 
     // --- Notifications -----------------------------------------------------
     { page: "notifications", section: "", label: "Status",                      keywords: "dnd do not disturb silence mute" },
+    { page: "notifications", section: "Status", label: "Do Not Disturb",        keywords: "dnd silence mute popups hold" },
     { page: "notifications", section: "Status", label: "History",               keywords: "clear all dismiss open panel centre center list" },
     { page: "notifications", section: "", label: "Apps",                        keywords: "per-app silent silence mute app popups" },
     { page: "notifications", section: "Status", label: "Quiet hours",     keywords: "schedule dnd do not disturb night automatic time" },

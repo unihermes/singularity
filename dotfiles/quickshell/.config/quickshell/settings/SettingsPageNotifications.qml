@@ -14,6 +14,11 @@ SettingsPage {
     id: page
 
     sectioned: true
+    actions: FlyoutChip {
+        icon: "󰂚"
+        text: "Open history"
+        onClicked: Notifications.togglePanel()
+    }
 
     title: "Notifications"
     description: "When popups show, where, and for how long."
@@ -65,21 +70,15 @@ SettingsPage {
 
     FlyoutHeading { text: "STATUS" }
 
-    // whether popups show, and why: the bell, the state, the switch
-    HeadCard {
-        glyph: Notifications.dnd ? "󰂛" : "󰂚"
-        glyphColor: Notifications.dnd ? Theme.muted : Theme.textStrong
-        title: Notifications.dnd ? "Do Not Disturb" : "Notifications on"
-        lines: [[!Notifications.dnd ? "Popups show as they arrive"
-                  : Settings.notifDndBySchedule ? "Quiet hours, until " + page.hm(Settings.notifQuietTo)
-                  : "Popups held, except critical ones",
-                 Notifications.count === 0 ? "the history is empty"
-                  : Notifications.count + " in the history"
-                  + (Notifications.unread > 0 ? ", " + Notifications.unread + " unread" : "")
-                ].join("  ·  ")]
-        rule: true
+    // whether popups show, and why
+    SettingsField {
+        label: "Do Not Disturb"
+        hint: !Notifications.dnd ? "Popups show as they arrive"
+            : Settings.notifDndBySchedule ? "Quiet hours, until " + page.hm(Settings.notifQuietTo)
+            : "Popups wait in the history, except critical ones"
 
         Switch {
+            anchors.right: parent.right
             checked: Notifications.dnd
             onToggled: Notifications.toggleDnd()
         }
@@ -88,15 +87,13 @@ SettingsPage {
     SettingsField {
         label: "History"
         hint: "The last " + Notifications.maxEntries + " are kept"
+            + (Notifications.count > 0 ? ", " + Notifications.count + " now"
+               + (Notifications.unread > 0 ? ", " + Notifications.unread + " unread" : "") : "")
 
         Row {
             anchors.right: parent.right
             spacing: Theme.spaceM
 
-            FlyoutChip {
-                text: "Open"
-                onClicked: Notifications.togglePanel()
-            }
             FlyoutChip {
                 text: "Clear all"
                 confirmText: "Clear " + Notifications.count + "?"
