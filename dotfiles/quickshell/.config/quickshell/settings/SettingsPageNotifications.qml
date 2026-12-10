@@ -258,54 +258,39 @@ SettingsPage {
         }
     }
 
-    // the spot picker beside where it is, grouping and a test
-    Row {
-        width: parent.width
-        spacing: Theme.spaceXl
-
+    // the spot picker, over where it is, grouping and a test
+    SettingsPicture {
         PopupSpot {
-            id: spot
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.fit(180)
-            height: Math.round(width * 10 / 16)
+            anchors.centerIn: parent
+            height: parent.height
+            width: Math.round(height * 16 / 10)
             onPicked: (x, y) => Settings.setNotifPosition(x, y)
         }
+    }
 
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - spot.width - parent.spacing
-            spacing: Theme.spaceM
+    SettingsField {
+        label: "Position"
+        hint: ({ top: "Top", bottom: "Bottom" })[Settings.notifPositionY] + " "
+            + ({ left: "left", center: "centre", right: "right" })[Settings.notifPositionX]
 
-            SettingsField {
-                width: parent.width
-                labelWidth: width - testChip.width - Theme.spaceL
-                label: "Position"
-                hint: ({ top: "Top", bottom: "Bottom" })[Settings.notifPositionY] + " "
-                    + ({ left: "left", center: "centre", right: "right" })[Settings.notifPositionX]
-
-                FlyoutChip {
-                    id: testChip
-                    anchors.right: parent.right
-                    text: "Send a test"
-                    onClicked: {
-                        testProc.running = true
-                        if (Notifications.dnd) page.say("Do Not Disturb is on, so the test is held", false)
-                    }
-                }
+        FlyoutChip {
+            anchors.right: parent.right
+            text: "Send a test"
+            onClicked: {
+                testProc.running = true
+                if (Notifications.dnd) page.say("Do Not Disturb is on, so the test is held", false)
             }
+        }
+    }
 
-            SettingsField {
-                width: parent.width
-                labelWidth: width - Theme.switchWidth - Theme.spaceL
-                label: "Group by app"
-                hint: Settings.notifGroup ? "Stacks, with a count" : "A popup each"
+    SettingsField {
+        label: "Group by app"
+        hint: Settings.notifGroup ? "Stacks, with a count" : "A popup each"
 
-                Switch {
-                    anchors.right: parent.right
-                    checked: Settings.notifGroup
-                    onToggled: Settings.set("notifGroup", !Settings.notifGroup)
-                }
-            }
+        Switch {
+            anchors.right: parent.right
+            checked: Settings.notifGroup
+            onToggled: Settings.set("notifGroup", !Settings.notifGroup)
         }
     }
 

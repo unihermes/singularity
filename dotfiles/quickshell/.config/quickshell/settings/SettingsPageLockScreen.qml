@@ -329,87 +329,70 @@ SettingsPage {
 
     FlyoutHeading { text: "BACKGROUND" }
 
-    // the lock screen as set now, beside the rows that set its background
-    Row {
-        width: parent.width
-        spacing: Theme.spaceXl
-
+    // the lock screen as set now, over the rows that set its background
+    SettingsPicture {
         LockPreview {
-            id: preview
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.fit(220)
+            anchors.centerIn: parent
+            width: parent.height * 1.6
             kind: page.backgroundKind
             blur: page.blurPasses
             dim: page.dim
             clock: page.clockKind
         }
+    }
 
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - preview.width - parent.spacing
-            spacing: Theme.spaceM
+    SettingsField {
+        label: "Background"
+        hint: "Follows the desktop's"
 
-            SettingsField {
-                width: parent.width
-                labelWidth: width - bgChoice.width - Theme.spaceL
-                label: "Background"
-                hint: "Follows the desktop's"
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: [{ value: "wallpaper", text: "Wallpaper" }, { value: "screenshot", text: "Screenshot" },
+                { value: "plain", text: "Plain" }]
+            current: page.backgroundKind
+            onPicked: v => page.writeLock("background",
+                { path: v === "plain" ? null : v === "screenshot" ? "screenshot" : page.wallpaperLink },
+                "Lock background: " + v)
+        }
+    }
 
-                FlyoutSegmented {
-                    id: bgChoice
-                    anchors.right: parent.right
-                    fill: false
-                    model: [{ value: "wallpaper", text: "Wallpaper" }, { value: "screenshot", text: "Screenshot" },
-                        { value: "plain", text: "Plain" }]
-                    current: page.backgroundKind
-                    onPicked: v => page.writeLock("background",
-                        { path: v === "plain" ? null : v === "screenshot" ? "screenshot" : page.wallpaperLink },
-                        "Lock background: " + v)
-                }
+    SettingsField {
+        label: "Blur"
+        hint: page.backgroundKind === "plain" ? "Requires a background image" : ""
+
+        FlyoutStepper {
+            anchors.right: parent.right
+            width: Theme.fit(170)
+            enabled: page.backgroundKind !== "plain"
+            value: page.blurPasses
+            minimum: 0
+            maximum: 4
+            valueWidth: 64
+            displayValue: value === 0 ? "off" : String(value)
+            onStepped: delta => {
+                var n = Math.max(0, Math.min(4, page.blurPasses + delta))
+                page.writeLock("background", { blur_passes: n }, n === 0 ? "Blur off" : "Blur: " + n)
             }
+        }
+    }
 
-            SettingsField {
-                width: parent.width
-                labelWidth: width - Theme.fit(170) - Theme.spaceL
-                label: "Blur"
-                hint: page.backgroundKind === "plain" ? "Requires a background image" : ""
+    SettingsField {
+        label: "Dim"
+        hint: page.backgroundKind === "plain" ? "Requires a background image" : ""
 
-                FlyoutStepper {
-                    anchors.right: parent.right
-                    width: Theme.fit(170)
-                    enabled: page.backgroundKind !== "plain"
-                    value: page.blurPasses
-                    minimum: 0
-                    maximum: 4
-                    valueWidth: 64
-                    displayValue: value === 0 ? "off" : String(value)
-                    onStepped: delta => {
-                        var n = Math.max(0, Math.min(4, page.blurPasses + delta))
-                        page.writeLock("background", { blur_passes: n }, n === 0 ? "Blur off" : "Blur: " + n)
-                    }
-                }
-            }
-
-            SettingsField {
-                width: parent.width
-                labelWidth: width - Theme.fit(170) - Theme.spaceL
-                label: "Dim"
-                hint: page.backgroundKind === "plain" ? "Requires a background image" : ""
-
-                FlyoutStepper {
-                    anchors.right: parent.right
-                    width: Theme.fit(170)
-                    enabled: page.backgroundKind !== "plain"
-                    value: Math.round(page.dim / 10)
-                    minimum: 0
-                    maximum: 8
-                    valueWidth: 64
-                    displayValue: page.dim + "%"
-                    onStepped: delta => {
-                        var d = Math.max(0, Math.min(80, Math.round(page.dim / 10) * 10 + delta * 10))
-                        page.writeLock("background", { brightness: ((100 - d) / 100).toFixed(2) }, "Dim: " + d + "%")
-                    }
-                }
+        FlyoutStepper {
+            anchors.right: parent.right
+            width: Theme.fit(170)
+            enabled: page.backgroundKind !== "plain"
+            value: Math.round(page.dim / 10)
+            minimum: 0
+            maximum: 8
+            valueWidth: 64
+            displayValue: page.dim + "%"
+            onStepped: delta => {
+                var d = Math.max(0, Math.min(80, Math.round(page.dim / 10) * 10 + delta * 10))
+                page.writeLock("background", { brightness: ((100 - d) / 100).toFixed(2) }, "Dim: " + d + "%")
             }
         }
     }
