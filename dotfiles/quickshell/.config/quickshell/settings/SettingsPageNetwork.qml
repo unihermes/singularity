@@ -258,11 +258,11 @@ SettingsPage {
             return parts.join("  ·  ")
         }
 
-        PowerButton {
-            size: Theme.controlSize
-            on: Network.powered
+        Switch {
+            anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+            checked: Network.powered
             enabled: Network.device !== ""
-            onClicked: {
+            onToggled: {
                 // setPowered flips `powered` at once, so it reads the new state
                 Network.setPowered(!Network.powered)
                 page.say(Network.powered ? "Radio on" : "Radio off", false)
