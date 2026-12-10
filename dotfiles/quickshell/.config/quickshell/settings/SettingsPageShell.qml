@@ -325,190 +325,172 @@ SettingsPage {
     }
 
     // the terminal as it will look (background opacity, prompt, font,
-    // cursor) beside the rows that set it
-    Row {
-        width: parent.width
-        spacing: Theme.spaceXl
+    // cursor) over the rows that set it
+    SettingsPicture {
+        ClippingRectangle {
+            id: term
+            anchors.centerIn: parent
+            width: Math.round(height * 1.73)
+            height: parent.height
+            radius: Theme.radiusInner
+            color: "transparent"
+            border.width: Theme.borderWidth
+            border.color: Theme.frameStroke
 
-    ClippingRectangle {
-        id: term
-        anchors.verticalCenter: parent.verticalCenter
-        width: Theme.fit(260)
-        height: Theme.fit(150)
-        radius: Theme.radiusInner
-        color: "transparent"
-        border.width: Theme.borderWidth
-        border.color: Theme.frameStroke
-
-        Image {
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            source: "file://" + Paths.stateDir + "/current-wallpaper"
-            sourceSize.width: 640
-            cache: false
-        }
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.base
-            opacity: page.opacityShown
-        }
-
-        // points to pixels, as both terminals size their font
-        readonly property real px: page.fontSize * 96 / 72
-
-        Column {
-            x: Theme.spaceL
-            y: Theme.spaceM
-            spacing: 0
-
-            component Line: Text {
-                font.family: "UbuntuMono Nerd Font Mono"
-                font.pixelSize: term.px
-                color: Theme.text
-                textFormat: Text.PlainText
+            Image {
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectCrop
+                source: "file://" + Paths.stateDir + "/current-wallpaper"
+                sourceSize.width: 640
+                cache: false
             }
-            component Path: Rectangle {
-                width: pathText.implicitWidth + term.px * 0.6
-                height: pathText.implicitHeight
-                radius: Theme.radiusSmall
-                color: Theme.accent
-                Line {
-                    id: pathText
-                    anchors.centerIn: parent
-                    text: "~/Git/singularity"
-                    color: Theme.textOnAccent
+            Rectangle {
+                anchors.fill: parent
+                color: Theme.base
+                opacity: page.opacityShown
+            }
+
+            // points to pixels, as both terminals size their font
+            readonly property real px: page.fontSize * 96 / 72
+
+            Column {
+                x: Theme.spaceL
+                y: Theme.spaceM
+                spacing: 0
+
+                component Line: Text {
+                    font.family: "UbuntuMono Nerd Font Mono"
+                    font.pixelSize: term.px
+                    color: Theme.text
+                    textFormat: Text.PlainText
                 }
-            }
-
-            Path {}
-            Line { text: "❯ ls" }
-            Line { text: "dotfiles  README.md  tools" }
-            Line { text: " " }
-            Path {}
-            Row {
-                Line { id: promptChar; text: "❯ " }
-                Rectangle {
-                    readonly property real cell: promptChar.implicitWidth / 2
-                    anchors.bottom: page.cursorShape === "Underline" ? promptChar.bottom : undefined
-                    anchors.verticalCenter: page.cursorShape === "Underline" ? undefined : promptChar.verticalCenter
-                    width: page.cursorShape === "Beam" ? Math.max(2, term.px * 0.12) : cell
-                    height: page.cursorShape === "Underline" ? Math.max(2, term.px * 0.1) : promptChar.implicitHeight * 0.9
-                    color: Theme.textStrong
-                    opacity: page.blinking && blinkTimer.off ? 0 : 1
-                }
-            }
-        }
-
-        Timer {
-            id: blinkTimer
-            property bool off: false
-            interval: 600
-            repeat: true
-            running: page.blinking && term.visible && page.visible
-            onTriggered: off = !off
-            onRunningChanged: off = false
-        }
-
-        Text {
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: Theme.spaceM
-            text: page.appName
-            color: Theme.subtext
-            font.family: Theme.textFont(QsWindow.window)
-            font.weight: Theme.bodyWeight(QsWindow.window)
-            font.pixelSize: Theme.fontCaption
-        }
-    }
-
-    Column {
-        id: lookRows
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - term.width - parent.spacing
-        spacing: Theme.spaceM
-
-        SettingsField {
-            width: lookRows.width
-            labelWidth: width - Theme.fit(170) - Theme.spaceL
-            label: "Font size"
-            hint: "In points"
-            FlyoutStepper {
-                anchors.right: parent.right
-                width: Theme.fit(170)
-                readonly property real current: page.fontSize
-                value: Math.round(current * 2)
-                minimum: 12
-                maximum: 64
-                valueWidth: 56
-                displayValue: current.toFixed(1)
-                onStepped: delta => page.setFontSize((value + delta) / 2)
-            }
-        }
-
-        // 30% to solid, in steps of 5
-        SettingsField {
-            width: lookRows.width
-            labelWidth: width - opacityRow.width - Theme.spaceL
-            label: "Opacity"
-            defaultKey: "terminalOpacity"
-
-            Row {
-                id: opacityRow
-                anchors.right: parent.right
-                spacing: Theme.sp(10)
-
-                Slider {
-                    width: Theme.fit(140)
-                    anchors.verticalCenter: parent.verticalCenter
-                    value: (page.opacityShown - 0.3) / 0.7 * 100
-                    onMoved: v => page.opacityDragged = Math.round((0.3 + v / 100 * 0.7) * 20) / 20
-                    onReleased: {
-                        var v = page.opacityDragged
-                        if (v >= 0 && Math.abs(v - page.opacityNow) > 0.001)
-                            Settings.set("terminalOpacity", v * 100)
-                        page.opacityDragged = -1
+                component Path: Rectangle {
+                    width: pathText.implicitWidth + term.px * 0.6
+                    height: pathText.implicitHeight
+                    radius: Theme.radiusSmall
+                    color: Theme.accent
+                    Line {
+                        id: pathText
+                        anchors.centerIn: parent
+                        text: "~/Git/singularity"
+                        color: Theme.textOnAccent
                     }
                 }
-                Text {
-                    width: Theme.fs(52)
-                    anchors.verticalCenter: parent.verticalCenter
-                    horizontalAlignment: Text.AlignRight
-                    text: Math.round(page.opacityShown * 100) + "%"
-                    color: Theme.textStrong
-                    font.family: Theme.textFont(QsWindow.window)
-                    font.weight: Theme.bodyWeight(QsWindow.window)
-                    font.pixelSize: Theme.fontBody
+
+                Path {}
+                Line { text: "❯ ls" }
+                Line { text: "dotfiles  README.md  tools" }
+                Line { text: " " }
+                Path {}
+                Row {
+                    Line { id: promptChar; text: "❯ " }
+                    Rectangle {
+                        readonly property real cell: promptChar.implicitWidth / 2
+                        anchors.bottom: page.cursorShape === "Underline" ? promptChar.bottom : undefined
+                        anchors.verticalCenter: page.cursorShape === "Underline" ? undefined : promptChar.verticalCenter
+                        width: page.cursorShape === "Beam" ? Math.max(2, term.px * 0.12) : cell
+                        height: page.cursorShape === "Underline" ? Math.max(2, term.px * 0.1) : promptChar.implicitHeight * 0.9
+                        color: Theme.textStrong
+                        opacity: page.blinking && blinkTimer.off ? 0 : 1
+                    }
                 }
             }
-        }
 
-        // the shape and whether it blinks; the preview shows both
-        SettingsField {
-            width: lookRows.width
-            labelWidth: width - cursorRow.width - Theme.spaceL
-            label: "Cursor"
-            hint: page.blinking ? "Blinks" : "Steady"
+            Timer {
+                id: blinkTimer
+                property bool off: false
+                interval: 600
+                repeat: true
+                running: page.blinking && term.visible && page.visible
+                onTriggered: off = !off
+                onRunningChanged: off = false
+            }
 
-            Row {
-                id: cursorRow
+            Text {
                 anchors.right: parent.right
-                spacing: Theme.spaceM
-
-                FlyoutSegmented {
-                    anchors.verticalCenter: parent.verticalCenter
-                    fill: false
-                    model: ["Block", "Beam", "Underline"].map(v => ({ value: v, text: v }))
-                    current: page.cursorShape
-                    onPicked: v => page.setCursor(v, page.cursorBlinking)
-                }
-                Switch {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: page.blinking
-                    onToggled: page.setCursor(page.cursorShape, page.blinking ? "Off" : "On")
-                }
+                anchors.bottom: parent.bottom
+                anchors.margins: Theme.spaceM
+                text: page.appName
+                color: Theme.subtext
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
+                font.pixelSize: Theme.fontCaption
             }
         }
     }
+
+    SettingsField {
+        label: "Font size"
+        hint: "In points"
+        FlyoutStepper {
+            anchors.right: parent.right
+            width: Theme.fit(170)
+            readonly property real current: page.fontSize
+            value: Math.round(current * 2)
+            minimum: 12
+            maximum: 64
+            valueWidth: 56
+            displayValue: current.toFixed(1)
+            onStepped: delta => page.setFontSize((value + delta) / 2)
+        }
+    }
+
+    // 30% to solid, in steps of 5
+    SettingsField {
+        label: "Opacity"
+        defaultKey: "terminalOpacity"
+
+        Row {
+            anchors.right: parent.right
+            spacing: Theme.sp(10)
+
+            Slider {
+                width: Theme.fit(140)
+                anchors.verticalCenter: parent.verticalCenter
+                value: (page.opacityShown - 0.3) / 0.7 * 100
+                onMoved: v => page.opacityDragged = Math.round((0.3 + v / 100 * 0.7) * 20) / 20
+                onReleased: {
+                    var v = page.opacityDragged
+                    if (v >= 0 && Math.abs(v - page.opacityNow) > 0.001)
+                        Settings.set("terminalOpacity", v * 100)
+                    page.opacityDragged = -1
+                }
+            }
+            Text {
+                width: Theme.fs(52)
+                anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignRight
+                text: Math.round(page.opacityShown * 100) + "%"
+                color: Theme.textStrong
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
+                font.pixelSize: Theme.fontBody
+            }
+        }
+    }
+
+    // the shape, then whether it blinks; the preview shows both
+    SettingsField {
+        label: "Cursor"
+
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: ["Block", "Beam", "Underline"].map(v => ({ value: v, text: v }))
+            current: page.cursorShape
+            onPicked: v => page.setCursor(v, page.cursorBlinking)
+        }
+    }
+
+    SettingsField {
+        label: "Blink"
+        hint: page.blinking ? "The cursor blinks" : "Steady"
+
+        Switch {
+            anchors.right: parent.right
+            checked: page.blinking
+            onToggled: page.setCursor(page.cursorShape, page.blinking ? "Off" : "On")
+        }
     }
 
     // --- aliases ---------------------------------------------------------------

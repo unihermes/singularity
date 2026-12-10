@@ -201,7 +201,7 @@ Singleton {
         : Settings.headingSize === "same" ? fontBody : fontSmall
     // acronyms title case leaves alone
     readonly property var headingKeep: ["AUR", "CPU", "GPU", "RAM", "MEM", "IP", "DND", "USB",
-                                        "HDMI", "VPN", "UI", "SSD", "OS", "WIFI"]
+                                        "HDMI", "VPN", "UI", "SSD", "OS", "WIFI", "PC", "KDE"]
     // the windows' quiet headings: a capital to start, acronyms and names kept
     readonly property var sentenceNames: ({ "qbittorrent": "qBittorrent", "wi-fi": "Wi-Fi", "bluetooth": "Bluetooth",
         "proton": "Proton", "wireguard": "WireGuard", "hyprland": "Hyprland", "linux": "Linux", "windows": "Windows",
@@ -212,6 +212,8 @@ Singleton {
             if (/^\s*$/.test(w)) return w
             var named = sentenceNames[w.toLowerCase()]
             if (named) { first = false; return named }
+            // a model or code (S2417DG, 2.4GHz): as written
+            if (/\d/.test(w)) { first = false; return w }
             if (headingKeep.indexOf(w.replace(/[^A-Za-z]/g, "").toUpperCase()) !== -1) { first = false; return w.toUpperCase() }
             var lw = w.toLowerCase()
             if (first && /[a-z]/.test(lw)) { first = false; return lw.charAt(0).toUpperCase() + lw.slice(1) }

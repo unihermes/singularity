@@ -290,7 +290,8 @@ var entries = [
     { page: "shell", section: "Terminal", label: "Terminal", keywords: "alacritty ghostty default emulator app" },
     { page: "shell", section: "Terminal", label: "Font size",  keywords: "terminal alacritty ghostty points" },
     { page: "shell", section: "Terminal", label: "Opacity",    keywords: "terminal alacritty ghostty transparency background" },
-    { page: "shell", section: "Terminal", label: "Cursor",     keywords: "terminal alacritty ghostty block beam underline shape blink blinking" },
+    { page: "shell", section: "Terminal", label: "Cursor",     keywords: "terminal alacritty ghostty block beam underline shape" },
+    { page: "shell", section: "Terminal", label: "Blink",      keywords: "terminal cursor blinking steady" },
     { page: "shell", section: "Bash aliases", label: "Bash aliases", keywords: "bashrc bash_aliases shortcut command" },
     { page: "shell", section: "Bash aliases", label: "Add an alias…", keywords: "bashrc bash_aliases new shortcut command" },
 

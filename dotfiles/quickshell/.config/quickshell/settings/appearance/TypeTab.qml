@@ -14,10 +14,6 @@ SettingsTab {
     id: typeTab
     tabId: "type"
 
-    // a row in a two-column grid, and its label's share beside a switch
-    readonly property real half: (width - Theme.spaceXl * 2) / 2
-    readonly property real switchLabel: half - Theme.switchWidth - Theme.spaceL
-
     FlyoutHeading { text: "SHELL FONT" }
 
     // The box shows the font in use, set in itself, and the list sets every
@@ -93,33 +89,25 @@ SettingsTab {
         }
     }
 
-    // Case, the rule and the size, two to a line
-    Grid {
-        width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl * 2
-
-        SettingsField {
-            width: typeTab.half; labelWidth: typeTab.half / 2
-            label: "Case"
-            defaultKey: "headingUpper"
-            FlyoutSegmented {
-                anchors.right: parent.right
-                fill: false
-                model: [{ value: true, text: "VOLUME" }, { value: false, text: "Volume" }]
-                current: Settings.headingUpper
-                onPicked: v => Settings.set("headingUpper", v)
-            }
+    // Case, the rule and the size
+    SettingsField {
+        label: "Case"
+        defaultKey: "headingUpper"
+        FlyoutSegmented {
+            anchors.right: parent.right
+            fill: false
+            model: [{ value: true, text: "VOLUME" }, { value: false, text: "Volume" }]
+            current: Settings.headingUpper
+            onPicked: v => Settings.set("headingUpper", v)
         }
+    }
 
-        FinishSwitch { width: typeTab.half; labelWidth: typeTab.switchLabel; label: "Heading rule"; key: "headingRule"; hint: "A line out to the panel's edge" }
+    FinishSwitch { label: "Heading rule"; key: "headingRule"; hint: "A line out to the panel's edge" }
 
-        SettingsField {
-            width: typeTab.half; labelWidth: typeTab.half / 2
-            label: "Heading size"
-            hint: "Relative to body text"
-            Choices { key: "headingSize" }
-        }
+    SettingsField {
+        label: "Heading size"
+        hint: "Relative to body text"
+        Choices { key: "headingSize" }
     }
 
 
