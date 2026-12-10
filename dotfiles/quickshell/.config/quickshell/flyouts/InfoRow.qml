@@ -14,7 +14,30 @@ Item {
     property var valueColor: undefined
 
     width: parent ? parent.width : 0
-    height: Theme.chipHeight
+    // a window's rows are the height of a Settings row, with a hairline
+    // between one and the next
+    readonly property bool ui: Theme.isUi(QsWindow.window)
+    readonly property bool isInfoRow: true
+    height: ui ? Theme.fieldHeight : Theme.chipHeight
+
+    readonly property bool followsRow: {
+        if (!ui || !parent) return false
+        var kids = parent.children, prev = null
+        for (var i = 0; i < kids.length; i++) {
+            if (kids[i] === info) break
+            if (kids[i].visible && kids[i].height > 0) prev = kids[i]
+        }
+        return !!prev && (prev.isInfoRow === true || prev.isSettingsField === true)
+    }
+    Rectangle {
+        visible: info.followsRow
+        readonly property real gap: info.parent && info.parent.rowSpacing !== undefined ? info.parent.rowSpacing
+            : info.parent && info.parent.spacing !== undefined ? info.parent.spacing : 0
+        y: -gap / 2 - height / 2
+        width: parent.width
+        height: Theme.borderWidth
+        color: Theme.stroke
+    }
 
     Text {
         id: infoLabel

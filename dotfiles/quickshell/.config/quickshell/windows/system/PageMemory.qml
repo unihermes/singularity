@@ -24,16 +24,12 @@ SystemPage {
         : ""
 
     // the window, for the row that opens Processes
-    readonly property var win: {
-        var p = page.parent
-        while (p && p.currentPage === undefined) p = p.parent
-        return p
-    }
+    readonly property var win: QsWindow.window
     function go(id) { if (win) win.select(id) }
     // the largest by memory, on the memory page
     Component.onCompleted: SystemStats.procSort = "mem"
 
-    FlyoutHeading { text: "NOW" }
+
 
     // in use against what's installed, and what the kernel could hand out;
     // its minute at the right
@@ -114,9 +110,9 @@ SystemPage {
     Grid {
         id: parts
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow {
             width: parts.cell
@@ -142,9 +138,9 @@ SystemPage {
     Grid {
         id: more
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow {
             width: more.cell

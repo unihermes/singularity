@@ -211,8 +211,6 @@ SystemPage {
         }
     }
 
-    FlyoutHeading { text: "REPOSITORY" }
-
     HeadCard {
         glyph: "󰊢"
         glyphColor: page.repo === "" ? Theme.muted : Theme.textStrong
@@ -303,13 +301,13 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "LOGS" }
 
-    // each opens in a terminal; two to a line
+    // each opens in a terminal
     Grid {
         id: tools
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         FlyoutRow {
             width: tools.cell

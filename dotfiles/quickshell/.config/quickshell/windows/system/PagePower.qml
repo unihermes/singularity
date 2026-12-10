@@ -22,7 +22,7 @@ SystemPage {
              ? "  ·  " + Format.duration(SystemStats.batHours * 3600)
                + (SystemStats.batCharging ? " to full" : " remaining") : "")
 
-    FlyoutHeading { text: "NOW" }
+
 
     // the charge and what it's doing, with how long it lasts at this draw
     HeadCard {
@@ -61,9 +61,9 @@ SystemPage {
     Grid {
         id: nowGrid
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow {
             width: nowGrid.cell
@@ -119,9 +119,9 @@ SystemPage {
     Grid {
         id: packGrid
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow {
             width: packGrid.cell
@@ -180,9 +180,9 @@ SystemPage {
     Grid {
         id: govGrid
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow { width: govGrid.cell; label: "Governor"; value: SystemStats.governor || "--" }
         InfoRow {
@@ -201,9 +201,9 @@ SystemPage {
     Grid {
         id: sessGrid
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow { width: sessGrid.cell; label: "Uptime"; value: Format.duration(SystemStats.uptimeSec) }
         InfoRow {
@@ -215,13 +215,13 @@ SystemPage {
     // systemd-analyze's line is too long for half the width
     InfoRow { label: "Boot took"; value: SystemSpecs.bootLine || "--" }
 
-    // into Settings, to sleep, and the record; two to a line
+    // into Settings, to sleep, and the record
     Grid {
         id: actions
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         FlyoutRow {
             width: actions.cell

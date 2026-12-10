@@ -106,7 +106,7 @@ Item {
             if (kids[i] === root) break
             if (kids[i].visible && kids[i].height > 0) prev = kids[i]
         }
-        return !!prev && (prev.isSettingsField === true || prev.isFlyoutRow === true)
+        return !!prev && (prev.isSettingsField === true || prev.isFlyoutRow === true || prev.isInfoRow === true)
     }
     Rectangle {
         visible: root.followsField

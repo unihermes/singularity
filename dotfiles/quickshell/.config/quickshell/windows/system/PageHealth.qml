@@ -44,7 +44,7 @@ SystemPage {
         return c.more.filter(m => !m.id.startsWith("log-fix:") || Health.repoPath !== "")
     }
 
-    FlyoutHeading { text: "STATUS" }
+
 
     // the answer first: a tick or the count, when the checks ran, and the
     // one button that runs them again
@@ -103,18 +103,15 @@ SystemPage {
         text: "PASSING  " + page.passing.length
     }
 
-    // two to a line
-    Grid {
+    Column {
         width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl * 2
 
         Repeater {
             model: page.passing
 
             HealthRow {
                 required property var modelData
-                width: (page.contentWidth - Theme.spaceXl * 2) / 2
+                width: page.contentWidth
 
                 status: modelData.status
                 // a disk check is named by its mount point alone

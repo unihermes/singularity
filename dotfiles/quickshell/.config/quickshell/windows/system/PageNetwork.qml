@@ -28,7 +28,7 @@ SystemPage {
     }
     readonly property bool wifi: SystemStats.connType === "Wi-Fi"
 
-    FlyoutHeading { text: "NOW" }
+
 
     // the link in use: its name, how fast it's moving, how good the signal
     // is, its minute, and the way to change it
@@ -72,9 +72,9 @@ SystemPage {
     Grid {
         id: conn
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow {
             width: conn.cell
@@ -148,13 +148,13 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal; two to a line
+    // each opens in a terminal
     Grid {
         id: tools
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         FlyoutRow {
             width: tools.cell

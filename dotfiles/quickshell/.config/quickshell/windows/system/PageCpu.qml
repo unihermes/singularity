@@ -17,14 +17,10 @@ SystemPage {
     subtitle: SystemSpecs.cpuModel || "--"
 
     // the window, for the rows that open another page
-    readonly property var win: {
-        var p = page.parent
-        while (p && p.currentPage === undefined) p = p.parent
-        return p
-    }
+    readonly property var win: QsWindow.window
     function go(id) { if (win) win.select(id) }
 
-    FlyoutHeading { text: "NOW" }
+
 
     // the total large, the clocks and the heat beside it, and its minute at
     // the card's right
@@ -132,14 +128,14 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "DETAILS" }
 
-    // how it's scheduled, then the silicon, two to a line; the model is the
+    // how it's scheduled, then the silicon; the model is the
     // page's subtitle, and the clocks and heat are in the card
     Grid {
         id: details
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         InfoRow {
             width: details.cell

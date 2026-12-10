@@ -19,17 +19,13 @@ SystemPage {
 
     subtitle: [SystemSpecs.board, SystemSpecs.chassis].filter(x => x).join("  ·  ")
 
-    readonly property var win: {
-        var p = page.parent
-        while (p && p.currentPage === undefined) p = p.parent
-        return p
-    }
+    readonly property var win: QsWindow.window
     function go(id) { if (win) win.select(id) }
     function grid2(w, spacing) { return (w - spacing) / 2 }
 
     // --- identity -----------------------------------------------------------
 
-    FlyoutHeading { text: "MACHINE" }
+
 
     // what it is in two lines, and the one action worth having here
     HeadCard {
@@ -51,9 +47,9 @@ SystemPage {
     Grid {
         id: idGrid
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: page.grid2(width, columnSpacing)
+        readonly property real cell: width
 
         InfoRow { width: idGrid.cell; label: "Chassis"; value: SystemSpecs.chassis || "--" }
         InfoRow {
@@ -84,9 +80,9 @@ SystemPage {
     Grid {
         id: gpuGrid
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: page.grid2(width, columnSpacing)
+        readonly property real cell: width
 
         InfoRow { width: gpuGrid.cell; label: "Driver"; value: SystemSpecs.gpuDriver || "--" }
         InfoRow { width: gpuGrid.cell; label: "Mesa"; value: SystemSpecs.mesaVersion || "--" }
@@ -194,19 +190,16 @@ SystemPage {
 
     SettingsNote { text: "Named as Hyprland matches them, for device rules" }
 
-    // two to a line
-    Grid {
+    Column {
         id: inputGrid
         width: parent.width
-        columns: 2
-        columnSpacing: Theme.spaceXl
 
         Repeater {
             model: SystemSpecs.inputs
 
             FlyoutRow {
                 required property var modelData
-                width: page.grid2(inputGrid.width, inputGrid.columnSpacing)
+                width: inputGrid.width
                 enabled: false
                 leadingIcon: ({ Keyboard: "󰌌", Pointer: "󰍽", Touch: "󰆽", Tablet: "󰓷" })[modelData.kind] || "󰌌"
                 label: modelData.name
@@ -221,13 +214,13 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal; two to a line
+    // each opens in a terminal
     Grid {
         id: tools
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         FlyoutRow {
             width: tools.cell

@@ -51,7 +51,7 @@ Singleton {
 
     // --- devices ----------------------------------------------------------
 
-    // [{ name, size, model, tran, rota }], real disks only
+    // [{ name, size (bytes), model, tran, rota }], real disks only
     property var storage: []
     // [{ name, width, height, hz, scale, make, model }]
     property var monitors: []
@@ -117,7 +117,7 @@ Singleton {
             + "cat /sys/class/dmi/id/$f 2>/dev/null || echo; done\n"
             + "echo ---\n"
             // 5: disks
-            + "lsblk -d -n -o NAME,SIZE,MODEL,TYPE,TRAN,ROTA\n"
+            + "lsblk -d -n -b -o NAME,SIZE,MODEL,TYPE,TRAN,ROTA\n"
             + "echo ---\n"
             // 6: distribution
             + "awk -F= '/^PRETTY_NAME=/{gsub(/\"/,\"\",$2); print $2}' /etc/os-release 2>/dev/null\n"
@@ -170,9 +170,9 @@ Singleton {
                     var f = dl[i].split(/\s+/)
                     if (f.length < 5) continue
                     var rota = f.pop(), tran = f.pop(), type = f.pop()
-                    var name = f.shift(), size = f.shift()
-                    // real disks with a bus only (not 0B card slots or zram)
-                    if (type !== "disk" || size === "0B" || tran === "") continue
+                    var name = f.shift(), size = Number(f.shift())
+                    // real disks with a bus only (not empty card slots or zram)
+                    if (type !== "disk" || !(size > 0) || tran === "") continue
                     disks.push({ name: name, size: size, model: f.join(" ") || "--",
                                  tran: tran, rota: rota === "1" })
                 }

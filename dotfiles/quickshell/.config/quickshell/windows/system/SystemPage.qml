@@ -12,6 +12,14 @@ Item {
 
     property string subtitle: ""
 
+    // read by the shared Settings rows (SettingsField and friends) to lay out
+    // like an open Settings page: hairlines, a right-hand control column
+    readonly property bool isSettingsPage: true
+    readonly property bool sectioned: true
+    readonly property bool openSections: Theme.isUi(QsWindow.window)
+    property string highlight: ""
+    property string hoverKey: ""
+
     default property alias content: col.data
     // the column's own width, for content that has to size cells by hand
     readonly property real contentWidth: col.width
@@ -35,7 +43,7 @@ Item {
 
     Item {
         anchors.top: header.bottom
-        anchors.topMargin: Theme.spaceXl
+        anchors.topMargin: header.visible ? Theme.spaceXl : 0
         anchors.bottom: parent.bottom
         width: parent.width
 
@@ -49,6 +57,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
 
             SectionRuns {
+                visible: !root.openSections
                 x: Theme.spaceS
                 width: flick.width - Theme.spaceS * 2
                 column: col
@@ -58,12 +67,12 @@ Item {
             Column {
                 id: col
                 // sectioned: inset to clear the sections' frames
-                readonly property int inset: Theme.channelWidth + Theme.spaceL
+                readonly property int inset: root.openSections ? 0 : Theme.channelWidth + Theme.spaceL
                 readonly property bool sectioned: true
-                x: Theme.spaceS + inset
+                x: root.openSections ? 0 : Theme.spaceS + inset
                 width: flick.width - x * 2
                 spacing: Theme.spaceM
-                topPadding: Theme.channelWidth + Theme.spaceS
+                topPadding: root.openSections ? 0 : Theme.channelWidth + Theme.spaceS
                 // the last row of a full page would otherwise sit hard
                 // against the window's rounded bottom border
                 bottomPadding: Theme.spaceXl

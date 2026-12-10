@@ -16,8 +16,8 @@ SystemPage {
     id: page
 
     subtitle: SystemStats.filesystems.length > 0
-        ? SystemStats.filesystems.length + " mounted filesystems  ·  "
-          + Format.bytes(SystemStats.filesystems.reduce((a, f) => a + f.size, 0)) + " total"
+        ? SystemSpecs.storage.length + (SystemSpecs.storage.length === 1 ? " drive" : " drives") + "  ·  "
+          + Format.bytes(page.drivesFree) + " free of " + Format.bytes(page.drivesTotal)
         : "reading…"
 
     readonly property var root_: SystemStats.filesystems.find(f => f.target === "/") || null
@@ -26,7 +26,28 @@ SystemPage {
     // the two upkeep rows come from Health's scan; run one if none has
     Component.onCompleted: if (Health.lastScan === "" && !Health.scanning) Health.scan()
 
-    FlyoutHeading { text: "NOW" }
+    // each filesystem once (a btrfs volume can be mounted more than once)
+    readonly property var volumes: {
+        var seen = {}, out = []
+        SystemStats.filesystems.forEach(f => { if (!seen[f.source]) { seen[f.source] = true; out.push(f) } })
+        return out
+    }
+    // a disk's mounted filesystems: its partitions (sda1, nvme0n1p3) or itself
+    function volumesOn(disk) {
+        var dev = "/dev/" + disk.name
+        return volumes.filter(f => f.source === dev
+            || (f.source.indexOf(dev) === 0 && /^p?\d+$/.test(f.source.slice(dev.length))))
+    }
+    // [{ size, free, mounted }] for one disk: free counts what's mounted
+    function roomOn(disk) {
+        var v = volumesOn(disk)
+        return { size: disk.size, mounted: v.length > 0,
+                 free: v.reduce((a, f) => a + f.size - f.used, 0) }
+    }
+    readonly property real drivesTotal: SystemSpecs.storage.reduce((a, d) => a + d.size, 0)
+    readonly property real drivesFree: SystemSpecs.storage.reduce((a, d) => a + page.roomOn(d).free, 0)
+
+
 
     // room on / first, then what the disks are doing, its minute at the right
     HeadCard {
@@ -57,7 +78,7 @@ SystemPage {
     // --- filesystems --------------------------------------------------------
 
     Item { width: 1; height: Theme.spaceS }
-    FlyoutHeading { text: "FILESYSTEMS AND DISKS" }
+    FlyoutHeading { text: "FILESYSTEMS AND DRIVES" }
 
     Repeater {
         model: SystemStats.filesystems
@@ -68,7 +89,7 @@ SystemPage {
 
             label: modelData.target
             sublabel: modelData.source + "  ·  " + modelData.fstype
-            value: Format.bytes(modelData.size - modelData.used) + " free  ·  " + Format.pct(frac)
+            value: Format.bytes(modelData.size - modelData.used) + " free of " + Format.bytes(modelData.size)
             fraction: frac
             // 90% is where a copy starts failing and where btrfs and ext4
             // both start fragmenting badly
@@ -82,20 +103,30 @@ SystemPage {
         label: "No filesystems reported yet"
     }
 
-    // the disks under them, in the same section
-    SettingsSubhead { caption: "DISKS" }
+    // the drives under them: all together, then each, free against its size
+    // (free counts its mounted filesystems)
+    SettingsSubhead { caption: "DRIVES" }
+
+    BarRow {
+        visible: SystemSpecs.storage.length > 1
+        label: "All drives"
+        sublabel: SystemSpecs.storage.length + " drives"
+        value: Format.bytes(page.drivesFree) + " free of " + Format.bytes(page.drivesTotal)
+        fraction: page.drivesTotal > 0 ? 1 - page.drivesFree / page.drivesTotal : 0
+    }
 
     Repeater {
         model: SystemSpecs.storage
 
-        FlyoutRow {
+        BarRow {
             required property var modelData
-            enabled: false
-            leadingIcon: modelData.rota ? "󰋊" : "󰨆"
+            readonly property var room: page.roomOn(modelData)
             label: modelData.model || modelData.name
-            note: "/dev/" + modelData.name + " · " + modelData.tran + " · " + (modelData.rota ? "spinning" : "solid state")
-            trailing: modelData.size
-            trailingIsValue: true
+            sublabel: "/dev/" + modelData.name + "  ·  " + modelData.tran + "  ·  " + (modelData.rota ? "spinning" : "solid state")
+            value: room.mounted ? Format.bytes(room.free) + " free of " + Format.bytes(room.size)
+                : Format.bytes(room.size) + ", not mounted"
+            fraction: room.mounted && room.size > 0 ? 1 - room.free / room.size : 0
+            critical: room.mounted && room.size > 0 && room.free / room.size <= 0.1
         }
     }
     FlyoutRow { visible: SystemSpecs.storage.length === 0; enabled: false; label: "No disks reported" }
@@ -111,13 +142,12 @@ SystemPage {
         label: Health.scanning ? "Looking…" : "pacman isn't available"
     }
 
-    // two to a line
     Grid {
         id: upkeep
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         SettingsField {
             visible: page.orphans !== null
@@ -171,13 +201,13 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal or the file manager; two to a line
+    // each opens in a terminal or the file manager
     Grid {
         id: tools
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         FlyoutRow {
             width: tools.cell
