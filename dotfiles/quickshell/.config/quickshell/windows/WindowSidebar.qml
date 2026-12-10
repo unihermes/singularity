@@ -1,6 +1,6 @@
 // The pages beside an open page (Settings, System): each group under its
-// heading, a row per page (its icon and name over what it's set to or
-// reading now), the open one with the fill and tick.
+// heading, a row per page (its icon, name and what it's set to or reading
+// now, on one line), the open one on a pill.
 //
 // groups: [{ heading, items: [{ id, icon, label, line, lineColor }] }]
 
@@ -72,6 +72,7 @@ Item {
                             blurb: modelData.line
                             blurbColor: modelData.lineColor
                             current: root.current === modelData.id
+                            oneLine: true
                             onClicked: root.selected(modelData.id)
                         }
                     }

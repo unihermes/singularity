@@ -179,7 +179,7 @@ FloatingWindow {
         items: g.ids.map(id => {
             var p = pages.find(p => p.id === id), st = status(id)
             return { id: id, icon: p.icon, label: p.label,
-                     line: st.text || p.blurb, lineColor: st.text && st.color ? st.color : Theme.subtext }
+                     line: st.text || "", lineColor: st.text && st.color ? st.color : Theme.subtext }
         })
     }))
 
