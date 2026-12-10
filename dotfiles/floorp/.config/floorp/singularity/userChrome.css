@@ -103,6 +103,7 @@
    feet, and its outline, border and shadow are off. */
 .tabbrowser-tab:is([selected], [multiselected]):not([pinned]) {
   --tab-flare: 8px;
+  --tab-top-radius: 8px;
 }
 .tabbrowser-tab:is([selected], [multiselected]):not([pinned])::before,
 .tabbrowser-tab:is([selected], [multiselected]):not([pinned])::after {
@@ -127,6 +128,24 @@
     calc(100% - 2 * var(--tab-flare) + 2px) 100% !important;
   background-position: left bottom, right bottom, center !important;
   background-repeat: no-repeat !important;
+  /* The top corners are rounded by a mask: the body, the strip between the
+     corners, and a quarter-circle at each corner, set in by a foot. */
+  mask-image:
+    linear-gradient(#000, #000),
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 100% 100%, #000 calc(var(--tab-top-radius) - 0.5px), transparent var(--tab-top-radius)),
+    radial-gradient(circle at 0 100%, #000 calc(var(--tab-top-radius) - 0.5px), transparent var(--tab-top-radius)) !important;
+  mask-size:
+    100% calc(100% - var(--tab-top-radius)),
+    calc(100% - 2 * var(--tab-flare) - 2 * var(--tab-top-radius) + 2px) var(--tab-top-radius),
+    var(--tab-top-radius) var(--tab-top-radius),
+    var(--tab-top-radius) var(--tab-top-radius) !important;
+  mask-position:
+    left bottom,
+    center top,
+    left var(--tab-flare) top,
+    right var(--tab-flare) top !important;
+  mask-repeat: no-repeat !important;
 }
 
 /* GitHub's favicon is a black octocat, invisible on a dark look. Its bookmarks
