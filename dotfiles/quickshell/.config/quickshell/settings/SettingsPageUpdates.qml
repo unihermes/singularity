@@ -13,6 +13,24 @@ SettingsPage {
     id: page
 
     sectioned: true
+    actions: Row {
+        spacing: Theme.spaceS
+
+        FlyoutChip {
+            text: "Check now"
+            icon: "󰑐"
+            spinning: Updates.checking || Updates.repoChecking
+            enabled: !Updates.checking && !Updates.repoChecking
+            onClicked: Updates.refresh()
+        }
+        FlyoutChip {
+            text: Updates.updating ? "Updating…" : "Update now"
+            icon: "󰚰"
+            selected: Updates.count > 0 && !Updates.updating
+            enabled: Updates.count > 0 && !Updates.updating
+            onClicked: Updates.update()
+        }
+    }
 
     title: "Software Update"
     description: "How often to check, the AUR, packages to leave out, and removing packages."
@@ -225,99 +243,29 @@ SettingsPage {
         alert: true
     }
 
-    // how things stand: the count large, when it last looked and last
-    // upgraded, and both actions
-    Item {
-        width: parent.width
-        implicitHeight: Math.max(Theme.fieldHeight, cardText.implicitHeight + Theme.spaceL * 2)
-
-        Text {
-            id: cardGlyph
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.fontTitle * 1.4
-            horizontalAlignment: Text.AlignHCenter
-            text: Updates.count > 0 || Updates.lastChecked === null ? "󰚰" : "󰄬"
-            color: Updates.count > 0 ? Theme.accent : Updates.lastChecked === null ? Theme.muted : Theme.good
-            font.family: Theme.fontIcon
-            font.pixelSize: Theme.fontTitle
-        }
-
-        Column {
-            id: cardText
-            anchors.left: cardGlyph.right
-            anchors.leftMargin: Theme.spaceL
-            anchors.right: cardChips.left
-            anchors.rightMargin: Theme.spaceL
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 1
-
-            Text {
-                width: parent.width
-                elide: Text.ElideRight
-                text: Updates.checking && Updates.lastChecked === null ? "Checking…"
-                    : Updates.lastChecked === null ? "Not checked yet"
-                    : Updates.count === 0 ? "Up to date"
-                    : Updates.count + (Updates.count === 1 ? " update" : " updates")
-                color: Theme.textStrong
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.strongWeight(QsWindow.window)
-                font.pixelSize: Theme.fontTitle
-            }
-            Text {
-                width: parent.width
-                elide: Text.ElideRight
-                visible: text !== ""
-                text: Updates.aurCount > 0 ? Updates.aurCount + " from the AUR" : ""
-                color: Theme.text
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontSmall
-            }
-            Text {
-                width: parent.width
-                elide: Text.ElideRight
-                text: Updates.checking ? "Checking now…"
-                    : Updates.lastChecked === null ? "The first check runs a minute after the shell starts"
-                    : "Checked " + page.when(Updates.lastChecked).replace(", ", " · ")
-                color: Theme.subtext
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontSmall
-            }
-            Text {
-                width: parent.width
-                elide: Text.ElideRight
-                visible: Updates.lastUpgrade !== null
-                text: "Last upgrade " + page.when(Updates.lastUpgrade).replace(/^(Today|Yesterday)/, s => s.toLowerCase())
+    // how things stand: the count, when it last looked and last upgraded
+    SettingsField {
+        label: "Packages"
+        hint: [Updates.checking ? "Checking now…"
+                : Updates.lastChecked === null ? "The first check runs a minute after the shell starts"
+                : "Checked " + page.when(Updates.lastChecked).replace(", ", " · "),
+               Updates.lastUpgrade === null ? ""
+                : "last upgrade " + page.when(Updates.lastUpgrade).replace(/^(Today|Yesterday)/, s => s.toLowerCase())
                     + (Updates.lastUpgradeCount > 0 ? ", " + Updates.lastUpgradeCount
                         + (Updates.lastUpgradeCount === 1 ? " package" : " packages") : "")
-                color: Theme.subtext
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontSmall
-            }
-        }
+              ].filter(t => t !== "").join("  ·  ")
 
-        Row {
-            id: cardChips
+        Text {
             anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.spaceS
-
-            FlyoutChip {
-                text: "Check now"
-                icon: "󰑐"
-                spinning: Updates.checking || Updates.repoChecking
-                enabled: !Updates.checking && !Updates.repoChecking
-                onClicked: Updates.refresh()
-            }
-            FlyoutChip {
-                text: Updates.updating ? "Updating…" : "Update now"
-                icon: "󰚰"
-                enabled: Updates.count > 0 && !Updates.updating
-                onClicked: Updates.update()
-            }
+            text: Updates.checking && Updates.lastChecked === null ? "Checking…"
+                : Updates.lastChecked === null ? "Not checked yet"
+                : Updates.count === 0 ? "Up to date"
+                : Updates.count + (Updates.count === 1 ? " update" : " updates")
+                  + (Updates.aurCount > 0 ? ", " + Updates.aurCount + " AUR" : "")
+            color: Updates.count > 0 ? Theme.textStrong : Updates.lastChecked === null ? Theme.subtext : Theme.good
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
+            font.pixelSize: Theme.fontBody
         }
     }
 

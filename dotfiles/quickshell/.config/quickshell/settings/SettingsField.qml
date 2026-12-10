@@ -28,7 +28,17 @@ Item {
     readonly property bool modified: defaultKey !== "" && Settings.diffs.indexOf(defaultKey) !== -1
     // width of the label column; controls get the rest. A redesigned page
     // (SettingsPage.sectioned) widens it and keeps hints to one line.
-    property int labelWidth: hostPage && hostPage.sectioned ? Theme.fit(320) : Theme.fit(240)
+    // On an open page (the windows) the controls get one fixed column and
+    // the label the rest, a wider control taking from the label.
+    property int labelWidth: hostPage && hostPage.openSections
+            ? Math.max(Theme.fit(200), width - Math.max(Theme.fit(300), controlWidth) - Theme.spaceXl)
+        : hostPage && hostPage.sectioned ? Theme.fit(320) : Theme.fit(240)
+    readonly property real controlWidth: {
+        var w = 0
+        for (var i = 0; i < slot.children.length; i++)
+            if (slot.children[i].visible) w = Math.max(w, slot.children[i].width)
+        return w
+    }
     readonly property bool oneLineHint: !!hostPage && hostPage.sectioned
     readonly property bool isSettingsField: true
     // false for a row that only repeats another field's label (the
