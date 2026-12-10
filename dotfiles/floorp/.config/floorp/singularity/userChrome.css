@@ -72,45 +72,20 @@
 }
 
 /* The address bar's left edge is square, and so are the toolbar's and the
-   field's own left corners, so no rounded corner shows the toolbox behind. */
+   field's own left corners, so no rounded corner shows the toolbox behind.
+   The bottom corners of the address bar and the tabs are square too. */
 #urlbar-background,
 #urlbar,
 #urlbar-input-container {
   border-start-start-radius: 0 !important;
   border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
 }
 #nav-bar {
   border-start-start-radius: 0 !important;
   border-end-start-radius: 0 !important;
 }
-
-/* The selected tab flares out at its bottom corners: each side has a
-   quarter-circle of the toolbar colour, hollowed on the outside, so the tab
-   curves into the toolbar below it instead of meeting it at a corner. */
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned]) {
-  --tab-flare: 8px;
-  position: relative;
-  overflow: visible !important;
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::before,
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: var(--tab-flare);
-  height: var(--tab-flare);
-  pointer-events: none;
-  z-index: 1;
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::before {
-  right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected, var(--toolbar-background-color)) var(--tab-flare));
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::after {
-  left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected, var(--toolbar-background-color)) var(--tab-flare));
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned]) .tab-background {
+.tabbrowser-tab .tab-background {
   border-end-start-radius: 0 !important;
   border-end-end-radius: 0 !important;
 }
