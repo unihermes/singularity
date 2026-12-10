@@ -14,8 +14,9 @@ Text {
     font.family: Theme.textFont(QsWindow.window)
     font.weight: Theme.bodyWeight(QsWindow.window)
     font.pixelSize: Theme.fontCaption
-    font.letterSpacing: Theme.headingSpacing
-    text: Theme.heading(caption)
+    // in the windows, sentence case like their headings
+    font.letterSpacing: Theme.isUi(QsWindow.window) ? 0 : Theme.headingSpacing
+    text: Theme.isUi(QsWindow.window) ? Theme.sentence(caption) : Theme.heading(caption)
 
     property string caption: ""
 }

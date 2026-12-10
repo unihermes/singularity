@@ -81,11 +81,15 @@ Item {
         tabsReady = true
     }
 
+    // in the windows: sections unframed, their rows split by hairlines
+    // (SettingsField)
+    readonly property bool openSections: sectioned && Theme.isUi(QsWindow.window)
+
     default property alias content: col.data
     // height available to content below the header, for non-scrolling
     // pages: clear of the section's frame above and below when sectioned
     readonly property real bodyHeight: height - header.height - (headed ? Theme.spaceXl : 0)
-        - (sectioned ? (Theme.channelWidth + Theme.spaceS) * 2 : 0)
+        - (sectioned && !openSections ? (Theme.channelWidth + Theme.spaceS) * 2 : 0)
 
     // for the window: open another page, or the page a setting is on
     signal goTo(string pageId)
@@ -244,13 +248,14 @@ Item {
 
                     Text {
                         id: groupLabel
-                        text: Theme.heading(run.modelData.name)
-                        color: Theme.headingMarkColor
-                        font.family: Theme.fontHeading
+                        text: root.openSections ? Theme.sentence(run.modelData.name) : Theme.heading(run.modelData.name)
+                        color: root.openSections ? Theme.subtext : Theme.headingMarkColor
+                        font.family: root.openSections ? Theme.fontUi : Theme.fontHeading
                         font.pixelSize: Theme.fontCaption
                         font.weight: Theme.strongWeight(QsWindow.window)
                     }
                     Rectangle {
+                        visible: !root.openSections
                         anchors.left: groupLabel.right
                         anchors.leftMargin: Theme.spaceM
                         anchors.right: parent.right
@@ -474,7 +479,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
 
             SectionRuns {
-                visible: root.sectioned
+                visible: root.sectioned && !root.openSections
                 x: Theme.spaceS
                 width: flick.width - Theme.spaceS * 2
                 column: root.stickyColumn
@@ -484,12 +489,12 @@ Item {
             Column {
                 id: col
                 // sectioned: inset to clear the sections' frames
-                readonly property int inset: root.sectioned ? Theme.channelWidth + Theme.spaceL : 0
+                readonly property int inset: root.sectioned && !root.openSections ? Theme.channelWidth + Theme.spaceL : 0
                 readonly property bool sectioned: root.sectioned
                 x: Theme.spaceS + inset
                 width: flick.width - x * 2
                 spacing: Theme.spaceM
-                topPadding: root.sectioned ? Theme.channelWidth + Theme.spaceS : 0
+                topPadding: root.sectioned && !root.openSections ? Theme.channelWidth + Theme.spaceS : 0
                 // clear of the panel's rounded bottom border, as on System
                 bottomPadding: Theme.spaceXl
             }

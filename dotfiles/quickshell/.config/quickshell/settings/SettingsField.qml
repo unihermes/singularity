@@ -65,6 +65,25 @@ Item {
     width: parent ? parent.width : 0
     implicitHeight: Math.max(Theme.fieldHeight, labels.implicitHeight + Theme.spaceM, slot.childrenRect.height + Theme.spaceM)
 
+    // on an open page (SettingsPage.openSections), a hairline above a row
+    // that follows another (or a list's row), midway through the column's gap
+    readonly property bool followsField: {
+        if (!hostPage || !hostPage.openSections || !parent) return false
+        var kids = parent.children, prev = null
+        for (var i = 0; i < kids.length; i++) {
+            if (kids[i] === root) break
+            if (kids[i].visible && kids[i].height > 0) prev = kids[i]
+        }
+        return !!prev && (prev.isSettingsField === true || prev.isFlyoutRow === true)
+    }
+    Rectangle {
+        visible: root.followsField
+        y: -(root.parent && root.parent.spacing !== undefined ? root.parent.spacing : 0) / 2 - height / 2
+        width: parent.width
+        height: Theme.borderWidth
+        color: Theme.stroke
+    }
+
     // the ring: sized past the row's edges so it reads as around the
     // setting, not as another control in it
     Rectangle {

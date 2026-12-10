@@ -202,6 +202,18 @@ Singleton {
     // acronyms title case leaves alone
     readonly property var headingKeep: ["AUR", "CPU", "GPU", "RAM", "MEM", "IP", "DND", "USB",
                                         "HDMI", "VPN", "UI", "SSD", "OS", "WIFI"]
+    // the windows' quiet headings: a capital to start, acronyms kept
+    function sentence(t) {
+        var first = true
+        return String(t).split(/(\s+)/).map(w => {
+            if (/^\s*$/.test(w)) return w
+            if (headingKeep.indexOf(w.replace(/[^A-Za-z]/g, "").toUpperCase()) !== -1) { first = false; return w.toUpperCase() }
+            var lw = w.toLowerCase()
+            if (first && /[a-z]/.test(lw)) { first = false; return lw.charAt(0).toUpperCase() + lw.slice(1) }
+            return lw
+        }).join("")
+    }
+
     function heading(t) {
         if (headingUpper) return String(t).toUpperCase()
         return String(t).split(/(\s+)/).map(w => {

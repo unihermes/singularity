@@ -12,6 +12,8 @@ Item {
 
     // a preview of the shell inside a window keeps the shell's face
     property bool shellFont: false
+    // for a Settings field after it (its hairline)
+    readonly property bool isFlyoutRow: true
     readonly property var fontWindow: shellFont ? null : QsWindow.window
 
     property string label: ""
