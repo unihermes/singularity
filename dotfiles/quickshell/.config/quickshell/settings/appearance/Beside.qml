@@ -1,27 +1,28 @@
-// A section's picture (PanelArt of `kind`) on the left with its settings
-// beside it: put the fields inside, each taking `parent.labelWidth`.
+// A section's picture (PanelArt of `kind`) on a stage over its settings:
+// put the fields inside.
 
 import QtQuick
 import "../../services"
+import ".."
 
-Item {
+Column {
     id: bs
     property string kind: ""
     default property alias rows: col.data
     width: parent ? parent.width : 0
-    height: Math.max(pic.height, col.implicitHeight)
+    spacing: Theme.spaceM
 
-    PanelArt {
-        id: pic
-        kind: bs.kind
-        width: Theme.fit(220)
-        height: Math.round(width * 0.72)
+    SettingsPicture {
+        PanelArt {
+            anchors.centerIn: parent
+            kind: bs.kind
+            height: parent.height
+            width: Math.round(height / 0.72)
+        }
     }
     Column {
         id: col
-        readonly property real labelWidth: Theme.fit(178)
-        x: pic.width + Theme.spaceXl
-        width: bs.width - x
+        width: bs.width
         spacing: Theme.spaceM
     }
 }

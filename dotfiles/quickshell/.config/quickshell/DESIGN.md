@@ -1093,18 +1093,17 @@ Settings') are laid out the same way.
   SPACE: Density as four tiles drawing a list at each preset (moving a
   dial off every preset reads Custom), Spacing, Row height, Window gaps,
   Edge gaps. GLASS: See-through, both opacities, Dim unfocused and Blur
-  as lit On chips, each followed by its sliders. WINDOWS: Window corners,
+  as switches, each followed by its sliders. WINDOWS: Window corners,
   Window rounding, Window shadow, Tab bar, the Window rules row.
-- **Panels tab** (picked 2026-10-31, C "preview beside" for every
-  section): no pinned preview; each section is its own picture
-  (`PanelArt`: the wallpaper, a strip of bar, the section's panels drawn
-  small as set) on the left with its settings beside it, labels narrowed
-  to fit. POPUPS: Notification popups, Popup width (rests for Banner),
+- **Panels tab** (picked 2026-10-31, C "preview beside"; the picture
+  moved above on 2026-12-10): no pinned preview; each section is its own
+  picture (`PanelArt`: the wallpaper, a strip of bar, the section's panels
+  drawn small as set) on a stage over its settings (`Beside`). POPUPS: Notification popups, Popup width (rests for Banner),
   Level popup, Flyout width. LAUNCHER: Launcher layout as nine small-screen
   tiles (`LauncherArt`, three across) over the picture, then position (rests
   for the layouts with their own place), Launcher details, Rows shown. OVERLAYS: Window switcher, Switcher windows, Workspace
   overview, Power menu, Backdrop, Overlay dimming (rests unless Dim).
-  DESKTOP WIDGETS: each widget as a lit On chip, Sidebar, Placement.
+  DESKTOP WIDGETS: each widget as a switch, Sidebar, Placement.
 - **Motion tab** (picked 2026-10-31, B "timeline" for both sections):
   SPEED is the Animations dial (Off, Fast, Normal marks). ANIMATIONS is a
   ruler in ms over a track per part (`SpeedTrack`): Window speed,
@@ -1131,7 +1130,7 @@ Settings') are laid out the same way.
   Height, Icon size and Module padding as sliders, Separators (dimmed when
   the style sets them), Centre anchor. Under it a section named after the
   picked module holds all of that module's settings: its style tiles,
-  sliders, on/off as lit On chips, and a setting another choice leaves idle
+  sliders, on/off as switches, and a setting another choice leaves idle
   (Workspace names, Clock format) dimmed in place. A search for one of a
   module's settings picks that module.
 - **Lock Screen:** four sections (picked 2026-10-18), Lock now on the

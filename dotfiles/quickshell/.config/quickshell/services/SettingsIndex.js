@@ -193,6 +193,7 @@ var entries = [
     { page: "appearance", section: "Panels", label: "Launcher position", keywords: "launcher centre top fullscreen dim" },
     { page: "appearance", section: "Panels", label: "Launcher details", keywords: "launcher description comment hints keys" },
     { page: "appearance", section: "Panels", label: "Rows shown", keywords: "launcher results rows count height" },
+    { page: "appearance", section: "Panels", label: "Try it", keywords: "open launcher test preview" },
     { page: "appearance", section: "Panels", label: "Window switcher", keywords: "alt tab switcher previews thumbnails icons titles" },
     { page: "appearance", section: "Panels", label: "Switcher blur", keywords: "alt tab background backdrop frosted blur dim" },
     { page: "appearance", section: "Panels", label: "Switcher windows", keywords: "alt tab switcher all workspaces every workspace current scope" },

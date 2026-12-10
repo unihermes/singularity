@@ -130,11 +130,9 @@ SettingsTab {
     }
 
     SettingsField {
-        labelWidth: parent.width - folderChip.width - Theme.spaceL
         label: "Folder"
         hint: Wallpaper.images.length + " images in wallpapers/"
         FlyoutChip {
-            id: folderChip
             anchors.right: parent.right
             text: "Open folder"
             onClicked: Quickshell.execDetached(["xdg-open", Wallpaper.folder])
@@ -158,7 +156,6 @@ SettingsTab {
                 id: widget
                 required property var modelData
                 readonly property bool on: Settings.deskWidget(modelData.key).on
-                labelWidth: parent.labelWidth
                 label: modelData.label
                 hint: modelData.hint
                 OnChip { on: widget.on; onClicked: Settings.setDeskWidget(widget.modelData.key, { on: !widget.on }) }
@@ -166,7 +163,6 @@ SettingsTab {
         }
 
         SettingsField {
-            labelWidth: parent.labelWidth
             label: "Sidebar"
             hint: "System readings down the right edge"
             OnChip { on: Settings.deskSidebar; onClicked: Settings.set("deskSidebar", !Settings.deskSidebar) }
@@ -174,7 +170,6 @@ SettingsTab {
 
         SettingsField {
             visible: Settings.deskSidebar
-            labelWidth: parent.labelWidth
             label: "Sidebar style"
             hint: Settings.deskSidebarStyle === "floating" ? "A card like the widgets, clear of the edges" : "Flush down the screen's edge"
             FlyoutSegmented {
@@ -187,7 +182,6 @@ SettingsTab {
         }
 
         SettingsField {
-            labelWidth: parent.labelWidth
             label: "Placement"
             hint: "Drag them about on the desktop"
             FlyoutChip {
