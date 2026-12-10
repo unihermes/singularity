@@ -1,10 +1,10 @@
 // Appearance's Colour tab, laid out round the palette itself (the
-// "palette workshop"). SCHEME: where the colours come from, the looks as
-// a carousel each with its own strip, then the palette in use as a ramp of
+// "palette workshop"). SCHEME: where the colours come from, the look as a
+// dropdown each with its own strip, then the palette in use as a ramp of
 // labelled swatches (the ten greys, then accent, good and alert); a click
-// on one opens it in the editor under the ramp (its hex, and for the
-// accent the presets, Hue and Lightness), and Level colour. Nothing folds
-// away.
+// on one opens its hex under the ramp. The accent is one row of round
+// swatches whose own-colour swatch opens its hex, Hue and Lightness in
+// place; then Level colour.
 
 import Quickshell
 import Quickshell.Widgets
@@ -47,7 +47,7 @@ SettingsTab {
         function onHighlightChanged() {
             var h = page.highlight
             if (h === "Good" || h === "Alert") colourTab.role = h.toLowerCase()
-            else if (h === "Custom accent" || h === "Hue" || h === "Lightness") colourTab.role = "accent"
+            else if (h === "Custom accent" || h === "Hue" || h === "Lightness") colourTab.customOpen = true
             else if (h === "Palette roles") colourTab.role = "base"
         }
     }
@@ -65,101 +65,20 @@ SettingsTab {
         label: "Look"
         hint: (Looks.looks[Settings.look] ? Looks.looks[Settings.look].description : "")
             + (Settings.colourMode === "wallpaper" ? "; its greys rest while the wallpaper's are on" : "")
-    }
 
-    // browse the looks without expanding the page vertically
-    Row {
-        width: parent.width
-        spacing: Theme.spaceS
-
-        IconButton {
-            icon: "󰅁"
-            enabled: looks.contentX > 0
-            onClicked: looks.contentX = Math.max(0, looks.contentX - looks.width / 2)
-        }
-        ListView {
-            id: looks
-            width: parent.width - 2 * (Theme.controlSize + parent.spacing)
-            height: Theme.rowHeight
-            orientation: ListView.Horizontal
-            spacing: Theme.spaceS
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
+        // each look by name, with its ten greys and its accent
+        SettingsDropdown {
+            anchors.right: parent.right
+            width: Theme.fit(300)
+            maxRows: 10
             model: Looks.order
-            currentIndex: Looks.order.indexOf(Settings.look)
-            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
-            Component.onCompleted: positionViewAtIndex(currentIndex, ListView.Contain)
-
-            delegate: Item {
-                id: lookRow
-                required property string modelData
-                readonly property var look: Looks.looks[modelData]
-                readonly property bool current: Settings.look === modelData
-                width: Math.max(Theme.fs(200), (looks.width - looks.spacing) / 2)
-                height: Theme.rowHeight
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Theme.radiusInner
-                    color: lookRow.current || lookMouse.containsMouse ? Theme.hoverFill : "transparent"
-                }
-                Rectangle {
-                    visible: lookRow.current
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.indicatorWidth
-                    height: parent.height - Theme.spaceM
-                    radius: Theme.pill(width)
-                    color: Theme.accent
-                }
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.spaceS
-                    anchors.right: strip.left
-                    anchors.rightMargin: Theme.spaceM
-                    anchors.verticalCenter: parent.verticalCenter
-                    elide: Text.ElideRight
-                    text: lookRow.look.name
-                    color: Theme.textStrong
-                    font.family: Theme.textFont(QsWindow.window)
-                    font.weight: lookRow.current ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
-                    font.pixelSize: Theme.fontBody
-                }
-                // its ten greys, then its accent a little wider
-                Row {
-                    id: strip
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.spaceS
-                    anchors.verticalCenter: parent.verticalCenter
-                    opacity: Settings.colourMode === "wallpaper" ? 0.5 : 1
-
-                    Repeater {
-                        model: colourTab.greys
-                        Rectangle {
-                            required property string modelData
-                            width: Theme.fs(10)
-                            height: Theme.fs(14)
-                            color: lookRow.look.palette[modelData]
-                        }
-                    }
-                    Rectangle {
-                        width: Theme.fs(16)
-                        height: Theme.fs(14)
-                        color: lookRow.look.accent || lookRow.look.palette.bright
-                    }
-                }
-                MouseArea {
-                    id: lookMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Settings.set("look", lookRow.modelData)
-                }
+            current: Settings.look
+            labelFor: v => Looks.looks[v] ? Looks.looks[v].name : v
+            swatchesFor: v => {
+                var l = Looks.looks[v]
+                return l ? colourTab.greys.map(g => l.palette[g]).concat([l.accent || l.palette.bright]) : []
             }
-        }
-        IconButton {
-            icon: "󰅂"
-            enabled: looks.contentX < looks.contentWidth - looks.width
-            onClicked: looks.contentX = Math.min(looks.contentWidth - looks.width, looks.contentX + looks.width / 2)
+            onPicked: v => Settings.set("look", v)
         }
     }
 
@@ -226,7 +145,10 @@ SettingsTab {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: colourTab.role = sw.modelData
+                        onClicked: {
+                            colourTab.role = sw.modelData
+                            if (sw.modelData === "accent") colourTab.customOpen = true
+                        }
                     }
                 }
                 Text {
@@ -253,37 +175,42 @@ SettingsTab {
         }
     }
 
-    // the swatch opened above, by hex; "" is the look's own. A grey rests
-    // while the wallpaper palette is on; the accent too, as it brings its own
+    // a grey or status hue opened on the ramp, by hex; "" is the look's own.
+    // A grey rests while the wallpaper palette is on
     HexColour {
-        label: colourTab.role === "accent" ? "Custom accent" : colourTab.roleName(colourTab.role)
+        visible: colourTab.role !== "accent"
+        label: colourTab.roleName(colourTab.role)
         key: colourTab.roleKey(colourTab.role)
-        fallback: colourTab.role === "accent" ? Theme.accent
-            : colourTab.role === "good" ? Theme.look.good
+        fallback: colourTab.role === "good" ? Theme.look.good
             : colourTab.role === "alert" ? Theme.look.alert
-            : Theme.look.palette[colourTab.role]
+            : Theme.look.palette[colourTab.role] || Theme.accent
         grayscaleOnly: colourTab.role !== "good" && colourTab.role !== "alert"
-        hint: !live ? "The wallpaper palette sets it" : colourTab.roleHints[colourTab.role]
+        hint: !live ? "The wallpaper palette sets it" : colourTab.roleHints[colourTab.role] || ""
     }
 
-    // the accent's presets: the look's own first, a gap, the rest, None
+    // the accent: the look's own first, a gap, the presets, your own, None;
+    // your own opens its hex, hue and lightness under the row
+    readonly property bool customAccent: Settings.accent !== "" && Settings.accents.indexOf(Settings.accent) === -1
+    property bool customOpen: customAccent
+    onCustomAccentChanged: if (customAccent) customOpen = true
+
     SettingsField {
         id: accentField
-        visible: colourTab.role === "accent"
         label: "Accent"
         hint: Settings.colourMode === "wallpaper" ? "The wallpaper's own tone is used"
-            : Settings.lookAccent !== "" ? "First is " + page.label(Settings.look) + "'s own" : "A preset"
+            : colourTab.customAccent ? "Your own colour"
+            : Settings.accent === "" ? "None: the text colour marks the current item"
+            : Settings.lookAccent !== "" && Settings.accent === Settings.lookAccent ? page.label(Settings.look) + "'s own"
+            : "A preset"
 
         readonly property int swatch: Theme.chipHeight
         readonly property int lead: Settings.lookAccent !== "" ? Theme.spaceM : 0
 
-        Flow {
+        Row {
             anchors.right: parent.right
             spacing: Theme.spaceS
             enabled: Settings.colourMode !== "wallpaper"
             opacity: enabled ? 1 : 0.4
-            width: Math.min(parent.width, (Settings.accents.length + 1) * (accentField.swatch + spacing)
-                + accentField.lead + noneChip.width)
 
             Repeater {
                 model: Settings.accents
@@ -293,13 +220,14 @@ SettingsTab {
                     required property string modelData
                     required property int index
                     readonly property bool current: Settings.accent === modelData
+                    anchors.verticalCenter: parent.verticalCenter
                     width: accentField.swatch + (index === 0 ? accentField.lead : 0)
                     height: accentField.swatch
 
                     Rectangle {
                         width: accentField.swatch
                         height: accentField.swatch
-                        radius: Theme.radiusSmall
+                        radius: width / 2
                         color: swatch.modelData
                         border.width: swatch.current ? 2 : swatchMouse.containsMouse ? Theme.borderWidth : 0
                         border.color: Theme.textStrong
@@ -309,49 +237,92 @@ SettingsTab {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Settings.set("accent", swatch.modelData)
+                            onClicked: {
+                                Settings.set("accent", swatch.modelData)
+                                colourTab.customOpen = false
+                            }
                         }
                     }
                 }
             }
 
+            // your own: its colour when it's set, else a ring with a plus
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: accentField.swatch
+                height: accentField.swatch
+                radius: width / 2
+                color: colourTab.customAccent ? Settings.accent : "transparent"
+                border.width: colourTab.customOpen ? 2 : Theme.borderWidth
+                border.color: colourTab.customOpen ? Theme.textStrong : customMouse.containsMouse ? Theme.strokeHover : Theme.muted
+
+                Text {
+                    visible: !colourTab.customAccent
+                    anchors.centerIn: parent
+                    text: "󰐕"
+                    color: Theme.subtext
+                    font.family: Theme.fontIcon
+                    font.pixelSize: Theme.fontSmall
+                }
+                MouseArea {
+                    id: customMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: colourTab.customOpen = !colourTab.customOpen
+                }
+            }
+
             FlyoutChip {
-                id: noneChip
+                anchors.verticalCenter: parent.verticalCenter
                 text: "None"
                 selected: Settings.accent === ""
-                onClicked: Settings.set("accent", "")
+                onClicked: {
+                    Settings.set("accent", "")
+                    colourTab.customOpen = false
+                }
             }
         }
     }
 
-    // The picker: the accent's hue and lightness, its saturation kept (with
-    // a floor, so a grey accent still has a hue to move through)
-    SettingsField {
-        id: hueField
-        visible: colourTab.role === "accent" && Settings.colourMode !== "wallpaper"
-        label: "Hue"
+    // your own accent: its hex, then its hue and lightness, its saturation
+    // kept (with a floor, so a grey accent still has a hue to move through)
+    SettingsIndent {
+        id: customRows
+        visible: colourTab.customOpen && Settings.colourMode !== "wallpaper"
         readonly property color base: Settings.accent !== "" ? Settings.accent : "#5555c8"
         function setHsl(h, l) {
             Settings.set("accent", String(Qt.hsla(h, Math.max(0.3, base.hslSaturation), l, 1)))
         }
 
-        Slider {
-            anchors.right: parent.right
-            width: Theme.fit(260)
-            value: Math.max(0, hueField.base.hslHue) * 100
-            onMoved: v => hueField.setHsl(v / 100, hueField.base.hslLightness)
+        HexColour {
+            label: "Custom accent"
+            key: "accent"
+            fallback: Theme.accent
+            grayscaleOnly: false
+            hint: colourTab.roleHints.accent
         }
-    }
 
-    SettingsField {
-        visible: hueField.visible
-        label: "Lightness"
+        SettingsField {
+            label: "Hue"
 
-        Slider {
-            anchors.right: parent.right
-            width: Theme.fit(260)
-            value: hueField.base.hslLightness * 100
-            onMoved: v => hueField.setHsl(Math.max(0, hueField.base.hslHue), Math.max(0.15, Math.min(0.85, v / 100)))
+            Slider {
+                anchors.right: parent.right
+                width: Theme.fit(260)
+                value: Math.max(0, customRows.base.hslHue) * 100
+                onMoved: v => customRows.setHsl(v / 100, customRows.base.hslLightness)
+            }
+        }
+
+        SettingsField {
+            label: "Lightness"
+
+            Slider {
+                anchors.right: parent.right
+                width: Theme.fit(260)
+                value: customRows.base.hslLightness * 100
+                onMoved: v => customRows.setHsl(Math.max(0, customRows.base.hslHue), Math.max(0.15, Math.min(0.85, v / 100)))
+            }
         }
     }
 

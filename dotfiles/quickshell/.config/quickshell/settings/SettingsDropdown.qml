@@ -28,6 +28,8 @@ Item {
     property var iconFor: v => ""
     // an icon-font glyph before a choice and in the box
     property var glyphFor: v => ""
+    // a choice's colour strip (a look's palette), in the box and the list
+    property var swatchesFor: v => []
     // what the box shows when nothing in the model is current
     property string placeholder: "Choose…"
     property int maxRows: 8
@@ -41,7 +43,8 @@ Item {
         return -1
     }
 
-    width: Theme.fit(240)
+    implicitWidth: Theme.fit(240)
+    width: implicitWidth
     height: box.height
     opacity: enabled ? 1 : 0.5
 
@@ -111,7 +114,7 @@ Item {
         Text {
             anchors.left: boxIcon.visible ? boxIcon.right : boxGlyph.visible ? boxGlyph.right : parent.left
             anchors.leftMargin: boxIcon.visible || boxGlyph.visible ? Theme.spaceM : Theme.spaceL
-            anchors.right: chevron.left
+            anchors.right: boxSwatches.left
             anchors.rightMargin: Theme.spaceS
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
@@ -119,6 +122,14 @@ Item {
             color: root.currentIndex >= 0 ? Theme.textStrong : Theme.subtext
             font.family: root.currentIndex >= 0 ? root.fontFor(root.current) : Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontBody
+        }
+
+        Swatches {
+            id: boxSwatches
+            anchors.right: chevron.left
+            anchors.rightMargin: width > 0 ? Theme.spaceM : 0
+            anchors.verticalCenter: parent.verticalCenter
+            colours: root.currentIndex >= 0 ? root.swatchesFor(root.current) : []
         }
 
         Text {
@@ -152,6 +163,7 @@ Item {
         fontFor: root.fontFor
         iconFor: root.iconFor
         glyphFor: root.glyphFor
+        swatchesFor: root.swatchesFor
         maxRows: root.maxRows
         onPicked: v => root.picked(v)
         onDismissed: root.open = false

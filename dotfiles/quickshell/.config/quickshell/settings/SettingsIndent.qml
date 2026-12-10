@@ -1,5 +1,5 @@
 // What a row opens under itself (a passphrase, a saved network's or a
-// device's settings), set in by a rule down its left side.
+// device's settings), set in by an accent rule down its left side.
 
 import QtQuick
 import "../services"
@@ -14,7 +14,8 @@ Item {
         y: Theme.spaceS
         width: Theme.indicatorWidth
         height: parent.height - Theme.spaceS * 2
-        color: Theme.stroke
+        radius: Theme.pill(width)
+        color: Theme.hasAccent ? Theme.accent : Theme.stroke
     }
 
     Column {
