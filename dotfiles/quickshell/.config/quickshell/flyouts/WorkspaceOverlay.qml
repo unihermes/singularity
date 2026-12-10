@@ -307,8 +307,8 @@ OverlayWindow {
                             text: cell.card.title + (cell.card.windows.length > 0
                                 ? " · " + cell.card.windows.length + (cell.card.windows.length === 1 ? " window" : " windows") : "")
                             color: cell.isFocused ? Theme.textStrong : cell.card.windows.length > 0 ? Theme.text : Theme.subtext
-                            font.family: Theme.fontText
-                            font.weight: cell.isFocused ? Theme.weightStrong : Theme.weightBody
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: cell.isFocused ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontSmall
                         }
                     }

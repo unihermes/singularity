@@ -62,10 +62,10 @@ OverlayWindow {
             text: Theme.heading(root.scope.modeToastText)
 
             color: Theme.text
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontSmall
             font.letterSpacing: Theme.headingSpacing * 2
-            font.weight: Theme.headingBold ? Theme.weightStrong : Theme.weightBody
+            font.weight: Theme.headingBold ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
         }
     }
 }

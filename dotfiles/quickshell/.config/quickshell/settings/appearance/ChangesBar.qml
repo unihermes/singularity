@@ -59,8 +59,8 @@ Column {
                     wrapMode: Text.WordWrap
                     text: "No changes"
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
 
@@ -153,9 +153,9 @@ Column {
                 text: Settings.isDefault ? (Settings.hasUserDefault ? "As you saved " + cb.styleName + "'s default" : cb.styleName + " as stock")
                     : Settings.diffs.length + " changed from " + cb.baseName
                 color: Settings.isDefault ? Theme.subtext : Theme.textStrong
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
-                font.weight: Theme.weightBody
+                font.weight: Theme.bodyWeight(QsWindow.window)
             }
         }
 

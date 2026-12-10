@@ -213,9 +213,9 @@ Item {
             maximumLineCount: root.banner || root.collapsed ? 1 : 2
             elide: Text.ElideRight
             color: root.critical ? Theme.alert : Theme.bright
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: root.collapsed ? Theme.fontBody : Theme.fontLead
-            font.weight: Theme.weightStrong
+            font.weight: Theme.strongWeight(QsWindow.window)
         }
 
         Text {
@@ -228,8 +228,8 @@ Item {
                 : (root.unread ? "new · " : "") + (root.others.length > 0 ? (root.others.length + 1) + " · " : "")
                     + Notifications.ago(root.entry)
             color: root.unread ? Theme.accent : Theme.muted
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
 
@@ -269,8 +269,8 @@ Item {
                 + " · " + Notifications.ago(root.entry)
             elide: Text.ElideRight
             color: root.unread ? Theme.accent : Theme.muted
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
 
@@ -288,9 +288,9 @@ Item {
             elide: Text.ElideRight
             color: root.collapsed ? Theme.subtext : Theme.text
             linkColor: Theme.strokeFocus
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: root.collapsed ? Theme.fontSmall : Theme.fontBody
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(QsWindow.window)
             onLinkActivated: link => Qt.openUrlExternally(link)
         }
 
@@ -388,9 +388,9 @@ Item {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: otherMouse.containsMouse ? Theme.bright : Theme.text
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
-                        font.weight: Theme.weightStrong
+                        font.weight: Theme.strongWeight(QsWindow.window)
                     }
 
                     Text {
@@ -403,7 +403,7 @@ Item {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Theme.subtext
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
                     }
 
@@ -413,7 +413,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Notifications.ago(other.modelData)
                         color: Theme.muted
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
                     }
 
@@ -431,7 +431,7 @@ Item {
                 visible: root.others.length > 3
                 text: "+" + (root.others.length - 3) + " more in the history"
                 color: Theme.muted
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }

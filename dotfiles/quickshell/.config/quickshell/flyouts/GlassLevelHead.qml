@@ -1,6 +1,7 @@
 // A Glass level card's title line; the words at its end (a device) may open a list.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -16,8 +17,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: lh.title
         color: Theme.textStrong
-        font.family: Theme.fontText
-        font.weight: Theme.weightStrong
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.strongWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
     Text {
@@ -28,7 +29,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: lh.device + (lh.chevron ? (lh.expanded ? "  󰅀" : "  󰅂") : "")
         color: devMouse.containsMouse ? Theme.textStrong : Theme.subtext
-        font.family: Theme.fontText
+        font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontCaption
         MouseArea {
             id: devMouse

@@ -650,8 +650,8 @@ SettingsPage {
                 anchors.right: parent.right
                 text: page.hzText(mon.rate)
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }

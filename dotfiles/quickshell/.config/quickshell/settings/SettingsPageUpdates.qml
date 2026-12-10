@@ -260,8 +260,8 @@ SettingsPage {
                     : Updates.count === 0 ? "Up to date"
                     : Updates.count + (Updates.count === 1 ? " update" : " updates")
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightStrong
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.strongWeight(QsWindow.window)
                 font.pixelSize: Theme.fontTitle
             }
             Text {
@@ -270,8 +270,8 @@ SettingsPage {
                 visible: text !== ""
                 text: Updates.aurCount > 0 ? Updates.aurCount + " from the AUR" : ""
                 color: Theme.text
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Text {
@@ -281,8 +281,8 @@ SettingsPage {
                     : Updates.lastChecked === null ? "The first check runs a minute after the shell starts"
                     : "Checked " + page.when(Updates.lastChecked).replace(", ", " · ")
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Text {
@@ -293,8 +293,8 @@ SettingsPage {
                     + (Updates.lastUpgradeCount > 0 ? ", " + Updates.lastUpgradeCount
                         + (Updates.lastUpgradeCount === 1 ? " package" : " packages") : "")
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }

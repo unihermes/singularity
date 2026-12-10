@@ -3,6 +3,7 @@
 // switch mirrors `checked` (the real state); a click only emits activated().
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -73,8 +74,8 @@ Item {
             color: !root.enabled ? Theme.subtext
                 : mouse.containsMouse ? Theme.textStrong
                 : Theme.text
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -84,8 +85,8 @@ Item {
             text: root.status
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

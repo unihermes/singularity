@@ -161,8 +161,8 @@ SystemPage {
             elide: Text.ElideRight
             text: "Battery life against sustained clocks"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         FlyoutSegmented {

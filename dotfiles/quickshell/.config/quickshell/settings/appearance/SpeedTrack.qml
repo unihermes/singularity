@@ -5,6 +5,7 @@
 // when the drag ends; `trailing` holds the part's own choice at the end.
 
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../flyouts"
 import ".."
@@ -82,8 +83,8 @@ SettingsField {
                     elide: Text.ElideRight
                     text: tr.off ? "Off" : tr.ms + " ms  ·  " + tr.pct + "%"
                     color: Theme.textOnAccent
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }

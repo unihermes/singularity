@@ -6,6 +6,7 @@
 //   flat       a thin line, an upright rounded thumb
 
 import QtQuick
+import Quickshell
 import QtQuick.Effects
 import "../services"
 
@@ -240,8 +241,8 @@ Item {
                     markRow.width * modelData.at / 100 - width / 2))
                 text: modelData.label
                 color: current || markHover.containsMouse ? Theme.text : Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
 
                 MouseArea {

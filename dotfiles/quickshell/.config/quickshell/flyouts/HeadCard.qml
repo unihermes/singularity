@@ -6,6 +6,7 @@
 
 import Quickshell.Widgets
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -63,8 +64,8 @@ Item {
                 : root.title + " <font color=\"" + Theme.subtext + "\">"
                   + root.lines.filter(l => l !== "").join(" · ") + "</font>"
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: root.compact ? Theme.fontBody : Theme.fontTitle
             // a long name shrinks to body size before it elides
             fontSizeMode: root.compact ? Text.FixedSize : Text.HorizontalFit
@@ -78,8 +79,8 @@ Item {
                 elide: Text.ElideRight
                 text: modelData
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }

@@ -4,6 +4,7 @@
 // power button. Tinted with the accent while on.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Rectangle {
@@ -70,8 +71,8 @@ Rectangle {
             elide: Text.ElideRight
             text: root.eyebrow.toUpperCase()
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontEyebrow
             font.letterSpacing: 1
         }
@@ -80,8 +81,8 @@ Rectangle {
             elide: Text.ElideRight
             text: root.title
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontTitle
         }
         Text {
@@ -90,8 +91,8 @@ Rectangle {
             elide: Text.ElideRight
             text: root.line
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

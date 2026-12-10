@@ -2,6 +2,7 @@
 // the System window.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -21,8 +22,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: info.label
         color: Theme.text
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 
@@ -36,8 +37,8 @@ Item {
         text: info.value
         color: info.valueColor !== undefined ? info.valueColor : Theme.textStrong
 
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 }

@@ -2,6 +2,7 @@
 // it reads in grayscale), the check, the finding, and its fix buttons.
 
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../flyouts"
 
@@ -57,8 +58,8 @@ Item {
             text: root.label
             elide: Text.ElideRight
             color: root.problem ? Theme.textStrong : Theme.text
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -68,8 +69,8 @@ Item {
             text: root.busy ? "working…" : root.detail
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

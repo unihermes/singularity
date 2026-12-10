@@ -1,6 +1,7 @@
 // A round switch with its name and state beside it: a click on the disc toggles, one on the words opens the details.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -38,8 +39,8 @@ Item {
             text: link.title
             elide: Text.ElideRight
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
         Text {
@@ -48,7 +49,7 @@ Item {
             text: link.caption
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
     }

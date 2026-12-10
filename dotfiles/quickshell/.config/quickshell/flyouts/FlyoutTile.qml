@@ -5,6 +5,7 @@
 // children go under the caption.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -77,8 +78,8 @@ Item {
             elide: Text.ElideRight
             text: root.title
             color: root.dimmed ? Theme.subtext : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: root.big ? Theme.weightStrong : Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: root.big ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
             font.pixelSize: root.big ? Theme.fontTitle : Theme.fontBody
         }
         Text {
@@ -88,8 +89,8 @@ Item {
             elide: Text.ElideRight
             text: root.caption
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

@@ -3,6 +3,7 @@
 // once, when it ends, so a write to a file happens once per drag.
 
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../flyouts"
 
@@ -55,8 +56,8 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: root.dragged < 0 && root.displayValue !== "" ? root.displayValue : root.shown + root.suffix
         color: Theme.textStrong
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 }

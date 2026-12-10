@@ -9,6 +9,7 @@ import "../services"
 import Quickshell.Hyprland
 import QtQuick
 
+import Quickshell
 FlyoutPanel {
     id: panel
     flyout: "workspaces"
@@ -181,8 +182,8 @@ FlyoutPanel {
             anchors.verticalCenter: parent.verticalCenter
             text: "EMPTY"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
             font.letterSpacing: 1
         }

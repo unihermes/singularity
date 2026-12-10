@@ -8,6 +8,7 @@
 //   }
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -44,8 +45,8 @@ Item {
         text: root.label
         elide: Text.ElideRight
         color: Theme.text
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 
@@ -161,15 +162,15 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.iconOf(seg.modelData)
                             color: segFace.ink
-                            font.family: Theme.fontText
+                            font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontIconSize
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.textOf(seg.modelData)
                             color: segFace.ink
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontSmall
                         }
                     }

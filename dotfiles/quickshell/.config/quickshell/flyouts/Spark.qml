@@ -3,6 +3,7 @@
 // few seconds over the whole width. Used by the System window.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -96,8 +97,8 @@ Item {
             y: canvas.y + sp.yOf(modelData, canvas.height) - height - 1
             text: modelData + sp.gridSuffix
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
     }
@@ -109,8 +110,8 @@ Item {
         text: sp.caption
 
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
 }

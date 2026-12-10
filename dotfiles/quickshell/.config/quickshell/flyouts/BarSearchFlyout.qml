@@ -110,7 +110,7 @@ FlyoutPanel {
                         text: parent.parent.modelData.name
                         elide: Text.ElideRight
                         color: Theme.text
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontCaption
                     }
                 }
@@ -176,8 +176,8 @@ FlyoutPanel {
                 text: !best.r ? "" : best.r.app ? Apps.displayName(best.r.app) : best.r.setting.label
                 elide: Text.ElideRight
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightStrong
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.strongWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody + Theme.spaceXs
             }
             Text {
@@ -186,7 +186,7 @@ FlyoutPanel {
                     : "Settings · " + best.r.setting.pageLabel
                 elide: Text.ElideRight
                 color: Theme.subtext
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }

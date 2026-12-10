@@ -415,8 +415,8 @@ SettingsPage {
             anchors.margins: Theme.spaceM
             text: page.appName
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
     }
@@ -475,8 +475,8 @@ SettingsPage {
                     horizontalAlignment: Text.AlignRight
                     text: Math.round(page.opacityShown * 100) + "%"
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
             }

@@ -168,9 +168,9 @@ FloatingWindow {
                         visible: !tab.editing
                         text: tab.modelData.title
                         color: tab.open ? Theme.textStrong : Theme.text
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
-                        font.weight: tab.open ? Theme.weightStrong : Theme.weightBody
+                        font.weight: tab.open ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                     }
 
                     TextInput {
@@ -180,7 +180,7 @@ FloatingWindow {
                         color: Theme.textStrong
                         selectionColor: Theme.selectedStroke
                         selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
                         font.bold: true
                         maximumLength: 40
@@ -300,7 +300,7 @@ FloatingWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.list ? (root.tab.items.length === 0 ? "" : root.doneCount + " of " + root.tab.items.length + " done") : ""
                 color: Theme.subtext
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Row {
@@ -351,8 +351,8 @@ FloatingWindow {
                 color: Theme.text
                 selectionColor: Theme.selectedStroke
                 selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
 
                 onTextChanged: if (!root.loadingNote) Notes.setText(Notes.current, text)

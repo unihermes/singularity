@@ -10,6 +10,7 @@
 
 import Quickshell.Widgets
 import QtQuick
+import Quickshell
 import "../services"
 
 FlyoutPanel {
@@ -201,8 +202,8 @@ FlyoutPanel {
             text: mediaFlyout.player ? (Media.titleOf(mediaFlyout.player) || "Nothing playing") : "No player open"
             elide: Text.ElideRight
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
         Text {
@@ -212,8 +213,8 @@ FlyoutPanel {
                 .filter(t => !!t).join(" · ") : ""
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -254,8 +255,8 @@ FlyoutPanel {
             anchors.bottom: parent.bottom
             text: mediaFlyout.player ? Media.fmtTime(Media.positionOf(mediaFlyout.player)) : ""
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -263,8 +264,8 @@ FlyoutPanel {
             anchors.bottom: parent.bottom
             text: Media.fmtTime(progress.length)
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

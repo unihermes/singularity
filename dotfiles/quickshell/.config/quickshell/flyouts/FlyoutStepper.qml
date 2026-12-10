@@ -2,6 +2,7 @@
 // where a slider would be fiddly; the range is shown.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -37,8 +38,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
         color: Theme.text
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 
@@ -78,8 +79,8 @@ Item {
                 anchors.centerIn: parent
                 text: btn.glyph
                 color: btn.live ? (ma.containsMouse ? Theme.textStrong : Theme.text) : Theme.textDisabled
-                font.family: root.wrap ? Theme.fontIcon : Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: root.wrap ? Theme.fontIcon : Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
 
@@ -116,8 +117,8 @@ Item {
                     anchors.centerIn: parent
                     text: root.displayValue !== "" ? root.displayValue : root.value + root.suffix
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
             }

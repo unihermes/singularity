@@ -6,6 +6,7 @@
 // whole face opens a page.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -75,8 +76,8 @@ Item {
         text: root.title
         elide: Text.ElideRight
         color: !root.usable ? Theme.subtext : face.containsMouse ? Theme.textStrong : Theme.text
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 
@@ -92,8 +93,8 @@ Item {
         text: root.caption
         elide: Text.ElideRight
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
 

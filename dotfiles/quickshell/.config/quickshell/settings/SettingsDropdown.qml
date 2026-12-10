@@ -11,6 +11,7 @@
 //   }
 
 import QtQuick
+import Quickshell
 import "../services"
 import "../flyouts"
 
@@ -22,7 +23,7 @@ Item {
     // how a choice reads; also what the box shows for the current one
     property var labelFor: v => String(v)
     // a choice's font, for a list of fonts set in themselves
-    property var fontFor: v => Theme.fontText
+    property var fontFor: v => Theme.textFont(QsWindow.window)
     // an image source before a choice and in the box (an app's icon)
     property var iconFor: v => ""
     // an icon-font glyph before a choice and in the box
@@ -116,7 +117,7 @@ Item {
             elide: Text.ElideRight
             text: root.currentIndex >= 0 ? root.labelFor(root.current) : root.placeholder
             color: root.currentIndex >= 0 ? Theme.textStrong : Theme.subtext
-            font.family: root.currentIndex >= 0 ? root.fontFor(root.current) : Theme.fontText
+            font.family: root.currentIndex >= 0 ? root.fontFor(root.current) : Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 

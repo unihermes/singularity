@@ -4,6 +4,7 @@
 // layer surface gets no keys.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -128,8 +129,8 @@ Item {
                 required property string modelData
                 text: modelData.toUpperCase()
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontEyebrow
                 font.letterSpacing: 1
             }
@@ -144,8 +145,8 @@ Item {
         text: root.placeholder
         elide: Text.ElideRight
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: root.textSize
     }
 
@@ -164,8 +165,8 @@ Item {
         selectionColor: Theme.selectedStroke
         selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
 
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: root.textSize
         echoMode: root.echoPassword ? TextInput.Password : TextInput.Normal
         // the panel is dismissed by click-off or Escape, so Enter is the only

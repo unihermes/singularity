@@ -2,6 +2,7 @@
 // beside the sidebar.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Row {
@@ -28,8 +29,8 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
         color: Theme.textStrong
-        font.family: Theme.fontText
+        font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontTitle
-        font.weight: Theme.weightStrong
+        font.weight: Theme.strongWeight(QsWindow.window)
     }
 }

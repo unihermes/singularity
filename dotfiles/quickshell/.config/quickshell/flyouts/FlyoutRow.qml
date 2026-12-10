@@ -4,10 +4,15 @@
 // cursor so they don't advertise a click that does nothing.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
     id: root
+
+    // a preview of the shell inside a window keeps the shell's face
+    property bool shellFont: false
+    readonly property var fontWindow: shellFont ? null : QsWindow.window
 
     property string label: ""
     property string trailing: ""
@@ -146,7 +151,7 @@ Item {
         color: labelText.color
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontBody
-        font.weight: Theme.weightBody
+        font.weight: Theme.bodyWeight(root.fontWindow)
         opacity: root.pulse
     }
 
@@ -169,9 +174,9 @@ Item {
             if (root.highlighted || mouse.containsMouse) return Theme.textStrong
             return Theme.text
         }
-        font.family: Theme.fontText
+        font.family: Theme.textFont(root.fontWindow)
         font.pixelSize: Theme.fontBody
-        font.weight: Theme.weightBody
+        font.weight: Theme.bodyWeight(root.fontWindow)
         opacity: root.pulse
     }
 
@@ -206,9 +211,9 @@ Item {
         maximumLineCount: 1
         textFormat: root.noteStyled ? Text.StyledText : Text.PlainText
         color: Theme.subtext
-        font.family: Theme.fontText
+        font.family: Theme.textFont(root.fontWindow)
         font.pixelSize: Theme.fontCaption
-        font.weight: Theme.weightBody
+        font.weight: Theme.bodyWeight(root.fontWindow)
         opacity: root.pulse
     }
 
@@ -238,9 +243,9 @@ Item {
                     rightPadding: Theme.spaceS
                     text: root.iconsNote
                     color: Theme.subtext
-                    font.family: Theme.fontText
+                    font.family: Theme.textFont(root.fontWindow)
                     font.pixelSize: Theme.fontSmall
-                    font.weight: Theme.weightBody
+                    font.weight: Theme.bodyWeight(root.fontWindow)
                 }
                 Text {
                     width: Theme.iconCell
@@ -249,7 +254,7 @@ Item {
                     color: trailingText.color
                     font.family: Theme.fontIcon
                     font.pixelSize: Theme.fontBody
-                    font.weight: Theme.weightBody
+                    font.weight: Theme.bodyWeight(root.fontWindow)
                 }
             }
         }
@@ -273,9 +278,9 @@ Item {
             anchors.centerIn: parent
             text: root.tag
             color: Theme.subtext
-            font.family: Theme.fontText
+            font.family: Theme.textFont(root.fontWindow)
             font.pixelSize: Theme.fontCaption
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(root.fontWindow)
         }
     }
 
@@ -295,9 +300,9 @@ Item {
             anchors.centerIn: parent
             text: root.badge
             color: Theme.textOnAccent
-            font.family: Theme.fontText
+            font.family: Theme.textFont(root.fontWindow)
             font.pixelSize: Theme.fontCaption
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(root.fontWindow)
         }
     }
 
@@ -336,7 +341,7 @@ Item {
         // and this is the one font that has them
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontBody
-        font.weight: Theme.weightBody
+        font.weight: Theme.bodyWeight(root.fontWindow)
         opacity: root.pulse
     }
 

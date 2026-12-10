@@ -5,6 +5,7 @@
 // and System as chips.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 FlyoutPanel {
@@ -46,8 +47,8 @@ FlyoutPanel {
                     Text {
                         text: modelData.name + "  " + coolingFlyout.degrees(modelData.reading)
                         color: modelData.reading >= Cooling.hotC ? Theme.alert : Theme.textStrong
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
+                        font.family: Theme.textFont(QsWindow.window)
+                        font.weight: Theme.bodyWeight(QsWindow.window)
                         font.pixelSize: Theme.fontBody
                     }
                 }
@@ -59,8 +60,8 @@ FlyoutPanel {
             visible: Cooling.driveC >= 0
             text: "Drive " + coolingFlyout.degrees(Cooling.driveC)
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -87,8 +88,8 @@ FlyoutPanel {
             anchors.left: parent.left
             text: "3 min ago"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -98,16 +99,16 @@ FlyoutPanel {
                 .filter(s => s !== "").join(" · ")
             visible: Cooling.gpuLoad >= 0 || Cooling.gpuWatts >= 0
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
             anchors.right: parent.right
             text: "now"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -152,8 +153,8 @@ FlyoutPanel {
                     elide: Text.ElideRight
                     text: fanRow.modelData.name
                     color: fanRow.stopped ? Theme.subtext : Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -163,8 +164,8 @@ FlyoutPanel {
                     width: Theme.fs(36)
                     text: fanRow.modelData.auto ? "Auto" : ""
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
                 Meter {
@@ -184,8 +185,8 @@ FlyoutPanel {
                     text: fanRow.modelData.rpm > 0 ? fanRow.modelData.rpm + " rpm"
                         : !fanRow.stopped ? fanRow.modelData.duty + "%" : "Stopped"
                     color: fanRow.stopped ? Theme.subtext : Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
             }

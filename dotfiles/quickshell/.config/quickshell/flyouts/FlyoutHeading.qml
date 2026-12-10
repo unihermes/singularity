@@ -7,10 +7,15 @@
 // `foldedSections` list while open; flyouts unfold as they close.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
     id: root
+
+    // a preview of the shell inside a window keeps the shell's face
+    property bool shellFont: false
+    readonly property var fontWindow: shellFont ? null : QsWindow.window
 
     property string text: ""
     property url icon: ""
@@ -300,7 +305,7 @@ Item {
         color: root.shape === "tag" ? Theme.textOnAccent : Theme.headingColor
         font.family: Theme.fontHeading
         font.pixelSize: root.textSize
-        font.weight: Theme.headingBold ? Theme.weightStrong : Theme.weightBody
+        font.weight: Theme.headingBold ? Theme.strongWeight(root.fontWindow) : Theme.bodyWeight(root.fontWindow)
         // tighter beside a crumb, which shares the line
         font.letterSpacing: root.crumb !== "" ? Theme.headingSpacing / 2 : Theme.headingSpacing
 
@@ -382,8 +387,8 @@ Item {
                 required property string modelData
                 text: modelData.toUpperCase()
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(root.fontWindow)
+                font.weight: Theme.bodyWeight(root.fontWindow)
                 font.pixelSize: Theme.fontEyebrow
                 font.letterSpacing: 1
             }

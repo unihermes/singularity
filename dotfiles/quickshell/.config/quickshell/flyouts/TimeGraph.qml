@@ -5,6 +5,7 @@
 // Used by the Battery and Weather flyouts and the weather widget.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -47,7 +48,7 @@ Item {
     property color spanColor: Theme.good
     property color textColor: Theme.textStrong
     property color dimColor: Theme.subtext
-    property string fontFamily: Theme.fontText
+    property string fontFamily: Theme.textFont(QsWindow.window)
     property int labelSize: Theme.fontCaption
     // no box of its own, for a graph inside a card that already has one
     property bool bare: false
@@ -158,7 +159,7 @@ Item {
             text: modelData.text
             color: tg.textColor
             font.family: tg.fontFamily
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: tg.labelSize
         }
     }
@@ -172,7 +173,7 @@ Item {
             text: Qt.formatTime(new Date(modelData), tg.tickFormat)
             color: tg.dimColor
             font.family: tg.fontFamily
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: tg.labelSize
         }
     }

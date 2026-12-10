@@ -13,6 +13,8 @@ FloatingWindow {
 
     visible: false
     title: "Keybinds"
+    // text in the system font (Theme.textFont)
+    readonly property bool uiText: true
     color: "transparent"
 
     implicitWidth: Theme.windowSize.width

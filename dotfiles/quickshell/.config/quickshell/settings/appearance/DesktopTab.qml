@@ -93,8 +93,8 @@ SettingsTab {
         visible: Wallpaper.images.length === 0
         text: "No images in the repo's wallpapers/ folder"
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 

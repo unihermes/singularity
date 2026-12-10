@@ -97,8 +97,8 @@ Column {
                 horizontalAlignment: Text.AlignRight
                 text: level.valueText
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Text {
@@ -262,8 +262,8 @@ Column {
                 + (Media.artistOf(Media.player) !== ""
                     ? "<font color='" + Theme.subtext + "'> · " + root.esc(Media.artistOf(Media.player)) + "</font>" : "")
             color: trackMouse.containsMouse ? Theme.textStrong : Theme.text
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
 
             MouseArea {

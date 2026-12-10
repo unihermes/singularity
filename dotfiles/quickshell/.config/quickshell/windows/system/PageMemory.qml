@@ -6,6 +6,7 @@
 
 import Quickshell.Widgets
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../services/Format.js" as Format
 import "../../flyouts"
@@ -104,8 +105,8 @@ SystemPage {
         width: parent.width
         text: "■ applications   ■ cache and buffers   □ free"
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
 

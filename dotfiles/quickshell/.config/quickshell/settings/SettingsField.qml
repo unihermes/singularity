@@ -4,6 +4,7 @@
 // chips rather than clipping them.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -113,9 +114,9 @@ Item {
                 text: (root.mark !== "" ? root.mark + "  " : "") + root.label
                 elide: Text.ElideRight
                 color: root.dimmed ? Theme.subtext : Theme.text
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontBody
-                font.weight: Theme.weightBody
+                font.weight: Theme.bodyWeight(QsWindow.window)
             }
 
             Text {
@@ -171,9 +172,9 @@ Item {
             wrapMode: root.oneLineHint ? Text.NoWrap : Text.WordWrap
             elide: root.oneLineHint ? Text.ElideRight : Text.ElideNone
             color: Theme.subtext
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontSmall
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(QsWindow.window)
         }
 
         Row {

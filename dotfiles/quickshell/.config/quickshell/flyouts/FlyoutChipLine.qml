@@ -6,6 +6,7 @@
 // split by the frame's line.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -110,7 +111,7 @@ Item {
                         color: partLabel.color
                         font.family: Theme.fontIcon
                         font.pixelSize: Theme.fontBody
-                        font.weight: Theme.weightBody
+                        font.weight: Theme.bodyWeight(QsWindow.window)
 
                         RotationAnimation on rotation {
                             running: part.modelData.spinning === true
@@ -125,7 +126,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: part.modelData.text
                         color: partMouse.containsMouse ? Theme.textStrong : Theme.text
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontBody
                     }
                 }

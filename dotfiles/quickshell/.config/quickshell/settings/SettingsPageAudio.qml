@@ -110,8 +110,8 @@ SettingsPage {
             horizontalAlignment: Text.AlignRight
             text: page.groupLevelText(lvl.nodes)
             color: lvl.muted ? Theme.subtext : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
     }
@@ -256,8 +256,8 @@ SettingsPage {
                 horizontalAlignment: Text.AlignRight
                 text: Channels.sideText
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -308,8 +308,8 @@ SettingsPage {
                 horizontalAlignment: Text.AlignRight
                 text: (band.gain > 0 ? "+" : "") + band.gain.toFixed(1) + " dB"
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -414,8 +414,8 @@ SettingsPage {
                 text: Audio.appName(app.n)
                 elide: Text.ElideRight
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
             Text {
@@ -424,8 +424,8 @@ SettingsPage {
                 text: app.nodes.length > 1 ? app.nodes.length + " streams" : page.streamDetail(app.n)
                 elide: Text.ElideRight
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
             }
         }

@@ -4,6 +4,7 @@
 // under it; only a drag past the threshold takes over.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -56,8 +57,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.name
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }

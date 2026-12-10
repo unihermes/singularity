@@ -3,6 +3,7 @@
 // release (Font Size, which rescales the panel mid-drag).
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Column {
@@ -43,8 +44,8 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             color: Theme.text
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -58,8 +59,8 @@ Column {
                 return m ? m.label : root.shown + root.suffix
             }
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 

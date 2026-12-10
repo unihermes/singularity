@@ -10,6 +10,7 @@
 //   }
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -73,8 +74,8 @@ Item {
                     text: tile.modelData.title
                     elide: Text.ElideRight
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightStrong
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.strongWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -82,7 +83,7 @@ Item {
                     text: tile.isArmed ? "Click again" : tile.modelData.caption || ""
                     elide: Text.ElideRight
                     color: tile.isArmed ? Theme.accent : Theme.subtext
-                    font.family: Theme.fontText
+                    font.family: Theme.textFont(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }

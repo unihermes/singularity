@@ -3,6 +3,7 @@
 // while armed to remove, and filling from the palm while one is enrolled.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Row {
@@ -96,8 +97,8 @@ Row {
                     anchors.centerIn: parent
                     text: hand.isLeft ? "Left" : "Right"
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
             }

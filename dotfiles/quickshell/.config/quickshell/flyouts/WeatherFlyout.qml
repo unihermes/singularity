@@ -4,6 +4,7 @@
 // range on the week's one scale. Then Refresh and the units. Self-contained: only needs the Weather singleton.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 FlyoutPanel {
@@ -37,8 +38,8 @@ FlyoutPanel {
             anchors.verticalCenter: parent.verticalCenter
             text: Weather.temp(Weather.tempF, Weather.tempC)
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontHero
         }
         Column {
@@ -53,8 +54,8 @@ FlyoutPanel {
                 elide: Text.ElideRight
                 text: Weather.condition
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
             Text {
@@ -62,8 +63,8 @@ FlyoutPanel {
                 elide: Text.ElideRight
                 text: "Feels " + Weather.temp(Weather.feelsF, Weather.feelsC)
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Text {
@@ -72,8 +73,8 @@ FlyoutPanel {
                 elide: Text.ElideRight
                 text: Weather.area
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }
@@ -135,8 +136,8 @@ FlyoutPanel {
                 text: index === 0 ? "Today"
                     : Qt.formatDate(new Date(modelData.date + "T12:00:00"), "ddd")
                 color: Theme.text
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
 
@@ -163,8 +164,8 @@ FlyoutPanel {
                 visible: modelData.rain >= 20
                 text: modelData.rain + "%"
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
 
@@ -177,8 +178,8 @@ FlyoutPanel {
                 horizontalAlignment: Text.AlignRight
                 text: Weather.temp(modelData.loF, modelData.loC)
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
 
@@ -213,8 +214,8 @@ FlyoutPanel {
                 horizontalAlignment: Text.AlignRight
                 text: Weather.temp(modelData.hiF, modelData.hiC)
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }

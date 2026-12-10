@@ -152,8 +152,8 @@ OverlayWindow {
                                 elide: Text.ElideRight
                                 text: tile.modelData.label
                                 color: tile.selected ? Theme.textStrong : Theme.text
-                                font.family: Theme.fontText
-                                font.weight: Theme.weightStrong
+                                font.family: Theme.textFont(QsWindow.window)
+                                font.weight: Theme.strongWeight(QsWindow.window)
                                 font.pixelSize: Theme.fontBody + 2
                             }
                             Text {
@@ -161,8 +161,8 @@ OverlayWindow {
                                 elide: Text.ElideRight
                                 text: tile.modelData.detail
                                 color: Theme.subtext
-                                font.family: Theme.fontText
-                                font.weight: Theme.weightBody
+                                font.family: Theme.textFont(QsWindow.window)
+                                font.weight: Theme.bodyWeight(QsWindow.window)
                                 font.pixelSize: Theme.fontCaption
                             }
                         }
@@ -184,8 +184,8 @@ OverlayWindow {
                                 anchors.centerIn: parent
                                 text: tile.modelData.key
                                 color: Theme.subtext
-                                font.family: Theme.fontText
-                                font.weight: Theme.weightBody
+                                font.family: Theme.textFont(QsWindow.window)
+                                font.weight: Theme.bodyWeight(QsWindow.window)
                                 font.pixelSize: Theme.fontSmall
                             }
                         }
@@ -207,8 +207,8 @@ OverlayWindow {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: tile.modelData.label
                                 color: tile.selected ? Theme.textStrong : Theme.text
-                                font.family: Theme.fontText
-                                font.weight: Theme.weightBody
+                                font.family: Theme.textFont(QsWindow.window)
+                                font.weight: Theme.bodyWeight(QsWindow.window)
                                 font.pixelSize: Theme.fontBody
                             }
 
@@ -216,8 +216,8 @@ OverlayWindow {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: tile.modelData.key
                                 color: Theme.subtext
-                                font.family: Theme.fontText
-                                font.weight: Theme.weightBody
+                                font.family: Theme.textFont(QsWindow.window)
+                                font.weight: Theme.bodyWeight(QsWindow.window)
                                 font.pixelSize: Theme.fontCaption
                             }
                         }

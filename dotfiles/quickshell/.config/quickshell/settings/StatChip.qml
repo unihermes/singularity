@@ -42,8 +42,8 @@ Rectangle {
             id: name
             text: root.label.toUpperCase()
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontEyebrow
             font.letterSpacing: 1
         }
@@ -51,8 +51,8 @@ Rectangle {
             id: val
             text: copied.running ? "Copied" : root.value
             color: copied.running ? Theme.good : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

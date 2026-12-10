@@ -3,6 +3,7 @@
 // on the first click.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Column {
@@ -32,8 +33,8 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Battery"
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightStrong
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.strongWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -41,7 +42,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Battery.percent + "%"
                     color: Theme.subtext
-                    font.family: Theme.fontText
+                    font.family: Theme.textFont(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
             }

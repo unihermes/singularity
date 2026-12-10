@@ -8,6 +8,7 @@
 // typing, focus and scroll survive the other editor's changes.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 ListView {
@@ -21,9 +22,9 @@ ListView {
     property color tickColor: Theme.textOnAccent
     property color selectionColor: Theme.selectedStroke
     property color selectedTextColor: Theme.textStrong
-    property string fontFamily: Theme.fontText
+    property string fontFamily: Theme.textFont(QsWindow.window)
     property int fontPixel: Theme.fontBody
-    property int fontWeight: Theme.weightBody
+    property int fontWeight: Theme.bodyWeight(QsWindow.window)
     property string addText: "Add item"
 
     signal escaped()

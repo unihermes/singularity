@@ -3,6 +3,7 @@
 // one in the strong weight.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Flow {
@@ -26,16 +27,16 @@ Flow {
                 visible: linkItem.index > 0
                 text: "·"
                 color: Theme.muted
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
 
             Text {
                 text: linkItem.modelData.text
                 color: linkMouse.containsMouse ? Theme.bright : Theme.accent
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
-                font.weight: linkItem.modelData.primary ? Theme.weightStrong : Theme.weightBody
+                font.weight: linkItem.modelData.primary ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                 font.underline: linkMouse.containsMouse
 
                 MouseArea {

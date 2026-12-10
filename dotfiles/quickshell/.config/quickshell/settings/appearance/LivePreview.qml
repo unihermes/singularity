@@ -237,12 +237,12 @@ ClippingRectangle {
                 width: flyout.width - flyout.padX * 2
                 spacing: Theme.flyoutSpacing
 
-                FlyoutHeading { text: "VOLUME  45%" }
+                FlyoutHeading { text: "VOLUME  45%"; shellFont: true }
                 Slider { width: parent.width; value: 45 }
                 FlyoutDivider {}
                 FlyoutAction { icon: "󰕾"; label: "Mute"; checked: false }
-                FlyoutRow { label: "Speakers"; highlighted: true }
-                FlyoutRow { label: "More in Settings"; trailing: "󰁔" }
+                FlyoutRow { label: "Speakers"; highlighted: true; shellFont: true }
+                FlyoutRow { label: "More in Settings"; trailing: "󰁔"; shellFont: true }
             }
         }
 
@@ -298,6 +298,7 @@ ClippingRectangle {
                             label: modelData[1]
                             note: Theme.launcherDetails ? modelData[2] : ""
                             highlighted: index === 0
+                            shellFont: true
                         }
                     }
                 }

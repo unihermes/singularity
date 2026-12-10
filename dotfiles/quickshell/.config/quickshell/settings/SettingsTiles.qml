@@ -6,6 +6,7 @@
 // each tile; it reads `parent.value`.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Grid {
@@ -63,9 +64,9 @@ Grid {
                 anchors.bottomMargin: Theme.spaceS
                 text: tile.modelData.text
                 color: tile.on || tileMouse.containsMouse ? Theme.textStrong : Theme.text
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
-                font.weight: Theme.weightBody
+                font.weight: Theme.bodyWeight(QsWindow.window)
             }
 
             MouseArea {

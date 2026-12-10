@@ -284,8 +284,8 @@ OverlayWindow {
                             elide: Text.ElideRight
                             maximumLineCount: 1
                             color: card.active ? Theme.textStrong : Theme.subtext
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontCaption
                         }
 
@@ -318,8 +318,8 @@ OverlayWindow {
                     readonly property var ipc: root.windows[root.selected] ? root.windows[root.selected].lastIpcObject : null
                     text: ipc ? Apps.nameForWindow(ipc.class, ipc.title) : ""
                     color: Theme.textDisabled
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
 
@@ -332,8 +332,8 @@ OverlayWindow {
                     maximumLineCount: 1
                     text: root.titleOf(root.windows[root.selected])
                     color: Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
             }

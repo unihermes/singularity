@@ -67,8 +67,8 @@ SettingsPage {
                 horizontalAlignment: Text.AlignRight
                 text: hl.saved === undefined && isNaN(hl.dragged) ? "—" : Math.round(hl.shown / hl.max * 100) + "%"
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -105,8 +105,8 @@ SettingsPage {
     component Readout: Text {
         anchors.right: parent.right
         color: Theme.textStrong
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
 
@@ -433,8 +433,8 @@ SettingsPage {
                         horizontalAlignment: Text.AlignRight
                         text: dpiRow.dpis[dpiRow.at] || "—"
                         color: Theme.textStrong
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
+                        font.family: Theme.textFont(QsWindow.window)
+                        font.weight: Theme.bodyWeight(QsWindow.window)
                         font.pixelSize: Theme.fontBody
                     }
                 }

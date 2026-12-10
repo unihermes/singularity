@@ -5,6 +5,7 @@
 // swallows the wheel.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -18,7 +19,7 @@ Item {
     property var model: []
     property int currentIndex: -1
     property var labelFor: v => String(v)
-    property var fontFor: v => Theme.fontText
+    property var fontFor: v => Theme.textFont(QsWindow.window)
     // an image source before a choice (an app's icon), "" for none
     property var iconFor: v => ""
     // an icon-font glyph before a choice, where there is no image

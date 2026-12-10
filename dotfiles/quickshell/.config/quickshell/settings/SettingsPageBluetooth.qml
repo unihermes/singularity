@@ -181,8 +181,8 @@ SettingsPage {
                 visible: bars.bars.length === 0
                 text: card.d.connected ? "No battery reading" : "Battery shows while connected"
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
             }
         }
@@ -250,8 +250,8 @@ SettingsPage {
                 text: addrMouse.copied ? "Copied" : card.d.address
                     + (card.d.deviceName !== "" && card.d.deviceName !== card.name ? "  ·  " + card.d.deviceName : "")
                 color: addrMouse.copied ? Theme.good : addrMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
 
                 MouseArea {
@@ -383,8 +383,8 @@ SettingsPage {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pill.name
                 color: pill.faint ? Theme.subtext : Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Row {

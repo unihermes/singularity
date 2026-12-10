@@ -2,6 +2,7 @@
 // on the right, a chevron; `current` lights it for the arrow keys.
 
 import QtQuick
+import Quickshell
 import "../services"
 import "../flyouts"
 
@@ -72,8 +73,8 @@ Item {
             text: root.label
             elide: Text.ElideRight
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -83,8 +84,8 @@ Item {
             text: root.blurb
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
     }
@@ -104,8 +105,8 @@ Item {
             elide: Text.ElideRight
             text: root.status
             color: root.statusColor
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
 

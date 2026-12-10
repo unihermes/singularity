@@ -426,8 +426,8 @@ SettingsPage {
                     x: Math.max(0, Math.min(bandScale.width - width, level.width * modelData / 100 - width / 2))
                     text: modelData + "%"
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }
@@ -515,8 +515,8 @@ SettingsPage {
             anchors.topMargin: Theme.spaceS
             text: "idle"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
 
@@ -572,8 +572,8 @@ SettingsPage {
                     anchors.topMargin: Theme.spaceS / 2
                     text: page.timeText(modelData.timeout).replace(" min", "")
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }
@@ -694,8 +694,8 @@ SettingsPage {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "after"
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             FlyoutStepper {

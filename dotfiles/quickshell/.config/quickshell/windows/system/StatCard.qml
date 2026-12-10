@@ -3,6 +3,7 @@
 // minute over the meter.
 
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../flyouts"
 
@@ -51,9 +52,9 @@ Item {
             text: Theme.heading(root.caption)
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontSmall
-            font.weight: Theme.headingBold ? Theme.weightStrong : Theme.weightBody
+            font.weight: Theme.headingBold ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
             font.letterSpacing: Theme.headingSpacing
         }
 
@@ -63,8 +64,8 @@ Item {
             elide: Text.ElideRight
             color: !root.available ? Theme.subtext
                 : root.critical ? Theme.alert : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontTitle
         }
 
@@ -91,8 +92,8 @@ Item {
             text: root.detail
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

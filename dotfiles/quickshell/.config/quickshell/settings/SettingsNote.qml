@@ -3,6 +3,7 @@
 // Kept to one line, as the hints are.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Text {
@@ -11,7 +12,7 @@ Text {
     width: parent ? parent.width : 0
     elide: Text.ElideRight
     color: alert ? Theme.alert : Theme.subtext
-    font.family: Theme.fontText
-    font.weight: Theme.weightBody
+    font.family: Theme.textFont(QsWindow.window)
+    font.weight: Theme.bodyWeight(QsWindow.window)
     font.pixelSize: Theme.fontSmall
 }

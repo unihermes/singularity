@@ -10,6 +10,7 @@
 // one; then framed sections showing all their rows.
 
 import QtQuick
+import Quickshell
 import "../services"
 import "../flyouts"
 
@@ -205,8 +206,8 @@ Item {
             wrapMode: root.sectioned ? Text.NoWrap : Text.WordWrap
             elide: root.sectioned ? Text.ElideRight : Text.ElideNone
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
 
@@ -247,7 +248,7 @@ Item {
                         color: Theme.headingMarkColor
                         font.family: Theme.fontHeading
                         font.pixelSize: Theme.fontCaption
-                        font.weight: Theme.weightStrong
+                        font.weight: Theme.strongWeight(QsWindow.window)
                     }
                     Rectangle {
                         anchors.left: groupLabel.right
@@ -330,9 +331,9 @@ Item {
                                 text: seg.modelData.label
                                 color: seg.current ? Theme.textOnAccent
                                     : segMouse.containsMouse ? Theme.textStrong : Theme.text
-                                font.family: Theme.fontText
+                                font.family: Theme.textFont(QsWindow.window)
                                 font.pixelSize: Theme.fontSmall
-                                font.weight: seg.current ? Theme.weightStrong : Theme.weightBody
+                                font.weight: seg.current ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                             }
                         }
 
@@ -369,8 +370,8 @@ Item {
                     elide: Text.ElideRight
                     text: root.status
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightStrong
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.strongWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -379,8 +380,8 @@ Item {
                     elide: Text.ElideRight
                     text: root.statusDetail
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
             }
@@ -437,9 +438,9 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: tabChip.modelData.label
                             color: tabChip.current ? Theme.textStrong : Theme.text
-                            font.family: Theme.fontText
+                            font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontBody
-                            font.weight: tabChip.current ? Theme.weightStrong : Theme.weightBody
+                            font.weight: tabChip.current ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                         }
                     }
 
@@ -575,8 +576,8 @@ Item {
                 maximumLineCount: 3
                 elide: Text.ElideRight
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }

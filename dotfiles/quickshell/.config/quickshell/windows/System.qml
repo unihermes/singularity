@@ -24,6 +24,8 @@ FloatingWindow {
 
     visible: false
     title: "System"
+    // text in the system font (Theme.textFont)
+    readonly property bool uiText: true
     color: "transparent"
 
     implicitWidth: Theme.windowSize.width

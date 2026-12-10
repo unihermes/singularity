@@ -3,6 +3,7 @@
 // the rows under it stay in the same channel.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Text {
@@ -10,8 +11,8 @@ Text {
     topPadding: Theme.spaceS
     elide: Text.ElideRight
     color: Theme.subtext
-    font.family: Theme.fontText
-    font.weight: Theme.weightBody
+    font.family: Theme.textFont(QsWindow.window)
+    font.weight: Theme.bodyWeight(QsWindow.window)
     font.pixelSize: Theme.fontCaption
     font.letterSpacing: Theme.headingSpacing
     text: Theme.heading(caption)

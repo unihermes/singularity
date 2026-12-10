@@ -61,8 +61,8 @@ Item {
             elide: Text.ElideRight
             color: !root.exists ? Theme.textDisabled
                 : mouse.containsMouse ? Theme.textStrong : Theme.text
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -72,8 +72,8 @@ Item {
             text: root.note
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -90,8 +90,8 @@ Item {
         text: root.exists ? root.shortPath : "missing"
         elide: Text.ElideLeft
         color: root.exists ? Theme.muted : Theme.alert
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
 

@@ -54,8 +54,8 @@ SettingsTab {
                     x: Math.min(parent.width - width, Math.max(0, parent.width * index / 4 - width / 2))
                     text: index * 100 + (index === 4 ? " ms" : "")
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }

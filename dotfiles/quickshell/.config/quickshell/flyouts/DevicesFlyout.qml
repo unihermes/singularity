@@ -13,6 +13,7 @@
 // Peripherals.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 FlyoutPanel {
@@ -215,9 +216,9 @@ FlyoutPanel {
                             maximumLineCount: 2
                             elide: Text.ElideRight
                             color: Theme.bright
-                            font.family: Theme.fontText
+                            font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontLead
-                            font.weight: Theme.weightStrong
+                            font.weight: Theme.strongWeight(QsWindow.window)
                         }
 
                         FontMetrics {
@@ -259,9 +260,9 @@ FlyoutPanel {
                             text: [phoneNote.modelData.app, Notifications.ago(phoneNote.modelData)].filter(t => t).join(" · ")
                             elide: Text.ElideRight
                             color: Theme.muted
-                            font.family: Theme.fontText
+                            font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontSmall
-                            font.weight: Theme.weightBody
+                            font.weight: Theme.bodyWeight(QsWindow.window)
                         }
 
                         Text {
@@ -273,9 +274,9 @@ FlyoutPanel {
                             maximumLineCount: 6
                             elide: Text.ElideRight
                             color: Theme.text
-                            font.family: Theme.fontText
+                            font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontBody
-                            font.weight: Theme.weightBody
+                            font.weight: Theme.bodyWeight(QsWindow.window)
                         }
 
                         FlyoutInput {

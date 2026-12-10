@@ -82,8 +82,8 @@ SystemPage {
                     width: Theme.fs(34)
                     text: index
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
 
@@ -105,8 +105,8 @@ SystemPage {
                     horizontalAlignment: Text.AlignRight
                     text: Format.pct(modelData)
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
 
@@ -119,8 +119,8 @@ SystemPage {
                     text: SystemStats.coreMhz[index] !== undefined
                         ? (SystemStats.coreMhz[index] / 1000).toFixed(2) + "G" : ""
                     color: Theme.muted
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
             }

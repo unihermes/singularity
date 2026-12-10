@@ -13,6 +13,7 @@
 // itself (FlyoutAction), so the whole row is the target.
 
 import QtQuick
+import Quickshell
 import QtQuick.Effects
 import "../services"
 
@@ -59,7 +60,7 @@ Item {
             color: Theme.textOnMeter
             font.family: Theme.fontIcon
             font.pixelSize: Theme.fontSmall
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(QsWindow.window)
         }
     }
 

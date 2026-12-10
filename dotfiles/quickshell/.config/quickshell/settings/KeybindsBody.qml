@@ -512,8 +512,8 @@ Column {
 
     component Label: Text {
         color: Theme.text
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
         elide: Text.ElideRight
     }
@@ -587,7 +587,7 @@ Column {
             text: Theme.heading(head.text)
             color: Theme.headingColor
             font.pixelSize: Theme.fontSmall
-            font.weight: Theme.headingBold ? Theme.weightStrong : Theme.weightBody
+            font.weight: Theme.headingBold ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
             font.letterSpacing: Theme.headingSpacing
         }
 
@@ -1179,7 +1179,7 @@ Column {
                                         text: row.modelData.editable ? (hot ? "󰏫" : "")
                                             : hot ? "line " + row.modelData.line + " 󰏌" : "󰌾"
                                         color: hot ? Theme.textStrong : Theme.muted
-                                        font.family: row.modelData.editable || !hot ? Theme.fontIcon : Theme.fontText
+                                        font.family: row.modelData.editable || !hot ? Theme.fontIcon : Theme.textFont(QsWindow.window)
                                         font.pixelSize: row.modelData.editable || !hot ? Theme.fontIconSize : Theme.fontSmall
                                     }
 

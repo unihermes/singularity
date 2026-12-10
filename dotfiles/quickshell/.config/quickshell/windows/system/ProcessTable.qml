@@ -7,6 +7,7 @@
 // paying `top` for rows it won't draw.
 
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../services/Format.js" as Format
 import "../../flyouts"
@@ -85,8 +86,8 @@ Column {
             visible: root.detailed
             text: "PID"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -94,8 +95,8 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             text: "Process"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -107,8 +108,8 @@ Column {
             width: root.userW
             text: "User"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -119,8 +120,8 @@ Column {
             horizontalAlignment: Text.AlignRight
             text: "CPU"
             color: SystemStats.procSort === "cpu" ? Theme.text : Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -131,8 +132,8 @@ Column {
             horizontalAlignment: Text.AlignRight
             text: "MEM"
             color: SystemStats.procSort === "mem" ? Theme.text : Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -175,8 +176,8 @@ Column {
                     width: root.pidW
                     text: pr.modelData.pid
                     color: Theme.muted
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
 
@@ -189,8 +190,8 @@ Column {
                     text: pr.armed ? "End " + pr.modelData.name + "?" : pr.modelData.name
                     elide: Text.ElideRight
                     color: pr.armed ? Theme.alert : Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
 
@@ -205,8 +206,8 @@ Column {
                     text: pr.modelData.user
                     elide: Text.ElideRight
                     color: pr.mine ? Theme.subtext : Theme.muted
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
 
@@ -236,8 +237,8 @@ Column {
                     horizontalAlignment: Text.AlignRight
                     text: (root.machineShare ? pr.modelData.cpu / root.threads : pr.modelData.cpu).toFixed(1) + "%"
                     color: SystemStats.procSort === "cpu" ? Theme.textStrong : Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
 
@@ -250,8 +251,8 @@ Column {
                     horizontalAlignment: Text.AlignRight
                     text: Format.kib(pr.modelData.memKb)
                     color: SystemStats.procSort === "mem" ? Theme.textStrong : Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
 
@@ -276,8 +277,8 @@ Column {
         height: Theme.fs(12)
         text: SystemStats.procs.length === 0 ? "Sampling…" : ""
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
 }

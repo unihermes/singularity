@@ -154,7 +154,7 @@ OverlayWindow {
                         : Channels.sideText + " " + Math.round(Math.abs(Channels.balance) * 100) + "%")
                     : root.mode === "volume" && Audio.muted ? "Muted" : root.level + "%"
                 color: Theme.textStrong
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontHero
                 font.bold: true
             }

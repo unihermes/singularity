@@ -25,14 +25,14 @@ SettingsTab {
     SettingsField {
         label: "Font"
         defaultKey: "fontFamily"
-        hint: Theme.fontText !== Settings.fontFamily
-            ? page.label(Settings.fontFamily) + " isn't available, so " + page.label(Theme.fontText) + " stands in"
+        hint: Theme.textFont(QsWindow.window) !== Settings.fontFamily
+            ? page.label(Settings.fontFamily) + " isn't available, so " + page.label(Theme.textFont(QsWindow.window)) + " stands in"
             : "Monospace; text and icons alike"
 
         SettingsDropdown {
             anchors.right: parent.right
             model: Fonts.available
-            current: Theme.fontText
+            current: Theme.textFont(QsWindow.window)
             labelFor: v => page.label(v)
             fontFor: v => v
             onPicked: v => Settings.set("fontFamily", v)

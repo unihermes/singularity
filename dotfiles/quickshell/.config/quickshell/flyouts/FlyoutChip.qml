@@ -2,6 +2,7 @@
 // `confirmText` makes it two clicks (armed for 3s, alert-red).
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -72,7 +73,7 @@ Item {
             color: label.color
             font.family: Theme.fontIcon
             font.pixelSize: Theme.fontBody
-            font.weight: Theme.weightBody
+            font.weight: Theme.bodyWeight(QsWindow.window)
 
             RotationAnimation on rotation {
                 running: root.spinning
@@ -96,7 +97,7 @@ Item {
                 : root.danger ? Theme.alert
                 : mouse.containsMouse ? Theme.textStrong : Theme.text
 
-            font.family: root.glyph && !root.armed ? Theme.fontIcon : Theme.fontText
+            font.family: root.glyph && !root.armed ? Theme.fontIcon : Theme.textFont(QsWindow.window)
             font.pixelSize: root.glyph && !root.armed ? Theme.fontIconSize : Theme.fontBody
         }
     }

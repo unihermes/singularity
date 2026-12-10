@@ -67,16 +67,16 @@ FlyoutPanel {
                 id: levelText
                 text: Audio.percent
                 color: Audio.muted ? Theme.subtext : Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightStrong
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.strongWeight(QsWindow.window)
                 font.pixelSize: Theme.fontHero
             }
             Text {
                 anchors.baseline: levelText.baseline
                 text: Audio.muted ? "% muted" : "%"
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -102,8 +102,8 @@ FlyoutPanel {
                     elide: Text.ElideRight
                     text: volumeFlyout.sink ? Audio.plainName(volumeFlyout.sink) : "No output"
                     color: deviceMouse.containsMouse ? Theme.textStrong : Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -112,8 +112,8 @@ FlyoutPanel {
                     horizontalAlignment: Text.AlignRight
                     text: "Output " + (volumeFlyout.picking ? "󰅃" : "󰅀")
                     color: deviceMouse.containsMouse ? Theme.text : Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
             }
@@ -186,8 +186,8 @@ FlyoutPanel {
             horizontalAlignment: Text.AlignRight
             text: volumeFlyout.micMuted ? "Off" : volumeFlyout.micPercent + "%"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -240,8 +240,8 @@ FlyoutPanel {
                     elide: Text.ElideRight
                     text: Audio.nodeName(channel.modelData) + (channel.muted ? " 󰖁" : "")
                     color: channel.muted ? Theme.subtext : channelMouse.containsMouse ? Theme.textStrong : Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 MouseArea {
@@ -297,8 +297,8 @@ FlyoutPanel {
                 elide: Text.ElideRight
                 text: "ChatMix"
                 color: Theme.text
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }
@@ -319,8 +319,8 @@ FlyoutPanel {
             horizontalAlignment: Text.AlignRight
             text: Channels.sideText
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -373,8 +373,8 @@ FlyoutPanel {
                     elide: Text.ElideRight
                     text: app.muted ? app.modelData.name + " 󰖁" : app.modelData.name
                     color: app.muted ? Theme.subtext : nameMouse.containsMouse ? Theme.textStrong : Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 MouseArea {

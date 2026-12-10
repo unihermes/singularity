@@ -36,8 +36,8 @@ SettingsField {
         anchors.right: parent.right
         text: root.copied ? "Copied" : root.value
         color: root.copied ? Theme.good : Theme.textStrong
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
 
         MouseArea {

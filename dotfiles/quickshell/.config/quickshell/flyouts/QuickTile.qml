@@ -5,6 +5,7 @@
 // `confirmText` makes it two clicks (armed for 3s, alert-filled).
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -85,8 +86,8 @@ Item {
             elide: Text.ElideRight
             text: root.armed ? root.confirmText : root.title
             color: root.ink
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         Text {
@@ -96,8 +97,8 @@ Item {
             text: root.armed ? "" : root.caption
             color: root.lit ? root.ink : Theme.subtext
             opacity: root.lit ? 0.8 : 1
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
     }

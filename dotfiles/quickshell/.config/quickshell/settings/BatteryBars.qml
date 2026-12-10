@@ -3,6 +3,7 @@
 // percent; alert-red at 20% and under. Empty while it reports nothing.
 
 import QtQuick
+import Quickshell
 import "../services"
 import "../flyouts"
 
@@ -37,8 +38,8 @@ Column {
                 width: Theme.fit(64)
                 text: bar.modelData.name
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
             }
             Meter {
@@ -57,8 +58,8 @@ Column {
                 horizontalAlignment: Text.AlignRight
                 text: bar.modelData.level + "%"
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
             }
         }

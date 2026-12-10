@@ -120,8 +120,8 @@ SettingsTab {
                     elide: Text.ElideRight
                     text: lookRow.look.name
                     color: Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: lookRow.current ? Theme.weightStrong : Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: lookRow.current ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 // its ten greys, then its accent a little wider
@@ -235,8 +235,8 @@ SettingsTab {
                     elide: Text.ElideRight
                     text: sw.modelData
                     color: sw.picked ? Theme.textStrong : Theme.text
-                    font.family: Theme.fontText
-                    font.weight: sw.picked ? Theme.weightStrong : Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: sw.picked ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
                 Text {
@@ -245,8 +245,8 @@ SettingsTab {
                     elide: Text.ElideRight
                     text: String(sw.shade).slice(1)
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontEyebrow
                 }
             }

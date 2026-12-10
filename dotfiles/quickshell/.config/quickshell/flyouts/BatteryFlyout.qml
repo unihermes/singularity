@@ -4,6 +4,7 @@
 
 import Quickshell.Services.UPower
 import QtQuick
+import Quickshell
 import "../services"
 import "../services/Format.js" as Format
 
@@ -46,8 +47,8 @@ FlyoutPanel {
             anchors.verticalCenter: parent.verticalCenter
             text: Battery.present ? Battery.percent + "%" : "—"
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontHero
         }
         Column {
@@ -58,8 +59,8 @@ FlyoutPanel {
                 anchors.right: parent.right
                 text: [batteryFlyout.stateWords, batteryFlyout.timeWords].filter(t => t !== "").join(" · ")
                 color: Theme.text
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
             Text {
@@ -67,8 +68,8 @@ FlyoutPanel {
                 visible: Battery.present && Battery.device.changeRate !== 0
                 text: visible ? Math.abs(Battery.device.changeRate).toFixed(1) + " W" : ""
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }
@@ -93,7 +94,7 @@ FlyoutPanel {
             text: Battery.discharging ? "Current discharge · " + Format.duration((chargeGraph.to - chargeGraph.from) / 1000)
                 : "Last 24 hours"
             color: Theme.subtext
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
 
@@ -111,7 +112,7 @@ FlyoutPanel {
                         anchors.verticalCenter: parent.top
                         text: modelData + "%"
                         color: Theme.subtext
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontCaption
                     }
                     Rectangle {
@@ -150,7 +151,7 @@ FlyoutPanel {
                 visible: chargeGraph.points.length < 2
                 text: "Collecting battery history…"
                 color: Theme.subtext
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
             }
         }
@@ -167,7 +168,7 @@ FlyoutPanel {
                     x: index === 0 ? 0 : parent.width - width
                     text: modelData
                     color: Theme.subtext
-                    font.family: Theme.fontText
+                    font.family: Theme.textFont(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }

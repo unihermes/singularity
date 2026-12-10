@@ -31,6 +31,8 @@ FloatingWindow {
 
     visible: false
     title: "Settings"
+    // text in the system font (Theme.textFont)
+    readonly property bool uiText: true
     color: "transparent"
 
     implicitWidth: Theme.windowSize.width
@@ -367,8 +369,8 @@ FloatingWindow {
                     visible: root.rows.length === 0
                     text: "Nothing matches"
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
                 }
 

@@ -4,6 +4,7 @@
 // makes it two clicks, armed alert-red for 3s.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -80,8 +81,8 @@ Item {
             elide: Text.ElideRight
             text: root.label
             color: root.armed ? Theme.alert : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody + 3
         }
         Text {
@@ -89,7 +90,7 @@ Item {
             elide: Text.ElideRight
             text: root.armed ? root.confirmText : root.caption
             color: root.armed ? Theme.alert : Theme.subtext
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
     }

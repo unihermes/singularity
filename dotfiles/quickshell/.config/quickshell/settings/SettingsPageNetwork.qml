@@ -181,8 +181,8 @@ SettingsPage {
                     elide: Text.ElideRight
                     text: link.name
                     color: link.dim ? Theme.subtext : Theme.textStrong
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Rectangle {
@@ -200,8 +200,8 @@ SettingsPage {
                         anchors.centerIn: parent
                         text: "In use"
                         color: Theme.textStrong
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
+                        font.family: Theme.textFont(QsWindow.window)
+                        font.weight: Theme.bodyWeight(QsWindow.window)
                         font.pixelSize: Theme.fontCaption
                     }
                 }
@@ -212,8 +212,8 @@ SettingsPage {
                 elide: Text.ElideRight
                 text: link.detail
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontCaption
             }
         }

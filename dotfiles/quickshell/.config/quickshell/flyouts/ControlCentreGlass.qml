@@ -241,8 +241,8 @@ Column {
             text: Media.titleOf(Media.player)
             elide: Text.ElideRight
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightStrong
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.strongWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
             MouseArea {
                 anchors.fill: parent
@@ -288,8 +288,8 @@ Column {
             text: Battery.present ? "Battery · " + Battery.percent + "%" : "Control Centre"
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
         FlyoutChip {

@@ -152,6 +152,13 @@ Singleton {
     // squeezes every icon into one cell, so mixed icons look mismatched.
     readonly property string fontText: Fonts.resolve(Settings.fontFamily)
     readonly property string fontIcon: fontText
+    // the Settings, System and Keybinds windows (`uiText` on the window) set
+    // their text in the system font, at its own weights; the shell keeps fontText
+    readonly property string fontUi: Fonts.resolve(Settings.systemFontFamily)
+    function isUi(w) { return !!w && w.uiText === true }
+    function textFont(w) { return isUi(w) ? fontUi : fontText }
+    function bodyWeight(w) { return isUi(w) ? Font.Normal : weightBody }
+    function strongWeight(w) { return isUi(w) ? Font.Medium : weightStrong }
 
     // Font Size as a factor of 16px; every font size and text row goes
     // through fs(), so rows grow with their text.

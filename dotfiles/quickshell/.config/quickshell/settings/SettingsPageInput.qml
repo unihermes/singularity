@@ -264,8 +264,8 @@ SettingsPage {
                 horizontalAlignment: Text.AlignRight
                 text: lv.readout(lv.shown)
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
             }
         }

@@ -3,6 +3,7 @@
 // Left click, not mouse:272.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Row {
@@ -59,8 +60,8 @@ Row {
                 anchors.centerIn: parent
                 text: root.label(parent.modelData)
                 color: root.alert ? Theme.alert : root.dim ? Theme.subtext : Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }

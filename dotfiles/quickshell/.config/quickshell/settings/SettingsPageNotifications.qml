@@ -185,8 +185,8 @@ SettingsPage {
                         inner.x + inner.width * modelData / 24 - implicitWidth / 2))
                     text: (modelData < 10 ? "0" : "") + modelData
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }

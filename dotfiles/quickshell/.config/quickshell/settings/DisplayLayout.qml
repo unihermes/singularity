@@ -4,6 +4,7 @@
 // `picked`; the open display has the lit groove.
 
 import QtQuick
+import Quickshell
 import QtQuick.Shapes
 import "../services"
 
@@ -178,7 +179,7 @@ Item {
                         text: box.modelData.icon
                         color: Theme.subtext
                         font.family: Theme.fontIcon
-                        font.weight: Theme.weightBody
+                        font.weight: Theme.bodyWeight(QsWindow.window)
                         font.pixelSize: Theme.fontIconSize
                     }
                     Text {
@@ -187,9 +188,9 @@ Item {
                         elide: Text.ElideRight
                         text: box.modelData.short
                         color: box.off ? Theme.subtext : Theme.textStrong
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontBody
-                        font.weight: Theme.weightStrong
+                        font.weight: Theme.strongWeight(QsWindow.window)
                     }
                     Text {
                         width: parent.width
@@ -198,8 +199,8 @@ Item {
                         text: box.off ? box.modelData.offText
                             : (box.isPrimary ? "Primary · " : "") + box.modelData.width + " × " + box.modelData.height
                         color: Theme.subtext
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
+                        font.family: Theme.textFont(QsWindow.window)
+                        font.weight: Theme.bodyWeight(QsWindow.window)
                         font.pixelSize: Theme.fontCaption
                     }
                 }

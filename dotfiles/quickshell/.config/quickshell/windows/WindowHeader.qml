@@ -3,6 +3,7 @@
 // is open), the name is a link `back` to Home.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 Item {
@@ -44,9 +45,9 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.title
         color: titleMouse.containsMouse ? Theme.accent : Theme.textStrong
-        font.family: Theme.fontText
+        font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontTitle
-        font.weight: Theme.weightStrong
+        font.weight: Theme.strongWeight(QsWindow.window)
 
         MouseArea {
             id: titleMouse
@@ -68,8 +69,8 @@ Item {
         elide: Text.ElideRight
         text: root.subtitle
         color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontCaption
     }
 
@@ -98,9 +99,9 @@ Item {
             anchors.centerIn: parent
             text: "Close"
             color: closeMouse.containsMouse ? Theme.textStrong : Theme.text
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontSmall
-            font.weight: Theme.weightStrong
+            font.weight: Theme.strongWeight(QsWindow.window)
         }
 
         MouseArea {

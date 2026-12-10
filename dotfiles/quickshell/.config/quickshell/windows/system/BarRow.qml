@@ -3,6 +3,7 @@
 // device, a sensor, the battery's capacity left.
 
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../flyouts"
 
@@ -30,8 +31,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             color: Theme.text
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -44,8 +45,8 @@ Item {
             text: root.sublabel
             elide: Text.ElideMiddle
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
 
@@ -55,8 +56,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.value
             color: root.critical ? Theme.alert : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
     }

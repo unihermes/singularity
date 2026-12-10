@@ -623,8 +623,8 @@ SettingsPage {
                             anchors.verticalCenter: parent.verticalCenter
                             text: entry.rule ? page.describe(entry.rule) : Apps.nameForWindow(entry.e.cls, "")
                             color: Theme.textStrong
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontBody
                         }
                         IconButton {
@@ -824,8 +824,8 @@ SettingsPage {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "×"
                             color: Theme.subtext
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontBody
                         }
                         FlyoutInput {

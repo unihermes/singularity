@@ -368,8 +368,8 @@ FlyoutPanel {
                                             elide: Text.ElideRight
                                             text: (Looks.looks[lookCard.modelData] || {}).name || lookCard.modelData
                                             color: lookCard.isCurrent ? Theme.textStrong : Theme.text
-                                            font.family: Theme.fontText
-                                            font.weight: Theme.weightBody
+                                            font.family: Theme.textFont(QsWindow.window)
+                                            font.weight: Theme.bodyWeight(QsWindow.window)
                                             font.pixelSize: Theme.fontCaption
                                         }
                                     }

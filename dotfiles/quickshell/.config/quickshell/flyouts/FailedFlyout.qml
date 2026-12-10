@@ -5,6 +5,7 @@
 
 import Quickshell.Io
 import QtQuick
+import Quickshell
 import "../services"
 
 FlyoutPanel {
@@ -95,7 +96,7 @@ FlyoutPanel {
                                 elide: Text.ElideRight
                                 text: modelData
                                 color: Theme.subtext
-                                font.family: Theme.fontText
+                                font.family: Theme.textFont(QsWindow.window)
                                 font.pixelSize: Theme.fontCaption
                             }
                         }

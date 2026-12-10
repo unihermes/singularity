@@ -67,16 +67,16 @@ FlyoutPanel {
                 id: bigTime
                 text: Qt.formatTime(secClock.date, Theme.hours("HH:mm"))
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightStrong
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.strongWeight(QsWindow.window)
                 font.pixelSize: Theme.fontHero
             }
             Text {
                 anchors.baseline: bigTime.baseline
                 text: Qt.formatTime(secClock.date, ":ss")
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontTitle
             }
         }
@@ -84,8 +84,8 @@ FlyoutPanel {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDate(secClock.date, "dddd d MMMM yyyy")
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -148,9 +148,9 @@ FlyoutPanel {
                 calendarFlyout.shown.getFullYear() === calendarFlyout.now.getFullYear()
                     ? "MMMM" : "MMMM yyyy"))
             color: Theme.headingColor
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontBody
-            font.weight: Theme.headingBold ? Theme.weightStrong : Theme.weightBody
+            font.weight: Theme.headingBold ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
             font.letterSpacing: Theme.headingSpacing
         }
 
@@ -186,8 +186,8 @@ FlyoutPanel {
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
                 color: Theme.muted
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
         }
@@ -237,9 +237,9 @@ FlyoutPanel {
                         anchors.centerIn: parent
                         text: cell.day.getDate()
                         color: cell.isToday ? Theme.textOnMeter : cell.inMonth ? Theme.text : Theme.muted
-                        font.family: Theme.fontText
+                        font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontBody
-                        font.weight: cell.isToday ? Theme.weightStrong : Theme.weightBody
+                        font.weight: cell.isToday ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
                     }
                 }
 
@@ -289,8 +289,8 @@ FlyoutPanel {
             text: parent.away ? "Back to today"
                 : Qt.formatDateTime(calendarFlyout.now, "dddd, MMMM d")
             color: parent.away && todayArea.containsMouse ? Theme.textStrong : Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
         MouseArea {
@@ -347,8 +347,8 @@ FlyoutPanel {
                     return t
                 }
                 color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }
 
@@ -368,8 +368,8 @@ FlyoutPanel {
                     maximumLineCount: 1
                     textFormat: Text.PlainText
                     color: Theme.text
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
                 }
                 Text {
@@ -380,8 +380,8 @@ FlyoutPanel {
                     maximumLineCount: 1
                     textFormat: Text.PlainText
                     color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
+                    font.family: Theme.textFont(QsWindow.window)
+                    font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
                 }
             }
@@ -424,8 +424,8 @@ FlyoutPanel {
             horizontalAlignment: Text.AlignHCenter
             text: Timers.active ? Timers.text : calendarFlyout.timerMinutes + ":00"
             color: Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontHero
             font.letterSpacing: 1
         }
@@ -435,8 +435,8 @@ FlyoutPanel {
             text: Timers.active ? Timers.title + (Timers.paused ? " · paused" : "")
                 : "Countdown · " + calendarFlyout.timerMinutes + " min"
             color: Theme.subtext
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }

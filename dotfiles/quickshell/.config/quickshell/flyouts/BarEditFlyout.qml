@@ -5,6 +5,7 @@
 // the pointer is off the bar.
 
 import QtQuick
+import Quickshell
 import "../services"
 
 FlyoutPanel {
@@ -35,7 +36,7 @@ FlyoutPanel {
         wrapMode: Text.Wrap
         text: "Click a centre module to pin it to the middle."
         color: Theme.subtext
-        font.family: Theme.fontText
+        font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontCaption
     }
 
@@ -68,9 +69,9 @@ FlyoutPanel {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chip.info.label
                 color: Theme.text
-                font.family: Theme.fontText
+                font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
-                font.weight: Theme.weightBody
+                font.weight: Theme.bodyWeight(QsWindow.window)
             }
         }
 
@@ -114,7 +115,7 @@ FlyoutPanel {
             anchors.centerIn: parent
             text: "Nothing hidden"
             color: Theme.muted
-            font.family: Theme.fontText
+            font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }
 
