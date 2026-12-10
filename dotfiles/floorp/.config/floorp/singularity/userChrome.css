@@ -98,34 +98,46 @@
   border-end-end-radius: 0 !important;
 }
 
-/* Tabs: every tab has the same box, selected or not, hovered or not, so
-   nothing shifts when you click between them. State is paint only
-   (background, inset shadow, colour), never margin, padding, border or
-   font weight. The selected tab is the toolbar's colour with an accent
-   line along its top, and runs on into the nav-bar below it. */
+/* Tabs: detached rounded rings. Every tab keeps one box, selected or not,
+   hovered or not, so nothing shifts when you click between them. The
+   tab's own background layer is left at its box and drawn empty; the
+   visible shape is a ::before inside it, so state changes only repaint
+   (never margin, padding, border or font weight). The selected tab is
+   ringed in the accent; hover fills a tab with the toolbar's hover
+   colour. Floorp's per-tab context line, Lepton's separators and the
+   selected-tab outline are off. */
 .tabbrowser-tab:not([pinned]) {
   --tab-accent: var(--color-accent-primary, var(--lwt-toolbar-field-highlight));
 }
-.tabbrowser-tab .tab-background {
-  border-start-start-radius: 8px !important;
-  border-start-end-radius: 8px !important;
-  border-end-start-radius: 0 !important;
-  border-end-end-radius: 0 !important;
+.tabbrowser-tab:not([usercontextid]) .tab-context-line {
+  display: none !important;
+}
+#tabbrowser-tabs .tabbrowser-tab .tab-background {
+  background: none !important;
+  box-shadow: none !important;
   outline: none !important;
-  box-shadow: inset 0 2px 0 transparent !important;
+  position: relative;
+  overflow: visible !important;
+}
+#tabbrowser-tabs .tabbrowser-tab .tab-background::before {
+  content: "";
+  position: absolute;
+  inset: 4px 2px;
+  border-radius: 8px;
+  background-color: transparent;
+  box-shadow: 0 0 0 0 transparent;
   transition: background-color 120ms, box-shadow 120ms;
+  pointer-events: none;
 }
-.tabbrowser-tab:not([selected], [multiselected]):hover .tab-background {
-  background-color: var(--toolbarbutton-background-color-hover) !important;
+#tabbrowser-tabs .tabbrowser-tab:not([selected], [multiselected]):hover .tab-background::before {
+  background-color: var(--toolbarbutton-background-color-hover);
 }
-.tabbrowser-tab:is([selected], [multiselected]) .tab-background {
-  background-color: var(--tab-background-color-selected) !important;
-  box-shadow: inset 0 2px 0 var(--tab-accent) !important;
+#tabbrowser-tabs .tabbrowser-tab:is([selected], [multiselected]) .tab-background::before {
+  box-shadow: inset 0 0 0 1.5px var(--tab-accent);
 }
 .tabbrowser-tab .tab-label {
   font-weight: normal !important;
 }
-/* Lepton's tab separators and its selected-tab outline are off. */
 .tabbrowser-tab::before,
 .tabbrowser-tab::after {
   content: none !important;
