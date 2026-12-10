@@ -1,0 +1,23 @@
+#!/bin/bash
+# Turns on PCIe ASPM L1 and L1.1/L1.2 for devices behind Intel VMD, around every
+# sleep. Some firmware (the XPS 9315's) declares no ASPM support, so the kernel
+# leaves the VMD domain's links at full power, the CPU package stays above C6 and
+# s2idle never reaches S0ix. A no-op where there is no VMD domain.
+[[ $1 == pre || $1 == post ]] || exit 0
+
+# the 16-bit-domain devices are normal; VMD's sub-buses use domain 10000 and up
+for d in /sys/bus/pci/devices/[1-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]:*; do
+  [[ -e $d ]] || continue
+  a=${d##*/}
+  # needs an L1 substates capability and L1 in LnkCap
+  setpci -s "$a" ECAP_L1PM+8.l >/dev/null 2>&1 || continue
+  lnkcap=$((16#$(setpci -s "$a" CAP_EXP+c.l)))
+  (( lnkcap >> 10 & 2 )) || continue
+  # LnkCtl: ASPM L1; L1SubCtl1: PCI-PM and ASPM L1.1 and L1.2
+  setpci -s "$a" CAP_EXP+10.w=$(printf '%04x' $(( 16#$(setpci -s "$a" CAP_EXP+10.w) | 2 )))
+  setpci -s "$a" ECAP_L1PM+8.l=$(printf '%08x' $(( 16#$(setpci -s "$a" ECAP_L1PM+8.l) | 0xf )))
+  # endpoints report latency tolerance, which the substates rely on
+  (( 16#$(setpci -s "$a" HEADER_TYPE.b) & 0x7f )) ||
+    setpci -s "$a" CAP_EXP+28.w=$(printf '%04x' $(( 16#$(setpci -s "$a" CAP_EXP+28.w) | 0x400 )))
+done
+exit 0
