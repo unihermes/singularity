@@ -90,8 +90,10 @@ comparison tables below describe the original five styles.
   in the middle. Each running app gets an accent dot per window (up to
   four) on the edge side, the focused app's tile is lit, and Show Apps (the
   full-screen Activities launcher, `launcher/LauncherActivities.qml`: workspace
-  cards, a round search field, a Frequent/All switch over paged icons with
-  dots, and typed search grouped by Applications, Files, Clipboard and sums)
+  miniatures with their windows, a round search field, a Frequent/All switch
+  (Frequent: two rows of icons over recent files and last copies; All: paged
+  icons with dots), and typed search grouped by Applications, Files, Clipboard
+  and sums in one card with the field, which stays put)
   ends it. Desktop widgets and the desktop
   sidebar keep clear of the Dock's strip.
 - Glass is the macOS take (`menubar` and `dock` options): a 28px frosted menu
