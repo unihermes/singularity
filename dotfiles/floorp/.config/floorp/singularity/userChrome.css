@@ -95,37 +95,38 @@
   border-end-end-radius: 0 !important;
 }
 
-/* The selected tab flares out at its bottom corners: a quarter-circle of the
-   selected tab's colour on each side, hollowed on the outside, so the tab
-   curves into the toolbar. The tab's outline, border and shadow are off, so
-   nothing crosses the feet, and each foot overlaps the tab by 1px so no seam
-   shows between them. */
+/* The selected tab flares out at its bottom corners. Its background is one
+   surface wider than the tab by a foot each side: a block of the selected
+   tab's colour between two quarter-circles hollowed on the outside. Being one
+   piece, no edge runs between the feet and the tab. The tab's own
+   ::before/::after (Lepton's separators) are removed, so no line crosses the
+   feet, and its outline, border and shadow are off. */
 .tabbrowser-tab:is([selected], [multiselected]):not([pinned]) {
   --tab-flare: 8px;
-  position: relative;
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned]) .tab-background {
-  outline: none !important;
-  border: none !important;
-  box-shadow: none !important;
 }
 .tabbrowser-tab:is([selected], [multiselected]):not([pinned])::before,
 .tabbrowser-tab:is([selected], [multiselected]):not([pinned])::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: calc(var(--tab-flare) + 1px);
-  height: var(--tab-flare);
-  pointer-events: none;
-  z-index: 1;
+  content: none !important;
+  border: none !important;
+  background: none !important;
 }
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::before {
-  right: calc(100% - 1px);
-  background: radial-gradient(circle at 0 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected) var(--tab-flare));
-}
-.tabbrowser-tab:is([selected], [multiselected]):not([pinned])::after {
-  left: calc(100% - 1px);
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected) var(--tab-flare));
+.tabbrowser-tab:is([selected], [multiselected]):not([pinned]) .tab-background {
+  margin-inline: calc(-1 * var(--tab-flare)) !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(circle at 0 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected) var(--tab-flare)),
+    radial-gradient(circle at 100% 0, transparent calc(var(--tab-flare) - 0.5px), var(--tab-background-color-selected) var(--tab-flare)),
+    linear-gradient(var(--tab-background-color-selected), var(--tab-background-color-selected)) !important;
+  background-size:
+    var(--tab-flare) var(--tab-flare),
+    var(--tab-flare) var(--tab-flare),
+    calc(100% - 2 * var(--tab-flare) + 2px) 100% !important;
+  background-position: left bottom, right bottom, center !important;
+  background-repeat: no-repeat !important;
 }
 
 /* GitHub's favicon is a black octocat, invisible on a dark look. Its bookmarks
