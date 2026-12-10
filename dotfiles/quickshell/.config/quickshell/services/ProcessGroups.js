@@ -36,12 +36,14 @@ function group(rows, key, ancestry) {
         if (helpers.test(process.name)) name = owner(process) || row.name
         var bucket = by[name]
         if (!bucket) {
-            bucket = by[name] = { pid: row.pid, user: row.user, name: name, cpu: 0, memKb: 0 }
+            bucket = by[name] = { pid: row.pid, user: row.user, name: name, cpu: 0, memKb: 0, pids: [] }
             heavy[name] = -1
         }
         bucket.cpu += row.cpu
         bucket.memKb += row.memKb
-        // Preserve the existing kill target: the group's heaviest member.
+        // every member, so ending the group ends the app, not one helper
+        bucket.pids.push(row.pid)
+        // the pid shown: the group's heaviest member
         if (row.memKb > heavy[name]) {
             heavy[name] = row.memKb
             bucket.pid = row.pid

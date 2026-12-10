@@ -510,7 +510,9 @@ Singleton {
     // cleared on close, so the next open starts from fresh baselines
     onSamplingChanged: if (!sampling) {
         procs = []
-        killPid = -1
+        killName = ""
+        procFilter = ""
+        procAll = false
         cpuPrev = null; corePrev = []; netPrev = null; diskPrev = null
         recent = {}
         cpuHistory = []; memHistory = []; tempHistory = []; batHistory = []; batDraw = []
@@ -779,7 +781,7 @@ Singleton {
             onStreamFinished: {
                 // held while the pointer is over the list, so a row can't
                 // reshuffle out from under a click on its kill button
-                if (root.holdProcs) return
+                if (root.holdProcs && root.procs.length > 0) return
                 // a run started before a sort change paints the old order: redo it
                 if (root.procRunSort !== root.procSort) { root.refreshProcs(); return }
                 var out = []
@@ -792,7 +794,12 @@ Singleton {
                 }
                 // top sorts by its own rounding of the column; grouping re-sorts
                 // on the exact sums, in a stable, visible order
-                root.procs = ProcessGroups.group(out, root.procSort === "mem" ? "memKb" : "cpu", ProcessGroups.memoryRows(text))
+                // a group just ended stays off the list while it exits
+                var now = Date.now(), q = root.procFilter.trim().toLowerCase()
+                var groups = ProcessGroups.group(out, root.procSort === "mem" ? "memKb" : "cpu", ProcessGroups.memoryRows(text))
+                    .filter(g => !(root.ended[g.name] > now - 5000))
+                root.procMatches = q === "" ? groups.length : groups.filter(g => g.name.toLowerCase().indexOf(q) !== -1).length
+                root.procs = (q === "" ? groups : groups.filter(g => g.name.toLowerCase().indexOf(q) !== -1))
                     .slice(0, root.procLimit)
             }
         }
@@ -806,31 +813,88 @@ Singleton {
     // than wait up to 3s with a short list on screen
     onProcLimitChanged: if (sampling) refreshProcs()
 
-    // Two-step kill: the first click arms that pid for 3s, the second sends
-    // SIGTERM; the list freezes while hovered.
-    property int killPid: -1
+    // the Processes page's search: groups whose name holds it
+    property string procFilter: ""
+    onProcFilterChanged: if (sampling) refreshProcs()
+    // how many groups match, before the row limit
+    property int procMatches: 0
+    // the Processes page showing every group rather than the heaviest
+    property bool procAll: false
+
+    // Two-step end: the first click arms a group (by name, as its pids
+    // change between samples) for 3s; the second ends every process in it:
+    // TERM, then KILL for any still there 2s later. Another user's go
+    // through pkexec. The row leaves at once, and `killNote` says how it went.
+    property string killName: ""
+    property string killNote: ""
+    property bool killNoteError: false
+    // name -> when it was ended, to keep it off the list while it exits
+    property var ended: ({})
+    property var killQueue: []
 
     Timer {
         id: killDisarm
         interval: 3000
-        onTriggered: root.killPid = -1
+        onTriggered: root.killName = ""
+    }
+    Timer {
+        id: killNoteClear
+        interval: 5000
+        onTriggered: root.killNote = ""
     }
 
-    function requestKill(pid) {
-        if (killPid !== pid) {
-            killPid = pid
+    function requestKill(group) {
+        if (killName !== group.name) {
+            killName = group.name
             killDisarm.restart()
             return
         }
-        killPid = -1
+        killName = ""
         killDisarm.stop()
-        killProc.command = ["kill", String(pid)]
+        var e = {}
+        for (var k in ended) e[k] = ended[k]
+        e[group.name] = Date.now()
+        ended = e
+        procs = procs.filter(p => p.name !== group.name)
+        killQueue = killQueue.concat([{ name: group.name, pids: group.pids || [group.pid], admin: group.user !== me }])
+        runKill()
+    }
+
+    function runKill() {
+        if (killProc.running || killQueue.length === 0) return
+        var job = killQueue[0]
+        killQueue = killQueue.slice(1)
+        var pids = job.pids.join(" ")
+        // alive: there and not a zombie waiting for its parent to reap it
+        var script = "alive() { s=$(ps -o stat= -p $1 2>/dev/null); [ -n \"$s\" ] && [ \"${s#Z}\" = \"$s\" ]; }; "
+            + "kill -TERM " + pids + " 2>/dev/null; "
+            + "for i in 1 2 3 4 5 6 7 8 9 10; do left=; for p in " + pids + "; do alive $p && left=\"$left $p\"; done; "
+            + "[ -z \"$left\" ] && exit 0; sleep 0.2; done; "
+            + "kill -KILL $left 2>/dev/null; sleep 0.3; "
+            + "for p in $left; do alive $p && exit 3; done; exit 0"
+        killProc.job = job
+        killProc.command = job.admin ? ["pkexec", "sh", "-c", script] : ["sh", "-c", script]
         killProc.running = true
     }
 
     Process {
         id: killProc
+        property var job: null
         command: ["true"]
-        onExited: root.refreshProcs()
+        onExited: code => {
+            var n = job ? job.name : ""
+            root.killNoteError = code !== 0
+            root.killNote = code === 0 ? "Ended " + n
+                : code === 126 || code === 127 ? n + " wasn't ended"
+                : "Couldn't end " + n
+            if (code !== 0 && job) {
+                var e = {}
+                for (var k in root.ended) if (k !== n) e[k] = root.ended[k]
+                root.ended = e
+            }
+            killNoteClear.restart()
+            root.refreshProcs()
+            root.runKill()
+        }
     }
 }

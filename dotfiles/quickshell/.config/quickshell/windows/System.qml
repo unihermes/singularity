@@ -52,7 +52,7 @@ FloatingWindow {
     Binding {
         target: SystemStats
         property: "procLimit"
-        value: root.currentPage === "processes" ? 18 : 5
+        value: root.currentPage === "processes" ? (SystemStats.procAll ? 1000 : 18) : 5
     }
 
     // in Home's groups, in Home's order

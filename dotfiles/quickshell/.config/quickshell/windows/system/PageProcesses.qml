@@ -1,5 +1,6 @@
-// The full table: eighteen rows with pids and owners, sortable, with the
-// two-step kill on anything you own. The window asks `top` for the longer
+// The full table: apps (processes grouped by app) with pids and owners,
+// sortable and searchable, the heaviest eighteen or all of them, with the
+// two-step End on each. The window asks `top` for the longer
 // list only while this page is up (see the procLimit binding in
 // System.qml), so the summary tables elsewhere stay cheap.
 
@@ -16,7 +17,7 @@ SystemPage {
 
     subtitle: "Sampled every 3 seconds"
 
-    FlyoutHeading { text: "NOW" }
+
 
     // the totals the table sits under: threads and what's runnable, then
     // the machine's CPU, memory and load
@@ -33,6 +34,16 @@ SystemPage {
     }
 
     Item { width: 1; height: Theme.spaceS }
+    FlyoutInput {
+        width: parent.width
+        echoPassword: false
+        glyph: "󰍉"
+        placeholder: "Search running apps"
+        text: SystemStats.procFilter
+        onTextChanged: if (SystemStats.procFilter !== text) SystemStats.procFilter = text
+        onEscapePressed: text = ""
+    }
+
     ProcessTable {
         // the page is already called Processes
         heading: SystemStats.procSort === "mem" ? "BY MEMORY" : "BY CPU"
@@ -41,20 +52,27 @@ SystemPage {
         machineShare: true
     }
 
-    SettingsNote { text: "CPU is a share of the whole machine · × ends your own processes" }
+    FlyoutRow {
+        visible: SystemStats.procAll || SystemStats.procMatches > 18
+        label: SystemStats.procAll ? "Show the heaviest 18" : "Show all " + SystemStats.procMatches
+        trailing: SystemStats.procAll ? "󰅃" : "󰅀"
+        onActivated: SystemStats.procAll = !SystemStats.procAll
+    }
+
+    SettingsNote { text: "CPU is a share of the whole machine · × ends an app and all its processes; 󰒃 asks for your password first" }
 
     // --- tools --------------------------------------------------------------
 
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal; two to a line
+    // each opens in a terminal
     Grid {
         id: tools
         width: parent.width
-        columns: 2
+        columns: 1
         columnSpacing: Theme.spaceXl
-        readonly property real cell: (width - columnSpacing) / 2
+        readonly property real cell: width
 
         FlyoutRow {
             width: tools.cell

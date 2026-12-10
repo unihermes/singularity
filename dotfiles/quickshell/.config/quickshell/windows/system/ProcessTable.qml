@@ -1,4 +1,5 @@
-// The heaviest processes, with a two-step kill on your own. Shared by the
+// The heaviest apps (processes grouped by app), with a two-step End on
+// each: the whole group, another user's through an admin prompt. Shared by the
 // CPU and Memory pages (a five-row summary) and the Processes page (the
 // full table, sortable, with the pid and owner shown).
 //
@@ -142,7 +143,7 @@ Column {
         id: procList
         width: parent.width
         spacing: Theme.spaceXs
-        height: root.reserveRows * Theme.rowHeight + (root.reserveRows - 1) * spacing
+        height: Math.max(root.reserveRows, SystemStats.procs.length) * (Theme.rowHeight + spacing) - spacing
 
         HoverHandler { id: procHover }
         Binding { target: SystemStats; property: "holdProcs"; value: procHover.hovered }
@@ -154,7 +155,7 @@ Column {
                 id: pr
                 required property var modelData
                 readonly property bool mine: modelData.user === SystemStats.me
-                readonly property bool armed: SystemStats.killPid === modelData.pid
+                readonly property bool armed: SystemStats.killName === modelData.name
 
                 width: procList.width
                 height: Theme.rowHeight
@@ -187,7 +188,11 @@ Column {
                     anchors.right: userText.left
                     anchors.rightMargin: Theme.spaceL
                     anchors.verticalCenter: parent.verticalCenter
-                    text: pr.armed ? "End " + pr.modelData.name + "?" : pr.modelData.name
+                    // how many processes the row stands for, after the name
+                    readonly property int count: pr.modelData.pids ? pr.modelData.pids.length : 1
+                    text: pr.armed ? (pr.mine ? "End " : "End as admin: ") + pr.modelData.name + "?"
+                        : pr.modelData.name + (count > 1 ? "  <font color='" + Theme.subtext + "'>×" + count + "</font>" : "")
+                    textFormat: pr.armed ? Text.PlainText : Text.StyledText
                     elide: Text.ElideRight
                     color: pr.armed ? Theme.alert : Theme.text
                     font.family: Theme.textFont(QsWindow.window)
@@ -256,26 +261,36 @@ Column {
                     font.pixelSize: Theme.fontBody
                 }
 
-                // Only on your own processes: kill as a user can't touch
-                // root's, and a button that silently fails is worse than none.
+                // ends the whole group; another user's asks for the password
                 IconButton {
                     id: killBtn
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: root.killW
-                    visible: pr.mine
-                    icon: "󰅖"
+                    icon: pr.mine ? "󰅖" : "󰒃"
                     armed: pr.armed
-                    onClicked: SystemStats.requestKill(pr.modelData.pid)
+                    onClicked: SystemStats.requestKill(pr.modelData)
                 }
             }
         }
     }
 
+    // how the last End went
+    Text {
+        width: parent.width
+        visible: SystemStats.killNote !== ""
+        text: SystemStats.killNote
+        color: SystemStats.killNoteError ? Theme.alert : Theme.good
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
+        font.pixelSize: Theme.fontSmall
+    }
+
     Text {
         width: parent.width
         height: Theme.fs(12)
-        text: SystemStats.procs.length === 0 ? "Sampling…" : ""
+        text: SystemStats.procs.length > 0 ? ""
+            : SystemStats.procFilter !== "" ? "Nothing running matches" : "Sampling…"
         color: Theme.subtext
         font.family: Theme.textFont(QsWindow.window)
         font.weight: Theme.bodyWeight(QsWindow.window)
