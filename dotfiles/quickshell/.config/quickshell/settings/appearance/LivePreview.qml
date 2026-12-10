@@ -238,9 +238,9 @@ ClippingRectangle {
                 spacing: Theme.flyoutSpacing
 
                 FlyoutHeading { text: "VOLUME  45%"; shellFont: true }
-                Slider { width: parent.width; value: 45 }
+                Slider { width: parent.width; value: 45; shellStyle: true }
                 FlyoutDivider {}
-                FlyoutAction { icon: "󰕾"; label: "Mute"; checked: false }
+                FlyoutAction { icon: "󰕾"; label: "Mute"; checked: false; shellStyle: true }
                 FlyoutRow { label: "Speakers"; highlighted: true; shellFont: true }
                 FlyoutRow { label: "More in Settings"; trailing: "󰁔"; shellFont: true }
             }

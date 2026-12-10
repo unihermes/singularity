@@ -20,6 +20,8 @@ Item {
     property var marks: []
     // false for a read-only level (a battery): no hover, no drag
     property bool interactive: true
+    // keeps the shell's own track inside a window (the Appearance preview)
+    property bool shellStyle: false
     property color fillColor: Theme.meterFill
 
     // Fired continuously while dragging, so the backend follows the
@@ -45,7 +47,9 @@ Item {
         width: parent.width
         height: Theme.switchHeight
 
-        readonly property string kind: Theme.controlStyle
+        // in the windows a thin line with a round knob (ui), unless it
+        // previews the shell
+        readonly property string kind: Theme.isUi(QsWindow.window) && !root.shellStyle ? "ui" : Theme.controlStyle
         readonly property real frac: Math.max(0, Math.min(1, root.value / 100))
         readonly property bool hot: drag.pressed || drag.containsMouse
 
@@ -151,6 +155,36 @@ Item {
                 radius: Math.max(0, well.radius - well.pad)
                 color: root.fillColor
             }
+        }
+
+        // the windows': a thin rounded line, filled to a round knob
+        Rectangle {
+            id: uiLine
+            visible: track.kind === "ui"
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: Math.max(4, Math.round(Theme.switchHeight / 4))
+            radius: height / 2
+            color: Theme.meterTrack
+
+            Rectangle {
+                width: uiKnob.x + uiKnob.width / 2
+                height: parent.height
+                radius: parent.radius
+                color: root.fillColor
+            }
+        }
+        Rectangle {
+            id: uiKnob
+            visible: uiLine.visible
+            width: Math.round(Theme.switchHeight * 0.9)
+            height: width
+            radius: width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            x: Math.max(0, Math.min(track.width - width, track.width * track.frac - width / 2))
+            color: track.hot ? "#ffffff" : Theme.textStrong
+            border.width: Theme.borderWidth
+            border.color: Qt.rgba(0, 0, 0, 0.25)
         }
 
         // Glass's thin frosted line with a round accent thumb that glows

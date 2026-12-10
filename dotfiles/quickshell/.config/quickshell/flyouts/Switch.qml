@@ -25,7 +25,9 @@ Item {
     property bool interactive: true
     signal toggled()
 
-    readonly property string kind: Theme.controlStyle
+    // in the windows a round pill (solid), unless it previews the shell
+    property bool shellStyle: false
+    readonly property string kind: Theme.isUi(QsWindow.window) && !shellStyle ? "solid" : Theme.controlStyle
     readonly property bool hovered: mouse.containsMouse
     readonly property int h: Theme.switchHeight
     // the fill a lit switch takes

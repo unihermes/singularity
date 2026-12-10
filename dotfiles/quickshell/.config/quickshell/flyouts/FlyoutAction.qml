@@ -18,6 +18,8 @@ Item {
     property bool checkable: true
     property bool checked: false
     property bool enabled: true
+    // a preview of the shell inside a window keeps the shell's face and switch
+    property bool shellStyle: false
     // a glyph in the switch's place on a non-checkable row, e.g. a lock on
     // a setting that can't be turned off
     property string trailingIcon: ""
@@ -74,8 +76,8 @@ Item {
             color: !root.enabled ? Theme.subtext
                 : mouse.containsMouse ? Theme.textStrong
                 : Theme.text
-            font.family: Theme.textFont(QsWindow.window)
-            font.weight: Theme.bodyWeight(QsWindow.window)
+            font.family: Theme.textFont(root.shellStyle ? null : QsWindow.window)
+            font.weight: Theme.bodyWeight(root.shellStyle ? null : QsWindow.window)
             font.pixelSize: Theme.fontBody
         }
 
@@ -85,8 +87,8 @@ Item {
             text: root.status
             elide: Text.ElideRight
             color: Theme.subtext
-            font.family: Theme.textFont(QsWindow.window)
-            font.weight: Theme.bodyWeight(QsWindow.window)
+            font.family: Theme.textFont(root.shellStyle ? null : QsWindow.window)
+            font.weight: Theme.bodyWeight(root.shellStyle ? null : QsWindow.window)
             font.pixelSize: Theme.fontSmall
         }
     }
@@ -94,6 +96,7 @@ Item {
     // The switch. Lightness carries on/off, as everywhere else in the shell:
     // a bright track with a dark knob is on, a dark track with a dim knob off.
     Switch {
+        shellStyle: root.shellStyle
         id: toggle
         visible: root.checkable
         anchors.right: parent.right
