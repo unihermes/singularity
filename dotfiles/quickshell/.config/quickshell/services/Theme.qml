@@ -234,8 +234,11 @@ Singleton {
     // --- shape -----------------------------------------------------------------
 
     readonly property int radius:      resolved.radius
-    // a floating bar or islands
-    readonly property int barRadius:   resolved.barRadius
+    // a floating bar or islands: concentric with the chips (or groups)
+    // centred in it
+    readonly property int barRadius: resolved.barRadius <= 0 ? 0
+        : moduleGrouped ? groupRadius + Math.floor((barHeight - groupHeight) / 2)
+        : resolved.barRadius + Math.floor((barHeight - moduleHeight) / 2)
     // one step in from the outer stroke, floored at 0
     readonly property int radiusInner: Math.max(0, radius - 2)
     // a page's blocks in Settings and System: section frames, the tab strip,
@@ -245,6 +248,17 @@ Singleton {
     readonly property int radiusSmall: Math.max(0, radius - 3)
     // a pill, dot or capsule `size` px across: round only as far as Roundness
     function pill(size) { return Math.min(size / 2, radius) }
+    // the corner of a shape `by` px inside one with corner `outer`, so the
+    // two curves stay concentric
+    function inside(outer, by) { return Math.max(0, outer - by) }
+    // a card's or a row hover's corner: the nearest `cardRadius` an
+    // ancestor sets (a panel whose rows sit unframed in its padding), else
+    // radiusInner
+    function cardRadius(item) {
+        for (var p = item ? item.parent : null; p; p = p.parent)
+            if (p.cardRadius !== undefined) return p.cardRadius
+        return radiusInner
+    }
     // "double": a second stroke inset; "single": the outer one; "none": no
     // stroke, the ground marks the edge
     readonly property string frameStyle: resolved.frameStyle

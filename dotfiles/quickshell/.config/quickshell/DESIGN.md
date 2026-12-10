@@ -314,6 +314,8 @@ Style: `channel` (frame `channel` in `Styles.js`).
   modules (the style's `modules: "grouped"`). The channel is `groupHeight`
   (bar height − 4) tall with radius `groupRadius` (radius + 4) and a surface
   ground. Drawn in `shell.qml` (`groupRect()`).
+- A **floating bar** or an island is rounded to its chips (or groups) plus
+  the gap round them (`barRadius`), so the two are concentric.
 - **Modules** sit flush inside the inner line, with no frame of their own:
   - at rest: nothing
   - hover: overlay fill
@@ -397,6 +399,10 @@ Style: `channel` (frame `channel` in `Styles.js`).
   hugs it and its buttons fill the frame in equal parts, split by the
   frame's own line, with the hover fill out to the frame's corners.
 - Content clears both frames: `padX` and `padY` in `FlyoutPanel`.
+- **Nested corners** are concentric: a rounded shape `d` px inside another
+  takes the outer radius minus `d` (`Theme.inside`). In a panel without
+  section frames (Control Centre, compact menus) cards and row hovers sit in
+  its padding and take `cardRadius`, the panel's corner minus `padX`.
 - **Closing:** one flyout open across all screens. It closes on a press
   anywhere off it, with any button and on any monitor (`Backdrop`,
   `DismissGrab`), on Escape, and when its monitor's workspace changes. The

@@ -50,7 +50,7 @@ Column {
         Rectangle {
             z: 1
             anchors.fill: parent
-            radius: Theme.radiusInner
+            radius: Theme.cardRadius(level)
             color: "transparent"
             border.width: Theme.controlBorder(level.edge)
             border.color: Theme.controlStroke(level.edge)
@@ -87,7 +87,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.fs(44) + (level.chevron ? Theme.controlSize : 0) + Theme.spaceS
             height: level.height
-            radius: Theme.radiusInner
+            radius: Theme.cardRadius(level)
             color: hot ? Theme.hoverFillSoft : "transparent"
 
             Text {
@@ -204,7 +204,7 @@ Column {
         Rectangle {
             id: outline
             anchors.fill: parent
-            radius: Theme.radiusInner
+            radius: Theme.cardRadius(parent)
             color: Theme.controlFill("transparent")
             border.width: Theme.controlBorder(Theme.stroke)
             border.color: Theme.controlStroke(Theme.stroke)
@@ -224,7 +224,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.rowHeightTall
             height: width
-            radius: Theme.radiusSmall
+            radius: Theme.inside(outline.radius, Math.min(anchors.leftMargin, y))
             color: Theme.washHover
             clip: true
 

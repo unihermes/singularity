@@ -39,7 +39,7 @@ Item {
             : root.hot ? Theme.strokeHover : Theme.stroke
         readonly property color frost: Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
         anchors.fill: parent
-        radius: Theme.radiusInner
+        radius: Theme.cardRadius(root)
         readonly property color faceFill: root.transparent ? (root.hot ? Qt.rgba(1, 1, 1, 0.1) : "transparent")
             : root.armed ? Theme.alert
             : root.selected ? Theme.accent

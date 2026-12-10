@@ -99,7 +99,7 @@ Item {
 
                 width: list.width
                 height: Theme.rowHeight
-                radius: Theme.radiusSmall
+                radius: Theme.inside(menuBox.radius, Theme.spaceXs)
                 color: itemMouse.containsMouse ? Theme.hoverFill : "transparent"
 
                 // the current choice's tick, as in every flyout list

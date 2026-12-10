@@ -39,7 +39,7 @@ Item {
         readonly property color edge: hot ? Theme.strokeHover : "transparent"
         visible: !Theme.glass
         anchors.fill: parent
-        radius: Theme.radiusInner
+        radius: Theme.cardRadius(root)
         color: "transparent"
         border.width: Theme.controlBorder(edge)
         border.color: Theme.controlStroke(edge)

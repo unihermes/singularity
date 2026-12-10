@@ -42,6 +42,7 @@ Item {
     }
 
     PanelFrame {
+        id: panel
         width: Theme.fit(view.launcher.full ? 860 : 680)
         height: body.implicitHeight
         radius: Theme.fs(20)
@@ -81,6 +82,8 @@ Item {
                 visible: !view.recents
                 x: Theme.spaceM
                 width: parent.width - Theme.spaceM * 2
+                // the rows reach the frame's corner spaceM in: concentric with it
+                readonly property real cardRadius: Theme.inside(panel.radius, Theme.spaceM)
                 height: visible ? Math.max(list.count > 0 ? 0 : view.launcher.rowHeight,
                         Math.min(list.contentHeight, (Settings.launcherRows + 3) * view.launcher.lineHeight))
                     + Theme.spaceM * 2 : 0

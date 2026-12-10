@@ -56,10 +56,14 @@ Item {
             anchors.margins: Theme.spaceM
             clip: true
             boundsBehavior: Flickable.StopAtBounds
+            // a row's hover reaches spaceS past it, to the list's edge:
+            // concentric with the frame's corner
+            readonly property real cardRadius: Theme.inside(Theme.panelFrameRadius, Theme.spaceM)
             model: root.choices
             delegate: FlyoutRow {
                 required property var modelData
-                width: ListView.view.width - (list.contentHeight > list.height ? Theme.scrollGutter : 0)
+                x: Theme.spaceS
+                width: ListView.view.width - Theme.spaceS * 2 - (list.contentHeight > list.height ? Theme.scrollGutter : 0)
                 label: modelData.text
                 leadingImage: modelData.icon || ""
                 highlighted: modelData.value === root.current

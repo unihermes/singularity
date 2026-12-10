@@ -305,7 +305,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 1
-                            radius: Math.max(0, Theme.sectionRadius - 3)
+                            radius: Theme.inside(tabStrip.radius, Theme.borderWidth + anchors.margins)
                             color: seg.current ? Theme.accent
                                 : segMouse.containsMouse ? Theme.hoverFillSoft : "transparent"
                             border.width: seg.current && Theme.frameChannel ? Theme.channelGrooveWidth : 0

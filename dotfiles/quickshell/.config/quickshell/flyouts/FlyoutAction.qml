@@ -36,7 +36,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: -Theme.spaceS
         anchors.rightMargin: -Theme.spaceS
-        radius: Theme.radiusInner
+        radius: Theme.cardRadius(root)
         color: (root.enabled && mouse.containsMouse) ? Theme.hoverFill : "transparent"
     }
 

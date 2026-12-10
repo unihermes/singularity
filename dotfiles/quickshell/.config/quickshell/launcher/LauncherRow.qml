@@ -50,7 +50,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: row.apple ? Theme.fs(10) : Theme.radiusInner
+        radius: row.apple ? Theme.cardRadius(row) : Theme.radiusInner
         color: row.current ? (row.apple ? Theme.accent : Theme.selectedFill) : "transparent"
         border.width: row.apple ? 0 : Theme.borderWidth
         border.color: row.current ? Theme.strokeHover : "transparent"

@@ -133,8 +133,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: root.loose || root.edge === 0 || root.kind === "solid" || root.kind === "glass" ? 0 : 1
-                        radius: root.kind === "solid" || root.kind === "glass" ? Math.max(0, Theme.radius - 2)
-                            : Theme.radiusSmall
+                        radius: root.loose ? Theme.radiusSmall : Theme.inside(strip.radius, root.edge + anchors.margins)
                         readonly property color faceFill: {
                             var k = root.kind
                             if (seg.on) {

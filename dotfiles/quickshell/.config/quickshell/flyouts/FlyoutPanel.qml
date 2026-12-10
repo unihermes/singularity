@@ -298,6 +298,10 @@ OverlayWindow {
                 // FlyoutHeading and FlyoutDivider make room for the sections
                 readonly property bool sectioned: root.framedRuns
                 readonly property bool compactMenu: root.compactMenu
+                // unframed, cards and row hovers sit in the panel's padding:
+                // concentric with its corner
+                readonly property real cardRadius: root.framedRuns ? Theme.radiusInner
+                    : Theme.inside(Theme.panelFrameRadius, root.padX)
 
                 // the marker FlyoutHeading looks for to tell a flyout from a window
                 readonly property bool isFlyoutPage: true

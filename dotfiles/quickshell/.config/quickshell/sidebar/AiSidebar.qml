@@ -531,7 +531,7 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: Theme.channelWidth
             visible: drop.containsDrag
-            radius: Theme.panelFrameRadius
+            radius: Theme.inside(box.radius, Theme.channelWidth)
             color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.85)
             border.width: Theme.borderWidth * 2
             border.color: Theme.accent
