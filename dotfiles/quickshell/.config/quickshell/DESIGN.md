@@ -1187,7 +1187,7 @@ Settings') are laid out the same way.
   (2026-12-10). Batteries are bars (`BatteryBars`), never rings; Wi-Fi
   networks and VPN servers are rows, never cards.
 - **Network:** LINKS: the cable and Wi-Fi as rows (icon, name, In use on
-  the one carrying the traffic, what it's doing; Wi-Fi's power button at
+  the one carrying the traffic, what it's doing; Wi-Fi's switch at
   its row's end), a click picking whose readings show under them as
   copyable `StatChip`s (Interface, IP address, Gateway, MAC, Speed, and
   Signal and Band for Wi-Fi). Then one IN RANGE list with Rescan on its
