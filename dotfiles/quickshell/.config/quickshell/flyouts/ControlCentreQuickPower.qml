@@ -21,7 +21,6 @@ Column {
         icon: Battery.discharging ? "󰁹" : "󰂄"
         label: "Battery"
         trailing: Battery.percent + "%"
-        enabled: false
     }
 
     Row {
@@ -40,48 +39,53 @@ Column {
         }
     }
 
-    Repeater {
-        model: root.cc.powerActions
-        Column {
-            id: item
-            required property var modelData
-            readonly property bool confirm: root.cc.confirmed.indexOf(modelData.act) !== -1
-            readonly property bool hasTargets: modelData.act === "reboot" && Session.rebootTargets.length > 0
-            width: parent.width
-            spacing: Theme.spaceS
+    QuickCard {
+        Repeater {
+            model: root.cc.powerActions
+            Column {
+                id: item
+                required property var modelData
+                readonly property bool confirm: root.cc.confirmed.indexOf(modelData.act) !== -1
+                readonly property bool hasTargets: modelData.act === "reboot" && Session.rebootTargets.length > 0
+                width: parent.width
+                spacing: 0
 
-            QuickRow {
-                icon: item.modelData.icon
-                label: item.modelData.label
-                caption: root.armed === item.modelData.act ? "Click again"
-                    : root.cc.shortDetail[item.modelData.act] || item.modelData.detail || ""
-                lit: root.armed === item.modelData.act
-                onClicked: {
-                    if (item.confirm && root.armed !== item.modelData.act) {
-                        root.armed = item.modelData.act
-                        disarm.restart()
-                        return
-                    }
-                    root.armed = ""
-                    root.cc.run(item.modelData.act)
-                }
-            }
-            QuickRow {
-                visible: item.hasTargets
-                icon: "󰜉"
-                label: "Reboot into…"
-                trailing: root.cc.expanded === "reboot" ? "󰅃" : "󰅀"
-                onClicked: root.cc.expand("reboot")
-            }
-            Repeater {
-                model: item.hasTargets && root.cc.expanded === "reboot" ? Session.rebootTargets : []
                 QuickRow {
-                    required property var modelData
-                    x: Theme.spaceL
-                    width: parent.width - Theme.spaceL
-                    icon: modelData.icon
-                    label: modelData.label
-                    onClicked: root.cc.run("into:" + modelData.act)
+                    flat: true
+                    icon: item.modelData.icon
+                    label: item.modelData.label
+                    caption: root.armed === item.modelData.act ? "Click again"
+                        : root.cc.shortDetail[item.modelData.act] || item.modelData.detail || ""
+                    danger: root.armed === item.modelData.act
+                    onClicked: {
+                        if (item.confirm && root.armed !== item.modelData.act) {
+                            root.armed = item.modelData.act
+                            disarm.restart()
+                            return
+                        }
+                        root.armed = ""
+                        root.cc.run(item.modelData.act)
+                    }
+                }
+                QuickRow {
+                    flat: true
+                    visible: item.hasTargets
+                    icon: "󰜉"
+                    label: "Reboot into…"
+                    trailing: root.cc.expanded === "reboot" ? "󰅃" : "󰅀"
+                    onClicked: root.cc.expand("reboot")
+                }
+                Repeater {
+                    model: item.hasTargets && root.cc.expanded === "reboot" ? Session.rebootTargets : []
+                    QuickRow {
+                    flat: true
+                        required property var modelData
+                        x: Theme.spaceL
+                        width: parent.width - Theme.spaceL
+                        icon: modelData.icon
+                        label: modelData.label
+                        onClicked: root.cc.run("into:" + modelData.act)
+                    }
                 }
             }
         }

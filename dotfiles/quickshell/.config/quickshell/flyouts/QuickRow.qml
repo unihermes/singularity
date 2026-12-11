@@ -12,12 +12,19 @@ Rectangle {
     property string trailing: ""
     property bool lit: false
     property bool busy: false
+    // in a QuickCard: no fill of its own, the one in use shows a tick
+    property bool flat: false
+    // a fill in the alert colour (an action armed for its second click)
+    property bool danger: false
+    readonly property bool filled: !flat && lit || danger
     signal clicked()
 
     width: parent ? parent.width : implicitWidth
-    height: Theme.fs(44)
-    radius: height / 2
-    color: lit ? Theme.accent : rowMouse.containsMouse && enabled ? Theme.border : Theme.overlay
+    height: flat ? Theme.fs(caption !== "" ? 50 : 42) : Theme.fs(44)
+    radius: flat ? 0 : height / 2
+    color: danger ? Theme.alert : filled ? Theme.accent
+        : rowMouse.containsMouse && enabled ? Theme.border
+        : flat ? "transparent" : Theme.overlay
     opacity: enabled ? 1 : 0.5
 
     Text {
@@ -26,7 +33,7 @@ Rectangle {
         x: Theme.spaceL
         anchors.verticalCenter: parent.verticalCenter
         text: row.icon
-        color: row.lit ? Theme.textOnAccent : Theme.textStrong
+        color: row.filled ? Theme.textOnAccent : row.lit ? Theme.accent : Theme.textStrong
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontIconSize
     }
@@ -40,7 +47,7 @@ Rectangle {
             width: parent.width
             text: row.label
             elide: Text.ElideRight
-            color: row.lit ? Theme.textOnAccent : Theme.textStrong
+            color: row.filled ? Theme.textOnAccent : row.lit ? Theme.accent : Theme.textStrong
             font.family: Theme.fontText
             font.pixelSize: Theme.fontBody
             font.weight: row.caption !== "" ? Theme.weightStrong : Font.Normal
@@ -50,7 +57,7 @@ Rectangle {
             width: parent.width
             text: row.caption
             elide: Text.ElideRight
-            color: row.lit ? Qt.alpha(Theme.textOnAccent, 0.75) : Theme.subtext
+            color: row.filled ? Qt.alpha(Theme.textOnAccent, 0.75) : Theme.subtext
             font.family: Theme.fontText
             font.pixelSize: Theme.fontCaption
         }
@@ -60,8 +67,8 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Theme.spaceL
         anchors.verticalCenter: parent.verticalCenter
-        text: row.busy ? "…" : row.trailing
-        color: row.lit ? Qt.alpha(Theme.textOnAccent, 0.75) : Theme.subtext
+        text: row.busy ? "…" : row.flat && row.lit && row.trailing === "" ? "󰄬" : row.trailing
+        color: row.filled ? Qt.alpha(Theme.textOnAccent, 0.75) : row.flat && row.lit ? Theme.accent : Theme.subtext
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontCaption
     }

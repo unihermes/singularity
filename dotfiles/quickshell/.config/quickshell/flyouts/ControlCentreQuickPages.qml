@@ -157,29 +157,33 @@ Column {
             QuickRow { width: (parent.width - parent.spacing) / 2; label: "Cancel"; onClicked: root.clearPassphrase() }
         }
 
-        Repeater {
-            model: ScriptModel { values: root.page === "network" && root.pendingSsid === "" && Network.powered ? (root.allNetworks ? Network.networks : Network.networks.slice(0, 8)) : [] }
-            QuickRow {
-                required property var modelData
-                icon: Network.strengthGlyphs[Math.max(1, modelData.bars) - 1]
-                label: modelData.ssid
-                caption: Network.failedSsid === modelData.ssid ? "Failed" : modelData.connected ? "Connected"
-                    : modelData.known ? "Saved" : ""
-                trailing: modelData.security !== "open" && !modelData.known ? "󰌾" : ""
-                lit: modelData.connected
-                busy: Network.connecting === modelData.ssid
-                onClicked: {
-                    if (modelData.connected || Network.connecting === modelData.ssid) return
-                    if (modelData.known || modelData.security === "open") root.connectTo(modelData.ssid, "")
-                    else { root.pendingSsid = modelData.ssid; pass.forceFocus() }
+        QuickCard {
+            Repeater {
+                model: ScriptModel { values: root.page === "network" && root.pendingSsid === "" && Network.powered ? (root.allNetworks ? Network.networks : Network.networks.slice(0, 8)) : [] }
+                QuickRow {
+                    flat: true
+                    required property var modelData
+                    icon: Network.strengthGlyphs[Math.max(1, modelData.bars) - 1]
+                    label: modelData.ssid
+                    caption: Network.failedSsid === modelData.ssid ? "Failed" : modelData.connected ? "Connected"
+                        : modelData.known ? "Saved" : ""
+                    trailing: modelData.security !== "open" && !modelData.known ? "󰌾" : ""
+                    lit: modelData.connected
+                    busy: Network.connecting === modelData.ssid
+                    onClicked: {
+                        if (modelData.connected || Network.connecting === modelData.ssid) return
+                        if (modelData.known || modelData.security === "open") root.connectTo(modelData.ssid, "")
+                        else { root.pendingSsid = modelData.ssid; pass.forceFocus() }
+                    }
                 }
             }
-        }
-        QuickRow {
-            visible: root.pendingSsid === "" && Network.powered && Network.networks.length > 8
-            label: root.allNetworks ? "Show fewer networks" : "Show all " + Network.networks.length + " networks"
-            trailing: root.allNetworks ? "󰅃" : "󰅀"
-            onClicked: root.allNetworks = !root.allNetworks
+            QuickRow {
+                flat: true
+                visible: root.pendingSsid === "" && Network.powered && Network.networks.length > 8
+                label: root.allNetworks ? "Show fewer networks" : "Show all " + Network.networks.length + " networks"
+                trailing: root.allNetworks ? "󰅃" : "󰅀"
+                onClicked: root.allNetworks = !root.allNetworks
+            }
         }
         Note {
             visible: root.pendingSsid === "" && Network.device !== "" && (!Network.powered || Network.networks.length === 0)
@@ -206,16 +210,19 @@ Column {
             lit: Vpn.up; usable: Vpn.available
             onToggled: Vpn.toggle()
         }
-        Repeater {
-            model: root.page === "network" ? Vpn.servers : []
-            QuickRow {
-                required property var modelData
-                icon: "󰒃"
-                label: modelData.country || modelData.name
-                caption: modelData.country ? modelData.name : ""
-                lit: Vpn.up && Vpn.upServer === modelData.id
-                busy: Vpn.busy && Settings.vpnServer === modelData.id
-                onClicked: if (!(Vpn.up && Vpn.upServer === modelData.id)) Vpn.connect(modelData.id)
+        QuickCard {
+            Repeater {
+                model: root.page === "network" ? Vpn.servers : []
+                QuickRow {
+                    flat: true
+                    required property var modelData
+                    icon: "󰒃"
+                    label: modelData.country || modelData.name
+                    caption: modelData.country ? modelData.name : ""
+                    lit: Vpn.up && Vpn.upServer === modelData.id
+                    busy: Vpn.busy && Settings.vpnServer === modelData.id
+                    onClicked: if (!(Vpn.up && Vpn.upServer === modelData.id)) Vpn.connect(modelData.id)
+                }
             }
         }
         SettingsLink { target: "network" }
@@ -236,21 +243,24 @@ Column {
             usable: !!root.adapter; lit: root.btOn
             onToggled: if (root.bar) root.bar.setBtPowered(root.adapter, !root.btOn)
         }
-        Repeater {
-            model: ScriptModel { values: root.page === "bluetooth" && root.btOn ? root.saved : [] }
-            QuickRow {
-                required property var modelData
-                readonly property var device: modelData
-                icon: BtKind.glyph(device.icon)
-                label: device.name !== "" ? device.name : device.deviceName !== "" ? device.deviceName : device.address
-                caption: {
-                    var lv = BtBattery.level(device)
-                    return (device.connected ? "Connected" : "Not connected") + (lv >= 0 ? "  ·  " + lv + "%" : "")
+        QuickCard {
+            Repeater {
+                model: ScriptModel { values: root.page === "bluetooth" && root.btOn ? root.saved : [] }
+                QuickRow {
+                    flat: true
+                    required property var modelData
+                    readonly property var device: modelData
+                    icon: BtKind.glyph(device.icon)
+                    label: device.name !== "" ? device.name : device.deviceName !== "" ? device.deviceName : device.address
+                    caption: {
+                        var lv = BtBattery.level(device)
+                        return (device.connected ? "Connected" : "Not connected") + (lv >= 0 ? "  ·  " + lv + "%" : "")
+                    }
+                    lit: device.connected
+                    busy: device.pairing || device.state === BluetoothDeviceState.Connecting
+                        || device.state === BluetoothDeviceState.Disconnecting
+                    onClicked: device.connected ? device.disconnect() : device.connect()
                 }
-                lit: device.connected
-                busy: device.pairing || device.state === BluetoothDeviceState.Connecting
-                    || device.state === BluetoothDeviceState.Disconnecting
-                onClicked: device.connected ? device.disconnect() : device.connect()
             }
         }
         Note { visible: !root.btOn || root.saved.length === 0; text: !root.btOn ? "Bluetooth is off" : "No paired devices" }
@@ -263,15 +273,18 @@ Column {
                 else { root.adapter.discovering = true; root.scanning = true }
             }
         }
-        Repeater {
-            model: ScriptModel { values: root.page === "bluetooth" && root.btOn && root.scanning ? root.nearby : [] }
-            QuickRow {
-                required property var modelData
-                icon: BtKind.glyph(modelData.icon)
-                label: modelData.name
-                caption: BtKind.word(modelData.icon)
-                busy: modelData.pairing
-                onClicked: BtPairing.pair(modelData)
+        QuickCard {
+            Repeater {
+                model: ScriptModel { values: root.page === "bluetooth" && root.btOn && root.scanning ? root.nearby : [] }
+                QuickRow {
+                    flat: true
+                    required property var modelData
+                    icon: BtKind.glyph(modelData.icon)
+                    label: modelData.name
+                    caption: BtKind.word(modelData.icon)
+                    busy: modelData.pairing
+                    onClicked: BtPairing.pair(modelData)
+                }
             }
         }
         Note { visible: root.scanning && root.nearby.length === 0; text: "Looking for devices…" }
@@ -300,13 +313,16 @@ Column {
             font.pixelSize: Theme.fontCaption
             font.weight: Theme.weightStrong
         }
-        Repeater {
-            model: ScriptModel { values: root.page === "sound" ? root.sinks : [] }
-            QuickRow {
-                required property var modelData
-                icon: Audio.glyph(modelData); label: Audio.plainName(modelData)
-                lit: modelData === Audio.sink
-                onClicked: Pipewire.preferredDefaultAudioSink = modelData
+        QuickCard {
+            Repeater {
+                model: ScriptModel { values: root.page === "sound" ? root.sinks : [] }
+                QuickRow {
+                    flat: true
+                    required property var modelData
+                    icon: Audio.glyph(modelData); label: Audio.plainName(modelData)
+                    lit: modelData === Audio.sink
+                    onClicked: Pipewire.preferredDefaultAudioSink = modelData
+                }
             }
         }
         Note { visible: root.sinks.length === 0; text: "No output devices" }
@@ -318,13 +334,16 @@ Column {
             font.pixelSize: Theme.fontCaption
             font.weight: Theme.weightStrong
         }
-        Repeater {
-            model: ScriptModel { values: root.page === "sound" ? Audio.sources : [] }
-            QuickRow {
-                required property var modelData
-                icon: Audio.glyph(modelData); label: Audio.plainName(modelData)
-                lit: modelData === root.source
-                onClicked: Pipewire.preferredDefaultAudioSource = modelData
+        QuickCard {
+            Repeater {
+                model: ScriptModel { values: root.page === "sound" ? Audio.sources : [] }
+                QuickRow {
+                    flat: true
+                    required property var modelData
+                    icon: Audio.glyph(modelData); label: Audio.plainName(modelData)
+                    lit: modelData === root.source
+                    onClicked: Pipewire.preferredDefaultAudioSource = modelData
+                }
             }
         }
         Note { visible: Audio.sources.length === 0; text: "No input devices" }
