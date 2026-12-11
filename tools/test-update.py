@@ -85,6 +85,30 @@ class UpdatePull(unittest.TestCase):
         self.assertTrue((self.clone / "untracked").exists())
         self.assert_settled()
 
+    def test_pushes_commits_that_are_ahead(self):
+        self.git(self.other, "config", "receive.denyCurrentBranch", "updateInstead")
+        self.commit(self.other, "file", BASE.replace("one", "ONE"))
+        self.commit(self.clone, "local", "mine\n")
+        result = self.update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git(self.other, "rev-parse", "HEAD"), self.git(self.clone, "rev-parse", "HEAD"))
+        self.assertEqual((self.other / "local").read_text(), "mine\n")
+
+    def test_a_failed_push_warns_and_keeps_the_commit(self):
+        self.commit(self.clone, "local", "mine\n")
+        result = self.update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("couldn't push", result.stderr)
+        self.assertEqual(self.git(self.clone, "rev-list", "--count", "@{u}..HEAD"), "1\n")
+
+    def test_autopush_can_be_turned_off(self):
+        self.git(self.other, "config", "receive.denyCurrentBranch", "updateInstead")
+        self.git(self.clone, "config", "singularity.autoPush", "false")
+        self.commit(self.clone, "local", "mine\n")
+        result = self.update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.other / "local").exists())
+
     def assert_refused(self, message):
         before = self.state()
         result = self.update()

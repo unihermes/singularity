@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring this clone up to date and apply it: pull, relink, then install what
+# Bring this clone up to date and apply it: pull, push what is ahead, relink, then install what
 # packages/*.txt lists that isn't installed yet, less what install.sh's
 # choices turned off. Local commits and uncommitted changes are kept. The bar's Updates and Settings › Software Update run it.
 set -euo pipefail
@@ -56,6 +56,29 @@ rebase_onto() {
   fi
 }
 
+# Pushes the commits ahead of each upstream: the submodules first, so a
+# recorded pointer never names a commit the remote lacks, then this repo. A
+# push that fails only warns and leaves the commits where they are. Off with
+# `git config singularity.autoPush false`.
+push_ahead() {
+  [[ $(git config --type=bool singularity.autoPush || echo true) == true ]] || return 0
+  local path
+  if [[ -f .gitmodules ]]; then
+    while read -r _ path; do
+      [[ -e $path/.git ]] && push_repo "$path"
+    done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
+  fi
+  push_repo .
+  return 0
+}
+push_repo() {
+  local dir=$1 ahead
+  ahead=$(git -C "$dir" rev-list --count '@{u}..HEAD' 2>/dev/null) || return 0
+  (( ahead > 0 )) || return 0
+  log "pushing $ahead commit(s) from $dir"
+  git -C "$dir" push --quiet || warn "couldn't push $dir: push it by hand"
+}
+
 # Everything sits in main so bash has read the whole script before the pull
 # can rewrite it.
 main() {
@@ -73,6 +96,8 @@ main() {
     rebase_onto "$target"
     git -P log --format='   %h %s' "$before..$target"
   fi
+
+  push_ahead
 
   ./link.sh
 
