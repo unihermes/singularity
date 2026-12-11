@@ -14,7 +14,7 @@ switches between them).
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/unihermes/singularity.git ~/singularity
+git clone --recurse-submodules https://github.com/unihermes/singularity.git ~/singularity
 cd ~/singularity && ./install.sh
 ```
 
