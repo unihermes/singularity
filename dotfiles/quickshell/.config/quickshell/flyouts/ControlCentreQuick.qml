@@ -36,151 +36,8 @@ Column {
     }
 
     // a round, filled button
-    component Round: Rectangle {
-        id: round
-        property string icon: ""
-        property bool lit: false
-        signal clicked()
-        implicitWidth: Theme.fs(36)
-        implicitHeight: implicitWidth
-        radius: width / 2
-        color: round.lit ? Theme.accent : roundMouse.containsMouse ? Theme.border : Theme.overlay
-        Text {
-            anchors.centerIn: parent
-            text: round.icon
-            color: round.lit ? Theme.textOnAccent : Theme.textStrong
-            font.family: Theme.fontIcon
-            font.pixelSize: Theme.fontIconSize
-        }
-        MouseArea {
-            id: roundMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: round.clicked()
-        }
-    }
-
     // a thin track, filled from the left, with a round handle
-    component Level: Item {
-        id: level
-        property int value: 0
-        property bool dimmed: false
-        signal moved(int v)
-        implicitHeight: Theme.fs(36)
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width
-            height: Theme.fs(6)
-            radius: height / 2
-            color: Theme.overlay
-            Rectangle {
-                width: handle.x + handle.width / 2
-                height: parent.height
-                radius: parent.radius
-                color: level.dimmed ? Theme.subtext : Theme.accent
-            }
-        }
-        Rectangle {
-            id: handle
-            width: Theme.fs(18)
-            height: width
-            radius: width / 2
-            anchors.verticalCenter: parent.verticalCenter
-            x: (level.width - width) * level.value / 100
-            color: Theme.bright
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            function at(x) {
-                level.moved(Math.round(Math.max(0, Math.min(1, (x - handle.width / 2) / (level.width - handle.width))) * 100))
-            }
-            onPressed: m => at(m.x)
-            onPositionChanged: m => { if (pressed) at(m.x) }
-            onWheel: w => level.moved(Math.max(0, Math.min(100, level.value + (w.angleDelta.y > 0 ? 5 : -5))))
-        }
-    }
-
     // a pill toggle: the body switches it, the arrow opens its page
-    component Toggle: Rectangle {
-        id: tog
-        property string icon: ""
-        property string title: ""
-        property string caption: ""
-        property bool lit: false
-        property bool usable: true
-        property bool menu: true
-        signal toggled()
-        signal opened()
-        height: Theme.fs(50)
-        radius: height / 2
-        color: tog.lit ? Theme.accent : togMouse.containsMouse ? Theme.border : Theme.overlay
-        opacity: usable ? 1 : 0.5
-
-        Text {
-            id: glyph
-            x: Theme.spaceL
-            anchors.verticalCenter: parent.verticalCenter
-            text: tog.icon
-            color: tog.lit ? Theme.textOnAccent : Theme.textStrong
-            font.family: Theme.fontIcon
-            font.pixelSize: Theme.fontIconSize + Theme.spaceXs
-        }
-        Column {
-            anchors.left: glyph.right
-            anchors.leftMargin: Theme.spaceM
-            anchors.right: arrow.visible ? arrow.left : parent.right
-            anchors.rightMargin: Theme.spaceS
-            anchors.verticalCenter: parent.verticalCenter
-            Text {
-                width: parent.width
-                text: tog.title
-                elide: Text.ElideRight
-                color: tog.lit ? Theme.textOnAccent : Theme.textStrong
-                font.family: Theme.fontText
-                font.pixelSize: Theme.fontBody
-                font.weight: Theme.weightStrong
-            }
-            Text {
-                width: parent.width
-                text: tog.caption
-                elide: Text.ElideRight
-                color: tog.lit ? Qt.alpha(Theme.textOnAccent, 0.75) : Theme.subtext
-                font.family: Theme.fontText
-                font.pixelSize: Theme.fontCaption
-            }
-        }
-        MouseArea {
-            id: togMouse
-            anchors.fill: parent
-            enabled: tog.usable
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: tog.toggled()
-        }
-        Item {
-            id: arrow
-            visible: tog.menu
-            width: Theme.fs(40)
-            height: parent.height
-            anchors.right: parent.right
-            Text {
-                anchors.centerIn: parent
-                text: "󰅂"
-                color: tog.lit ? Theme.textOnAccent : Theme.textStrong
-                font.family: Theme.fontIcon
-                font.pixelSize: Theme.fontIconSize
-            }
-            MouseArea {
-                anchors.fill: parent
-                enabled: tog.usable
-                cursorShape: Qt.PointingHandCursor
-                onClicked: tog.opened()
-            }
-        }
-    }
-
     // --- battery and the round buttons ---------------------------
 
     Item {
@@ -217,11 +74,11 @@ Column {
         Row {
             anchors.right: parent.right
             spacing: Theme.spaceS
-            Round { icon: "󰀻"; onClicked: root.cc.openApps() }
-            Round { icon: "󰹑"; onClicked: root.cc.run("screenshot") }
-            Round { icon: "󰒓"; onClicked: root.cc.run("settings") }
-            Round { icon: "󰌾"; onClicked: root.cc.run("lock") }
-            Round { icon: "󰐥"; onClicked: root.cc.page = "power" }
+            QuickRound { icon: "󰀻"; onClicked: root.cc.openApps() }
+            QuickRound { icon: "󰹑"; onClicked: root.cc.run("screenshot") }
+            QuickRound { icon: "󰒓"; onClicked: root.cc.run("settings") }
+            QuickRound { icon: "󰌾"; onClicked: root.cc.run("lock") }
+            QuickRound { icon: "󰐥"; onClicked: root.cc.page = "power" }
         }
     }
 
@@ -230,33 +87,33 @@ Column {
     Row {
         width: parent.width
         spacing: Theme.spaceM
-        Round {
+        QuickRound {
             icon: Audio.muted ? "󰖁" : "󰕾"
             lit: Audio.muted
             onClicked: Audio.toggleMute()
         }
-        Level {
+        QuickLevel {
             width: parent.width - Theme.fs(36) * 2 - parent.spacing * 2
             anchors.verticalCenter: parent.verticalCenter
             value: Audio.percent
             dimmed: Audio.muted
             onMoved: v => Audio.setVolume(v)
         }
-        Round { icon: "󰅂"; onClicked: root.cc.page = "sound" }
+        QuickRound { icon: "󰅂"; onClicked: root.cc.page = "sound" }
     }
 
     Row {
         visible: root.ddc || Brightness.available
         width: parent.width
         spacing: Theme.spaceM
-        Round { icon: "󰃠"; onClicked: root.cc.page = "display" }
-        Level {
+        QuickRound { icon: "󰃠"; onClicked: root.cc.page = "display" }
+        QuickLevel {
             width: parent.width - Theme.fs(36) * 2 - parent.spacing * 2
             anchors.verticalCenter: parent.verticalCenter
             value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
             onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
         }
-        Round { icon: "󰅂"; onClicked: root.cc.page = "display" }
+        QuickRound { icon: "󰅂"; onClicked: root.cc.page = "display" }
     }
 
     // --- toggles --------------------------------------------------
@@ -266,7 +123,7 @@ Column {
         columns: 2
         spacing: Theme.spaceS
 
-        Toggle {
+        QuickToggle {
             width: root.cell
             visible: Network.device !== ""
             icon: Network.powered ? "󰤨" : "󰤭"
@@ -277,7 +134,7 @@ Column {
             onToggled: Network.setPowered(!Network.powered)
             onOpened: root.cc.page = "network"
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             visible: !!root.adapter
             icon: "󰂯"
@@ -289,7 +146,7 @@ Column {
             onToggled: if (root.bar) root.bar.setBtPowered(root.adapter, !root.btOn)
             onOpened: root.cc.page = "bluetooth"
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             icon: root.cc.shellRoot.nightLight ? "󰖔" : "󰖙"
             title: "Night Light"
@@ -299,7 +156,7 @@ Column {
             onToggled: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
             onOpened: root.cc.page = "display"
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             icon: Notifications.dnd ? "󰂛" : "󰂚"
             title: "Quiet"
@@ -308,7 +165,7 @@ Column {
             onToggled: Notifications.toggleDnd()
             onOpened: root.cc.page = "focus"
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             menu: Vpn.servers.length > 0
             icon: Vpn.servers.length > 0 ? "󰖂" : "󰀝"
@@ -320,7 +177,7 @@ Column {
             onToggled: Vpn.servers.length > 0 ? Vpn.toggle() : root.cc.setAirplane(!root.cc.airplane)
             onOpened: root.cc.page = "network"
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             icon: root.cc.shellRoot.keepAwake ? "󰅶" : "󰾪"
             title: "Keep Awake"
@@ -329,7 +186,7 @@ Column {
             menu: false
             onToggled: root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             icon: "󰏘"
             title: "Appearance"
@@ -337,7 +194,7 @@ Column {
             menu: false
             onToggled: root.cc.page = "appearance"
         }
-        Toggle {
+        QuickToggle {
             width: root.cell
             icon: "󰕮"
             title: "Bar Widgets"

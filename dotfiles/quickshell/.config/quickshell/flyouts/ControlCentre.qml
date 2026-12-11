@@ -163,6 +163,18 @@ FlyoutPanel {
     // the module square under the pointer, named in the heading
     property string widgetHover: ""
 
+    // the note at the right of a page's title
+    readonly property var pageHints: controlCentre.page === "appearance"
+            ? (Settings.diffs.length > 0 ? [Settings.diffs.length + " changed"] : [])
+            : controlCentre.page === "widgets"
+            ? [controlCentre.widgetHover !== ""
+                ? (Settings.widgetMeta[controlCentre.widgetHover] || {}).label
+                : controlCentre.widgetsShown + " of " + controlCentre.widgetKeys.length]
+            : controlCentre.page === "power"
+            ? ["up " + controlCentre.uptime + " · since " + Qt.formatTime(SystemStats.bootTime, Theme.timeFormat)]
+            : []
+    readonly property string pageHint: pageHints.length > 0 ? pageHints[0] : ""
+
     readonly property bool home: page === ""
 
     // The screen tools and standalone windows.
@@ -306,21 +318,20 @@ FlyoutPanel {
                     id: pageBody
                     width: parent.width
                     spacing: Theme.flyoutSpacing
+                    QuickHeader {
+                        visible: Theme.quickSettings && controlCentre.page !== ""
+                        text: controlCentre.pageTitles[controlCentre.page] || ""
+                        hint: controlCentre.pageHint
+                        onBack: controlCentre.page = ""
+                    }
+
                     FlyoutHeading {
-                        visible: controlCentre.page !== "" && !(tabStrip.visible
+                        visible: !Theme.quickSettings && controlCentre.page !== "" && !(tabStrip.visible
                             && ["network", "bluetooth", "sound", "display", "power"].indexOf(controlCentre.page) >= 0)
                         crumb: "CONTROL CENTRE"
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
-                        hints: controlCentre.page === "appearance"
-                            ? (Settings.diffs.length > 0 ? [Settings.diffs.length + " changed"] : [])
-                            : controlCentre.page === "widgets"
-                            ? [controlCentre.widgetHover !== ""
-                                ? (Settings.widgetMeta[controlCentre.widgetHover] || {}).label
-                                : controlCentre.widgetsShown + " of " + controlCentre.widgetKeys.length]
-                            : controlCentre.page === "power"
-                            ? ["up " + controlCentre.uptime + " · since " + Qt.formatTime(SystemStats.bootTime, Theme.timeFormat)]
-                            : []
+                        hints: controlCentre.pageHints
                     }
 
                     ControlCentreGlass {
@@ -356,7 +367,12 @@ FlyoutPanel {
                     ControlCentreDetails {
                         readonly property var pages: Theme.glass ? ["network", "bluetooth", "sound", "display"]
                             : ["network", "bluetooth", "sound", "display", "focus"]
-                        visible: pages.indexOf(controlCentre.page) >= 0
+                        visible: !Theme.quickSettings && pages.indexOf(controlCentre.page) >= 0
+                        cc: controlCentre
+                    }
+
+                    ControlCentreQuickPages {
+                        visible: Theme.quickSettings && pages.indexOf(controlCentre.page) >= 0
                         cc: controlCentre
                     }
 
@@ -753,8 +769,13 @@ FlyoutPanel {
                         cc: controlCentre
                     }
 
+                    ControlCentreQuickPower {
+                        visible: controlCentre.page === "power" && Theme.quickSettings
+                        cc: controlCentre
+                    }
+
                     Column {
-                        visible: controlCentre.page === "power" && !Theme.glass
+                        visible: controlCentre.page === "power" && !Theme.glass && !Theme.quickSettings
                         width: parent.width
 
                         FlyoutRow {
