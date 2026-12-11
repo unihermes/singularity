@@ -113,6 +113,11 @@ Singleton {
     readonly property bool glass: resolved.glass
     // Ubuntu's Control Centre is laid out as GNOME's Quick Settings
     readonly property bool quickSettings: style === "ubuntu"
+    // which home the Control Centre opens on: dashboard (Pane), strip
+    // (Channel), console (Terminal), tabs (Solid), instrument (Double and
+    // every style with none of its own); Glass and Ubuntu keep their own
+    readonly property string ccHome: glass ? "glass" : quickSettings ? "quick"
+        : ({ pane: "dashboard", channel: "strip", terminal: "console", solid: "tabs" })[style] || "instrument"
     readonly property color stroke: glass ? (isLight ? Qt.rgba(0, 0, 0, 0.14) : Qt.rgba(1, 1, 1, 0.14))
         : border
     readonly property color strokeHover:   muted

@@ -24,104 +24,6 @@ Column {
         target: root.cc
         function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else ddcRead.stop() }
     }
-    component Level: Item {
-        id: level
-        property string icon: ""
-        property bool warn: false
-        property real value: 0
-        property string valueText: Math.round(value) + "%"
-        property bool chevron: false
-        property bool expanded: false
-        signal iconClicked()
-        signal moved(real v)
-        signal moreClicked()
-
-        width: parent ? parent.width : 0
-        height: Theme.rowHeightTall + 4
-        readonly property real spacing: Theme.spaceS
-        // the icon button's own outline stays clear of the row's
-        readonly property real inset: Theme.spaceS
-        readonly property bool hot: rowHover.hovered && level.chevron
-        readonly property color edge: hot ? Theme.strokeHover : "transparent"
-
-        HoverHandler { id: rowHover }
-
-        // the outline runs over the whole row, slider included
-        Rectangle {
-            z: 1
-            anchors.fill: parent
-            radius: Theme.cardRadius(level)
-            color: "transparent"
-            border.width: Theme.controlBorder(level.edge)
-            border.color: Theme.controlStroke(level.edge)
-            ControlEdge {
-                visible: level.hot
-                stroke: level.edge
-                radius: parent.radius
-            }
-        }
-
-        IconButton {
-            id: glyphBtn
-            anchors.left: parent.left
-            anchors.leftMargin: level.inset
-            anchors.verticalCenter: parent.verticalCenter
-            icon: level.icon
-            warn: level.warn
-            onClicked: level.iconClicked()
-        }
-        Slider {
-            anchors.left: glyphBtn.right
-            anchors.leftMargin: level.spacing
-            anchors.verticalCenter: parent.verticalCenter
-            width: level.width - level.inset - glyphBtn.width - more.width - level.spacing * 2
-            value: level.value
-            opacity: level.warn ? 0.5 : 1
-            onMoved: v => level.moved(v)
-        }
-        // the percent and the chevron are one button, framed together
-        Rectangle {
-            id: more
-            readonly property bool hot: level.chevron && moreMouse.containsMouse
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.fs(44) + (level.chevron ? Theme.controlSize : 0) + Theme.spaceS
-            height: level.height
-            radius: Theme.cardRadius(level)
-            color: hot ? Theme.hoverFillSoft : "transparent"
-
-            Text {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                width: Theme.fs(44)
-                horizontalAlignment: Text.AlignRight
-                text: level.valueText
-                color: Theme.textStrong
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontSmall
-            }
-            Text {
-                visible: level.chevron
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: Theme.controlSize
-                horizontalAlignment: Text.AlignHCenter
-                text: level.expanded ? "󰅀" : "󰅂"
-                color: more.hot ? Theme.textStrong : Theme.subtext
-                font.family: Theme.fontIcon
-                font.pixelSize: Theme.fontIconSize
-            }
-            MouseArea {
-                id: moreMouse
-                anchors.fill: parent
-                enabled: level.chevron
-                hoverEnabled: enabled
-                cursorShape: Qt.PointingHandCursor
-                onClicked: level.moreClicked()
-            }
-        }
-    }
 
     TileGrid {
         visible: !root.pane
@@ -145,7 +47,7 @@ Column {
         }
     }
     FlyoutHeading { visible: root.pane; text: "QUICK CONTROLS" }
-    Level {
+    LevelRow {
         icon: Audio.muted ? "󰖁" : "󰕾"
         warn: Audio.muted
         value: Audio.percent
@@ -155,7 +57,7 @@ Column {
         onMoved: v => Audio.setVolume(v)
         onMoreClicked: root.cc.page = "sound"
     }
-    Level {
+    LevelRow {
         visible: root.ddc || Brightness.available
         icon: "󰃠"
         value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
@@ -192,109 +94,9 @@ Column {
         checkable: false; goes: true
         onClicked: root.cc.page = "focus"
     }
-    readonly property bool playing: !!Media.player && Media.titleOf(Media.player) !== ""
-    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;") }
+    CcMedia { id: media; cc: root.cc }
 
-    Item {
-        visible: root.playing
-        width: parent.width
-        height: Theme.rowHeightTall + Theme.spaceM + 4
-
-        // the player's own outline
-        Rectangle {
-            id: outline
-            anchors.fill: parent
-            radius: Theme.cardRadius(parent)
-            color: Theme.controlFill("transparent")
-            border.width: Theme.controlBorder(Theme.stroke)
-            border.color: Theme.controlStroke(Theme.stroke)
-
-            ControlEdge {
-                visible: Theme.controlStyle === "channel" || Theme.controlStyle === "double" || Theme.frameCustom
-                    stroke: Theme.stroke; radius: outline.radius
-                lit: false
-            }
-        }
-
-        // a small thumbnail of the track's art, the note glyph while it has none
-        Rectangle {
-            id: noteGlyph
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.spaceS + 2
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.rowHeightTall
-            height: width
-            radius: Theme.inside(outline.radius, Math.min(anchors.leftMargin, y))
-            color: Theme.washHover
-            clip: true
-
-            Image {
-                id: thumb
-                readonly property var urls: Media.artUrls(Media.player)
-                property int attempt: 0
-                onUrlsChanged: attempt = 0
-                onStatusChanged: if (status === Image.Error && attempt < urls.length - 1) attempt++
-                anchors.fill: parent
-                source: urls[attempt] || ""
-                fillMode: Image.PreserveAspectCrop
-                sourceSize.width: parent.width * 2
-                asynchronous: true
-                visible: status === Image.Ready
-            }
-            Text {
-                anchors.centerIn: parent
-                visible: thumb.status !== Image.Ready
-                text: "󰎆"
-                color: Theme.accent
-                font.family: Theme.fontIcon
-                font.pixelSize: Theme.fontIconSize
-            }
-        }
-        Text {
-            anchors.left: noteGlyph.right
-            anchors.leftMargin: Theme.spaceL
-            anchors.right: transport.left
-            anchors.rightMargin: Theme.spaceM
-            anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight
-            textFormat: Text.StyledText
-            text: root.esc(Media.titleOf(Media.player))
-                + (Media.artistOf(Media.player) !== ""
-                    ? "<font color='" + Theme.subtext + "'> · " + root.esc(Media.artistOf(Media.player)) + "</font>" : "")
-            color: trackMouse.containsMouse ? Theme.textStrong : Theme.text
-            font.family: Theme.textFont(QsWindow.window)
-            font.weight: Theme.bodyWeight(QsWindow.window)
-            font.pixelSize: Theme.fontBody
-
-            MouseArea {
-                id: trackMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.cc.openModule("media")
-            }
-        }
-        Row {
-            id: transport
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.spaceS
-            anchors.verticalCenter: parent.verticalCenter
-            Repeater {
-                model: [
-                    { glyph: "󰒮", act: "previous" },
-                    { glyph: Media.shownPlaying ? "󰏤" : "󰐊", act: "toggle" },
-                    { glyph: "󰒭", act: "next" },
-                ]
-                IconButton {
-                    required property var modelData
-                    icon: modelData.glyph
-                    onClicked: Media[modelData.act]()
-                }
-            }
-        }
-    }
-
-    FlyoutDivider { visible: !root.playing }
+    FlyoutDivider { visible: !media.playing }
 
     TileGrid {
         visible: !root.pane

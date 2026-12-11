@@ -15,7 +15,9 @@ FlyoutPanel {
     flyout: "controlcentre"
     sectionFrames: Theme.glass
     menuWidth: Theme.style === "pane" ? Theme.flyoutMenuWidth + Theme.fs(360)
-        : Theme.glass ? Theme.flyoutMenuWidth + Theme.fs(60) : Theme.flyoutMenuWidth + Theme.fs(120)
+        : Theme.glass ? Theme.flyoutMenuWidth + Theme.fs(60)
+        : Theme.ccHome === "strip" ? Theme.flyoutMenuWidth + Theme.fs(320)
+        : Theme.flyoutMenuWidth + Theme.fs(120)
     // first module in the bar -- run it into the left corner
     edgeMargin: Theme.glass ? Theme.edgeMargin : 0
 
@@ -116,8 +118,17 @@ FlyoutPanel {
         return m ? m[1] : ""
     }
 
+    readonly property string hostName: hostFile.text().trim()
+
     // the app drawer, whatever the launcher's own layout
     function openApps() { scope.openApps() }
+
+    // a chip or button on a home: the app drawer, a page here, or an action
+    function go(act) {
+        if (act === "apps") openApps()
+        else if (act.startsWith("page:")) page = act.substring(5)
+        else run(act)
+    }
 
     function openModule(name) {
         var item = scope.barWindow ? scope.barWindow.widgetItem(name) : null
@@ -177,9 +188,9 @@ FlyoutPanel {
 
     HeadCard {
         id: accountHeader
-        visible: !Theme.glass && !Theme.quickSettings
+        visible: Theme.ccHome === "dashboard"
         glyph: "󰣇"
-        title: Quickshell.env("USER") + "@" + hostFile.text().trim()
+        title: Quickshell.env("USER") + "@" + controlCentre.hostName
         lines: [[controlCentre.osName, "up " + controlCentre.uptime].filter(s => s !== "").join(" · ")]
 
         IconButton {
@@ -209,6 +220,37 @@ FlyoutPanel {
             implicitHeight: implicitWidth
             glyphSize: Theme.fontIconSize + Theme.spaceS
             onClicked: controlCentre.page = "power"
+        }
+    }
+
+    // Solid: the pages as tabs across the top, the launcher, Settings and
+    // Lock beside them
+    Row {
+        id: tabStrip
+        visible: Theme.ccHome === "tabs"
+        width: parent.width
+        spacing: Theme.spaceS
+        readonly property var tabs: ["", "network", "sound", "display", "power"]
+        readonly property var names: ({ "": "Quick", network: "Network", sound: "Sound", display: "Display", power: "Power" })
+        FlyoutSegmented {
+            width: parent.width - buttons.width - parent.spacing
+            model: tabStrip.tabs
+            labelFor: k => tabStrip.names[k]
+            current: controlCentre.page === "bluetooth" ? "network" : controlCentre.page
+            onPicked: k => controlCentre.page = k
+        }
+        Row {
+            id: buttons
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theme.spaceXs
+            Repeater {
+                model: [{ icon: "󰀻", act: "apps" }, { icon: "󰒓", act: "settings" }, { icon: "󰌾", act: "lock" }]
+                IconButton {
+                    required property var modelData
+                    icon: modelData.icon
+                    onClicked: controlCentre.go(modelData.act)
+                }
+            }
         }
     }
 
@@ -250,7 +292,8 @@ FlyoutPanel {
                 width: parent.width - (navigation.visible ? navigation.width + parent.spacing : 0)
                 height: Math.min(contentHeight, Math.max(Theme.rowHeightTall,
                     controlCentre.height - controlCentre.topOffset - controlCentre.padTop - controlCentre.padBottom
-                        - (accountHeader.visible ? accountHeader.height + Theme.flyoutSpacing : 0)))
+                        - (accountHeader.visible ? accountHeader.height + Theme.flyoutSpacing : 0)
+                        - (tabStrip.visible ? tabStrip.height + Theme.flyoutSpacing : 0)))
                 contentHeight: pageBody.height
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -264,7 +307,8 @@ FlyoutPanel {
                     width: parent.width
                     spacing: Theme.flyoutSpacing
                     FlyoutHeading {
-                        visible: controlCentre.page !== ""
+                        visible: controlCentre.page !== "" && !(tabStrip.visible
+                            && ["network", "bluetooth", "sound", "display", "power"].indexOf(controlCentre.page) >= 0)
                         crumb: "CONTROL CENTRE"
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
@@ -280,17 +324,32 @@ FlyoutPanel {
                     }
 
                     ControlCentreGlass {
-                        visible: controlCentre.home && Theme.glass
+                        visible: controlCentre.home && Theme.ccHome === "glass"
                         cc: controlCentre
                     }
 
                     ControlCentreQuick {
-                        visible: controlCentre.home && Theme.quickSettings
+                        visible: controlCentre.home && Theme.ccHome === "quick"
                         cc: controlCentre
                     }
 
                     ControlCentreHome {
-                        visible: controlCentre.home && !Theme.glass && !Theme.quickSettings
+                        visible: controlCentre.home && (Theme.ccHome === "dashboard" || Theme.ccHome === "tabs")
+                        cc: controlCentre
+                    }
+
+                    ControlCentreInstrument {
+                        visible: controlCentre.home && Theme.ccHome === "instrument"
+                        cc: controlCentre
+                    }
+
+                    ControlCentreStrip {
+                        visible: controlCentre.home && Theme.ccHome === "strip"
+                        cc: controlCentre
+                    }
+
+                    ControlCentreConsole {
+                        visible: controlCentre.home && Theme.ccHome === "console"
                         cc: controlCentre
                     }
 

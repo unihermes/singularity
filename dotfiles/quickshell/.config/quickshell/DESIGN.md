@@ -840,6 +840,20 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   track. Battery, Appearance and Power form a quiet footer. Discs toggle;
   labels open focused detail pages in the same flyout. Game Mode is in Focus,
   profiles are in Power, and Bar Widgets is reachable through Appearance.
+- **Homes by style** (picked 2026-12-10, `Theme.ccHome`): Channel gets the
+  **Strip** (`ControlCentreStrip`, a wide three-column panel: switches, two
+  upright levels, now playing/battery/account, icon ways out along the foot);
+  Terminal the **Console** (`ControlCentreConsole`: cell-bar levels, checkbox
+  lines with their state in words, page chips); Solid **Tabs** (a segmented
+  strip Quick / Network / Sound / Display / Power over the pages, with Apps,
+  Settings and Lock beside it; Quick is the Dashboard); Double the
+  **Instrument** (`ControlCentreInstrument`: CPU, RAM, temperature and battery
+  as full fills, a 3x2 chip grid of switches, the levels, icon buttons) and
+  every style without a home of its own. Pane keeps the Dashboard, Glass its
+  mosaic, Ubuntu Quick Settings. Every home but Ubuntu's has an Apps button
+  (the app drawer). Shared parts: `CcSwitches`, `CcMedia`, `LevelRow`,
+  `SegLevel`, `VerticalLevel`. Not built: the Console's j/k/space keyboard
+  navigation.
 - **Pages:** the breadcrumb reads `CONTROL CENTRE › NETWORK` (or the relevant
   page); its first part returns home. Network includes radio, networks,
   passphrase entry for new secured networks, rescan, disconnect, Ethernet, VPN
