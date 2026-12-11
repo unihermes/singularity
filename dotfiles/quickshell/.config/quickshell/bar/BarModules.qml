@@ -37,6 +37,8 @@ Item {
     BarModule {
         id: ccBtn
         icon: Theme.controlGlyph
+        // only the primary display's bar carries it
+        visible: screenScope.modelData.name === Notifications.popupScreen
         // one size whichever glyph is chosen, a little over the other modules'
         iconSize: Math.min(Theme.moduleHeight - 4, Theme.iconSize + 4)
         fixedWidth: Theme.moduleTaskbar ? Theme.buttonWidth : Theme.sp(42)
