@@ -116,6 +116,9 @@ FlyoutPanel {
         return m ? m[1] : ""
     }
 
+    // the app drawer, whatever the launcher's own layout
+    function openApps() { scope.openApps() }
+
     function openModule(name) {
         var item = scope.barWindow ? scope.barWindow.widgetItem(name) : null
         if (item) scope.toggleFlyout(name, item)
@@ -174,11 +177,18 @@ FlyoutPanel {
 
     HeadCard {
         id: accountHeader
-        visible: !Theme.glass
+        visible: !Theme.glass && !Theme.quickSettings
         glyph: "󰣇"
         title: Quickshell.env("USER") + "@" + hostFile.text().trim()
         lines: [[controlCentre.osName, "up " + controlCentre.uptime].filter(s => s !== "").join(" · ")]
 
+        IconButton {
+            icon: "󰀻"
+            implicitWidth: Theme.controlSize + Theme.spaceS
+            implicitHeight: implicitWidth
+            glyphSize: Theme.fontIconSize + Theme.spaceS
+            onClicked: controlCentre.openApps()
+        }
         IconButton {
             icon: "󰒓"
             implicitWidth: Theme.controlSize + Theme.spaceS
@@ -274,8 +284,13 @@ FlyoutPanel {
                         cc: controlCentre
                     }
 
+                    ControlCentreQuick {
+                        visible: controlCentre.home && Theme.quickSettings
+                        cc: controlCentre
+                    }
+
                     ControlCentreHome {
-                        visible: controlCentre.home && !Theme.glass
+                        visible: controlCentre.home && !Theme.glass && !Theme.quickSettings
                         cc: controlCentre
                     }
 

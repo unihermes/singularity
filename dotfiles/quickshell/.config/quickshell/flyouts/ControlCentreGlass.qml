@@ -283,7 +283,7 @@ Column {
         width: parent.width
         spacing: Theme.spaceS
         Text {
-            width: parent.width - appearanceButton.width - powerButton.width - parent.spacing * 2
+            width: parent.width - appsButton.width - appearanceButton.width - powerButton.width - parent.spacing * 3
             anchors.verticalCenter: parent.verticalCenter
             text: Battery.present ? "Battery · " + Battery.percent + "%" : "Control Centre"
             elide: Text.ElideRight
@@ -291,6 +291,11 @@ Column {
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontCaption
+        }
+        IconButton {
+            id: appsButton
+            icon: "󰀻"
+            onClicked: root.cc.openApps()
         }
         FlyoutChip {
             id: appearanceButton

@@ -34,7 +34,7 @@ OverlayWindow {
     readonly property var modes: ["apps", "files", "clipboard", "calc"]
     readonly property string mode: modes.indexOf(scope.launcherMode) !== -1 ? scope.launcherMode : "apps"
     property string query: ""
-    readonly property string layout: Theme.launcherLayout
+    readonly property string layout: scope.launcherLayout !== "" ? scope.launcherLayout : Theme.launcherLayout
 
     function setMode(m) { root.scope.launcherMode = m }
     function stepMode(delta) {

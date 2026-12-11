@@ -111,6 +111,8 @@ Singleton {
     readonly property color fieldFill:     glass ? washHover : surface
     // Glass draws one light hairline instead of the ramp's border
     readonly property bool glass: resolved.glass
+    // Ubuntu's Control Centre is laid out as GNOME's Quick Settings
+    readonly property bool quickSettings: style === "ubuntu"
     readonly property color stroke: glass ? (isLight ? Qt.rgba(0, 0, 0, 0.14) : Qt.rgba(1, 1, 1, 0.14))
         : border
     readonly property color strokeHover:   muted

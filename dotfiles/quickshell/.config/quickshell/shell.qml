@@ -465,7 +465,16 @@ ShellRoot {
             property string controlPage: ""
             // what's typed into the taskbar's search box (BarSearchFlyout)
             property string searchQuery: ""
+            // the layout the next launcher open takes instead of the setting's
+            // ("" for the setting's); the Control Centre's Apps button asks for the drawer
+            property string launcherLayout: ""
+            function openApps() {
+                launcherMode = "apps"
+                launcherLayout = "drawer"
+                openFlyout = "launcher"
+            }
             onOpenFlyoutChanged: {
+                if (openFlyout !== "launcher") launcherLayout = ""
                 if (openFlyout !== "") root.closeFlyouts(screenScope)
                 if (root.backdropFlyouts.indexOf(openFlyout) !== -1) root.backdropScope = screenScope
                 else if (root.backdropScope === screenScope) root.backdropScope = null
@@ -605,6 +614,7 @@ ShellRoot {
                         return
                     }
                     screenScope.launcherMode = mode
+                    screenScope.launcherLayout = ""
                     screenScope.openFlyout = "launcher"
                 }
             }
