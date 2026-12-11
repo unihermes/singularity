@@ -86,7 +86,7 @@
   --urlbar-min-height: 26px !important;
   --urlbar-height: 26px !important;
 }
-#urlbar-background,
+.urlbar-background,
 #urlbar,
 #urlbar-input-container,
 #nav-bar,
@@ -94,10 +94,28 @@
 #PanelUI-button {
   border-radius: 6px !important;
 }
-#urlbar-background {
+#nav-bar #urlbar > .urlbar-background {
   border: none !important;
-  box-shadow: none !important;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--tab-accent-line, var(--color-accent-primary)) 45%, transparent) !important;
+  transition: background-color 120ms, box-shadow 120ms;
 }
+#nav-bar #urlbar:not([focused]):hover > .urlbar-background {
+  background-color: color-mix(in srgb, var(--toolbar-field-background-color) 85%, white) !important;
+}
+#nav-bar #urlbar[focused] > .urlbar-background {
+  box-shadow: inset 0 0 0 1.5px var(--color-accent-primary) !important;
+}
+#urlbar:not([focused]) .urlbar-input {
+  color: color-mix(in srgb, var(--toolbar-field-text-color) 85%, white) !important;
+}
+#nav-bar #identity-icon,
+#nav-bar #tracking-protection-icon,
+#nav-bar #identity-box #identity-icon {
+  fill: var(--color-accent-primary) !important;
+  color: var(--color-accent-primary) !important;
+  -moz-context-properties: fill, stroke !important;
+}
+
 #PersonalToolbar {
   --toolbarbutton-inner-padding: 4px !important;
   --toolbarbutton-outer-padding: 1px !important;
