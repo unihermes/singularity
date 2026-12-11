@@ -9,6 +9,7 @@ Rectangle {
     id: root
 
     default property alias picture: stage.data
+    property int pad: Theme.spaceL
 
     width: parent ? parent.width : 0
     height: Theme.fit(230)
@@ -20,6 +21,6 @@ Rectangle {
     Item {
         id: stage
         anchors.fill: parent
-        anchors.margins: Theme.spaceL
+        anchors.margins: root.pad
     }
 }
