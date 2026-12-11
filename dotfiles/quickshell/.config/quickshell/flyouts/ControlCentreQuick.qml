@@ -217,6 +217,7 @@ Column {
         Row {
             anchors.right: parent.right
             spacing: Theme.spaceS
+            Round { icon: "󰀻"; onClicked: root.cc.openApps() }
             Round { icon: "󰹑"; onClicked: root.cc.run("screenshot") }
             Round { icon: "󰒓"; onClicked: root.cc.run("settings") }
             Round { icon: "󰌾"; onClicked: root.cc.run("lock") }
