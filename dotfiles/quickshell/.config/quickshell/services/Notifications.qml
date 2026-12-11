@@ -40,6 +40,9 @@ Singleton {
     // the history sidebar: on which screen, and whether it's out
     property bool shown: false
     property var screen: null
+    // where it drops from: the bell's x on the screen when the bell is in the
+    // bar's centre, -1 for the right edge
+    property real anchorX: -1
     // Kept through the closing animation, then released by the sidebar.
     property bool used: false
 
@@ -69,12 +72,13 @@ Singleton {
 
     readonly property int maxEntries: 200
 
-    // The sidebar on this screen, or put away if it's out there; the
+    // The history on this screen, or put away if it's out there; the
     // Claude sidebar, on the same edge, goes. Opening it clears the popups,
-    // since what arrives shows in it.
-    function toggle(screen) {
+    // since what arrives shows in it. anchorX: see above.
+    function toggle(screen, anchorX = -1) {
         if (shown && root.screen === screen) { shown = false; return }
         root.screen = screen
+        root.anchorX = anchorX
         used = true
         shown = true
         popups = []

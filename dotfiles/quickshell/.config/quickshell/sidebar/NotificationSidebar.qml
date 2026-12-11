@@ -1,5 +1,6 @@
 // The notification history (services/Notifications.qml) as a panel down
-// the right edge of one screen, under the bar, as the Claude sidebar is:
+// the right edge of one screen, under the bar, as the Claude sidebar is,
+// or, when the bell is in the bar's centre, a dropdown under the bell:
 // out until the bell, its ×, Escape or a click off it (DismissGrab, the bars
 // excepted) puts it away, or a notification is opened from it. Newest first under a heading per day, each a few lines
 // (NotificationCard, collapsed) that a click opens in place. Clear all on
@@ -27,10 +28,25 @@ PanelWindow {
     property string expanded: ""
 
     screen: Notifications.screen
-    anchors { top: true; bottom: true; right: true }
-    margins { top: Theme.edgeMargin; bottom: Theme.edgeMargin; right: Theme.edgeMargin }
+    // dropped from the bell, else down the right edge
+    readonly property bool dropped: Notifications.anchorX >= 0
+    readonly property bool atBottom: Theme.barPosition === "bottom"
+    anchors {
+        top: dropped ? !atBottom : true
+        bottom: dropped ? atBottom : true
+        left: dropped
+        right: !dropped
+    }
+    margins {
+        top: Theme.edgeMargin
+        bottom: Theme.edgeMargin
+        right: Theme.edgeMargin
+        left: dropped ? Math.max(Theme.edgeMargin, Math.min(Notifications.anchorX - implicitWidth / 2,
+            (screen ? screen.width : 1920) - implicitWidth - Theme.edgeMargin)) : 0
+    }
     implicitWidth: Math.min((screen ? screen.width : 1920) - Theme.edgeMargin * 2,
         Theme.fit(400) + (padX - Theme.panelPad) * 2)
+    implicitHeight: dropped ? Math.min(Theme.fit(560), (screen ? screen.height : 1080) * 0.75) : 0
     // kept clear of the bar's strip, without pushing windows aside
     exclusiveZone: 0
     color: "transparent"
@@ -87,7 +103,10 @@ PanelWindow {
         height: parent.height
         ground: Theme.flyoutFill
         opacity: Theme.flyoutAnim === "none" ? 1 : root.reveal
-        transform: Translate { x: (1 - root.reveal) * Theme.sp(24) }
+        transform: Translate {
+            x: root.dropped ? 0 : (1 - root.reveal) * Theme.sp(24)
+            y: root.dropped ? (1 - root.reveal) * Theme.sp(12) * (root.atBottom ? 1 : -1) : 0
+        }
 
         focus: true
         Keys.onEscapePressed: Notifications.shown = false
