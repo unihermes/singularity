@@ -180,6 +180,7 @@ var entries = [
     { page: "appearance", section: "Bar", label: "Music visualizer", keywords: "spectrum bars cava music media module off" },
     { page: "appearance", section: "Bar", label: "Music title", keywords: "track song artist media module text" },
     { page: "appearance", section: "Bar", label: "Visualizer", keywords: "audio spectrum music bars cava" },
+    { page: "appearance", section: "Bar", label: "Level numbers", keywords: "volume brightness battery percent number text gauge fill" },
     { page: "appearance", section: "Bar", label: "Tray drawer", keywords: "system tray hide collapse chevron pin icons" },
     { page: "appearance", section: "Bar", label: "Hidden tray icons", keywords: "system tray hide remove unhide show app icons" },
     { page: "appearance", section: "Bar", label: "Visualizer bars", keywords: "audio spectrum bands count cava" },

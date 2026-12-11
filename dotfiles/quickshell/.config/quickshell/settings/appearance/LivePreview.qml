@@ -29,7 +29,7 @@ ClippingRectangle {
         bar: ["barStyle", "barHeight", "barIconSize", "modulePad", "barSeparator", "barChips", "barPosition",
               "centreAnchor", "workspaceStyle", "controlIcon", "clockStyle", "clockIsland", "windowStyle",
               "windowScope", "windowIconSize", "windowIconPadding", "iconTint", "vizStyle", "vizBars",
-              "vizShown", "musicTitle", "vizHideSilent"],
+              "vizShown", "musicTitle", "vizHideSilent", "levelNumbers"],
         windows: ["windowBorderWidth", "windowBorderFocused", "windowBorderFocusedHex", "windowBorderUnfocused",
                   "windowBorderUnfocusedHex", "windowRounding", "windowRadius", "windowShadow", "tabBar",
                   "focusedOpacity", "unfocusedOpacity", "windowAnim", "edgeGap", "animWindows"],

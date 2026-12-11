@@ -63,6 +63,7 @@ var defaults = {
     vizShown: true,
     musicTitle: false,
     vizHideSilent: false,
+    levelNumbers: false,
     gradient: false,
     levelStyle: "pill",
     powerStyle: "row",

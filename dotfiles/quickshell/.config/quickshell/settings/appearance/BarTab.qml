@@ -77,6 +77,13 @@ SettingsTab {
     Stepper { slider: true; label: "Module padding"; hint: "Room either side of each module"; key: "modulePad"; suffix: " px" }
 
     SettingsField {
+        label: "Level numbers"
+        hint: Settings.levelNumbers ? "Volume, brightness and battery show their percent"
+            : "Volume, brightness and battery show a fill"
+        OnChip { on: Settings.levelNumbers; onClicked: Settings.set("levelNumbers", !Settings.levelNumbers) }
+    }
+
+    SettingsField {
         id: separators
         readonly property bool styleOwns: !Styles.get(Settings.style).options.every(o => o.key !== "barSeparator")
         label: "Separators"

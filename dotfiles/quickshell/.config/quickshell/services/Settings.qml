@@ -151,6 +151,7 @@ Singleton {
     readonly property alias musicTitle:  adapter.musicTitle
     readonly property alias vizBars:     adapter.vizBars
     readonly property alias vizHideSilent: adapter.vizHideSilent
+    readonly property alias levelNumbers: adapter.levelNumbers
     readonly property alias gradient:    adapter.gradient
     readonly property alias levelStyle:  adapter.levelStyle
     readonly property alias powerStyle:  adapter.powerStyle
@@ -1125,6 +1126,7 @@ Singleton {
             property bool vizShown: Values.defaults.vizShown
             property bool musicTitle: Values.defaults.musicTitle
             property bool vizHideSilent: Values.defaults.vizHideSilent
+            property bool levelNumbers: Values.defaults.levelNumbers
             property bool gradient: Values.defaults.gradient
             property string levelStyle: Values.defaults.levelStyle
             property string powerStyle: Values.defaults.powerStyle

@@ -19,9 +19,9 @@ Item {
     property int padH: Theme.modulePadH
     property int iconSize: Theme.iconSize
     // -1 for a normal chip; 0..1 replaces the readout with a fill bar and
-    // the exact number moves into the flyout (Plain bar: the number as text)
+    // the exact number moves into the flyout (Plain bar, or Level numbers: the number as text)
     property real fillValue: -1
-    readonly property bool levelText: Theme.barPlain && fillValue >= 0
+    readonly property bool levelText: (Theme.barPlain || Settings.levelNumbers) && fillValue >= 0
     property color fillColor: Theme.gaugeFill
     property int fixedWidth: 0
     // the width the chip adds around its content: padding and brackets
