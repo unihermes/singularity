@@ -3,7 +3,8 @@
 // under a SettingsField that names the choice.
 //
 // `model` is [{ value, text }]. `art` is a Component drawn near the top of
-// each tile; it reads `parent.value`.
+// each tile; it reads `parent.value`. `inline` draws it two fifths size with the
+// name beside it, for short tiles.
 
 import QtQuick
 import Quickshell
@@ -16,6 +17,7 @@ Grid {
     property var current
     property Component art: null
     property int tileHeight: Theme.fs(70)
+    property bool inline: false
     signal picked(var value)
 
     width: parent ? parent.width : 0
@@ -50,18 +52,20 @@ Grid {
             }
 
             Loader {
+                id: artLoader
                 property var value: tile.modelData.value
                 // for art that moves while its tile is under the pointer
                 property bool hovered: tileMouse.containsMouse
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Theme.spaceL
+                x: root.inline ? Theme.spaceM : (tile.width - width) / 2
+                y: root.inline ? (tile.height - height * scale) / 2 : Theme.spaceL
+                scale: root.inline ? 0.4 : 1
+                transformOrigin: Item.TopLeft
                 sourceComponent: root.art
             }
 
             Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Theme.spaceS
+                x: root.inline ? Theme.spaceM * 2 + artLoader.width * artLoader.scale : (tile.width - width) / 2
+                y: root.inline ? (tile.height - height) / 2 : tile.height - height - Theme.spaceS
                 text: tile.modelData.text
                 color: tile.on || tileMouse.containsMouse ? Theme.textStrong : Theme.text
                 font.family: Theme.textFont(QsWindow.window)

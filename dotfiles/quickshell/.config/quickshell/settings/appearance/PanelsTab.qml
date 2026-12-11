@@ -1,7 +1,7 @@
 // Appearance's Panels tab: POPUPS (the level popup, the flyouts' size, and
 // the way to the notification popups' own settings), LAUNCHER and OVERLAYS
 // (the switcher, the overview, the power menu, the backdrop behind them).
-// Each section is a picture of its panels as they're set (PanelArt) over
+// Each section is a picture of its panels as they're set (PanelArt) beside
 // its settings: choices as segments, sizes as sliders, on/off as switches.
 // A size that doesn't apply rests dimmed. Nothing folds away.
 
@@ -18,6 +18,7 @@ SettingsTab {
 
     Beside {
         kind: "popups"
+        side: true
 
         SettingsField {
             label: "Notification popups"
@@ -37,12 +38,21 @@ SettingsTab {
     }
 
     Item { width: 1; height: Theme.spaceM }
-    FlyoutHeading { text: "LAUNCHER" }
+    FlyoutHeading {
+        text: "LAUNCHER"
+        control: Component {
+            FlyoutChip {
+                text: "Open launcher"
+                onClicked: Quickshell.execDetached(["qs", "ipc", "call", "launcher", "toggle", "apps"])
+            }
+        }
+    }
 
-    Tiles { key: "launcherLayout"; label: "Launcher layout"; art: launcherArt; columns: 3; tileHeight: Theme.fs(100) }
+    Tiles { key: "launcherLayout"; label: "Launcher layout"; art: launcherArt; columns: 5; tileHeight: Theme.fs(40); inline: true }
 
     Beside {
         kind: "launcher"
+        side: true
 
         SettingsField {
             label: "Launcher position"
@@ -60,22 +70,29 @@ SettingsTab {
             label: "Rows shown"; key: "launcherRows"
             hint: "Before it scrolls"
         }
-        SettingsField {
-            label: "Try it"
-            hint: "Opens it as set; SUPER+Space shuts it"
-            FlyoutChip {
-                anchors.right: parent.right
-                text: "Open launcher"
-                onClicked: Quickshell.execDetached(["qs", "ipc", "call", "launcher", "toggle", "apps"])
+    }
+
+    Item { width: 1; height: Theme.spaceM }
+    FlyoutHeading {
+        text: "OVERLAYS"
+        control: Component {
+            Row {
+                spacing: Theme.spaceS
+                FlyoutChip {
+                    text: "Overview"
+                    onClicked: Quickshell.execDetached(["qs", "ipc", "call", "overlay", "toggle"])
+                }
+                FlyoutChip {
+                    text: "Power menu"
+                    onClicked: Quickshell.execDetached(["qs", "ipc", "call", "power", "menu"])
+                }
             }
         }
     }
 
-    Item { width: 1; height: Theme.spaceM }
-    FlyoutHeading { text: "OVERLAYS" }
-
     Beside {
         kind: "overlays"
+        side: true
 
         SettingsField {
             label: "Window switcher"
@@ -112,22 +129,6 @@ SettingsTab {
             label: "Overlay dimming"; key: "scrim"; step: 5; suffix: "%"
             enabled: Settings.overviewBackdrop === "dim"
             hint: enabled ? "How dark Dim is" : "With the Dim backdrop"
-        }
-        SettingsField {
-            label: "Try it"
-            hint: "Each opens as set; its key shuts it"
-            Row {
-                anchors.right: parent.right
-                spacing: Theme.spaceS
-                FlyoutChip {
-                    text: "Overview"
-                    onClicked: Quickshell.execDetached(["qs", "ipc", "call", "overlay", "toggle"])
-                }
-                FlyoutChip {
-                    text: "Power menu"
-                    onClicked: Quickshell.execDetached(["qs", "ipc", "call", "power", "menu"])
-                }
-            }
         }
     }
 

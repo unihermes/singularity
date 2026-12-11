@@ -1,28 +1,32 @@
 // A section's picture (PanelArt of `kind`) on a stage over its settings:
-// put the fields inside.
+// put the fields inside. `side` puts the picture left of the fields.
 
 import QtQuick
 import "../../services"
 import ".."
 
-Column {
+Grid {
     id: bs
     property string kind: ""
+    property bool side: false
     default property alias rows: col.data
     width: parent ? parent.width : 0
+    columns: side ? 2 : 1
     spacing: Theme.spaceM
 
     SettingsPicture {
+        width: bs.side ? Math.round(bs.width * 0.4) : bs.width
+        height: bs.side ? Math.max(col.height, Theme.fit(130)) : Theme.fit(230)
         PanelArt {
             anchors.centerIn: parent
             kind: bs.kind
-            height: parent.height
-            width: Math.round(height / 0.72)
+            width: Math.min(parent.width, Math.round(parent.height / 0.72))
+            height: Math.round(width * 0.72)
         }
     }
     Column {
         id: col
-        width: bs.width
+        width: bs.side ? bs.width - Math.round(bs.width * 0.4) - bs.spacing : bs.width
         spacing: Theme.spaceM
     }
 }
