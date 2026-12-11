@@ -240,9 +240,5 @@ power-profiles-daemon
 # shell prompt
 starship
 
-
-# local LLM engine for the sidebar (Ollama tab); the service is enabled by install.sh
-ollama  #? AI: Ollama, the sidebar's local engine
-
 # torrents; the VPN module can restrict it to the tunnel
 qbittorrent  #? Utilities: qBittorrent

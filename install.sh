@@ -67,7 +67,9 @@ if cachyos_wanted; then
   choice_add Kernel step:cachyos-default "Boot the CachyOS kernel by default" "the first time it is installed it becomes the default boot entry; the stock kernel stays"
 fi
 choice_add AI step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab"
-choice_add AI step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"
+if printf '%s\n' "${lists[@]}" | grep -qx packages/desktop.txt; then
+  choice_add AI step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"
+fi
 choice_add AI step:claude-theme "Claude Code in Singularity's theme" "picks the shell's theme and the fullscreen renderer, unless you chose others"
 choice_add Boot step:quiet-boot "Quiet boot" "kernel messages and systemd's [ OK ] lines hidden while booting"
 choice_add Boot step:boot-menu "Hidden boot menu" "systemd-boot's menu stays hidden; hold Space while booting to show it"

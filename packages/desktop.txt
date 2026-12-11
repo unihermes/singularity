@@ -12,3 +12,6 @@ linux-cachyos-headers  #? Kernel: CachyOS kernel (linux-cachyos)
 # Fan curves for the case, CPU and GPU fans, like FanControl on Windows.
 # The motherboard headers need the it87 driver (hardware/ite-superio.txt).
 coolercontrol  #? Utilities: CoolerControl (fan curves)
+
+# local LLM engine for the sidebar (Ollama tab); the service is enabled by install.sh
+ollama  #? AI: Ollama, the sidebar's local engine
