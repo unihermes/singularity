@@ -324,6 +324,7 @@ SettingsPage {
             out.push(p && p.isPlaying ? (p.trackTitle || p.identity) : "the track playing")
         }
         if (Settings.lockNotifs) out.push(Notifications.unread > 0 ? Notifications.unread + " unread" : "unread count")
+        if (Settings.lockBattery) out.push(Battery.present ? Battery.percent + "%" : "battery level")
         return out.join("  ·  ")
     }
 
@@ -440,7 +441,7 @@ SettingsPage {
         }
     }
 
-    // the info line under the clock (hypr/lock-info.sh): any of the three
+    // the info line under the clock (hypr/lock-info.sh): any of the four
     SettingsField {
         label: "Under the clock"
         hint: page.underSample !== "" ? page.underSample : "Nothing under the clock"
@@ -452,6 +453,7 @@ SettingsPage {
             FlyoutChip { text: "Date"; selected: Settings.lockDate; onClicked: Settings.set("lockDate", !Settings.lockDate) }
             FlyoutChip { text: "Media"; selected: Settings.lockMedia; onClicked: Settings.set("lockMedia", !Settings.lockMedia) }
             FlyoutChip { text: "Notifications"; selected: Settings.lockNotifs; onClicked: Settings.set("lockNotifs", !Settings.lockNotifs) }
+            FlyoutChip { visible: Battery.present; text: "Battery"; selected: Settings.lockBattery; onClicked: Settings.set("lockBattery", !Settings.lockBattery) }
         }
     }
 

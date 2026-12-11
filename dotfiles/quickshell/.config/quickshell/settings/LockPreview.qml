@@ -21,7 +21,7 @@ ClippingRectangle {
     property string clock: "24"
     property string size: Settings.lockClockSize
     property string place: Settings.lockClockPlace
-    property bool info: Settings.lockDate || Settings.lockMedia || Settings.lockNotifs
+    property bool info: Settings.lockDate || Settings.lockMedia || Settings.lockNotifs || Settings.lockBattery
 
     readonly property real k: width / 1920
     readonly property int clockPx: ({ small: 40, large: 64, huge: 110 })[size] || 64

@@ -164,6 +164,7 @@ Singleton {
     readonly property alias lockNotifs:  adapter.lockNotifs
     readonly property alias lockMedia:   adapter.lockMedia
     readonly property alias lockDate:    adapter.lockDate
+    readonly property alias lockBattery: adapter.lockBattery
     readonly property alias lockClockPlace: adapter.lockClockPlace
     readonly property alias lockClockSize: adapter.lockClockSize
     readonly property alias clockFormat: adapter.clockFormat
@@ -1139,6 +1140,7 @@ Singleton {
             property bool lockNotifs: Values.defaults.lockNotifs
             property bool lockMedia: Values.defaults.lockMedia
             property bool lockDate: Values.defaults.lockDate
+            property bool lockBattery: Values.defaults.lockBattery
             property string lockClockPlace: Values.defaults.lockClockPlace
             property string lockClockSize: Values.defaults.lockClockSize
             property string clockFormat: Values.defaults.clockFormat

@@ -83,7 +83,7 @@ var entries = [
     { page: "lockscreen", section: "Clock",    label: "Clock",        keywords: "hyprlock time 12 24 hour seconds date" },
     { page: "lockscreen", section: "Clock",    label: "Clock size",   keywords: "hyprlock clock big small huge font" },
     { page: "lockscreen", section: "Clock",    label: "Clock place",  keywords: "hyprlock clock position centre top corner" },
-    { page: "lockscreen", section: "Clock",    label: "Under the clock", keywords: "hyprlock date media music notifications info line" },
+    { page: "lockscreen", section: "Clock",    label: "Under the clock", keywords: "hyprlock date media music notifications battery info line" },
     { page: "lockscreen", section: "Background", label: "Lock now",     keywords: "hyprlock preview test" },
     { page: "lockscreen", section: "Unlocking", label: "Grace period", keywords: "hyprlock grace delay password unlock idle" },
     { page: "lockscreen", section: "Fingerprint", label: "Unlock with a fingerprint", keywords: "hyprlock fprintd finger reader sensor biometric" },

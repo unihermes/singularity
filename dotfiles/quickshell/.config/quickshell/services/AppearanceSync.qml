@@ -494,6 +494,8 @@ Scope {
             out.push("󰝚  " + (p.trackArtist ? p.trackArtist + " – " : "") + (p.trackTitle || p.identity))
         if (Settings.lockNotifs && Notifications.unread > 0)
             out.push("󰂚  " + Notifications.unread + " unread")
+        if (Settings.lockBattery && Battery.present)
+            out.push((Battery.discharging ? "󰁹  " : "󰂄  ") + Battery.percent + "%")
         return out.join("\n")
     }
     onLockInfoChanged: lockInfoWrite.restart()

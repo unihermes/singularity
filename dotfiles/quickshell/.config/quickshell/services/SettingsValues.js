@@ -76,6 +76,7 @@ var defaults = {
     lockNotifs: false,
     lockMedia: false,
     lockDate: false,
+    lockBattery: false,
     lockClockPlace: "centre",
     lockClockSize: "large",
     clockFormat: "ddd HH:mm",
