@@ -1619,15 +1619,23 @@ local function raiseOwners(addr)
     hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = "address:" .. addr }))
 end
 
+local restacking = false
 hl.on("window.active", function()
     local win = hl.get_active_window()
     if not win then return end
     if win.address ~= focusedNow then focusedBefore, focusedNow = focusedNow, win.address end
+    -- Each raise puts another window under the pointer, which focuses it
+    -- with follow_mouse = 1: focus changes during a restack don't restack
+    -- again, or owner and dialog would trade focus every few milliseconds
+    -- until the app's Wayland connection overflows.
+    if restacking then return end
     -- next tick: the focus change raises the window itself after the hooks
     local addr = win.address
     hl.timer(function()
+        restacking = true
         raiseOwners(addr)
         raiseDialogs(addr, 0)
+        hl.timer(function() restacking = false end, { timeout = 100, type = "oneshot" })
     end, { timeout = 1, type = "oneshot" })
 end)
 -- after the rules' and holdPopup's tags are on
