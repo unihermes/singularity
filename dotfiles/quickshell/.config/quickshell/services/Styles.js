@@ -153,7 +153,7 @@ var styles = {
         },
         settings: {
             radius: 12, fontFamily: "Ubuntu Nerd Font", fontSize: 17, controlIcon: "ubuntu",
-            barHeight: 32, barIconSize: 16, modulePad: 8, windowIconSize: 20,
+            barHeight: 28, barIconSize: 15, modulePad: 8, windowIconSize: 20,
             workspaceStyle: "dots", windowStyle: "icons", clockStyle: "day", vizStyle: "line",
             launcherLayout: "activities", launcherPosition: "full", notifStyle: "compact",
             altTabStyle: "previews", overviewLayout: "grid", powerStyle: "list", levelStyle: "pill",
@@ -167,6 +167,9 @@ var styles = {
             { id: "dock", label: "Dock", hint: "Pinned and open apps down the side, Show Apps at the end", on: true },
             { id: "panel", label: "Panel mode", hint: "The dock runs the whole edge; off, it floats in the middle", on: true },
             { id: "autohide", label: "Auto-hide dock", hint: "Slides away over the windows; point at its edge to bring it back", on: false },
+            { id: "statuspill", label: "Status pill", hint: "The network, sound and battery icons share one rounded pill", on: true },
+            { id: "clockpill", label: "Clock pill", hint: "The clock rests in a rounded pill", on: true },
+            { id: "corners", label: "Rounded corners", hint: "The screen's top corners curve in under the bar", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under menus and the dock", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },

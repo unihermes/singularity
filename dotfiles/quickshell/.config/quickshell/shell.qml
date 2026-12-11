@@ -707,6 +707,13 @@ ShellRoot {
             screenScope: screenScope
         }
 
+        // Ubuntu's rounded screen corners, under the bar's ends
+        ScreenCorners {
+            screenScope: screenScope
+            bar: bar
+            dock: dock
+        }
+
         // clock, weather, music and stats on the desktop, under the windows
         DesktopWidgets {
             id: deskWidgets

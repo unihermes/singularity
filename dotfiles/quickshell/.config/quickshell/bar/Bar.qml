@@ -95,6 +95,39 @@ PanelWindow {
         border.color: Theme.stroke
     }
 
+    // Ubuntu's pills: a rounded ground behind the status icons, and one
+    // behind the clock, each following its modules' span
+    function keysSpan(keys) {
+        var lo = Infinity, hi = -Infinity
+        for (var i = 0; i < keys.length; i++) {
+            var it = slotItem(keys[i])
+            if (!it || !it.visible || !it.parent) continue
+            lo = Math.min(lo, it.parent.x + it.x)
+            hi = Math.max(hi, it.parent.x + it.x + it.width)
+        }
+        return hi < lo ? { x: 0, w: 0 } : { x: lo, w: hi - lo }
+    }
+    Repeater {
+        model: [
+            { opt: "statuspill", keys: ["bluetooth", "network", "volume", "brightness", "battery"] },
+            { opt: "clockpill", keys: ["clock"] },
+        ]
+
+        Rectangle {
+            required property var modelData
+            readonly property var span: bar.keysSpan(modelData.keys)
+            visible: Theme.opt(modelData.opt) && span.w > 0
+            x: span.x - 2
+            width: span.w + 4
+            height: Theme.barHeight - Theme.sp(8)
+            y: barBody.y + (Theme.barHeight - height) / 2
+            radius: height / 2
+            color: pillHover.hovered ? Theme.border : Theme.overlay
+            Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
+            HoverHandler { id: pillHover }
+        }
+    }
+
     // Islands: a ground per module group; the centre one follows its modules
     Repeater {
         model: Theme.barIslands ? Settings.widgetSections : []

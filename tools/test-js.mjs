@@ -200,7 +200,7 @@ test("Ubuntu's dock goes down the left, the rest keep it at the bottom", () => {
     const S = load("Styles.js")
     assert.equal(S.stockOf("ubuntu").dockPosition, "left")
     assert.equal(S.stockOf("glass").dockPosition, "bottom")
-    assert.equal(S.finish("ubuntu").styleOptions, "topbar,dock,panel")
+    assert.equal(S.finish("ubuntu").styleOptions, "topbar,dock,panel,statuspill,clockpill,corners")
 })
 
 test("All styles default to window previews across workspaces", () => {
