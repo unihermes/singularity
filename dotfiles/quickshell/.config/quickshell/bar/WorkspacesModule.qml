@@ -95,11 +95,9 @@ ModuleFrame {
                 readonly property bool lines: Theme.workspaceStyle === "lines"
                 visible: !parent.textual && !parent.appMark
                 anchors.centerIn: parent
-                // the mark under the pointer swells a little
-                readonly property int swell: wsMouse.containsMouse && !parent.current ? 2 : 0
-                height: swell + (blocks ? 10 : lines ? 3 : Theme.workspaceStyle === "dots" && (parent.current || parent.occupied) ? 9 : 7)
-                width: swell + (blocks ? 10 : lines ? 14 : Theme.workspaceStyle === "dots" ? height - swell : Theme.workspaceStyle === "apps" ? 7
-                    : parent.current && !parent.joinsPrevious ? 22 : (parent.occupied ? 11 : 7))
+                height: blocks ? 10 : lines ? 3 : Theme.workspaceStyle === "dots" && (parent.current || parent.occupied) ? 9 : 7
+                width: blocks ? 10 : lines ? 14 : Theme.workspaceStyle === "dots" ? height : Theme.workspaceStyle === "apps" ? 7
+                    : parent.current && !parent.joinsPrevious ? 22 : (parent.occupied ? 11 : 7)
                 // fully rounded: half the height makes a pill
                 // at any width, and a circle at the stub size
                 radius: blocks ? Math.min(2, Theme.radiusSmall) : Theme.pill(height)
@@ -173,9 +171,7 @@ ModuleFrame {
             }
 
             MouseArea {
-                id: wsMouse
                 anchors.fill: parent
-                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hyprland.dispatch("hl.dsp.focus({workspace=" + parent.wsId + "})")
                 onWheel: wheel => wsFrame.wheelStep(wheel.angleDelta.y)
