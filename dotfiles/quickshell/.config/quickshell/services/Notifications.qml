@@ -40,7 +40,7 @@ Singleton {
     // the history sidebar: on which screen, and whether it's out
     property bool shown: false
     property var screen: null
-    // where it drops from: the bell's x on the screen when the bell is in the
+    // where it drops from: the screen's centreline when the bell is in the
     // bar's centre, -1 for the right edge
     property real anchorX: -1
     // Kept through the closing animation, then released by the sidebar.

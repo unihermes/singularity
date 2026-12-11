@@ -437,7 +437,7 @@ Item {
         // left: the history; right: Do Not Disturb
         onActivated: Notifications.toggle(screenScope.modelData,
             barModules.bar.sectionOf(notifBtn) === "centre"
-                ? notifBtn.mapToItem(null, notifBtn.width / 2, 0).x : -1)
+                ? screenScope.modelData.width / 2 : -1)
         onRightClicked: Notifications.toggleDnd()
     }
 
