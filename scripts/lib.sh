@@ -18,3 +18,39 @@ skipping() { [[ -s $choices_file ]] && grep -qxF -- "-$1" "$choices_file"; }
 picked() { [[ -s $choices_file ]] && grep -qxF -- "+$1" "$choices_file"; }
 # a package list as the choices have it (scripts/wanted.awk)
 wanted() { awk -v choices="$choices_file" -f "$(dirname "${BASH_SOURCE[0]}")/wanted.awk" "$1"; }
+
+# Brings each git submodule to the commit this checkout records: a missing
+# one is cloned, one behind it moves up (staying on its branch when it is on
+# one). One with uncommitted changes, or commits the record doesn't have yet,
+# is left as it is, with a warning. A checkout that isn't a git repo is skipped.
+sync_submodules() {
+  [[ -f .gitmodules ]] || return 0
+  git rev-parse --git-dir &>/dev/null || return 0
+  local path want cur
+  git submodule sync --quiet
+  while read -r _ path; do
+    if [[ ! -e $path/.git ]]; then
+      log "fetching $path"
+      git submodule update --init --quiet -- "$path" || warn "couldn't fetch $path"
+      continue
+    fi
+    want=$(git rev-parse "HEAD:$path") || continue
+    cur=$(git -C "$path" rev-parse HEAD) || continue
+    [[ $cur != "$want" ]] || continue
+    if [[ -n $(git -C "$path" status --porcelain) ]]; then
+      warn "$path has uncommitted changes: left at ${cur:0:7}"
+      continue
+    fi
+    git -C "$path" cat-file -e "$want^{commit}" 2>/dev/null || git -C "$path" fetch --quiet 2>/dev/null || true
+    if ! git -C "$path" merge-base --is-ancestor "$cur" "$want" 2>/dev/null; then
+      warn "$path has commits not in this checkout's record: left at ${cur:0:7}"
+      continue
+    fi
+    log "updating $path"
+    if git -C "$path" symbolic-ref -q HEAD &>/dev/null; then
+      git -C "$path" merge --ff-only --quiet "$want" || warn "couldn't update $path"
+    else
+      git submodule update --quiet -- "$path" || warn "couldn't update $path"
+    fi
+  done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
+}

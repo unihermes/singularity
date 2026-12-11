@@ -111,5 +111,90 @@ class UpdatePull(unittest.TestCase):
         self.assertEqual((self.clone / "added").read_text(), "mine\n")
 
 
+class SubmoduleSync(unittest.TestCase):
+    """lib.sh's sync_submodules, against a throwaway superproject and submodule."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        inherited = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.env = {**inherited, "HOME": tmp.name, "GIT_CONFIG_GLOBAL": os.devnull,
+                    "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_COUNT": "1",
+                    "GIT_CONFIG_KEY_0": "protocol.file.allow", "GIT_CONFIG_VALUE_0": "always",
+                    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                    "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+        self.sub = self.tmp / "sub"
+        self.git(self.tmp, "init", "-q", "-b", "main", str(self.sub))
+        self.commit(self.sub, "css", "v1\n")
+        self.top = self.tmp / "top"
+        self.git(self.tmp, "init", "-q", "-b", "main", str(self.top))
+        self.git(self.top, "submodule", "add", "-q", str(self.sub), "css-dir")
+        self.git(self.top, "commit", "-qm", "add submodule")
+        self.clone = self.tmp / "clone"
+
+    def git(self, repo, *args):
+        return subprocess.run(["git", "-C", str(repo), *args], env=self.env, check=True,
+                              capture_output=True, text=True).stdout
+
+    def commit(self, repo, name, text):
+        (repo / name).write_text(text)
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-qm", f"change {name}")
+
+    def advance(self):
+        """The submodule gets a commit upstream and the superproject records it."""
+        self.commit(self.sub, "css", "v2\n")
+        self.git(self.top / "css-dir", "pull", "-q", "origin", "main")
+        self.git(self.top, "add", "css-dir")
+        self.git(self.top, "commit", "-qm", "bump")
+
+    def sync(self):
+        script = f"source {ROOT}/scripts/lib.sh; sync_submodules"
+        return subprocess.run(["bash", "-c", script], cwd=self.clone, env=self.env,
+                              capture_output=True, text=True)
+
+    def plain_clone(self):
+        self.git(self.tmp, "clone", "-q", str(self.top), str(self.clone))
+
+    def test_fetches_a_missing_submodule(self):
+        self.plain_clone()
+        self.assertFalse((self.clone / "css-dir/css").exists())
+        result = self.sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.clone / "css-dir/css").read_text(), "v1\n")
+
+    def test_moves_a_lagging_submodule_up_and_stays_on_its_branch(self):
+        self.plain_clone()
+        self.sync()
+        self.git(self.clone / "css-dir", "checkout", "-q", "-B", "main")
+        self.advance()
+        self.git(self.clone, "pull", "-q")
+        self.assertEqual((self.clone / "css-dir/css").read_text(), "v1\n")
+        result = self.sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.clone / "css-dir/css").read_text(), "v2\n")
+        self.assertEqual(self.git(self.clone / "css-dir", "branch", "--show-current"), "main\n")
+
+    def test_leaves_local_commits_and_changes_alone(self):
+        self.plain_clone()
+        self.sync()
+        self.git(self.clone / "css-dir", "checkout", "-q", "-B", "main")
+        self.advance()
+        self.git(self.clone, "pull", "-q")
+        mine = self.clone / "css-dir"
+        self.commit(mine, "local", "mine\n")
+        head = self.git(mine, "rev-parse", "HEAD")
+        result = self.sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("not in this checkout's record", result.stderr)
+        self.assertEqual(self.git(mine, "rev-parse", "HEAD"), head)
+        self.git(mine, "reset", "-q", "--hard", "HEAD~1")
+        (mine / "css").write_text("dirty\n")
+        result = self.sync()
+        self.assertIn("uncommitted changes", result.stderr)
+        self.assertEqual((mine / "css").read_text(), "dirty\n")
+
+
 if __name__ == "__main__":
     unittest.main()

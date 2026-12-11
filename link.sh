@@ -16,6 +16,9 @@ save_machine
 command -v stow &>/dev/null || die "stow is not installed: sudo pacman -S stow"
 [[ -d dotfiles ]] || die "no dotfiles/ directory next to this script"
 
+# floorp-css and any other submodule: the files below link into them
+sync_submodules
+
 mkdir -p "$HOME/.config"
 # systemd won't follow a symlinked drop-in directory, so it's created and
 # stow links the .conf inside
