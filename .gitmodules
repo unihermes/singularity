@@ -1,0 +1,3 @@
+[submodule "dotfiles/floorp/.config/floorp/singularity"]
+	path = dotfiles/floorp/.config/floorp/singularity
+	url = https://github.com/unihermes/floorp-css.git
