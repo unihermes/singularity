@@ -42,6 +42,7 @@ class UpdatePull(unittest.TestCase):
 
         self.clone = self.tmp / "clone"
         self.git(self.tmp, "clone", "-q", str(self.other), str(self.clone))
+        self.git(self.clone, "config", "singularity.autoCommit", "false")
 
     def script(self, name, text):
         path = self.tmp / name
@@ -108,6 +109,33 @@ class UpdatePull(unittest.TestCase):
         result = self.update()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.other / "local").exists())
+
+    def test_commits_local_edits_rebases_and_pushes_them(self):
+        self.git(self.clone, "config", "singularity.autoCommit", "true")
+        self.git(self.other, "config", "receive.denyCurrentBranch", "updateInstead")
+        self.commit(self.other, "file", BASE.replace("one", "ONE"))
+        (self.clone / "file").write_text(BASE.replace("seven", "SEVEN"))
+        (self.clone / "untracked").write_text("new\n")
+        result = self.update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git(self.clone, "status", "--porcelain"), "?? untracked\n")
+        merged = BASE.replace("one", "ONE").replace("seven", "SEVEN")
+        self.assertEqual((self.clone / "file").read_text(), merged)
+        self.assertEqual(self.git(self.other, "rev-parse", "HEAD"), self.git(self.clone, "rev-parse", "HEAD"))
+        self.assertEqual((self.other / "file").read_text(), merged)
+        self.assert_settled()
+
+    def test_conflicting_local_edits_are_committed_but_not_merged(self):
+        self.git(self.clone, "config", "singularity.autoCommit", "true")
+        self.commit(self.other, "file", BASE.replace("one", "theirs"))
+        (self.clone / "file").write_text(BASE.replace("one", "mine"))
+        result = self.update()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("local commits conflict", result.stderr)
+        self.assertEqual(self.git(self.clone, "status", "--porcelain"), "")
+        self.assertEqual((self.clone / "file").read_text(), BASE.replace("one", "mine"))
+        self.assertEqual(self.git(self.clone, "rev-list", "--count", "@{u}..HEAD"), "1\n")
+        self.assert_settled()
 
     def assert_refused(self, message):
         before = self.state()

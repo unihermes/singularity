@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring this clone up to date and apply it: pull, push what is ahead, relink, then install what
+# Bring this clone up to date and apply it: commit local edits, pull, push what is ahead, relink, then install what
 # packages/*.txt lists that isn't installed yet, less what install.sh's
 # choices turned off. Local commits and uncommitted changes are kept. The bar's Updates and Settings › Software Update run it.
 set -euo pipefail
@@ -56,6 +56,37 @@ rebase_onto() {
   fi
 }
 
+# Commits what is uncommitted before the pull, so the rebase and the push
+# carry it: tracked changes in each submodule, then in this repo, plus a
+# submodule's pointer when it has moved ahead of the recorded commit (one
+# that lags it, after a pull, is left for link.sh to bring up). Untracked
+# files are never added. Off with `git config singularity.autoCommit false`.
+commit_local_edits() {
+  [[ $(git config --type=bool singularity.autoCommit || echo true) == true ]] || return 0
+  local path want cur
+  local -a behind=()
+  if [[ -f .gitmodules ]]; then
+    while read -r _ path; do
+      [[ -e $path/.git ]] || continue
+      if [[ -n $(git -C "$path" status --porcelain --untracked-files=no) ]]; then
+        log "committing local edits in $path"
+        git -C "$path" commit --quiet -a -m "Local edits, committed by update.sh" \
+          || warn "couldn't commit in $path"
+      fi
+      want=$(git rev-parse "HEAD:$path") && cur=$(git -C "$path" rev-parse HEAD) || continue
+      [[ $cur == "$want" ]] || git -C "$path" merge-base --is-ancestor "$want" "$cur" 2>/dev/null \
+        || behind+=("$path")
+    done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
+  fi
+  git add --update
+  (( ${#behind[@]} == 0 )) || git reset --quiet -- "${behind[@]}"
+  if ! git diff --cached --quiet; then
+    log "committing local edits"
+    git commit --quiet -m "Local edits, committed by update.sh" || warn "couldn't commit local edits"
+  fi
+  return 0
+}
+
 # Pushes the commits ahead of each upstream: the submodules first, so a
 # recorded pointer never names a commit the remote lacks, then this repo. A
 # push that fails only warns and leaves the commits where they are. Off with
@@ -86,6 +117,8 @@ main() {
   upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
     || die "this branch tracks no remote branch"
   before=$(git rev-parse HEAD)
+
+  commit_local_edits
 
   log "pulling $upstream"
   git fetch --quiet || die "couldn't reach the remote"
