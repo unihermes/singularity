@@ -1,6 +1,13 @@
 # Packages only a desktop gets (./install.sh desktop), on top of pacman.txt,
 # aur.txt and the hardware/ lists. Repo or AUR, one per line, # comments
 # allowed. What only some hardware can use goes in hardware/ instead.
+# Anything installed on the desktop only belongs here, not in pacman.txt or
+# aur.txt: update.sh installs every new line of those on the laptop too.
+
+# linux-cachyos boots by default (CachyOS's repo, install.sh), the stock
+# linux stays as a fallback; headers for both so DKMS modules build
+linux-cachyos  #? Kernel: CachyOS kernel (linux-cachyos)
+linux-cachyos-headers  #? Kernel: CachyOS kernel (linux-cachyos)
 
 # Fan curves for the case, CPU and GPU fans, like FanControl on Windows.
 # The motherboard headers need the it87 driver (hardware/ite-superio.txt).

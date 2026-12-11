@@ -12,6 +12,14 @@ choice_keys=() choice_sections=() choice_labels=() choice_details=()
 declare -A choice_state=() choice_pkgs=() choice_kind=()
 # sections in this order first, any others after
 choice_order=()
+# the profile, when the menu should offer switching it (laptop or desktop)
+choice_preset=
+
+# choice_reset -- forgets every choice, to register them again for another profile
+choice_reset() {
+  choice_keys=() choice_sections=() choice_labels=() choice_details=()
+  choice_state=() choice_pkgs=() choice_kind=()
+}
 
 # choice_add SECTION KEY LABEL DETAIL [PACKAGES] [optin|fixed] -- a choice.
 # Opt-out ones are on unless the choices file has -NAME for the step or any
@@ -113,7 +121,8 @@ _choice_flip() {
 }
 
 # choose SUBTITLE DONE -- the menu on the terminal, DONE naming its last
-# row; returns 1 when quit
+# row; returns 1 when quit, 3 after the preset row switched choice_preset
+# (laptop <-> desktop), so the caller can offer that profile's choices
 choose() {
   local subtitle=$1 done_label=$2 section i
   local -a sections=() items=()
@@ -137,6 +146,7 @@ choose() {
     items=()
     if [[ -z $menu ]]; then
       items=("${sections[@]}" "")
+      [[ -n $choice_preset ]] && items=("@preset" "${items[@]}")
     else
       # what is always installed first, then the choices
       for i in "${!choice_keys[@]}"; do
@@ -166,6 +176,8 @@ choose() {
           mark=''
           if [[ -z ${items[r]} ]]; then
             line=$done_label
+          elif [[ ${items[r]} == @preset ]]; then
+            line="Preset: ‹ $choice_preset ›"
           else
             read -r on all fixed < <(_choice_count "${items[r]}")
             printf -v line '%-26s\e[2m%2d of %-2d' "${items[r]} ›" "$on" "$all"
@@ -190,7 +202,9 @@ choose() {
         fi
       done
       if [[ -z $menu ]]; then
-        if [[ -z ${items[cur]} ]]; then line="go ahead with these choices"; else line="enter opens it to pick what it installs"; fi
+        if [[ -z ${items[cur]} ]]; then line="go ahead with these choices"
+        elif [[ ${items[cur]} == @preset ]]; then line="space or enter switches between laptop and desktop; each has its own packages, kernel and setup"
+        else line="enter opens it to pick what it installs"; fi
       else
         line=${choice_details[${items[cur]}]}
       fi
@@ -211,6 +225,10 @@ choose() {
       $'\e[B'|j) (( cur < ${#items[@]} - 1 )) && cur=$(( cur + 1 )) ;;
       ' '|x)
         if [[ -z $menu ]]; then
+          if [[ ${items[cur]} == @preset ]]; then
+            choice_preset=$([[ $choice_preset == laptop ]] && echo desktop || echo laptop)
+            result=3; break
+          fi
           [[ -n ${items[cur]} ]] && _choice_flip "${items[cur]}"
         else
           key=${choice_keys[${items[cur]}]}
@@ -222,6 +240,9 @@ choose() {
           [[ $key == '' ]] && menu="" cur=$back top=0
         elif [[ -z ${items[cur]} ]]; then
           [[ $key == '' ]] && break
+        elif [[ ${items[cur]} == @preset ]]; then
+          choice_preset=$([[ $choice_preset == laptop ]] && echo desktop || echo laptop)
+          result=3; break
         else
           menu=${items[cur]} back=$cur cur=0 top=0
         fi ;;

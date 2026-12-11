@@ -25,7 +25,8 @@ usage: ./install.sh [laptop|desktop|auto]
        ./install.sh --dry-run [laptop|desktop|auto]
 
 First interactive install asks for a profile, with firmware detection as the
-suggestion. Noninteractive installs use detection. Later runs reuse the saved
+suggestion; the checklist's first row, Preset, switches it (the desktop adds the
+CachyOS kernel and gaming; the laptop keeps Arch's stock kernel). Noninteractive installs use detection. Later runs reuse the saved
 choice; auto detects again. --plan previews selection without changing anything.
 Hardware-specific packages and fixes still require matching hardware.
 
@@ -53,13 +54,18 @@ command -v pacman &>/dev/null || die "this is an Arch provisioning script"
 
 # --- choices -------------------------------------------------------------
 # The lists for this machine type and the hardware found; their `#?` packages
-# and the optional steps below make the checklist.
+# and the optional steps below make the checklist. Again for the other profile
+# when the menu's Preset row switches it.
+build_choices() {
+choice_reset
 mapfile -t lists < <(machine_lists "$machine")
 choice_order=(Kernel Browsers "Office & notes" Communication "Media & creative"
   Development AI Gaming Utilities "Shell extras" Fonts Boot System)
 choice_packages packages/pacman.txt packages/aur.txt "${lists[@]}"
 choice_add Kernel kernel:linux "Arch's stock kernel (linux)" "already installed; it stays as a fallback boot entry" "" fixed
-choice_add Kernel step:cachyos-default "Boot the CachyOS kernel by default" "the first time it is installed it becomes the default boot entry; the stock kernel stays"
+if cachyos_wanted; then
+  choice_add Kernel step:cachyos-default "Boot the CachyOS kernel by default" "the first time it is installed it becomes the default boot entry; the stock kernel stays"
+fi
 choice_add AI step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab"
 choice_add AI step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama has no model yet"
 choice_add AI step:claude-theme "Claude Code in Singularity's theme" "picks the shell's theme and the fullscreen renderer, unless you chose others"
@@ -76,13 +82,23 @@ choice_add System step:default-apps "Default apps" "Thunar, imv, mpv, zathura, V
 choice_add System step:zram "Compressed swap in RAM (zram)" "zstd, half of RAM up to 4G; zswap off"
 choice_add System step:paccache "Weekly package cache cleanup" "keeps the last three versions of each package (paccache.timer)"
 choice_add System step:fstrim "Weekly SSD TRIM" "util-linux's fstrim.timer"
+}
+build_choices
 
 if [[ -t 0 && -t 1 ]]; then
-  if $dry_run; then
-    choose "$machine profile · dry run, nothing is installed" "Show what would be installed" || die "stopped, nothing installed"
-  else
-    choose "$machine profile" "Install" || die "stopped, nothing installed"
-  fi
+  while true; do
+    choice_preset=$machine rc=0
+    if $dry_run; then
+      choose "$machine profile · dry run, nothing is installed" "Show what would be installed" || rc=$?
+    else
+      choose "$machine profile" "Install" || rc=$?
+    fi
+    (( rc == 0 )) && break
+    (( rc == 3 )) || die "stopped, nothing installed"
+    machine=$choice_preset
+    build_choices
+  done
+  choice_preset=
 fi
 
 # what would be installed, then stop: the choices go to a scratch file
@@ -120,9 +136,9 @@ sudo -v
 
 # Steam and the lib32 drivers need [multilib] (gaming policy only)
 skipping steam || enable_multilib
-# linux-cachyos, the default kernel, comes from CachyOS's repo
+# linux-cachyos, the desktop's default kernel, comes from CachyOS's repo
 new_kernel=0
-if ! skipping linux-cachyos; then
+if cachyos_wanted; then
   enable_cachyos
   pacman -Q linux-cachyos &>/dev/null || new_kernel=1
 fi

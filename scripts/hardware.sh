@@ -35,6 +35,13 @@ enable_multilib() {
   sudo pacman -Sy
 }
 
+# true when this machine's lists (less what the choices turned off) include
+# linux-cachyos, i.e. the desktop profile with the kernel left on
+cachyos_wanted() {
+  local f
+  grep -qx linux-cachyos < <(while read -r f; do wanted "$f"; done < <(machine_lists "${machine:-}"))
+}
+
 # CachyOS's [cachyos] repo (its generic x86-64 build) for linux-cachyos,
 # the default kernel. It goes after Arch's repos, so it only adds what Arch
 # doesn't have; databases synced after.

@@ -9,10 +9,8 @@
 # the section already has. Opt-in ones (`#+`) live in extras.txt. See
 # scripts/choices.sh.
 
-# kernel: linux-cachyos boots by default (CachyOS's repo, install.sh), the
-# stock linux stays as a fallback; headers for both so DKMS modules build
-linux-cachyos  #? Kernel: CachyOS kernel (linux-cachyos)
-linux-cachyos-headers  #? Kernel: CachyOS kernel (linux-cachyos)
+# kernel: the stock linux, with headers so DKMS modules build (the desktop
+# also gets linux-cachyos, see desktop.txt)
 linux-headers
 
 # base tooling

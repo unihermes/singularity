@@ -81,7 +81,7 @@ main() {
   local machine
   select_machine || return
   skipping steam || enable_multilib
-  skipping linux-cachyos || enable_cachyos
+  cachyos_wanted && enable_cachyos
   local -a lists extra=() more
   local f
   mapfile -t lists < <(machine_lists "$machine")
