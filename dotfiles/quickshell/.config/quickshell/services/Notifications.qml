@@ -236,7 +236,7 @@ Singleton {
 
     // The sidebar's own notification opens its conversation there
     function openSidebar(entry) {
-        const match = /^singularity-sidebar-(chat|code)-(claude|codex)$/.exec(entry.desktopEntry || "")
+        const match = /^singularity-sidebar-(chat|code)-(claude|codex|ollama|hermes)$/.exec(entry.desktopEntry || "")
         if (!match || entry.phone) return false
         shown = false
         Ai.openConversation(match[1], match[2])
@@ -386,7 +386,7 @@ Singleton {
     // Claude Code's through the terminal; "" for none
     function sidebarIcon(entry) {
         if (entry.phone) return ""
-        const match = /^singularity-sidebar-(chat|code)-(claude|codex)$/.exec(entry.desktopEntry || "")
+        const match = /^singularity-sidebar-(chat|code)-(claude|codex|ollama|hermes)$/.exec(entry.desktopEntry || "")
         return match ? "file://" + Quickshell.shellPath("sidebar/icons/" + match[2] + ".svg") : ""
     }
 

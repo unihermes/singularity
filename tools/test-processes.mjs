@@ -70,7 +70,7 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
             codeMode: 'auto', engines: { code: 'codex' }, shown: true, screen: { name: 'DP-1' },
             chat: { sessionId: 'chat' }, code: { sessionId: 'code' },
             chatCodex: { sessionId: 'chatCodex' }, codeCodex: { sessionId: 'codeCodex' },
-            chatOllama: { sessionId: 'chatOllama' }, codeOllama: { sessionId: 'codeOllama' },
+            chatOllama: { sessionId: 'chatOllama' }, codeOllama: { sessionId: 'codeOllama' }, codeHermes: { sessionId: 'codeHermes' },
             saveTimer: { stop() { events.push('stop timer') } },
             view: {
                 waitForJob() { events.push('wait') },
@@ -93,7 +93,7 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
             assert.equal(saved.shown, true)
             assert.equal(saved.screen, 'DP-1')
             assert.equal(saved.models.codeCodex, 'gpt-6-astra')
-            assert.deepEqual(saved.sessions, { chat: 'chat', code: 'code', chatCodex: 'chatCodex', codeCodex: 'codeCodex', chatOllama: 'chatOllama', codeOllama: 'codeOllama' })
+            assert.deepEqual(saved.sessions, { chat: 'chat', code: 'code', chatCodex: 'chatCodex', codeCodex: 'codeCodex', chatOllama: 'chatOllama', codeOllama: 'codeOllama', codeHermes: 'codeHermes' })
         }
     }
 })

@@ -2,8 +2,9 @@
 // on the user's own subscription, one a tab.
 //   Chat     plain chat, no tools, in a folder of its own
 //   Code     Claude Code in a project folder, asking before it acts
-// Either can run on Codex instead (CodexSession, the engine chip), each
-// engine keeping its own conversation.
+// Either can run on Codex or local Ollama instead (CodexSession, the engine
+// chip), and Code on Hermes Agent (HermesSession), each engine keeping its
+// own conversation.
 // Screenshots, the clipboard, the selection and files dropped on the
 // sidebar ride along with a message.
 // The tab, the Code folder, each tab's model and mode and its conversation
@@ -23,7 +24,7 @@ Singleton {
     // inherits the variable, a shell restarted from one included.
     readonly property bool hosted: Quickshell.env("SINGULARITY_AI_HOST") === String(Quickshell.processId)
     property var hostStatus: ({})
-    readonly property bool available: ollama(tab) || codex(tab) ? codexAvailable : probe.found
+    readonly property bool available: hermes(tab) ? hermesAvailable : ollama(tab) || codex(tab) ? codexAvailable : probe.found
 
     // the sidebar: on which screen, and whether it's out
     property bool shown: false
@@ -41,19 +42,27 @@ Singleton {
     readonly property var tabs: ["chat", "code"]
     readonly property var current: sessionFor(tab)
     function sessionFor(t) {
+        if (hermes(t)) return codeHermes
         return ollama(t) ? (t === "code" ? codeOllama : chatOllama)
             : t === "code" ? (codex(t) ? codeCodex : code) : (codex(t) ? chatCodex : chat)
     }
-    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama]
+    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama, codeHermes]
 
-    // Each tab chooses Claude, Codex or the local Ollama provider.
+    // Each tab chooses Claude, Codex or the local Ollama provider; Code also Hermes.
     property var engines: ({ chat: "claude", code: "claude" })
     function codex(t) { return engines[t] === "codex" }
     function ollama(t) { return engines[t] === "ollama" }
+    function hermes(t) { return engines[t] === "hermes" }
     readonly property bool codexAvailable: codexProbe.found
+    readonly property bool hermesAvailable: hermesProbe.found
+    // the engines a tab can switch to, as they're installed
+    function enginesFor(t) {
+        return ["claude"].concat(codexAvailable ? ["codex", "ollama"] : [])
+            .concat(t === "code" && hermesAvailable ? ["hermes"] : [])
+    }
     onCodexAvailableChanged: if (hosted && codexAvailable && shown) readUsage()
     function setEngine(t, e) {
-        if (!(t in engines) || (["codex", "ollama"].indexOf(e) !== -1 && !codexAvailable) || ["claude", "codex", "ollama"].indexOf(e) === -1) return
+        if (!(t in engines) || enginesFor(t).indexOf(e) === -1) return
         var o = Object.assign({}, engines)
         o[t] = e
         engines = o
@@ -157,7 +166,7 @@ Singleton {
         { value: "plan", text: "Plan" }, { value: "auto", text: "Auto" }]
     // Codex has no plan mode
     readonly property var codexModeChoices: modeChoices.filter(c => c.value !== "plan")
-    function modesFor(t) { return codex(t) || ollama(t) ? codexModeChoices : modeChoices }
+    function modesFor(t) { return codex(t) || ollama(t) || hermes(t) ? codexModeChoices : modeChoices }
 
     // Codex models by power tier, newest first within each tier; Default stays first.
     property var codexModels: []
@@ -196,8 +205,11 @@ Singleton {
             }
         }
     }
-    function modelKey(t) { return ollama(t) ? t + "Ollama" : codex(t) ? t + "Codex" : t }
-    function modelChoicesFor(t) { return ollama(t) ? ollamaModels : codex(t) ? [{ value: "", text: "Default" }].concat(codexModels) : modelChoices }
+    function modelKey(t) { return hermes(t) ? t + "Hermes" : ollama(t) ? t + "Ollama" : codex(t) ? t + "Codex" : t }
+    function modelChoicesFor(t) {
+        return hermes(t) ? [{ value: "", text: "Default" }].concat(ollamaModels)
+            : ollama(t) ? ollamaModels : codex(t) ? [{ value: "", text: "Default" }].concat(codexModels) : modelChoices
+    }
 
     property real dismissedAt: 0
     function dismiss() {
@@ -280,6 +292,7 @@ Singleton {
         var pick = models[modelKey(t)] || ""
         if (pick !== "") return label(modelChoicesFor(t), pick)
         if (ollama(t)) return sessionFor(t).modelName || (ollamaModels.length ? ollamaModels[0].text : "No local models")
+        if (hermes(t)) return sessionFor(t).modelName || "Default"
         if (codex(t)) {
             var running = sessionFor(t).modelName
             return running !== "" ? label(codexModels, running) : "Default"
@@ -378,7 +391,7 @@ Singleton {
 
     function listPast() {
         pastLoading = true
-        if (codex(tab) || ollama(tab)) { past = []; current.listPast(); return }
+        if (codex(tab) || ollama(tab) || hermes(tab)) { past = []; current.listPast(); return }
         pastProc.command = [py, "sessions", current.cwd]
         pastProc.running = true
     }
@@ -388,7 +401,7 @@ Singleton {
     }
 
     function resume(id) {
-        if (codex(tab) || ollama(tab)) current.resume(id)
+        if (codex(tab) || ollama(tab) || hermes(tab)) current.resume(id)
         else resumeIn(current, id)
     }
 
@@ -516,6 +529,7 @@ Singleton {
         code.reset()
         codeCodex.reset()
         codeOllama.reset()
+        codeHermes.reset()
         codeDir = dir
         save()
     }
@@ -687,6 +701,16 @@ Singleton {
         onListed: rows => root.tookPast(rows)
     }
 
+    HermesSession {
+        id: codeHermesSession
+        cwd: root.codeDir
+        mode: root.codeMode
+        modelPick: root.models.codeHermes || ""
+        instructions: "You are running in the Code tab of a sidebar on the user's desktop, a narrow "
+            + "panel that renders markdown. Approval requests appear there as cards." + root.artifactPrompt + root.mockupPrompt
+        onListed: rows => root.tookPast(rows)
+    }
+
     // Codex's own limit, as it reports it after each reply
     function noteCodexLimit(r) {
         function window(w) {
@@ -699,6 +723,7 @@ Singleton {
 
     readonly property alias chatOllama: chatOllamaSession
     readonly property alias codeOllama: codeOllamaSession
+    readonly property alias codeHermes: codeHermesSession
     readonly property alias chatCodex: chatCodexSession
     readonly property alias codeCodex: codeCodexSession
     readonly property alias chat: chatSession
@@ -706,6 +731,8 @@ Singleton {
 
     CommandProbe { id: probe; name: "claude" }
     CommandProbe { id: codexProbe; name: "codex" }
+    // installed per user, off the shell's PATH
+    CommandProbe { id: hermesProbe; name: root.codeHermes.command }
 
     // each tab's conversation is picked up again after a reload or restart
     function restore(ids) {
@@ -716,6 +743,7 @@ Singleton {
         if (ids.codeOllama) codeOllama.resume(ids.codeOllama)
         if (ids.chatCodex) chatCodex.resume(ids.chatCodex)
         if (ids.codeCodex) codeCodex.resume(ids.codeCodex)
+        if (ids.codeHermes) codeHermes.resume(ids.codeHermes)
     }
 
     Component.onCompleted: {
@@ -756,7 +784,7 @@ Singleton {
         if (body.length > 160) body = body.slice(0, 157) + "…"
         p.running = false
         p.engine = engine
-        const service = engine === "ollama" ? "Ollama" : engine === "codex" ? "Codex" : "Claude"
+        const service = ({ ollama: "Ollama", codex: "Codex", hermes: "Hermes" })[engine] || "Claude"
         const icon = Quickshell.shellPath("sidebar/icons/" + engine + ".svg")
         p.command = ["notify-send", "-a", service, "-i", icon, "-A", "default=Open",
                      "-h", "string:desktop-entry:singularity-sidebar-" + t + "-" + engine,
@@ -813,6 +841,12 @@ Singleton {
         function onAsked(title) { root.notify("code", "ollama", "waiting for you", title) }
         function onSessionIdChanged() { root.save() }
     }
+    Connections {
+        target: root.codeHermes
+        function onTurnEnded() { root.notify("code", "hermes", "done", root.codeHermes.lastReply()) }
+        function onAsked(title) { root.notify("code", "hermes", "waiting for you", title) }
+        function onSessionIdChanged() { root.save() }
+    }
     Connections { target: root.chat; function onSessionIdChanged() { root.save() } }
     Connections { target: root.code; function onSessionIdChanged() { root.save() } }
 
@@ -826,7 +860,8 @@ Singleton {
             engines: root.engines, commandHistory: root.commandHistory, shown: root.shown, screen: root.screen ? root.screen.name : "",
             sessions: { chat: root.chat.sessionId, code: root.code.sessionId,
                         chatCodex: root.chatCodex.sessionId, codeCodex: root.codeCodex.sessionId,
-                        chatOllama: root.chatOllama.sessionId, codeOllama: root.codeOllama.sessionId }
+                        chatOllama: root.chatOllama.sessionId, codeOllama: root.codeOllama.sessionId,
+                        codeHermes: root.codeHermes.sessionId }
         }, null, 2) + "\n")
     }
 

@@ -107,13 +107,16 @@ PanelWindow {
     // what the middle shows: talk | past | projects
     property string view: "talk"
     property bool choosingEngine: false
-    readonly property var engineChoices: ["claude", "codex", "ollama"]
+    readonly property var engineChoices: Ai.enginesFor(Ai.tab)
+    readonly property bool canSwitchEngine: engineChoices.length > 1
+    readonly property var engineNames: ({ claude: "Claude", codex: "Codex", ollama: "Ollama", hermes: "Hermes" })
+    readonly property string engine: engineNames[Ai.engines[Ai.tab]] ? Ai.engines[Ai.tab] : "claude"
     function stepEngine(d) {
         if (session.busy) return
         var n = engineChoices.length
         var e = engineChoices[(engineChoices.indexOf(Ai.engines[Ai.tab]) + d + n) % n]
         Ai.setEngine(Ai.tab, e)
-        if (e === "ollama") Ai.refreshOllama()
+        if (e === "ollama" || e === "hermes") Ai.refreshOllama()
     }
     onViewChanged: {
         if (view === "past") Ai.listPast()
@@ -235,7 +238,7 @@ PanelWindow {
             sequence: "Ctrl+M"
             context: Qt.WindowShortcut
             enabled: root.open
-            onActivated: if (Ai.codexAvailable && !root.session.busy) {
+            onActivated: if (root.canSwitchEngine && !root.session.busy) {
                 root.choosingEngine = !root.choosingEngine
                 composer.focusInput()
             }
@@ -253,16 +256,16 @@ PanelWindow {
         }
 
         AiPicker {
-            visible: root.choosingEngine && Ai.codexAvailable
+            visible: root.choosingEngine && root.canSwitchEngine
             target: engineHeading.labelItem
             menuWidth: Theme.fit(150)
-            choices: [{ value: "claude", text: "Claude", icon: Qt.resolvedUrl("icons/claude.svg") }, { value: "codex", text: "Codex", icon: Qt.resolvedUrl("icons/codex.svg") }, { value: "ollama", text: "Ollama", icon: Qt.resolvedUrl("icons/ollama.svg") }]
+            choices: root.engineChoices.map(e => ({ value: e, text: root.engineNames[e], icon: Qt.resolvedUrl("icons/" + e + ".svg") }))
             current: Ai.engines[Ai.tab]
             onDismissed: root.choosingEngine = false
             onPicked: value => {
                 root.choosingEngine = false
                 Ai.setEngine(Ai.tab, value)
-                if (value === "ollama") Ai.refreshOllama()
+                if (value === "ollama" || value === "hermes") Ai.refreshOllama()
             }
         }
 
@@ -291,14 +294,10 @@ PanelWindow {
             FlyoutHeading {
                 id: engineHeading
                 centerOffset: -Theme.spaceS
-                text: Ai.ollama(Ai.tab) ? "OLLAMA" : Ai.codex(Ai.tab) ? "CODEX" : "CLAUDE"
-                icon: Ai.ollama(Ai.tab)
-                    ? Qt.resolvedUrl("icons/ollama.svg")
-                    : Ai.codex(Ai.tab)
-                        ? Qt.resolvedUrl("icons/codex.svg")
-                        : Qt.resolvedUrl("icons/claude.svg")
+                text: root.engineNames[root.engine].toUpperCase()
+                icon: Qt.resolvedUrl("icons/" + root.engine + ".svg")
                 control: headControls
-                labelClickable: Ai.codexAvailable && !root.session.busy
+                labelClickable: root.canSwitchEngine && !root.session.busy
                 onLabelClicked: {
                     root.choosingEngine = !root.choosingEngine
                     composer.focusInput()
@@ -496,7 +495,7 @@ PanelWindow {
                 onNewConversation: root.startOver()
                 onShowPast: root.view = "past"
                 onTogglePast: root.view = root.view === "past" ? "talk" : "past"
-                engineListOpen: root.choosingEngine && Ai.codexAvailable
+                engineListOpen: root.choosingEngine && root.canSwitchEngine
                 onEngineStep: d => root.stepEngine(d)
                 onEngineListClosed: root.choosingEngine = false
             }

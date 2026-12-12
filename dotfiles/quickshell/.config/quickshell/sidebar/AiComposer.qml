@@ -46,7 +46,8 @@ Column {
     readonly property var ownCommands: [
         { name: "clear", hint: "Start a new conversation" },
         { name: "new", hint: "Start a new conversation" },
-        { name: "model", hint: Ai.ollama(Ai.tab) ? Ai.ollamaModels.map(c => c.value).join(", ") : Ai.codex(Ai.tab) ? Ai.codexModels.map(c => c.value).concat(["default"]).join(", ")
+        { name: "model", hint: Ai.hermes(Ai.tab) ? Ai.ollamaModels.map(c => c.value).concat(["default"]).join(", ")
+            : Ai.ollama(Ai.tab) ? Ai.ollamaModels.map(c => c.value).join(", ") : Ai.codex(Ai.tab) ? Ai.codexModels.map(c => c.value).concat(["default"]).join(", ")
             : "opus, sonnet, haiku or default", takes: true },
         { name: "mode", hint: "ask, edits, plan or auto", takes: true, tab: "code" },
         { name: "past", hint: "Earlier conversations" },
@@ -54,7 +55,7 @@ Column {
     ].filter(c => !c.tab || c.tab === Ai.tab)
     readonly property var commands: ownCommands.concat(root.session.slashCommands
         .filter(n => !ownCommands.some(c => c.name === n))
-        .map(n => ({ name: n, hint: "Claude Code" })))
+        .map(n => ({ name: n, hint: Ai.hermes(Ai.tab) ? "Hermes" : "Claude Code" })))
     // what's typed after a lone /, while there's no space yet; null otherwise
     readonly property var query: {
         var m = input.text.match(/^\/(\S*)$/)
@@ -109,7 +110,8 @@ Column {
         }
         if (cmd === "model") {
             // Claude's aliases, or one of Codex's by slug or name
-            var pick = Ai.ollama(Ai.tab) ? Ai.ollamaModels.find(c => c.value.toLowerCase() === arg) : Ai.codex(Ai.tab)
+            var pick = Ai.hermes(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.ollamaModels.find(c => c.value.toLowerCase() === arg))
+                : Ai.ollama(Ai.tab) ? Ai.ollamaModels.find(c => c.value.toLowerCase() === arg) : Ai.codex(Ai.tab)
                 ? (arg === "default" ? { value: "" } : Ai.codexModels.find(c => c.value.toLowerCase() === arg || c.text.toLowerCase() === arg))
                 : (arg in modelWords ? { value: modelWords[arg] } : null)
             if (pick) {
@@ -499,6 +501,7 @@ Column {
                     elide: Text.ElideRight
                     text: root.session.busy ? "Queue a message…"
                         : Ai.ollama(Ai.tab) ? "Ask Ollama…"
+                        : Ai.hermes(Ai.tab) ? "Ask Hermes…"
                         : Ai.tab === "code" ? (Ai.codex("code") ? "Ask Codex…" : "Ask Claude Code…")
                         : root.session.empty ? (Ai.codex("chat") ? "Ask Codex…" : "Ask Claude…") : "Reply…"
                     color: Theme.textDisabled
@@ -601,11 +604,11 @@ Column {
                 id: modelButton
                 width: Math.min(implicitWidth, composerControls.width)
                 text: Ai.modelText(Ai.tab) + (root.choosingModel ? " ▴" : " ▾")
-                onClicked: { if (Ai.ollama(Ai.tab)) Ai.refreshOllama(); root.choosingModel = !root.choosingModel; root.choosingReasoning = false; root.focusInput() }
+                onClicked: { if (Ai.ollama(Ai.tab) || Ai.hermes(Ai.tab)) Ai.refreshOllama(); root.choosingModel = !root.choosingModel; root.choosingReasoning = false; root.focusInput() }
             }
             FlyoutChip {
                 id: reasoningButton
-                visible: !Ai.ollama(Ai.tab)
+                visible: !Ai.ollama(Ai.tab) && !Ai.hermes(Ai.tab)
                 text: "Reasoning: " + (Ai.reasoning[Ai.modelKey(Ai.tab)] || "Default") + " ▾"
                 enabled: !root.session.busy
                 onClicked: { root.choosingReasoning = !root.choosingReasoning; root.choosingModel = false; root.focusInput() }
