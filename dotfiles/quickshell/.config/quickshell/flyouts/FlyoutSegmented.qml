@@ -11,7 +11,6 @@
 import QtQuick
 import Quickshell
 import "../services"
-import "../settings"
 
 Item {
     id: root

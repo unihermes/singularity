@@ -13,7 +13,6 @@
 import QtQuick
 import Quickshell
 import "../services"
-import "../flyouts"
 
 Item {
     id: root
