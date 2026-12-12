@@ -25,8 +25,6 @@ AiSession {
     // added to Codex's instructions for a new thread
     property string instructions: ""
     property bool local: false
-    // the Chat tab's: read-only, never asking
-    property bool readOnly: false
 
     property string turnId: ""
     // thread/list's answer, for the past sessions list
@@ -34,8 +32,8 @@ AiSession {
 
     readonly property var rows: transcript
 
-    readonly property string approval: readOnly || mode === "auto" ? "never" : "on-request"
-    readonly property bool writes: !readOnly && (mode === "acceptEdits" || mode === "auto")
+    readonly property string approval: mode === "auto" ? "never" : "on-request"
+    readonly property bool writes: mode === "acceptEdits" || mode === "auto"
     readonly property string sandbox: writes ? "danger-full-access" : "read-only"
     readonly property var sandboxPolicy: sandbox === "read-only" ? { type: "readOnly" }
         : { type: "dangerFullAccess" }

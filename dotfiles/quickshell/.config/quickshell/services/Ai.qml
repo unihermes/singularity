@@ -1,10 +1,10 @@
 // The Claude sidebar (SUPER+I): two conversations through the claude CLI
-// on the user's own subscription, one a tab.
-//   Chat     plain chat, no tools, in a folder of its own
-//   Code     Claude Code in a project folder, asking before it acts
-// Either can run on Codex or local Ollama instead (CodexSession, the engine
-// chip), and Code on Hermes Agent (HermesSession), each engine keeping its
-// own conversation.
+// on the user's own subscription, one a tab, both with tools.
+//   Chat     in a folder of its own, asking before it acts
+//   Code     Claude Code in a project folder, in the mode its chip sets
+// Either can run on Codex, local Ollama (CodexSession) or Hermes Agent
+// (HermesSession) instead, the engine chip, each engine keeping its own
+// conversation.
 // Screenshots, the clipboard, the selection and files dropped on the
 // sidebar ride along with a message.
 // The tab, the Code folder, each tab's model and mode and its conversation
@@ -42,13 +42,13 @@ Singleton {
     readonly property var tabs: ["chat", "code"]
     readonly property var current: sessionFor(tab)
     function sessionFor(t) {
-        if (hermes(t)) return codeHermes
+        if (hermes(t)) return t === "code" ? codeHermes : chatHermes
         return ollama(t) ? (t === "code" ? codeOllama : chatOllama)
             : t === "code" ? (codex(t) ? codeCodex : code) : (codex(t) ? chatCodex : chat)
     }
-    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama, codeHermes]
+    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama, chatHermes, codeHermes]
 
-    // Each tab chooses Claude, Codex or the local Ollama provider; Code also Hermes.
+    // Each tab chooses Claude, Codex, the local Ollama provider or Hermes.
     property var engines: ({ chat: "claude", code: "claude" })
     function codex(t) { return engines[t] === "codex" }
     function ollama(t) { return engines[t] === "ollama" }
@@ -58,7 +58,7 @@ Singleton {
     // the engines a tab can switch to, as they're installed
     function enginesFor(t) {
         return ["claude"].concat(codexAvailable ? ["codex", "ollama"] : [])
-            .concat(t === "code" && hermesAvailable ? ["hermes"] : [])
+            .concat(hermesAvailable ? ["hermes"] : [])
     }
     onCodexAvailableChanged: if (hosted && codexAvailable && shown) readUsage()
     function setEngine(t, e) {
@@ -633,12 +633,10 @@ Singleton {
     ClaudeSession {
         id: chatSession
         cwd: root.chatDir
-        tools: ""
         modelPick: root.models.chat || ""
         reasoningPick: root.reasoning.chat || ""
-        extraArgs: ["--strict-mcp-config"]
         appendPrompt: "You are the chat in the sidebar of the user's Linux desktop (Arch, Hyprland, "
-            + "a Quickshell shell called Singularity). You have no tools here: just talk. Your "
+            + "a Quickshell shell called Singularity). Permission prompts appear as cards. Your "
             + "replies are rendered as markdown in a narrow panel, so keep tables small. "
             + "Screenshots, the clipboard or the selected text may come attached to a message." + root.artifactPrompt
         onRateLimit: info => root.noteLimit(info)
@@ -659,12 +657,11 @@ Singleton {
     CodexSession {
         id: chatCodexSession
         cwd: root.chatDir
-        readOnly: true
         modelPick: root.models.chatCodex || ""
         reasoningPick: root.reasoning.chatCodex || ""
         instructions: "You are the chat in the sidebar of the user's Linux desktop (Arch, Hyprland, "
-            + "a Quickshell shell called Singularity), run through Codex. Just talk; you can read but "
-            + "not change anything. Your replies are rendered as markdown in a narrow panel, so keep "
+            + "a Quickshell shell called Singularity), run through Codex. Approval requests appear "
+            + "as cards. Your replies are rendered as markdown in a narrow panel, so keep "
             + "tables small. Screenshots, the clipboard or the selected text may come attached." + root.artifactPrompt
         onRateLimit: info => root.noteCodexLimit(info)
         onListed: rows => root.tookPast(rows)
@@ -686,7 +683,6 @@ Singleton {
         id: chatOllamaSession
         cwd: root.chatDir
         local: true
-        readOnly: true
         modelPick: root.models.chatOllama || (root.ollamaModels.length ? root.ollamaModels[0].value : "")
         instructions: "You are the chat in the user's desktop sidebar. Replies are markdown in a narrow panel." + root.artifactPrompt + root.mockupPrompt
         onListed: rows => root.tookPast(rows)
@@ -701,6 +697,14 @@ Singleton {
         onListed: rows => root.tookPast(rows)
     }
 
+    HermesSession {
+        id: chatHermesSession
+        cwd: root.chatDir
+        modelPick: root.models.chatHermes || ""
+        instructions: "You are the chat in the user's desktop sidebar. Replies are markdown in a narrow panel. "
+            + "Approval requests appear there as cards." + root.artifactPrompt + root.mockupPrompt
+        onListed: rows => root.tookPast(rows)
+    }
     HermesSession {
         id: codeHermesSession
         cwd: root.codeDir
@@ -723,6 +727,7 @@ Singleton {
 
     readonly property alias chatOllama: chatOllamaSession
     readonly property alias codeOllama: codeOllamaSession
+    readonly property alias chatHermes: chatHermesSession
     readonly property alias codeHermes: codeHermesSession
     readonly property alias chatCodex: chatCodexSession
     readonly property alias codeCodex: codeCodexSession
@@ -743,6 +748,7 @@ Singleton {
         if (ids.codeOllama) codeOllama.resume(ids.codeOllama)
         if (ids.chatCodex) chatCodex.resume(ids.chatCodex)
         if (ids.codeCodex) codeCodex.resume(ids.codeCodex)
+        if (ids.chatHermes) chatHermes.resume(ids.chatHermes)
         if (ids.codeHermes) codeHermes.resume(ids.codeHermes)
     }
 
@@ -842,6 +848,12 @@ Singleton {
         function onSessionIdChanged() { root.save() }
     }
     Connections {
+        target: root.chatHermes
+        function onTurnEnded() { root.notify("chat", "hermes", "replied", root.chatHermes.lastReply()) }
+        function onAsked(title) { root.notify("chat", "hermes", "waiting for you", title) }
+        function onSessionIdChanged() { root.save() }
+    }
+    Connections {
         target: root.codeHermes
         function onTurnEnded() { root.notify("code", "hermes", "done", root.codeHermes.lastReply()) }
         function onAsked(title) { root.notify("code", "hermes", "waiting for you", title) }
@@ -861,7 +873,7 @@ Singleton {
             sessions: { chat: root.chat.sessionId, code: root.code.sessionId,
                         chatCodex: root.chatCodex.sessionId, codeCodex: root.codeCodex.sessionId,
                         chatOllama: root.chatOllama.sessionId, codeOllama: root.codeOllama.sessionId,
-                        codeHermes: root.codeHermes.sessionId }
+                        chatHermes: root.chatHermes.sessionId, codeHermes: root.codeHermes.sessionId }
         }, null, 2) + "\n")
     }
 
