@@ -151,7 +151,8 @@ Singleton {
 
     // one read for the dial and the headset's power: quick for a while after
     // the dial turns, slower while the headset is on, slow while it's off
-    // (its dial can't move) or nothing answers
+    // (its dial can't move) or nothing answers. Slow throughout while the
+    // dial is heard (dialHeard), which leaves the read power and battery.
     property bool dialBusy: false
     // where the dial last rested; -1 until it reads
     property int dialAnchor: -1
@@ -166,7 +167,7 @@ Singleton {
         running: probe.found
         repeat: true
         triggeredOnStart: true
-        interval: root.chatmix < 0 || root.headset !== "on" ? 3000 : root.dialBusy ? 120 : 350
+        interval: root.dialHeard || root.chatmix < 0 || root.headset !== "on" ? 3000 : root.dialBusy ? 120 : 350
         onTriggered: if (!read.running) read.running = true
     }
 
@@ -200,20 +201,39 @@ Singleton {
                 // the dial only counts with the channels to set
                 var dial = devices && root.sinks.length > 0
                     ? devices.find(d => typeof d.chatmix === "number") : null
-                var level = dial ? dial.chatmix : -1
-                var was = root.chatmix
-                root.chatmix = level
-                if (level < 0) { root.dialAnchor = -1; return }
-                if (root.dialAnchor < 0) root.dialAnchor = level
-                // a turn is two reads in a row both well off where the dial
-                // last rested; a lone odd read or a notch of jitter is not
-                if (was >= 0 && Math.abs(level - root.dialAnchor) >= 3
-                        && Math.abs(was - root.dialAnchor) >= 3) {
-                    root.dialAnchor = level
-                    root.turned()
-                } else if (Math.abs(level - root.dialAnchor) < 3) {
-                    root.dialAnchor = level
-                }
+                root.setDial(dial ? dial.chatmix : -1)
+            }
+        }
+    }
+
+    function setDial(level) {
+        var was = chatmix
+        chatmix = level
+        if (level < 0) { dialAnchor = -1; return }
+        if (dialAnchor < 0) dialAnchor = level
+        // a turn is two reads in a row both well off where the dial
+        // last rested; a lone odd read or a notch of jitter is not
+        if (was >= 0 && Math.abs(level - dialAnchor) >= 3
+                && Math.abs(was - dialAnchor) >= 3) {
+            dialAnchor = level
+            turned()
+        } else if (Math.abs(level - dialAnchor) < 3) {
+            dialAnchor = level
+        }
+    }
+
+    // An Arctis Nova 7's dongle reports each turn of the dial itself
+    // (scripts/headset-dial.py); started once a read names one, and again
+    // when it's plugged back in.
+    readonly property bool dialHeard: dialListen.running
+    Process {
+        id: dialListen
+        running: probe.found && /Arctis Nova 7(?!P)/.test(root.headsetName)
+        command: ["python3", Quickshell.shellPath("scripts/headset-dial.py")]
+        stdout: SplitParser {
+            onRead: line => {
+                var level = Number(line)
+                if (line !== "" && level >= 0 && level <= 128 && root.sinks.length > 0) root.setDial(level)
             }
         }
     }
