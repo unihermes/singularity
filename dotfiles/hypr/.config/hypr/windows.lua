@@ -56,20 +56,29 @@ local function launchOutOfScratchpad(win)
     hl.dispatch(hl.dsp.focus({ window = target }))
     return hl.get_window(target) or win
 end
--- A prompt that maps on another workspace or display while the scratchpad
--- is up joins it, focused.
+-- A prompt that maps while the scratchpad is up joins it, centred on the
+-- scratchpad terminal (not wherever the pointer is) and focused.
 local function promptIntoScratchpad(win)
-    if not (win and isPrompt(win.class)) or inScratchpad(win) then return win end
+    if not (win and isPrompt(win.class)) then return win end
+    local shown = false
     for _, mon in ipairs(hl.get_monitors()) do
         local special = mon.active_special_workspace
-        if special and special.name == "special:scratchpad" then
-            local target = "address:" .. win.address
-            hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", window = target }))
-            hl.dispatch(hl.dsp.focus({ window = target }))
-            return hl.get_window(target) or win
-        end
+        if special and special.name == "special:scratchpad" then shown = true break end
     end
-    return win
+    if not shown then return win end
+    local target = "address:" .. win.address
+    if not inScratchpad(win) then
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", window = target }))
+    end
+    win = hl.get_window(target) or win
+    local term = hl.get_windows({ class = SCRATCH_CLASS })[1]
+    if term and inScratchpad(term) and win.size then
+        hl.dispatch(hl.dsp.window.move({ window = target,
+            x = math.floor(term.at.x + (term.size.x - win.size.x) / 2),
+            y = math.floor(term.at.y + (term.size.y - win.size.y) / 2) }))
+    end
+    hl.dispatch(hl.dsp.focus({ window = target }))
+    return hl.get_window(target) or win
 end
 hl.on("window.open", function(win)
     if win then win = browserOpenedThunar(win) end
