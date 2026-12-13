@@ -30,7 +30,8 @@ end)
 -- the scratchpad is up would map in it, filled over everything and out of
 -- SUPER+M's reach; it goes to the workspace under the scratchpad instead,
 -- which closes. A window of an app already in the scratchpad (its dialog,
--- one stashed there) stays.
+-- one stashed there) stays, and so does a prompt (polkit, keyring), which
+-- answers whatever is running in the scratchpad.
 local function inScratchpad(win)
     return win.workspace and win.workspace.name == "special:scratchpad"
 end
@@ -38,7 +39,9 @@ local function launchOutOfScratchpad(win)
     if not win then return win end
     win = hl.get_window("address:" .. win.address) or win
     if not inScratchpad(win) then return win end
-    if win.class == SCRATCH_CLASS or win.class == "org.quickshell" or win.pinned then return win end
+    if win.class == SCRATCH_CLASS or win.class == "org.quickshell" or win.pinned or isPrompt(win.class) then
+        return win
+    end
     if not launchWaiting then
         for _, w in ipairs(hl.get_windows()) do
             if w.pid == win.pid and w.address ~= win.address and w.mapped and inScratchpad(w) then return win end
@@ -53,9 +56,24 @@ local function launchOutOfScratchpad(win)
     hl.dispatch(hl.dsp.focus({ window = target }))
     return hl.get_window(target) or win
 end
+-- A prompt that maps on another workspace or display while the scratchpad
+-- is up joins it, focused.
+local function promptIntoScratchpad(win)
+    if not (win and isPrompt(win.class)) or inScratchpad(win) then return win end
+    for _, mon in ipairs(hl.get_monitors()) do
+        local special = mon.active_special_workspace
+        if special and special.name == "special:scratchpad" then
+            local target = "address:" .. win.address
+            hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", window = target }))
+            hl.dispatch(hl.dsp.focus({ window = target }))
+            return hl.get_window(target) or win
+        end
+    end
+    return win
+end
 hl.on("window.open", function(win)
     if win then win = browserOpenedThunar(win) end
-    holdPopup(launchOutOfScratchpad(win))
+    holdPopup(launchOutOfScratchpad(promptIntoScratchpad(win)))
 end)
 hl.on("window.close", function(win) if win then knownWindows[win.address] = nil end end)
 
