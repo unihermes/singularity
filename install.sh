@@ -136,6 +136,8 @@ choice_save "$choices_file" "$choices_file"
 # Ask for sudo once up front so the rest of the run is unattended.
 sudo -v
 
+remove_noctalia_qs
+
 # Steam and the lib32 drivers need [multilib] (gaming policy only)
 skipping steam || enable_multilib
 # linux-cachyos, the desktop's default kernel, comes from CachyOS's repo

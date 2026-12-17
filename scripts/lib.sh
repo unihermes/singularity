@@ -9,6 +9,20 @@ die()  { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 # a package list without its comments and blank lines
 list() { sed -E -e 's/#.*//' -e 's/^[[:space:]]+|[[:space:]]+$//g' -e '/^$/d' "$1"; }
 
+# Noctalia's fork of Quickshell conflicts with quickshell-git, while claiming to
+# provide it, so `pacman -T` never reports it missing. It is removed along with
+# what depends on it (Noctalia's shell); pacman lists all of that and asks.
+remove_noctalia_qs() {
+  local -a found
+  mapfile -t found < <(pacman -Qq 2>/dev/null | grep -xE 'noctalia-qs(-git)?')
+  (( ${#found[@]} > 0 )) || return 0
+  warn "${found[*]} conflicts with quickshell-git, which Singularity runs on"
+  [[ -t 0 ]] || die "run this in a terminal, or first: sudo pacman -Rc ${found[*]}"
+  log "removing it, and what depends on it"
+  sudo pacman -Rc "${found[@]}" && ! pacman -Qq "${found[@]}" &>/dev/null \
+    || die "${found[*]} is still installed: Singularity can't go on alongside it"
+}
+
 # install.sh's choices, one per line: -NAME for a package or step:NAME turned
 # off, +NAME for an opt-in one (tagged `#+` in its list) turned on.
 choices_file=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices

@@ -159,6 +159,7 @@ main() {
   fi
 
   # Not --noconfirm: the PKGBUILD diffs are worth reading, as in install.sh.
+  remove_noctalia_qs
   mapfile -t want < <(wanted packages/aur.txt)
   want+=("${aur_pkgs[@]}")
   mapfile -t new < <(pacman -T "${want[@]}" || true)
