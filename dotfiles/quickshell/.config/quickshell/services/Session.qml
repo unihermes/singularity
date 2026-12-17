@@ -124,10 +124,16 @@ Singleton {
     signal resumed()
     property real lastResume: 0
 
+    // False for an instant on waking. A SystemClock's timer doesn't count the
+    // time asleep, so one bound to this re-reads the time at once.
+    property bool clocksRun: true
+
     function noteResume() {
         var now = Date.now()
         if (now - lastResume < 60000) return
         lastResume = now
+        clocksRun = false
+        clocksRun = true
         resumed()
     }
 

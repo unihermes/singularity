@@ -37,6 +37,7 @@ Singleton {
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
+        enabled: Session.clocksRun
     }
     // [{ date, hiF, loF, hiC, loC, code, rain }]: a week from Open-Meteo,
     // else wttr.in's 3 days

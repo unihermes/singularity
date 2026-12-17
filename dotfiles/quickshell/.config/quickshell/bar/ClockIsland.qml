@@ -26,7 +26,7 @@ BarModule {
         // ticks on the second boundary, so the seconds never skip or stall;
         // on the minute when the clock style doesn't show seconds
         precision: (root.formats[Theme.clockStyle] || root.formats.stamp).indexOf("ss") >= 0 ? SystemClock.Seconds : SystemClock.Minutes
-        enabled: root.visible
+        enabled: root.visible && Session.clocksRun
     }
     readonly property var formats: Theme.clockFormats
     readonly property string timeText: Qt.formatDateTime(clockSource.date,
