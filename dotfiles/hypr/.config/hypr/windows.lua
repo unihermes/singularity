@@ -2146,12 +2146,18 @@ function toggleMinimize()
 end
 
 -- The Dock and the open-windows strip: a click on the window in focus
--- minimizes it. `address` with or without its 0x.
+-- minimizes it, and the next brings it back: a hidden window keeps focus
+-- when nothing else is showing. `address` with or without its 0x.
 function singularityMinimize(address)
     local want = tostring(address):gsub("^0x", "")
     for _, w in ipairs(hl.get_windows()) do
         if tostring(w.address):gsub("^0x", "") == want then
-            if not stateOf(w.address).minimized then minimizeWindow(w) end
+            if stateOf(w.address).minimized then
+                hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+                hl.dispatch(hl.dsp.window.bring_to_top())
+            else
+                minimizeWindow(w)
+            end
             return
         end
     end
