@@ -192,6 +192,8 @@ PanelWindow {
         return rows
     }
     function openMenu(slot) {
+        // closed first, so an open menu reopens at the new icon
+        menu.visible = false
         menuApp = slot ? slot.modelData : null
         confirmKill = false
         menu.anchor.item = slot ? slot : pill
