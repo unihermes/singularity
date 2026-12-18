@@ -225,10 +225,38 @@ PanelWindow {
     }
 
     // adapter.state (BlueZ's PowerState signals), not `enabled`, which
-    // Quickshell sets optimistically and never reverts
+    // Quickshell sets optimistically and never reverts. BlueZ drops and
+    // re-adds the adapter on waking, and the change from "enabling" to "on"
+    // can land before Quickshell listens, leaving the state at Enabling;
+    // btTruth is what BlueZ itself says then.
     function btAdapterOn(a) {
-        return !!a && a.state === BluetoothAdapterState.Enabled
+        if (!a) return false
+        return a.state === BluetoothAdapterState.Enabled
+            || (a.state === BluetoothAdapterState.Enabling && btTruth === "on")
     }
+    property string btTruth: ""
+    readonly property var btCurrent: Bluetooth.defaultAdapter
+    readonly property bool btEnabling: !!btCurrent && btCurrent.state === BluetoothAdapterState.Enabling
+    onBtEnablingChanged: {
+        btTruth = ""
+        if (btEnabling) btCheck.restart()
+        else btCheck.stop()
+    }
+    Timer {
+        id: btCheck
+        interval: 3000
+        onTriggered: btQuery.running = true
+    }
+    Process {
+        id: btQuery
+        command: ["busctl", "--system", "get-property", "org.bluez",
+                  "/org/bluez/" + (bar.btCurrent ? bar.btCurrent.adapterId : "hci0"),
+                  "org.bluez.Adapter1", "PowerState"]
+        stdout: StdioCollector {
+            onStreamFinished: bar.btTruth = text.indexOf('"on"') >= 0 ? "on" : ""
+        }
+    }
+
     function btAdapterBlocked(a) {
         return !!a && a.state === BluetoothAdapterState.Blocked
     }
