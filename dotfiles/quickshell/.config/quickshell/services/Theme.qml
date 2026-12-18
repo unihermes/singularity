@@ -190,9 +190,9 @@ Singleton {
     // lower them with heading().
     readonly property bool headingBold:    true
     readonly property bool headingUpper:   Settings.headingUpper
-    readonly property real headingSpacing: headingUpper ? 1 : 0
+    readonly property real headingSpacing: headingUpper ? 1.2 : 0
     readonly property bool headingRule:    Settings.headingRule
-    readonly property color headingColor:  bright
+    readonly property color headingColor:  subtext
     // drawn before every heading, "" for none, in its own colour; a
     // "shape-" mark draws a shape instead of text: "bar" an accent stroke,
     // "brackets" the label in brackets, "tab" the label in a notch of the
@@ -205,7 +205,7 @@ Singleton {
         : hasAccent ? Qt.lighter(accent, 1.4) : subtext
     // the headings' size against body text
     readonly property int fontHeadingSize: Settings.headingSize === "larger" ? fs(18)
-        : Settings.headingSize === "same" ? fontBody : fontSmall
+        : Settings.headingSize === "same" ? fontBody : fontCaption
     // acronyms title case leaves alone
     readonly property var headingKeep: ["AUR", "CPU", "GPU", "RAM", "MEM", "IP", "DND", "USB",
                                         "HDMI", "VPN", "UI", "SSD", "OS", "WIFI", "PC", "KDE"]
@@ -292,10 +292,10 @@ Singleton {
     readonly property color sectionLine: frameChannel ? channelInner : frameDouble ? frameStroke : stroke
 
     // the channel's bands, outside in; channelWidth is all of them
-    readonly property color channelOuter: muted
+    readonly property color channelOuter: Qt.tint(border, Qt.rgba(muted.r, muted.g, muted.b, 0.3))
     readonly property color channelGroove: base
     readonly property color channelInner: border
-    readonly property int channelGrooveWidth: 2
+    readonly property int channelGrooveWidth: 1
     readonly property int channelWidth: borderWidth * 2 + channelGrooveWidth
     // the inside corner where a channel's width changes (grown flyouts)
     readonly property int channelFillet: 7
@@ -373,11 +373,11 @@ Singleton {
     readonly property int edgeMargin: 6
 
     // control heights, so controls side by side line up
-    readonly property int rowHeight:      row(24)   // list rows, steppers
-    readonly property int rowHeightDense: row(22)   // packed lists: packages, gauges, calendar days
-    readonly property int rowHeightTall:  row(26)   // action rows, inputs
-    readonly property int fieldHeight:    row(28)   // settings fields, section rows
-    readonly property int chipHeight:     row(20)   // chips, segmented strips
+    readonly property int rowHeight:      row(21)   // list rows, steppers
+    readonly property int rowHeightDense: row(19)   // packed lists: packages, gauges, calendar days
+    readonly property int rowHeightTall:  row(23)   // action rows, inputs
+    readonly property int fieldHeight:    row(25)   // settings fields, section rows
+    readonly property int chipHeight:     row(18)   // chips, segmented strips
     readonly property int controlSize:    chipHeight // square +/-, icon buttons
     // on/off switches (Switch.qml)
     readonly property int switchWidth:   row(28)

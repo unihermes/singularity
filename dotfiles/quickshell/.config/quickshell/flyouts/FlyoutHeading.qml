@@ -198,6 +198,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.shape === "brackets" ? "[" : root.quiet ? "" : Theme.headingPrefix
             color: Theme.headingMarkColor
+            opacity: 0.65
             font: label.font
         }
 
@@ -360,6 +361,7 @@ Item {
         anchors.verticalCenter: label.verticalCenter
         height: Theme.borderWidth
         color: Theme.stroke
+        opacity: 0.6
     }
 
     Text {

@@ -288,12 +288,12 @@ The signature shape. Every frame is three bands, outside in, then the ground:
 
 | Band       | Colour            | Width            | Theme token          |
 |------------|-------------------|------------------|----------------------|
-| Outer line | muted `#4d4d4d`   | 1px              | `channelOuter`       |
-| Groove     | base `#0b0b0b`    | 2px              | `channelGroove`      |
+| Outer line | border blended 30% toward muted | 1px | `channelOuter`       |
+| Groove     | base `#0b0b0b`    | 1px              | `channelGroove`      |
 | Inner line | border `#303030`  | 1px              | `channelInner`       |
 | Ground     | depends on element | —               | —                    |
 
-- `channelWidth` (4px) is the first clear pixel inside the bands.
+- `channelWidth` (3px) is the first clear pixel inside the bands.
 - A **lit** channel (open, on, focused, selected) turns the groove accent.
 - Corners are rounded and concentric: each band's radius is the outer radius
   minus its inset.
@@ -1467,7 +1467,7 @@ and the sensors stay two across, as levels.
 
 ## Headings
 
-- Bold spaced caps, value in white (`VOLUME  45%`).
+- Small spaced caps in the subtext colour, value in white (`VOLUME  45%`); the mark and rule are dimmed (2026-12-18 sleeker pass).
 - An accent `//` before each one, drawn a little lighter than the accent
   (`Settings.headingMark`). Appearance › Type › Mark offers `//`, `::`, `»`,
   `❯`, `>_`, `├─`, `▸`, `•`, none (or one set before), and four shapes in place of a
@@ -1485,8 +1485,8 @@ and the sensors stay two across, as levels.
 ## Rows and selection
 
 - **Hover:** overlay fill, with the text going white.
-- **Selected or current:** a short 2px accent tick on the left edge, with the
-  text going white. No fill, so it isn't mistaken for hover.
+- **Selected or current:** a short 2px accent tick on the left edge and a soft
+  accent tint (18%), with the text going white; hover stays the overlay fill.
 - Readout rows (`trailingIsValue`, `enabled: false`): grey label and white
   value.
 
