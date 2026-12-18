@@ -19,6 +19,15 @@ do
     S.decodeJson = ok and decoder or function() return nil end
 end
 
+-- A Settings state file decoded as a JSON object or array (nil when missing or broken)
+function S.stateJson(name)
+    local f = io.open(os.getenv("HOME") .. "/.local/state/singularity/" .. name)
+    if not f then return nil end
+    local data = S.decodeJson(f:read("a"))
+    f:close()
+    return type(data) == "table" and data or nil
+end
+
 -- Live capabilities and the selected policy, shared with install/update and QML.
 S.platform = {}
 do
@@ -55,7 +64,7 @@ do
 end
 
 -- speed is in 100ms units (3 = 300ms), so lower is faster. SUPER+C times its
--- hand-made animations by these; see toggleMinimize() in windows.lua.
+-- hand-made animations by these; see window-hide.lua.
 S.windowSpeed = 2
 S.fadeSpeed   = 1.5
 

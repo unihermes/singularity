@@ -109,7 +109,7 @@ hl.config({
         preserve_split = true,
     },
 
-    -- Groups are only made by the TABS hooks in windows.lua, so a new window never
+    -- Groups are only made by the TABS hooks in window-tabs.lua, so a new window never
     -- joins whichever group has focus, and dragging one never merges it in.
     group = {
         auto_group      = false,

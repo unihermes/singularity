@@ -11,6 +11,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import vm from "node:vm"
 import { spawnSync } from "node:child_process"
@@ -532,15 +533,26 @@ test("Settings reject invalid numeric edits and repair invalid stored values", (
 })
 
 
+// Runs Lua against the real window-*.lua modules, on tools/window-harness.lua's
+// synchronous stand-in for Hyprland, with a temporary HOME and runtime dir.
+function runWindowLua(body) {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "singularity-windows-"))
+    try {
+        const result = spawnSync("lua", ["-"], { cwd: repo, encoding: "utf8", input: body,
+            env: { ...process.env, HOME: home, XDG_RUNTIME_DIR: home } })
+        assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout)
+    } finally { fs.rmSync(home, { recursive: true, force: true }) }
+}
+
 test("Window sizing keeps geometry, restore and directional commands consistent", () => {
-    const result = spawnSync("lua", ["-"], { cwd: repo, encoding: "utf8", input: String.raw`
-package.path = "dotfiles/hypr/.config/hypr/?.lua;" .. package.path
-local G = require("window-geometry")
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local G = H.G
 local function near(a, b) assert(math.abs(a - b) < 0.00001, tostring(a) .. " != " .. tostring(b)) end
 local function same(a, b)
     for k, v in pairs(b) do near(a[k], v) end
 end
-local mon = { x = -1920, y = 100, width = 3840, height = 2160, scale = 2,
+local mon = { id = 1, x = -1920, y = 100, width = 3840, height = 2160, scale = 2,
     reserved = { top = 32, bottom = 8 } }
 local area = G.area(mon, { left = 10, right = 10, top = 10, bottom = 10 }, 24)
 same(area, { x = -1910, y = 166, w = 1900, h = 996 })
@@ -570,89 +582,38 @@ local edge = G.step({ fx = 0.7, fy = 0.3, fw = 0.3, fh = 0.7 }, 1)
 near(edge.fx + edge.fw, 1)
 near(edge.fy + edge.fh, 1)
 
--- Run the real sizing functions with a synchronous compositor double.
--- Other lifecycle hooks are excluded so this cannot move desktop windows.
-local file = assert(io.open("dotfiles/hypr/.config/hypr/windows.lua"))
-local source = file:read("a")
-file:close()
-local function section(first, last)
-    local a = assert(source:find(first, 1, true))
-    local b = assert(source:find(last, a + #first, true))
-    return source:sub(a, b - 1)
-end
-local active, state, dispatched, borderChecks
-local timers, hooks = {}, {}
-local env = setmetatable({ G = G, S = { GROUPBAR_HEIGHT = 24, isGame = function() return false end } }, { __index = _G })
-env.popupOpts, env.sizes = { remember = true }, {}
-env.screenKind = function() return "normal" end
-env.num = function(n) return string.format("%.4f", n) end
-env.saveSizes = function() end
-env.edgeGaps = function() return { left = 10, right = 10, top = 10, bottom = 10 } end
-env.stateOf = function() return state end
-env.hasTag = function(w, tag) return w.tags[tag] end
-env.syncFillBorder = function() borderChecks = borderChecks + 1 end
-env.setShape = function(_, shape) state.shape = shape end
-env.captureShape = function() end
-env.unflagFloating = function(w) return w end
-env.hl = {
-    on = function(event, fn) hooks[event] = fn end,
-    timer = function(fn) timers[#timers + 1] = fn end,
-    get_active_window = function() return active end,
-    get_active_monitor = function() return active.monitor end,
-    get_window = function() return active end,
-    dsp = { window = {} },
-}
-for _, name in ipairs({ "resize", "move", "fullscreen", "bring_to_top" }) do
-    env.hl.dsp.window[name] = function(args) return { name = name, args = args } end
-end
-env.hl.dispatch = function(command)
-    dispatched[#dispatched + 1] = command.name
-    local args = command.args
-    if command.name == "resize" then
-        active.size = { x = args.x, y = args.y }
-        -- Resizing may move the origin: applyRect must read it again.
-        active.at.x = active.at.x + 7
-    elseif command.name == "move" then active.at = { x = args.x, y = args.y }
-    elseif command.name == "fullscreen" then active.fullscreen = active.fullscreen == 0 and 1 or 0 end
-end
-local code = section("local function usableArea(mon)", "local function isAlreadyFull")
-    .. section("local function applyRect(win, r)", '-- also kept as a "shape_')
-    .. section("local function placeMonocle(win, mon)", "-- Takes a monocle window's shape")
-    .. section("local REFILL_TICK, REFILL_SETTLE", "-- REMEMBERED SIZES.")
-    .. section("-- A window moved to another workspace takes on its layout", "-- Focuses the most recently used window")
-    .. section("local function fillFloating(win)", "local function unflagFloating(win)")
-    .. section("local function rememberPopout(win)", "-- Makes a popout a main window")
-    .. "local function fillByHand(win) return fillFloating(win) end\n"
-    .. section("local function toggleMaximizeWin(win)", "-- SUPER+C: hides a window")
-    .. "return { toggle = toggleMaximizeWin, step = stepWindowSize, apply = applyRect, shape = shapeOf, remember = rememberPopout, refit = refitMoved }"
-local commands = assert(load(code, "window-sizing", "t", env))()
+-- The real sizing commands on a synchronous compositor double.
+local W = H.load()
+H.gaps = { left = 10, right = 10, top = 10, bottom = 10 }
+local active, state
 local function reset(floating, monocle)
-    state, dispatched, borderChecks = {}, {}, 0
-    env.windowState = { test = state }
-    timers = {}
-    active = { address = "test", class = "test", floating = floating, fullscreen = 0,
-        monitor = mon, tags = { monocle = monocle }, at = { x = -1500, y = 300 }, size = { x = 600, y = 500 } }
+    H.windows, H.dispatched, H.timers = {}, {}, {}
+    W.windowState = {}
+    active = H.window({ address = "test", class = "test", floating = floating, monitor = mon,
+        tags = monocle and { "monocle" } or {}, at = { x = -1500, y = 300 }, size = { x = 600, y = 500 } })
+    H.active = active
+    state = W.stateOf("test")
 end
+local function fitted(win, a) return G.fitted(H.rect(win), a) end
 for _, monocle in ipairs({ false, true }) do
     reset(true, monocle)
-    local initial = commands.shape(active, mon)
-    commands.step(1)
-    local stepped = commands.shape(active, mon)
+    local initial = W.shapeOf(active, mon)
+    stepWindowSize(1)
+    local stepped = W.shapeOf(active, mon)
     assert(math.abs(stepped.fw / stepped.fh - initial.fw / initial.fh) < 0.002)
     initial = stepped
-    commands.toggle(active)
+    toggleMaximize()
     same(state.lastShape, initial)
-    assert(G.fitted({ x = active.at.x, y = active.at.y, w = active.size.x, h = active.size.y },
-        G.area(mon, env.edgeGaps())))
-    commands.toggle(active)
-    local back = commands.shape(active, mon)
+    assert(fitted(active, G.area(mon, H.gaps)))
+    toggleMaximize()
+    local back = W.shapeOf(active, mon)
     for k, v in pairs(initial) do assert(math.abs(back[k] - v) < 0.002) end
     -- Fill, change monitor, restore: both types preserve fractional geometry.
-    commands.toggle(active)
-    active.monitor = { x = 0, y = 0, width = 2560, height = 1440, scale = 1 }
-    local target = G.area(active.monitor, env.edgeGaps())
-    commands.apply(active, target)
-    commands.toggle(active)
+    toggleMaximize()
+    active.monitor = { id = 2, x = 0, y = 0, width = 2560, height = 1440, scale = 1 }
+    local target = G.area(active.monitor, H.gaps)
+    W.applyRect(active, target)
+    toggleMaximize()
     local restored = G.rect(target, initial)
     assert(math.abs(active.size.x - restored.w) <= 1)
     assert(math.abs(active.size.y - restored.h) <= 1)
@@ -661,55 +622,53 @@ end
 -- Both filled types must re-fit again once that movement settles.
 for _, monocle in ipairs({ false, true }) do
     reset(true, monocle)
-    active.tags.filled = true
+    active.tags[#active.tags + 1] = "filled"
     active.monitor = { id = 2, x = 0, y = 0, width = 2560, height = 1440, scale = 1.25 }
     -- Floorp is natural + filled, and can land in an open scratchpad.
-    hooks["window.move_to_workspace"](active, { special = true, monitor = active.monitor })
+    W.onMoveToWorkspace(active, { special = true, monitor = active.monitor })
     assert(state.refilling)
     active.at = { x = 120, y = 200 }
-    for _ = 1, 6 do
-        local pending = timers
-        timers = {}
-        for _, fn in ipairs(pending) do fn() end
-    end
+    H.flush(6)
     assert(not state.refilling)
-    local area = G.area(active.monitor, env.edgeGaps())
-    assert(G.fitted({ x = active.at.x, y = active.at.y, w = active.size.x, h = active.size.y }, area))
+    assert(fitted(active, G.area(active.monitor, H.gaps)))
 end
 reset(true, false)
-local target = { x = active.at.x, y = active.at.y, w = active.size.x, h = active.size.y }
-commands.apply(active, target)
-assert(#dispatched == 0 and borderChecks == 1)
+-- Resizing may move the origin: applyRect must read it again.
+H.resizeShift = 7
+local target = H.rect(active)
+W.applyRect(active, target)
+assert(#H.dispatched == 0)
 target.w = target.w + 100
-commands.apply(active, target)
-assert(dispatched[1] == "resize" and dispatched[2] == "move")
+W.applyRect(active, target)
+assert(H.dispatched[1].name == "resize" and H.dispatched[2].name == "move")
 near(active.at.x, target.x)
 -- Near-full custom geometry stays custom instead of snapping at 94%.
-local nearFull = G.rect(G.area(mon, env.edgeGaps()), G.centred(0.96))
-commands.apply(active, nearFull)
-assert(commands.shape(active, mon) ~= nil)
-state.popoutKey, active.tags.popout = "test-popup", true
-commands.remember(active)
-assert(env.sizes["test-popup"].normal.fw > 0.95)
-env.sizes = {}
-commands.apply(active, G.area(mon, env.edgeGaps()))
-commands.remember(active)
-assert(next(env.sizes) == nil)
+local nearFull = G.rect(G.area(mon, H.gaps), G.centred(0.96))
+W.applyRect(active, nearFull)
+assert(W.shapeOf(active, mon) ~= nil)
+local kind = W.screenKind(G.area(mon, H.gaps))
+state.popoutKey = "test-popup"
+active.tags[#active.tags + 1] = "popout"
+W.rememberPopout(active)
+assert(W.sizes["test-popup"][kind].fw > 0.95)
+for key in pairs(W.sizes) do W.sizes[key] = nil end
+W.applyRect(active, G.area(mon, H.gaps))
+W.rememberPopout(active)
+assert(next(W.sizes) == nil)
 reset(false, false)
-commands.step(1)
+stepWindowSize(1)
 assert(active.fullscreen == 1)
-commands.step(1)
-assert(active.fullscreen == 1 and #dispatched == 1)
-commands.step(-1)
+stepWindowSize(1)
+assert(active.fullscreen == 1 and #H.dispatched == 1)
+stepWindowSize(-1)
 assert(active.fullscreen == 0 and state.small)
-commands.step(-1)
-assert(active.fullscreen == 0 and #dispatched == 2)
+stepWindowSize(-1)
+assert(active.fullscreen == 0 and #H.dispatched == 2)
 active.fullscreen = 2
-commands.step(1)
-commands.step(-1)
-assert(active.fullscreen == 2 and #dispatched == 2)
-` });
-    assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
+stepWindowSize(1)
+stepWindowSize(-1)
+assert(active.fullscreen == 2 and #H.dispatched == 2)
+`)
 });
 
 test("autostart tray holds expire, recover refused closes, and leave existing windows alone", () => {
@@ -853,181 +812,133 @@ test("process memory and CPU belong to the helper's actual browser", () => {
 
 
 test("Dwindle enables hover focus and preserves child popouts across layout changes", () => {
-    const result = spawnSync("lua", ["-"], { cwd: repo, encoding: "utf8", input: String.raw`
-local f = assert(io.open("dotfiles/hypr/.config/hypr/windows.lua"))
-local source = f:read("a")
-f:close()
-local function section(first, last)
-    local a = assert(source:find(first, 1, true))
-    local b = assert(source:find(last, a + #first, true))
-    return source:sub(a, b - 1)
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+W.setMonocle(H.ws, false)
+local owner = H.window({ address = "owner", pid = 1 })
+local function child(tags, class)
+    return H.window({ address = "c" .. #H.windows, class = class or "app", pid = 1, tags = tags })
 end
-local calls, config, on = {}, nil, false
-local rule = { set_enabled = function() end }
-local env = setmetatable({
-    SCRATCH_CLASS = "scratch", BROWSER_CLASSES = { firefox = true }, knownWindows = {},
-    isBrowserPopup = function() return false end, browserOpening = {},
-    hasTag = function(w, t) return w.tags[t] end,
-    isPrompt = function(c) return c == "prompt" end,
-    stateOf = function() return {} end,
-    monocleOn = function() return on end,
-    monocleRule = rule, naturalRule = rule, fullscreenRules = {},
-    followOwner = function(w) return w end,
-    isX11Popup = function() return false end,
-    popoutOwnerOf = function() return { address = "owner" }, true end,
-    hl = {
-        get_active_workspace = function() return { id = 1 } end,
-        config = function(c) config = c end,
-        on = function() end,
-        dispatch = function(c) calls[#calls + 1] = c end,
-        dsp = { window = {} },
-    },
-}, { __index = _G })
-for _, name in ipairs({ "float", "tag", "fullscreen" }) do
-    env.hl.dsp.window[name] = function(args) return { name = name, args = args } end
-end
-assert(load(section("function setWindowMonocle(w, on, mon)", "-- In monocle right now:"), "layout", "t", env))()
 for _, tag in ipairs({ "popout", "app-held", "modal" }) do
     for _, target in ipairs({ false, true }) do
-        env.setWindowMonocle({ class = "app", address = "child", floating = true,
-            tags = { [tag] = true, ["rule-float"] = true } }, target)
+        W.setWindowMonocle(child({ tag, "rule-float" }), target)
     end
 end
-env.setWindowMonocle({ class = "prompt", address = "child", floating = true, tags = {} }, false)
-assert(#calls == 0, "dialogs must keep floating through layout switches")
-env.setWindowMonocle({ class = "app", address = "main", floating = true,
-    fullscreen = 0, tags = { ["rule-float"] = true }, at = { x = 0, y = 0 }, size = { x = 500, y = 400 } }, false)
-assert(calls[1].name == "float" and calls[1].args.action == "disable")
-assert(load(section("local rulesMonocle = nil", "-- The app rules' switch:"), "focus", "t", env))()
-assert(config.input.follow_mouse == 1)
-on = true
-assert(load(section("local rulesMonocle = nil", "-- The app rules' switch:"), "focus", "t", env))()
-assert(config.input.follow_mouse == 2)
--- Exercise the real popup gates without running placement or desktop hooks.
-local gates = section("holdPopup = function(win)", "    local addr = \"address:\" .. win.address\n    -- the window strip lists it")
-assert(load(gates .. " return true end", "popup-gates", "t", env))()
-on = false
+W.setWindowMonocle(child({}, "prompt"), false)
+assert(#H.dispatched == 0, "dialogs must keep floating through layout switches")
+W.setWindowMonocle(child({ "rule-float" }), false)
+assert(H.dispatched[1].name == "float" and H.dispatched[1].args.action == "disable")
+W.applyLayoutRules()
+assert(H.config.input.follow_mouse == 1)
+W.setMonocle(H.ws, true)
+W.applyLayoutRules()
+assert(H.config.input.follow_mouse == 2)
+
+-- The popup gates: which new windows are held to their owner as popouts.
+W.setMonocle(H.ws, false)
 local function popup(class, floating, tags)
-    env.knownWindows = {}
-    return env.holdPopup({ address = "child", class = class, floating = floating, tags = tags or {} })
+    local win = child(tags or {}, class)
+    win.floating = floating
+    W.holdPopup(win)
+    return H.has(win, "from_owner")
 end
 assert(popup("app", true))
-assert(popup("app", false) == nil)
-assert(popup("firefox", false) == nil)
-assert(popup("firefox", true) == nil)
-assert(popup("firefox", true, { modal = true, popout = true }))
-assert(popup("app", true, { ["app-opened"] = true }) == nil)
-` });
-    assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
+assert(not popup("app", false))
+assert(not popup("firefox", false))
+assert(not popup("firefox", true))
+assert(popup("firefox", true, { "modal", "popout" }))
+assert(not popup("app", true, { "app-opened" }))
+`)
 });
 
 
 test("Browser sign-in popups keep dialog geometry with a filled monocle parent and late titles", () => {
-    const result = spawnSync("lua", ["-"], { cwd: repo, encoding: "utf8", input: String.raw`
-local f = assert(io.open("dotfiles/hypr/.config/hypr/windows.lua"))
-local source = f:read("a")
-f:close()
-local function section(first, last)
-    local a = assert(source:find(first, 1, true))
-    local b = assert(source:find(last, a + #first, true))
-    return source:sub(a, b - 1)
-end
-local area = { x = 0, y = 32, w = 1920, h = 1048 }
-local mon = { id = 1 }
-local owner = { address = "parent", pid = 1, monitor = mon, workspace = { id = 1 },
-    at = { x = 0, y = 32 }, size = { x = 1920, y = 1048 }, fullscreen = 0 }
-local child, state, filled, blocked, timers, hooks
-local env = setmetatable({
-    BROWSER_CLASSES = { firefox = true }, SCRATCH_CLASS = "scratch", POPOUT_SHARE = { 0.5, 0.6 },
-    TEAR_GRAB = { 48, 16 }, CASCADE = 32, popupOpts = { over = true, block = true }, sizes = {},
-    hasTag = function(w, tag) return w.tags and w.tags[tag] end,
-    tagsOf = function() return {} end,
-    monocleOn = function() return true end,
-    stateOf = function() return state end,
-    isX11Popup = function() return false end,
-    followOwner = function(w) return w end,
-    popoutOwnerOf = function() return owner, true end,
-    notifyShell = function() end,
-    popoutKey = function() return "auth" end,
-    fillArea = function() return area end,
-    screenKind = function() return "normal" end,
-    isFitted = function() return true end,
-    onActiveWorkspace = function() return true end,
-    blockOwner = function() blocked = true end,
-    setShape = function(_, shape) state.shape = shape end,
-    G = { shape = function() return {} end },
-    fillByHand = function(w)
-        filled = true
-        w.tags.popout, w.tags["app-held"] = nil, nil
-        w.tags.promoted, w.tags.monocle = true, true
-        w.size = { x = area.w, y = area.h }
-    end,
-    moveTo = function(_, r)
-        child.at, child.size = { x = r.x, y = r.y }, { x = r.w, y = r.h }
-    end,
-    hl = {
-        on = function(event, fn) hooks[event] = fn end,
-        timer = function(fn) timers[#timers + 1] = fn end,
-        get_window = function(addr) return addr == "address:parent" and owner or child end,
-        get_windows = function() return { owner, child } end,
-        get_cursor_pos = function() return { x = 1800, y = 900 } end,
-        dsp = { window = {}, focus = function(args) return { name = "focus", args = args } end },
-    },
-}, { __index = _G })
-for _, name in ipairs({ "tag", "fullscreen", "bring_to_top" }) do
-    env.hl.dsp.window[name] = function(args) return { name = name, args = args } end
-end
-env.hl.dispatch = function(cmd)
-    if cmd.name == "tag" then
-        child.tags[cmd.args.tag:sub(2)] = cmd.args.tag:sub(1, 1) == "+" or nil
-    elseif cmd.name == "fullscreen" then child.fullscreen = 0 end
-end
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+local area = W.fillArea({}, H.mon)
+local owner, child
 local function reset(title, tags)
-    state, filled, blocked, timers, hooks = {}, false, false, {}, {}
-    env.knownWindows = {}
-    child = { address = "child", pid = 1, class = "firefox", title = title, tags = tags or {},
-        floating = true, fullscreen = 0, monitor = mon, workspace = { id = 1 },
-        at = { x = 0, y = 0 }, size = { x = 640, y = 520 } }
-    assert(load(section("local function browserPopupTitle", "local function unflagFloating")
-        .. section("local function unflagFloating(win)", "-- Moves a window into or out of monocle")
-        .. section("holdPopup = function(win)", "-- Records a popout's size"), "browser-popup", "t", env))()
+    H.windows, H.dispatched, H.timers = {}, {}, {}
+    W.windowState = {}
+    owner = H.window({ address = "parent", class = "firefox", pid = 1, tags = { "monocle" },
+        at = { x = area.x, y = area.y }, size = { x = area.w, y = area.h }, focus_history_id = 0 })
+    child = H.window({ address = "child" .. #H.dispatched .. os.clock(), class = "firefox", pid = 1,
+        title = title, tags = tags or {}, size = { x = 640, y = 520 }, focus_history_id = 1 })
+    H.active = child
 end
+local function filled() return child.size.x == area.w and child.size.y == area.h end
 for _, title in ipairs({ "Sign in – Google accounts — Mozilla Firefox", "Log in to GitHub", "Extension: Password Manager" }) do
     reset(title)
     child.fullscreen = 2
-    env.holdPopup(child)
-    assert(not filled and child.size.x == 640 and child.size.y == 520)
-    assert(child.fullscreen == 0 and child.tags["browser-popup"] and blocked)
-    assert(child.at.x == 640 and child.at.y == 296, "center over parent, not at cursor")
+    W.holdPopup(child)
+    assert(not filled() and child.size.x == 640 and child.size.y == 520)
+    assert(child.fullscreen == 0 and H.has(child, "browser-popup") and H.has(owner, "blocked"))
+    assert(child.at.x == area.x + (area.w - 640) / 2 and child.at.y == area.y + (area.h - 520) / 2,
+        "center over parent, not at cursor")
     for _, mode in ipairs({ 1, 2 }) do
         child.fullscreen = mode
-        hooks["window.fullscreen"](child)
+        W.unflagFloating(child)
         assert(child.fullscreen == 0 and child.size.x == 640, "startup requests must not fill a popup")
     end
 end
 -- Explicit about:blank popup rules also bypass the browser tab sizing path.
-reset("about:blank", { popout = true, ["rule-float"] = true })
-env.holdPopup(child)
-assert(not filled and child.size.x == 640 and child.tags["browser-popup"])
+reset("about:blank", { "popout", "rule-float" })
+W.holdPopup(child)
+assert(not filled() and child.size.x == 640 and H.has(child, "browser-popup"))
 -- Generic titles can become auth titles after the window has been filled.
 reset("Mozilla Firefox")
-env.holdPopup(child)
-assert(filled and child.size.x == area.w)
+W.holdPopup(child)
+assert(filled())
 child.title = "Sign in to your account"
-hooks["window.title"](child)
-assert(child.tags["browser-popup"] and not child.tags.promoted and not child.tags.monocle)
-assert(child.size.x == 640 and child.size.y == 520 and not state.placedFromOwner)
+W.onTitle(child)
+assert(H.has(child, "browser-popup") and not H.has(child, "promoted") and not H.has(child, "monocle"))
+assert(child.size.x == 640 and child.size.y == 520 and not W.stateOf(child.address).placedFromOwner)
 -- A normal torn-off tab retains its parent's filled geometry.
 reset("Project documentation — Mozilla Firefox")
-env.holdPopup(child)
-assert(filled and not child.tags["browser-popup"])
+W.holdPopup(child)
+assert(filled() and not H.has(child, "browser-popup"))
 -- Navigating an old window to a login page must not turn it into a dialog.
-for _, fn in ipairs(timers) do fn() end
+H.flush()
 child.title = "Sign in to GitHub"
-hooks["window.title"](child)
-assert(child.size.x == area.w and not child.tags["browser-popup"])
-` });
-    assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
+W.onTitle(child)
+assert(filled() and not H.has(child, "browser-popup"))
+`)
+});
+
+test("windows.lua wires every handler and a window's life runs through them", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+require("windows")
+for _, event in ipairs({ "window.active", "window.open", "window.close", "window.fullscreen", "window.title",
+        "window.move_to_workspace", "layer.closed", "monitor.added", "workspace.active" }) do
+    assert(H.hooks[event], event .. " has no hook")
+end
+local owner = H.window({ address = "owner", pid = 1, tags = { "monocle" } })
+H.active = owner
+H.hooks["window.active"]()
+local popup = H.window({ address = "popup", pid = 1, tags = { "natural" }, size = { x = 300, y = 200 } })
+H.hooks["window.open"](popup)
+H.flush()
+H.active = popup
+H.hooks["window.active"]()
+H.hooks["window.fullscreen"](popup)
+H.hooks["window.title"](popup)
+H.hooks["window.move_to_workspace"](popup, H.ws)
+H.hooks["monitor.layout_changed"](H.mon)
+H.hooks["workspace.active"](H.ws)
+toggleLayout()
+toggleMinimize()
+singularityShowDesktop()
+H.flush()
+H.active = owner
+H.hooks["window.close"](popup)
+H.active = nil
+H.hooks["window.close"](owner)
+assert(W.windowState[popup.address] == nil and W.windowState[owner.address] == nil)
+`)
 });
 
 test('App search preserves prefix priority, usage order, metadata matches and hidden entries', () => {

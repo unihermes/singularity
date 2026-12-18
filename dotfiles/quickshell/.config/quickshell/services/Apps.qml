@@ -215,7 +215,7 @@ Singleton {
         countUse(entry)
 
         // So the window gets its app's window rule even with another of the
-        // app's windows open (windows.lua's markLaunch).
+        // app's windows open (window-apps.lua's markLaunch).
         Quickshell.execDetached(["hyprctl", "eval", "markLaunch()"])
 
         // a terminal app is wrapped, or it starts with nothing to draw in

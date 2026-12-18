@@ -345,7 +345,7 @@ hl.on("monitor.added", function() hl.timer(snapshotOwners, { timeout = 1000, typ
 hl.on("hyprland.start", function() hl.timer(snapshotOwners, { timeout = 1000, type = "oneshot" }) end)
 
 -- Windows of the unplugged display's workspaces go to the first remaining
--- display's current workspace; window.move_to_workspace (windows.lua)
+-- display's current workspace; window.move_to_workspace (window-layout.lua)
 -- re-fits each, so maximized stays maximized and floaters keep their share.
 local function rehomeOrphans()
     local present = {}

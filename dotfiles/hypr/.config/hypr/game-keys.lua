@@ -5,7 +5,7 @@
 -- (SUPER+Q) and every other bind stay live. Required before
 -- binds.lua: it wraps hl.bind to keep each bind's handle with its keys,
 -- and returns the sync for hyprland.lua to run once they're all bound.
--- The Tabs binds are left to windows.lua's own switch (shared.tabBinds).
+-- The Tabs binds are left to window-tabs.lua's own switch (shared.tabBinds).
 -- Also opens games on the primary display, keeps them fullscreen and out of
 -- the scratchpad, and on the
 -- desktop holds Power Saver while one is open.

@@ -31,7 +31,9 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `qs/sidebar/`: the Claude sidebar (SUPER+I): `services/Ai.qml`, `ClaudeSession.qml` /
   `CodexSession.qml` / `HermesSession.qml` (ACP) on `AiSession.qml`; helpers in `scripts/ai.py`.
 - `dotfiles/hypr/.config/hypr/`: `hyprland.lua` requires one module per concern; `windows`
-  splits into `window-rules`, `window-keys`, `window-geometry`.
+  runs the `window-*.lua` modules (`window-core` shares state and helpers; `-layout`, `-popouts`,
+  `-dialogs`, `-focus`, `-hide`, `-sizes`, `-apps`, `-tabs`, `-keys`, plus `-rules` and `-geometry`)
+  and lists each Hyprland event's handlers in order. Tests run them on `tools/window-harness.lua`.
 - `dotfiles/singularity/.config/singularity/*.defaults.*`: templates `link.sh` copies to the
   user's real files (Settings edits the copies). New binds in `binds.defaults.lua` reach
   existing `binds.lua` via `tools/merge-binds.mjs`.

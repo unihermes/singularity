@@ -1,0 +1,348 @@
+-- HIDING WINDOWS. SUPER+C hides a window below the screen, animated per the
+-- window style (slide, or fade then move), and transparent while hidden; a
+-- tiled window is floated first, and a focus dispatch aimed at it brings it
+-- back. SUPER+D hides them all. Windows a filled one covers are parked the
+-- same way, to stop their frames.
+
+local W = require("window-core")
+local S = W.S
+local hasTag, tag, tagsOf, stateOf = W.hasTag, W.tag, W.tagsOf, W.stateOf
+local setProp, moveTo, jumpTo, afterAnimation, shrunk = W.setProp, W.moveTo, W.jumpTo, W.afterAnimation, W.shrunk
+local notifyShell, monocleOn = W.notifyShell, W.monocleOn
+local windowAnim, windowSlides, windowShrink = S.windowAnim, S.windowSlides, S.windowShrink
+local windowSpeed, fadeSpeed = S.windowSpeed, S.fadeSpeed
+
+-- SUPER+C's saved rect, also kept as a tag so it survives a config reload.
+local function minimizedTag(m)
+    return string.format("minimized_%d_%d_%d_%d_%d_%d",
+        m.x, m.y, m.w, m.h, m.tiled and 1 or 0, m.fullscreen)
+end
+
+local function hiddenRect(r, mon)
+    -- mon.height is in pixels, the layout in logical ones
+    local y = windowAnim == "drop" and mon.y - r.h - 100 or mon.y + math.ceil(mon.height / mon.scale) + 100
+    return { x = r.x, y = y, w = r.w, h = r.h }
+end
+
+-- Puts a SUPER+C-hidden window back, animated per the window style,
+-- re-tiles it if it was tiled, then brings it into its workspace's layout
+-- if SUPER+M switched it meanwhile. `instant`: no animation (show
+-- desktop).
+function W.restoreMinimized(win, instant)
+    local st = stateOf(win.address)
+    local saved = st.minimized
+    st.minimized = nil
+    W.restoreWanted[win.address] = nil
+    st.hideGen = (st.hideGen or 0) + 1
+    local gen = st.hideGen
+    local addr = "address:" .. win.address
+    tag(addr, "-" .. minimizedTag(saved))
+    -- hidden by show desktop: the bar's button reads the tag
+    if hasTag(win, "showdesktop") then
+        tag(addr, "-showdesktop")
+        notifyShell()
+    end
+
+    -- skipped if it was hidden again, or closed, in the meantime
+    local function current()
+        return W.windowState[win.address] == st and st.hideGen == gen
+    end
+    -- re-tiled only once it has arrived, or a maximized window would hide
+    -- the rest while it fades in
+    local function retile()
+        if not current() then return end
+        if saved.tiled then
+            hl.dispatch(hl.dsp.window.float({ action = "disable", window = addr }))
+            if saved.fullscreen ~= 0 then
+                hl.dispatch(hl.dsp.window.fullscreen({
+                    mode = saved.fullscreen == 1 and "maximized" or "fullscreen", action = "set", window = addr }))
+            end
+        end
+        local w = hl.get_window(addr)
+        if w and w.workspace and not w.workspace.special and saved.monocle ~= nil
+                and saved.monocle ~= monocleOn(w.workspace) then
+            W.setWindowMonocle(w, not saved.monocle, w.monitor)
+        end
+    end
+    -- captureShape() leaves it alone until it has arrived
+    st.settling = true
+    afterAnimation(math.max(windowSpeed, fadeSpeed) + 1, function()
+        if current() then st.settling = nil end
+    end)
+    local function show()
+        if not current() then return end
+        if windowAnim ~= "fade" then moveTo(addr, saved) end
+        -- slide too: the window may have been hidden under another style
+        setProp(addr, "opacity", "1")
+        afterAnimation(windowSpeed, retile)
+    end
+
+    if instant then
+        moveTo(addr, saved)
+        setProp(addr, "opacity", "1")
+        retile()
+    elseif windowSlides then
+        show()
+    else
+        jumpTo(addr, windowShrink and shrunk(saved) or saved, show)
+    end
+end
+local restoreMinimized = W.restoreMinimized
+
+local function minimizeWindow(win, instant)
+    local st = stateOf(win.address)
+    local mon = win.monitor or hl.get_active_monitor()
+    if not mon then return end
+    local addr = "address:" .. win.address
+
+    local tiled = not win.floating
+    if not tiled then win = W.unflagFloating(win) end
+    local r = { x = math.floor(win.at.x), y = math.floor(win.at.y),
+                w = math.floor(win.size.x), h = math.floor(win.size.y),
+                tiled = tiled, fullscreen = tiled and win.fullscreen or 0,
+                monocle = monocleOn(win.workspace) }
+    -- a parked window comes back where it was before it was parked
+    if st.parked then
+        local pr = W.shapeRect(win, mon, st.shape)
+        r.x, r.y, r.w, r.h = math.floor(pr.x), math.floor(pr.y), math.floor(pr.w), math.floor(pr.h)
+        tag(addr, string.format("-parked_%d_%d_%d_%d", st.parked.x, st.parked.y, st.parked.w, st.parked.h))
+        if not hasTag(win, "monocle") then
+            r.x, r.y, r.w, r.h = st.parked.x, st.parked.y, st.parked.w, st.parked.h
+        end
+        st.parked = nil
+        instant = true
+    end
+    st.minimized = r
+    st.hideGen = (st.hideGen or 0) + 1
+    local gen = st.hideGen
+    tag(addr, "+" .. minimizedTag(r))
+
+    -- skipped if it was restored, or closed, in the meantime
+    local function current()
+        return W.windowState[win.address] == st and st.hideGen == gen
+    end
+
+    local function gone()
+        if not current() then return end
+        if not windowSlides then jumpTo(addr, hiddenRect(r, mon)) end
+        W.focusShowing(win)
+    end
+    local function hide()
+        if not current() then return end
+        if windowAnim == "none" then return gone() end
+        if windowSlides then
+            moveTo(addr, hiddenRect(r, mon))
+        else
+            setProp(addr, "opacity", "0")
+            if windowShrink then moveTo(addr, shrunk(r)) end
+        end
+        afterAnimation(windowSlides and windowSpeed or fadeSpeed, gone)
+    end
+
+    if tiled then
+        if r.fullscreen ~= 0 then
+            hl.dispatch(hl.dsp.window.fullscreen({
+                mode = r.fullscreen == 1 and "maximized" or "fullscreen", action = "unset", window = addr }))
+        end
+        hl.dispatch(hl.dsp.window.float({ action = "enable", window = addr }))
+        if instant then moveTo(addr, hiddenRect(r, mon)) else jumpTo(addr, r, hide) end
+    elseif instant then
+        moveTo(addr, hiddenRect(r, mon))
+    else
+        hide()
+    end
+end
+
+function toggleMinimize()
+    local win = hl.get_active_window()
+    if not win then return end
+    if stateOf(win.address).minimized then restoreMinimized(win) else minimizeWindow(win) end
+end
+
+-- The Dock and the open-windows strip: a click on the window in focus
+-- minimizes it, and the next brings it back: a hidden window keeps focus
+-- when nothing else is showing. `address` with or without its 0x.
+function singularityMinimize(address)
+    local want = tostring(address):gsub("^0x", "")
+    for _, w in ipairs(hl.get_windows()) do
+        if tostring(w.address):gsub("^0x", "") == want then
+            if stateOf(w.address).minimized then
+                hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+                hl.dispatch(hl.dsp.window.bring_to_top())
+            else
+                minimizeWindow(w)
+            end
+            return
+        end
+    end
+end
+
+-- SUPER+D and the bar's show-desktop button: hides every showing window on
+-- every non-special workspace (tagged "showdesktop"), or brings those back
+-- and focuses the last used one. Always instant (no_anim held until drawn).
+function singularityShowDesktop()
+    local showing, hidden = {}, {}
+    for _, w in ipairs(hl.get_windows()) do
+        if w.mapped and not w.hidden and w.workspace and not w.workspace.special and not W.isShell(w) then
+            if not stateOf(w.address).minimized then
+                showing[#showing + 1] = w
+            elseif hasTag(w, "showdesktop") then
+                hidden[#hidden + 1] = w
+            end
+        end
+    end
+    local touched = #showing > 0 and showing or hidden
+    if #touched == 0 then return end
+    for _, w in ipairs(touched) do setProp("address:" .. w.address, "no_anim", "1") end
+
+    if #showing > 0 then
+        for _, w in ipairs(showing) do
+            tag("address:" .. w.address, "+showdesktop")
+            minimizeWindow(w, true)
+        end
+    else
+        local ws = hl.get_active_workspace()
+        local last
+        for _, w in ipairs(hidden) do
+            restoreMinimized(w, true)
+            if ws and w.workspace.id == ws.id
+                    and (not last or w.focus_history_id < last.focus_history_id) then
+                last = w
+            end
+        end
+        if last then hl.dispatch(hl.dsp.focus({ window = "address:" .. last.address })) end
+    end
+
+    hl.timer(function()
+        for _, w in ipairs(touched) do setProp("address:" .. w.address, "no_anim", "0") end
+    end, { timeout = 30, type = "oneshot" })
+    notifyShell()
+end
+
+-- PARKING. Hyprland keeps sending frames to monocle windows a filled one
+-- covers completely, so they're parked below the screen, where they're
+-- throttled. Each visible monocle stack keeps everything down to the first
+-- covering window plus the one under it. Focusing a parked window brings it
+-- back. Popouts, pinned, grouped and shell windows never park. The
+-- "parked_x_y_w_h" tag survives a reload.
+local function parkable(w)
+    return w.mapped and w.floating and not w.pinned and not w.group and W.isManaged(w) and not hasTag(w, "menu")
+        and (hasTag(w, "monocle") or hasTag(w, "natural"))
+        and not W.isPopout(w)
+end
+
+local function covers(w)
+    if w.fullscreen == 2 then return true end
+    local mon = w.workspace and w.workspace.monitor or w.monitor
+    if hasTag(w, "monocle") then return not stateOf(w.address).shape end
+    return mon ~= nil and W.isFitted(w, W.fillArea(w, mon))
+end
+
+local function parkTag(r)
+    return string.format("parked_%d_%d_%d_%d", r.x, r.y, r.w, r.h)
+end
+
+local function parkWin(w)
+    local st = stateOf(w.address)
+    local mon = w.workspace and w.workspace.monitor or w.monitor
+    if st.parked or st.minimized or st.settling or not mon then return end
+    local r = { x = math.floor(w.at.x), y = math.floor(w.at.y), w = math.floor(w.size.x), h = math.floor(w.size.y) }
+    st.parked = r
+    local addr = "address:" .. w.address
+    tag(addr, "+" .. parkTag(r))
+    jumpTo(addr, hiddenRect(r, mon))
+end
+
+-- back where it was: a monocle window at its shape on its monitor now
+local function unparkWin(w)
+    local st = stateOf(w.address)
+    local r = st.parked
+    if not r then return end
+    st.parked = nil
+    local addr = "address:" .. w.address
+    tag(addr, "-" .. parkTag(r))
+    if not w.floating then return end
+    local mon = w.workspace and w.workspace.monitor or w.monitor
+    if mon and hasTag(w, "monocle") then
+        local sr = W.shapeRect(w, mon, st.shape)
+        r = { x = math.floor(sr.x), y = math.floor(sr.y), w = math.floor(sr.w), h = math.floor(sr.h) }
+        st.placedOn = mon.id
+    end
+    jumpTo(addr, r)
+end
+
+local function syncParking()
+    local stacks = {}
+    for _, mon in ipairs(hl.get_monitors()) do
+        local ws = mon.active_workspace
+        if ws and monocleOn(ws) then stacks[ws.id] = {} end
+    end
+    for _, w in ipairs(hl.get_windows()) do
+        local st = stateOf(w.address)
+        local stack = w.workspace and stacks[w.workspace.id]
+        if stack and parkable(w) and not st.minimized then
+            table.insert(stack, 1, w)
+        elseif st.parked and not (w.workspace and monocleOn(w.workspace) and parkable(w)) then
+            -- out of monocle, or no longer a window that parks
+            unparkWin(w)
+        end
+    end
+    for _, stack in pairs(stacks) do
+        local keep = #stack
+        for i, w in ipairs(stack) do
+            if covers(w) then
+                keep = i + 1
+                break
+            end
+        end
+        for i, w in ipairs(stack) do
+            if i <= keep then unparkWin(w) else parkWin(w) end
+        end
+    end
+end
+
+-- once per burst of events, on the next tick
+local parkPending = false
+function W.scheduleParking()
+    if parkPending then return end
+    parkPending = true
+    hl.timer(function()
+        parkPending = false
+        syncParking()
+    end, { timeout = 1, type = "oneshot" })
+end
+
+-- the focused window comes back at once and goes on top, or the next sync
+-- would park it again
+function W.onFocusUnpark()
+    local win = hl.get_active_window()
+    if win and stateOf(win.address).parked then
+        unparkWin(win)
+        hl.dispatch(hl.dsp.window.bring_to_top())
+    end
+    W.scheduleParking()
+end
+
+-- after a reload: the parked and minimized windows from their tags; one
+-- caught mid-fade is moved away now, then the stacks are synced afresh
+for _, w in ipairs(hl.get_windows()) do
+    for _, t in ipairs(tagsOf(w)) do
+        t = tostring(t)
+        local x, y, pw, ph = t:match("^parked_(%-?%d+)_(%-?%d+)_(%d+)_(%d+)$")
+        if x then
+            stateOf(w.address).parked = { x = tonumber(x), y = tonumber(y), w = tonumber(pw), h = tonumber(ph) }
+        end
+        local mx, my, width, height, tiled, fullscreen =
+            t:match("^minimized_(%-?%d+)_(%-?%d+)_(%d+)_(%d+)_([01])_(%d+)$")
+        if mx then
+            local r = { x = tonumber(mx), y = tonumber(my), w = tonumber(width), h = tonumber(height),
+                        tiled = tiled == "1", fullscreen = tonumber(fullscreen) }
+            stateOf(w.address).minimized = r
+            local mon = w.monitor
+            if mon and w.at.y + w.size.y > mon.y and w.at.y < mon.y + mon.height then
+                jumpTo("address:" .. w.address, hiddenRect(r, mon))
+            end
+        end
+    end
+end
+hl.timer(syncParking, { timeout = 300, type = "oneshot" })

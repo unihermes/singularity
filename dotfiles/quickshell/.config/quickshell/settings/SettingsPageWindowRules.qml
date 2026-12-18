@@ -69,7 +69,7 @@ SettingsPage {
     property bool adding: false
 
     // remembered sizes by class (popouts' "popout:…" keys aren't listed);
-    // only windows.lua writes the file, so Forget goes through it
+    // only window-sizes.lua writes the file, so Forget goes through it
     readonly property string sizesPath: Settings.stateDir + "/window-sizes.json"
     property var remembered: ({})
     function memOf(cls) {

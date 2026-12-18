@@ -44,7 +44,7 @@ hl.bind(mod .. " + F",       hl.dsp.exec_cmd(floorp))  -- Open Floorp
 -- fullscreen sits on CTRL and float on SHIFT, since plain F and V launch apps
 hl.bind(mod .. " + Q",         hl.dsp.window.close())  -- Close window
 -- Maximize fills the usable area (below the bar); fullscreen covers the
--- whole output. Function binds are closures, as windows.lua defines them
+-- whole output. Function binds are closures, as the window-*.lua modules define them
 -- after this file runs.
 hl.bind(mod .. " + X", function() toggleMaximize() end)  -- Maximize or restore window
 hl.bind(mod .. " + CTRL + F",  hl.dsp.window.fullscreen())  -- Fullscreen window, covering the bar
@@ -102,7 +102,7 @@ hl.bind("ALT + grave",       altTabKey("~/.config/hypr/alttab-ipc.sh prev"), { r
 -- Hyprland treats ALT everywhere, including the drag/resize mod.
 
 -- --- Tabs ---
--- for the apps opened as tabs (TABBED_CLASSES in windows.lua), live only
+-- for the apps opened as tabs (TABBED_CLASSES in window-tabs.lua), live only
 -- while one has focus
 local tabNextBind  = hl.bind("CTRL + Tab",         hl.dsp.group.next())  -- Next tab
 local tabPrevBind  = hl.bind("CTRL + SHIFT + Tab", hl.dsp.group.prev())  -- Previous tab

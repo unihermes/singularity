@@ -8,7 +8,7 @@ The pre-commit hook runs these when relevant files are staged; run them before c
   includes an isolated native QML smoke test when `qs` is installed.
 - `node --test tools/test-settings.mjs`: settings public setters and stored-value repair.
 - `node --test tools/test-js.mjs`: plain-JS modules, Hyprland Lua readers/writers,
-  and window geometry/commands in an isolated Lua harness (requires `lua`).
+  and the window-*.lua modules on `tools/window-harness.lua`, a stand-in for Hyprland (requires `lua`).
 - `tools/check-hardware.sh`: `packages/hardware/*.txt` against `scripts/hardware.sh`'s capabilities.
 - `python3 tools/test-update.py`: `update.sh` keeps local commits and uncommitted changes,
   after committing them (off with `git config singularity.autoCommit false`), and changes nothing

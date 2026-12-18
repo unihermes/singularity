@@ -6,7 +6,7 @@
 local S = require("shared")
 
 -- Maximize events aren't suppressed: a titlebar double-click sends one, and
--- on a floater windows.lua turns it into a fill (fillFloating).
+-- on a floater window-layout.lua turns it into a fill (fillFloating).
 
 hl.window_rule({
     -- Fixes dragging issues with XWayland
@@ -32,7 +32,7 @@ hl.window_rule({ name = "x11-menus", match = X11_MENU, tag = "+menu" })
 hl.window_rule({ name = "x11-menus-exempt", match = X11_MENU, tag = "+monocle-exempt" })
 -- They draw their own shadow inside the window; a border, blur and shadow
 -- of Hyprland's would frame that see-through margin. By tag, so the titled
--- ones windows.lua tags (isX11Popup) are bare too.
+-- ones window-popouts.lua tags (isX11Popup) are bare too.
 hl.window_rule({
     name        = "x11-menus-bare",
     match       = { xwayland = true, tag = "menu" },
@@ -268,7 +268,7 @@ for name, match in pairs({ ["system-prompts"] = { class = PROMPT_CLASSES }, ["mo
     hl.window_rule({ name = name .. "-exempt", match = match, tag = "+monocle-exempt" })
     hl.window_rule({ name = name .. "-popout", match = match, tag = "+popout" })
 end
--- what windows.lua's adoptDialog blocks the owner for
+-- what window-dialogs.lua's adoptDialog blocks the owner for
 hl.window_rule({ name = "modal-dialogs-tag", match = { modal = true }, tag = "+modal" })
 
 -- A rule's size: "W H" in pixels, or a share of the screen ("60%").
@@ -302,7 +302,7 @@ local fullscreenRules = {}
 -- open, not its popups. So it's on only while none of the app's windows is
 -- open, or just after a launch (markLaunch). While off, its "held" rules
 -- float the popups centred instead. Records are { tag, rules, held, on };
--- windows.lua tags each window "app-held" or "app-opened" by the side it
+-- window-apps.lua tags each window "app-held" or "app-opened" by the side it
 -- opened on.
 local appRules = {}
 
@@ -395,7 +395,7 @@ do
                 hl.window_rule({ name = name .. "-ws", match = match, tag = "+rule-ws" })
             end
             local applied = hl.window_rule(rule)
-            -- a floating entry can sit on a side (windows.lua places it);
+            -- a floating entry can sit on a side (window-layout.lua places it);
             -- one by title is then a window of the app's, not a popup
             local place = r.float and (r.place == "left" or r.place == "right") and r.place
             if place then hl.window_rule({ name = name .. "-place", match = match, tag = "+place-" .. place }) end
