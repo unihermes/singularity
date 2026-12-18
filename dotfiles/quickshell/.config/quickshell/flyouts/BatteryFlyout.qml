@@ -1,6 +1,6 @@
-// The level large with the time left and the draw beside it, the charge as
-// a graph (this discharge while on battery, else the last 24 hours), then the
-// power profile as one strip and readout rows (draw, energy, health).
+// The level large with the time left and the draw beside it, the last 24 hours
+// as one rounded bar per hour, then the power profile as one strip and readout
+// rows (draw, energy, health).
 
 import Quickshell.Services.UPower
 import QtQuick
@@ -91,11 +91,26 @@ FlyoutPanel {
         }
 
         Text {
-            text: Battery.discharging ? "Current discharge · " + Format.duration((chargeGraph.to - chargeGraph.from) / 1000)
-                : "Last 24 hours"
+            text: "Last 24 hours"
             color: Theme.subtext
             font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontCaption
+        }
+
+        // the mean level of each of the last 24 clock hours, -1 where nothing was logged
+        readonly property var hourly: {
+            var hour = 3600000
+            var end = Math.floor(now / hour) * hour + hour
+            var sum = [], n = []
+            for (var i = 0; i < 24; i++) { sum.push(0); n.push(0) }
+            var h = Battery.history
+            for (var k = 0; k < h.length; k++) {
+                var slot = 23 - Math.floor((end - h[k].t) / hour)
+                if (slot < 0 || slot > 23) continue
+                sum[slot] += h[k].v
+                n[slot]++
+            }
+            return sum.map((v, i) => n[i] > 0 ? v / n[i] : -1)
         }
 
         Item {
@@ -107,7 +122,7 @@ FlyoutPanel {
                 Item {
                     required property int modelData
                     width: parent.width
-                    y: chargeGraph.y + chargeGraph.height * (1 - modelData / 100)
+                    y: bars.y + bars.height * (1 - modelData / 100)
                     Text {
                         anchors.verticalCenter: parent.top
                         text: modelData + "%"
@@ -116,39 +131,44 @@ FlyoutPanel {
                         font.pixelSize: Theme.fontCaption
                     }
                     Rectangle {
-                        x: chargeGraph.x
-                        width: chargeGraph.width
+                        x: bars.x
+                        width: bars.width
                         height: Theme.borderWidth
                         color: Theme.meterStroke
                     }
                 }
             }
 
-            TimeGraph {
-                id: chargeGraph
+            Item {
+                id: bars
                 x: Theme.sp(36)
                 y: Theme.fontCaption / 2
                 width: parent.width - x
                 height: parent.height - Theme.fontCaption
-                bare: true
-                showTicks: false
-                fill: false
-                from: Battery.discharging ? (Battery.dischargeHistory.length > 0 ? Battery.dischargeHistory[0].t : to)
-                    : Battery.history.length > 0 ? Battery.history[0].t : to
-                to: Math.max(historyChart.now, Battery.history.length > 0 ? Battery.history[Battery.history.length - 1].t : 0)
-                points: {
-                    if (!Battery.discharging) return Battery.history
-                    var readings = Battery.dischargeHistory.slice()
-                    if (readings.length > 0 && to > readings[readings.length - 1].t)
-                        readings.push({ t: to, v: Battery.percent / 100 })
-                    return readings
+
+                readonly property real slot: width / 24
+                readonly property real barWidth: Math.max(2, slot - Theme.sp(2))
+
+                Repeater {
+                    model: historyChart.hourly
+                    Rectangle {
+                        required property int index
+                        required property real modelData
+                        readonly property bool logged: modelData >= 0
+                        width: bars.barWidth
+                        x: index * bars.slot + (bars.slot - width) / 2
+                        height: logged ? Math.max(width, modelData * bars.height) : width
+                        y: bars.height - height
+                        radius: width / 2
+                        color: logged ? Theme.good : Theme.meterStroke
+                        opacity: logged ? 1 : 0.5
+                    }
                 }
-                lineColor: Theme.good
             }
 
             Text {
-                anchors.centerIn: chargeGraph
-                visible: chargeGraph.points.length < 2
+                anchors.centerIn: bars
+                visible: Battery.history.length < 2
                 text: "Collecting battery history…"
                 color: Theme.subtext
                 font.family: Theme.textFont(QsWindow.window)
@@ -156,17 +176,19 @@ FlyoutPanel {
             }
         }
 
+        // hour labels every six hours, under the first bar of that hour
         Item {
-            x: chargeGraph.x
+            x: bars.x
             width: parent.width - x
             height: Theme.fontCaption + Theme.spaceXs
             Repeater {
-                model: [Qt.formatTime(new Date(chargeGraph.from), Theme.hours("HH:mm")), "Now"]
+                model: 24
                 Text {
                     required property int index
-                    required property string modelData
-                    x: index === 0 ? 0 : parent.width - width
-                    text: modelData
+                    readonly property date start: new Date(Math.floor(historyChart.now / 3600000) * 3600000 - (23 - index) * 3600000)
+                    visible: start.getHours() % 6 === 0
+                    x: Math.max(0, Math.min(parent.width - width, (index + 0.5) * bars.slot - width / 2))
+                    text: Qt.formatTime(start, Theme.hours("HH"))
                     color: Theme.subtext
                     font.family: Theme.textFont(QsWindow.window)
                     font.pixelSize: Theme.fontCaption
