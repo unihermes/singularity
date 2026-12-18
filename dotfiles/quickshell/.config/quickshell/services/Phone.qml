@@ -66,12 +66,19 @@ Singleton {
         onTriggered: if (!list.running) list.running = true
     }
 
+    property int polls: 0
+
     // scan runs after list, so only one adb at a time starts the server
     Process {
         id: list
         command: ["adb", "devices", "-l"]
         environment: root.adbEnv
-        onExited: if (!scan.running) scan.running = true
+        onExited: {
+            // the wireless-debugging offer is only looked for every third poll,
+            // and not at all while a phone is connected
+            root.polls++
+            if (!root.connected && root.polls % 3 === 0 && !scan.running) scan.running = true
+        }
         stdout: StdioCollector {
             onStreamFinished: {
                 var out = []

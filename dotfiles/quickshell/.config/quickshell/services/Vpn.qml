@@ -132,9 +132,10 @@ Singleton {
         id: status
         function run() { if (!running) running = true }
         command: ["sh", "-c",
-            'd=/run/singularity-vpn; echo "mode=$(cat $d/mode 2>/dev/null)"; echo "server=$(cat $d/server 2>/dev/null)"\n'
+            'd=/run/singularity-vpn\n'
+            + 'for k in mode server; do v=; [ -r $d/$k ] && read -r v < $d/$k; echo "$k=$v"; done\n'
             + '[ -e $d/killswitch ] && echo ks=1\n'
-            + 'echo "rx=$(cat /sys/class/net/' + root.iface + '/statistics/rx_bytes 2>/dev/null)"']
+            + 'f=/sys/class/net/' + root.iface + '/statistics/rx_bytes; r=; [ -r $f ] && read -r r < $f; echo "rx=$r"']
         stdout: StdioCollector {
             onStreamFinished: {
                 var v = {}

@@ -18,20 +18,21 @@ class HostTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as runtime, \
                 patch.dict(os.environ, {'XDG_RUNTIME_DIR': runtime}), \
                 patch.object(host.sys, 'argv', ['ai_host.py', '/config/AiHost.qml', *args]), \
-                patch.object(host.subprocess, 'run', side_effect=[Mock(returncode=r) for r in [0, *results]]) as run, \
+                patch.object(host.subprocess, 'run', side_effect=[Mock(returncode=r) for r in results]) as run, \
                 patch.object(host.subprocess, 'Popen') as launch, \
                 patch.object(host.time, 'sleep'):
             host.main()
-            self.assertTrue(run.call_args_list[0].args[0][-1].endswith("state-paths.py"))
-            return run.call_args_list[1:], launch.call_args_list
+            return run.call_args_list, launch.call_args_list
 
     def test_existing_host_is_reused(self):
-        calls, launches = self.invoke(['toggle', 'DP-1'], [0, 0])
+        calls, launches = self.invoke(['toggle', 'DP-1'], [0])
         self.assertFalse(launches)
+        self.assertEqual(len(calls), 1)
         self.assertEqual(calls[-1].args[0][-4:], ['call', 'chat', 'toggle', 'DP-1'])
 
     def test_start_waits_for_ipc_before_forwarding(self):
-        calls, launches = self.invoke(['close'], [1, 1, 0, 0])
+        calls, launches = self.invoke(['close'], [1, 1, 0, 0, 0])
+        self.assertTrue(calls[2].args[0][-1].endswith("state-paths.py"))
         self.assertEqual(len(launches), 1)
         self.assertIn('SINGULARITY_AI_HOST=$$ exec', launches[0].args[0][2])
         self.assertTrue(launches[0].kwargs['start_new_session'])
@@ -39,19 +40,18 @@ class HostTests(unittest.TestCase):
         self.assertTrue(calls[-1].kwargs['check'])
 
     def test_open_forwards_tab_and_engine(self):
-        calls, launches = self.invoke(['open', 'code', 'codex'], [0, 0])
+        calls, launches = self.invoke(['open', 'code', 'codex'], [0])
         self.assertFalse(launches)
         self.assertEqual(calls[-1].args[0][-5:], ['call', 'chat', 'open', 'code', 'codex'])
-        self.assertTrue(calls[-1].kwargs['check'])
 
     def test_start_without_command(self):
-        calls, launches = self.invoke([], [1, 0])
+        calls, launches = self.invoke([], [1, 0, 0])
         self.assertEqual(len(launches), 1)
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 3)
 
     def test_failed_start_does_not_forward(self):
         with self.assertRaisesRegex(SystemExit, 'Chat host failed to start'):
-            self.invoke(['toggle'], [1] * 101)
+            self.invoke(['toggle'], [1, 1, 0] + [1] * 100)
 
 
 if __name__ == '__main__':

@@ -465,9 +465,12 @@ Singleton {
     Timer {
         interval: 1000
         repeat: true
-        running: root.sampling
+        running: root.sampling || root.light
         triggeredOnStart: true
-        onTriggered: root.sampleAll()
+        onTriggered: {
+            if (root.sampling) root.sampleAll()
+            else { root.sampleCpu(); root.sampleMem(); root.sampleTemp() }
+        }
     }
 
     Timer {
@@ -497,14 +500,6 @@ Singleton {
         running: root.sampling || root.light
         triggeredOnStart: true
         onTriggered: if (!dfProc.running) dfProc.running = true
-    }
-
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.light
-        triggeredOnStart: true
-        onTriggered: { root.sampleCpu(); root.sampleMem(); root.sampleTemp() }
     }
 
     // cleared on close, so the next open starts from fresh baselines
@@ -747,7 +742,7 @@ Singleton {
     property var procsByMem: []
     Process {
         id: memProcs
-        command: ["sh", "-c", "ps -eo pid=,ppid=,rss=,comm="]
+        command: ["ps", "-eo", "pid=,ppid=,rss=,comm="]
         stdout: StdioCollector {
             onStreamFinished: {
                 root.procsByMem = ProcessGroups.group(ProcessGroups.memoryRows(text), "memKb").slice(0, 4)

@@ -8,31 +8,45 @@ import sys
 import time
 
 
-def main():
-    config = sys.argv[1]
-    subprocess.run(['python3', str(Path.home() / '.config/singularity/state-paths.py')], check=True)
-    runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+def command(config, args):
+    """The IPC call for the arguments, or None when they ask for nothing."""
+    if len(args) > 0 and args[0] == 'close':
+        return ['qs', 'ipc', '-p', config, 'call', 'chat', 'close']
+    if len(args) > 2 and args[0] == 'open':
+        return ['qs', 'ipc', '-p', config, 'call', 'chat', 'open', args[1], args[2]]
+    if len(args) > 0 and args[0] == 'toggle':
+        return ['qs', 'ipc', '-p', config, 'call', 'chat', 'toggle', args[1] if len(args) > 1 else '']
+    return None
+
+
+def start(config, runtime):
+    """Start the host if nothing answers on its IPC, then wait for it."""
+    probe = ['qs', 'ipc', '-p', config, 'show']
     with (runtime / 'singularity-ai-host.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        probe = ['qs', 'ipc', '-p', config, 'show']
-        if subprocess.run(probe, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
-            with (runtime / 'singularity-ai-host.log').open('a') as log:
-                subprocess.Popen(['sh', '-c', 'SINGULARITY_AI_HOST=$$ exec "$@"', 'sh', 'qs', '-n', '-p', config],
-                                 start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
-            for _ in range(100):
-                if subprocess.run(probe, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-                    break
-                time.sleep(0.05)
-            else:
-                raise SystemExit('Chat host failed to start; see ' + str(runtime / 'singularity-ai-host.log'))
-        if len(sys.argv) > 2 and sys.argv[2] == 'close':
-            subprocess.run(['qs', 'ipc', '-p', config, 'call', 'chat', 'close'], check=True)
-        elif len(sys.argv) > 4 and sys.argv[2] == 'open':
-            subprocess.run(['qs', 'ipc', '-p', config, 'call', 'chat', 'open',
-                            sys.argv[3], sys.argv[4]], check=True)
-        elif len(sys.argv) > 2 and sys.argv[2] == 'toggle':
-            subprocess.run(['qs', 'ipc', '-p', config, 'call', 'chat', 'toggle',
-                            sys.argv[3] if len(sys.argv) > 3 else ''], check=True)
+        if subprocess.run(probe, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+            return
+        subprocess.run(['python3', str(Path.home() / '.config/singularity/state-paths.py')], check=True)
+        with (runtime / 'singularity-ai-host.log').open('a') as log:
+            subprocess.Popen(['sh', '-c', 'SINGULARITY_AI_HOST=$$ exec "$@"', 'sh', 'qs', '-n', '-p', config],
+                             start_new_session=True, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+        for _ in range(100):
+            if subprocess.run(probe, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+                return
+            time.sleep(0.05)
+        raise SystemExit('Chat host failed to start; see ' + str(runtime / 'singularity-ai-host.log'))
+
+
+def main():
+    config = sys.argv[1]
+    runtime = Path(os.environ['XDG_RUNTIME_DIR'])
+    call = command(config, sys.argv[2:])
+    # a running host answers the call at once; only a failed one starts it
+    if call and subprocess.run(call, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        return
+    start(config, runtime)
+    if call:
+        subprocess.run(call, check=True)
 
 
 if __name__ == '__main__':
