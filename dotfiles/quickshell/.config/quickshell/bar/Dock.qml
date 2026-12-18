@@ -238,6 +238,13 @@ PanelWindow {
         color: "transparent"
         onVisibleChanged: if (!visible) { dock.confirmKill = false; leave.restart() }
 
+        // a press anywhere outside the menu closes it
+        HyprlandFocusGrab {
+            active: menu.visible
+            windows: [menu]
+            onCleared: menu.visible = false
+        }
+
         // gone a moment after the pointer leaves both it and the Dock
         Timer {
             id: menuAway
