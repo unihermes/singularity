@@ -67,7 +67,10 @@ function W.restoreMinimized(win, instant)
     -- captureShape() leaves it alone until it has arrived
     st.settling = true
     afterAnimation(math.max(windowSpeed, fadeSpeed) + 1, function()
-        if current() then st.settling = nil end
+        if current() then
+            st.settling = nil
+            W.syncFillBorder(win.address)
+        end
     end)
     local function show()
         if not current() then return end
@@ -81,6 +84,8 @@ function W.restoreMinimized(win, instant)
         moveTo(addr, saved)
         setProp(addr, "opacity", "1")
         retile()
+        st.settling = nil
+        W.syncFillBorder(win.address)
     elseif windowSlides then
         show()
     else
@@ -268,7 +273,7 @@ local function unparkWin(w)
         r = { x = math.floor(sr.x), y = math.floor(sr.y), w = math.floor(sr.w), h = math.floor(sr.h) }
         st.placedOn = mon.id
     end
-    jumpTo(addr, r)
+    jumpTo(addr, r, function() W.syncFillBorder(w.address) end)
 end
 
 local function syncParking()
