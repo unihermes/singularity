@@ -402,12 +402,12 @@ PanelWindow {
             onHoveredChanged: if (!hovered) strip.pull = -10000
             onPointChanged: if (hovered) strip.pull = (dock.vertical ? point.position.y : point.position.x) - dock.pad
         }
-        // a right click between the icons opens the Dock's own menu
+        // a right click between the icons opens the Dock's own menu, a left one closes it
         MouseArea {
             anchors.fill: parent
             z: -1
-            acceptedButtons: Qt.RightButton
-            onClicked: dock.openMenu(null)
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => { if (mouse.button === Qt.RightButton) dock.openMenu(null); else menu.visible = false }
         }
 
         Grid {
@@ -568,7 +568,7 @@ PanelWindow {
                             if (mouse.button === Qt.MiddleButton) {
                                 if (slot.modelData.entry) Apps.launch(slot.modelData.entry)
                             } else if (mouse.button === Qt.RightButton) dock.openMenu(slot)
-                            else dock.open(slot.modelData)
+                            else { menu.visible = false; dock.open(slot.modelData) }
                         }
                     }
                 }
@@ -619,7 +619,7 @@ PanelWindow {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: dock.showApps()
+                onClicked: { menu.visible = false; dock.showApps() }
             }
         }
     }
