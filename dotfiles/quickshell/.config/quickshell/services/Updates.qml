@@ -105,6 +105,8 @@ Singleton {
         updateProc.command = [Settings.terminal, "--class", "singularity.update", "-e", "sh", "-c",
             "yay -Syu --devel" + flags + " --sudoloop --answerclean None --answeredit None --removemake; rc=$?; "
             + (Settings.updateAur ? root.staleQuickshell + "; "
+                // by repository: the bare name matches a repo package that provides it
+                + "case $qsp in *-git) qsp=aur/$qsp;; esac; "
                 + "if [ $rc -eq 0 ] && [ -n \"$qsp\" ]; then yay -S --rebuild --noconfirm --answerdiff None "
                 + "--answerclean None --answeredit None --removemake \"$qsp\"; rc=$?; fi; " : "")
             + "if [ $rc -eq 0 ]; then notify-send -a Updates 'System updated' 'All packages are up to date'; "
