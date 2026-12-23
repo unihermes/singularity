@@ -72,7 +72,6 @@ ModuleFrame {
                 color: slot.onBlock ? Theme.accent : Theme.overlay
                 border.width: slot.opened && !slot.onBlock ? Theme.borderWidth : 0
                 border.color: Theme.strokeFocus
-                BlockLines {}
             }
 
             Row {

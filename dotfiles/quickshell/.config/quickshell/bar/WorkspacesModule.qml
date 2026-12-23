@@ -78,10 +78,11 @@ ModuleFrame {
             // Terminal: the current one on an accent block
             Rectangle {
                 visible: Theme.textBar && parent.textual && (parent.current || wsMouse.containsMouse)
-                anchors.fill: parent
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: Theme.blockHeight
                 radius: Theme.radius
                 color: parent.current ? Theme.accent : Theme.overlay
-                BlockLines {}
             }
 
             // Join adjacent visible marks without covering other workspaces.

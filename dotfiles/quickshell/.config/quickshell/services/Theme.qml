@@ -29,8 +29,8 @@ Singleton {
     readonly property string style: resolved.styleName
     readonly property string controlStyle: resolved.controlStyle
     // Terminal's bar: plain modules, on an accent block while open, the
-    // levels written out over their fill (VOL 21%), and a thick line above
-    // and below every filled background (BlockLines)
+    // levels written out over their fill (VOL 21%), and every filled
+    // background short of the bar's height (blockHeight)
     readonly property bool textBar: resolved.textBar
     // Plain (Shape) over any style: a classic flat desktop. Styles.resolve
     // gives bare chips, flush flyouts, no shadows and hairlines; here the
@@ -558,7 +558,7 @@ Singleton {
     readonly property real appIconFill: /^(MacTahoe|Rounded)/.test(Settings.iconTheme) ? 1.13 : 1
     readonly property int iconSlotW:    windowIconSize + windowIconPadding * 2
     readonly property int iconHoverHeight: moduleStyle === "grouped" ? groupHeight - channelWidth * 2
-        : moduleTaskbar || textBar ? moduleHeight : moduleHeight - 2
+        : textBar ? blockHeight : moduleTaskbar ? moduleHeight : moduleHeight - 2
     // a tray icon's slot, tighter than a window's
     readonly property int trayIconSize: barFs(moduleTaskbar ? 20 : 16)
     readonly property int traySlotW:    trayIconSize + spaceM
@@ -573,7 +573,8 @@ Singleton {
     readonly property int iconSize:     Math.min(moduleHeight - (glass ? 4 : 8), barFs(Settings.barIconSize))
     // one size for every bar label (clock, media, counts), capped the same way
     readonly property int barLabelSize: textBar ? Math.min(moduleHeight - 4, barFs(14.4)) : Math.min(moduleHeight - 8, barFs(15))
-    readonly property int blockLine: Math.max(2, borderWidth * 2)
+    // a filled background in Terminal's bar
+    readonly property int blockHeight: moduleHeight - 4
     // a level's fill under Terminal's light text: a pale colour is deepened
     function underText(c) {
         var l = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b

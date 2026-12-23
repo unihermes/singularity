@@ -348,7 +348,6 @@ ModuleFrame {
                             : Theme.textBar && winIcon.opened ? Theme.accent : Theme.overlay
                         border.width: winIcon.opened && !strip.framed && !Theme.textBar ? Theme.borderWidth : 0
                         border.color: Theme.strokeFocus
-                        BlockLines {}
                     }
 
                     // segmented: the slot's ground (accent under the focused

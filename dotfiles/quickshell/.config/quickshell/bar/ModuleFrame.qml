@@ -86,7 +86,8 @@ Item {
             : Theme.style === "solid" && Theme.opt("tint") ? Qt.tint(Theme.surface, Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16))
             : Theme.surface
 
-        height: grouped ? Theme.groupHeight - Theme.channelWidth * 2 : Theme.moduleHeight
+        height: grouped ? Theme.groupHeight - Theme.channelWidth * 2
+            : flush && Theme.textBar ? Theme.blockHeight : Theme.moduleHeight
         radius: Theme.radius
         // Glass's level chip is its well alone (the track below)
         readonly property bool glassWell: Theme.glass && root.gauge
@@ -188,12 +189,6 @@ Item {
                 opacity: frame.tabbed ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
             }
-        }
-
-        // Terminal: round whatever ground is showing
-        BlockLines {
-            visible: Theme.textBar && frame.flush && (root.gauge || root.active || hover.hovered)
-            lit: root.gauge && root.active
         }
 
         // Flat's open slot: the outer edge lit, over any gauge fill
