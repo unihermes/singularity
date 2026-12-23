@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import "../services"
+import "../flyouts"
 
 Item {
     id: root
@@ -29,12 +30,9 @@ Item {
         onPressed: root.window.startSystemMove()
     }
 
-    Rectangle {
+    AccentBar {
         id: bar
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(3, Theme.borderWidth * 3)
-        height: titleText.implicitHeight
-        radius: Theme.pill(width)
+        label: titleText
         color: Theme.accent
     }
 

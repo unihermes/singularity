@@ -202,14 +202,10 @@ Item {
             font: label.font
         }
 
-        Rectangle {
+        AccentBar {
             id: bar
             visible: root.shape === "bar"
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.borderWidth * 3
-            height: label.font.pixelSize
-            radius: width / 2
-            color: Theme.headingMarkColor
+            label: root.labelItem
         }
 
         // the rule's start, and the notch's left side

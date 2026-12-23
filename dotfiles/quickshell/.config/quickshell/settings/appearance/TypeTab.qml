@@ -57,9 +57,9 @@ SettingsTab {
     // The mark before every heading: a preset, a shape or none; a mark of
     // its own set before stays on the list
     readonly property var markNames: ({
-        "//": "//  Slashes", "::": "::  Colons", "»": "»  Guillemet", "❯": "❯  Prompt",
-        ">_": ">_  Terminal", "├─": "├─  Branch", "▸": "▸  Arrow", "•": "•  Dot",
-        "shape-bar": "Accent bar", "shape-brackets": "[ Brackets ]", "shape-tab": "Rule tab",
+        "//": "Slashes", "::": "Colons", "»": "Guillemet", "❯": "Prompt",
+        ">_": "Terminal", "├─": "Branch", "▸": "Arrow", "•": "Dot",
+        "shape-bar": "Accent bar", "shape-brackets": "Brackets", "shape-tab": "Rule tab",
         "shape-tag": "Filled tag", "": "None"
     })
     readonly property var markChoices: {
@@ -80,7 +80,7 @@ SettingsTab {
                 width: Theme.fit(160)
                 model: typeTab.markChoices
                 maxRows: model.length
-                labelFor: v => typeTab.markNames[v] || v
+                labelItem: MarkSample { names: typeTab.markNames }
                 current: Settings.headingMark
                 onPicked: v => Settings.set("headingMark", v)
             }

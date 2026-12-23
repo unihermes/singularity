@@ -849,10 +849,12 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   one-frame list, its groups under headings; name and uptime
   on the top line; levels named as on the bar, drawn by the style's own `Slider`;
   switches (`CcSwitchRow`) with their icon on an accent block while on and their state in
-  words; chevrons on the rows open Sound, Display, Network, Bluetooth and Focus; the
-  rest is an icon strip whose names show in the top line on hover. Its pages keep the
-  width (`ControlCentre.narrow`): crumb `HOME`, looks three to a line, long
-  choices three to a line in `SegmentedRows`); Solid **Tabs** (a segmented
+  words. The pages are icon tabs under the top line (`CcTabs`, picked 2026-12-23 over
+  a side rail, details opening in place and the crumb): Home first, the open one on an
+  accent block with its name, there on every page. Apps, Screenshot, Settings and Lock
+  are an icon strip at the foot (`CcFoot`); hovering either names it in the top line.
+  The pages keep the width (`ControlCentre.narrow`): Bar Widgets finishes Look, looks
+  and long choices go three to a line in `SegmentedRows`); Solid **Tabs** (a segmented
   strip Quick / Network / Sound / Display / Power over the pages, with Apps,
   Settings and Lock beside it; Quick is the Dashboard); Double the
   **Instrument** (`ControlCentreInstrument`: CPU, RAM, temperature and battery
@@ -862,7 +864,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   (the app drawer). Shared parts: `CcSwitches`, `CcMedia`, `LevelRow`,
   `SegLevel`, `VerticalLevel`. Not built: the Console's j/k/space keyboard
   navigation.
-- **Pages:** the breadcrumb reads `CONTROL CENTRE › NETWORK` (or the relevant
+- **Pages:** outside Terminal the breadcrumb reads `CONTROL CENTRE › NETWORK` (or the relevant
   page); its first part returns home. Network includes radio, networks,
   passphrase entry for new secured networks, rescan, disconnect, Ethernet, VPN
   servers and Airplane. The first eight networks show initially; Show all reveals
@@ -1482,6 +1484,9 @@ and the sensors stay two across, as levels.
   `❯`, `>_`, `├─`, `▸`, `•`, none (or one set before), and four shapes in place of a
   mark (`shape-*`, `Theme.headingShape`): an accent bar, the label in
   brackets, the label in a notch of the rule, the label on an accent pill.
+  The accent bar (`AccentBar`, the windows' title too) is a little taller than the
+  capitals and centred on them. The Mark dropdown draws every choice wearing its
+  mark (`MarkSample`).
 - A line from the end of the heading to the right edge (`headingRule`).
 - A heading that folds its section shows its chevron only while the
   pointer is on it, or while the section is folded (picked 2026-10-11).

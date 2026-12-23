@@ -23,6 +23,8 @@ Item {
     property var labelFor: v => String(v)
     // a choice's font, for a list of fonts set in themselves
     property var fontFor: v => Theme.textFont(QsWindow.window)
+    // draws a choice in place of its label; the Loader it's in holds `value`
+    property Component labelItem: null
     // an image source before a choice and in the box (an app's icon)
     property var iconFor: v => ""
     // an icon-font glyph before a choice and in the box
@@ -116,11 +118,22 @@ Item {
             anchors.right: boxSwatches.left
             anchors.rightMargin: Theme.spaceS
             anchors.verticalCenter: parent.verticalCenter
+            visible: boxItem.sourceComponent === null
             elide: Text.ElideRight
             text: root.currentIndex >= 0 ? root.labelFor(root.current) : root.placeholder
             color: root.currentIndex >= 0 ? Theme.textStrong : Theme.subtext
             font.family: root.currentIndex >= 0 ? root.fontFor(root.current) : Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontBody
+        }
+
+        Loader {
+            id: boxItem
+            readonly property var value: root.current
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.spaceL
+            anchors.right: boxSwatches.left
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: root.currentIndex >= 0 ? root.labelItem : null
         }
 
         Swatches {
@@ -159,6 +172,7 @@ Item {
         model: root.model
         currentIndex: root.currentIndex
         labelFor: root.labelFor
+        labelItem: root.labelItem
         fontFor: root.fontFor
         iconFor: root.iconFor
         glyphFor: root.glyphFor

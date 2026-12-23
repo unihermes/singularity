@@ -20,6 +20,8 @@ Item {
     property int currentIndex: -1
     property var labelFor: v => String(v)
     property var fontFor: v => Theme.textFont(QsWindow.window)
+    // draws a choice in place of its label; the Loader it's in holds `value`
+    property Component labelItem: null
     // an image source before a choice (an app's icon), "" for none
     property var iconFor: v => ""
     // an icon-font glyph before a choice, where there is no image
@@ -150,11 +152,21 @@ Item {
                     anchors.right: itemSw.left
                     anchors.rightMargin: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: root.labelItem === null
                     elide: Text.ElideRight
                     text: root.labelFor(item.modelData)
                     color: item.isCurrent || itemMouse.containsMouse ? Theme.textStrong : Theme.text
                     font.family: root.fontFor(item.modelData)
                     font.pixelSize: Theme.fontBody
+                }
+
+                Loader {
+                    readonly property var value: item.modelData
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.spaceL
+                    anchors.right: itemSw.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    sourceComponent: root.labelItem
                 }
 
                 Swatches {
