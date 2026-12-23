@@ -15,6 +15,8 @@ hl.env("MANGOHUD", "1")
 -- adb leaves a phone with wireless debugging alone until asked to join it
 -- (the shell's Mirror and Screenshot), keeping its notification away
 hl.env("ADB_MDNS_AUTO_CONNECT", "0")
+-- sudo with no terminal (Claude Code, scripts) asks for the password in a window
+hl.env("SUDO_ASKPASS", os.getenv("HOME") .. "/.local/bin/sudo-askpass")
 -- The pointer and icon themes picked on the Appearance page, which writes
 -- them to state files.
 hl.env("XCURSOR_THEME", S.cursorTheme)

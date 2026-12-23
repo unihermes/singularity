@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# SUDO_ASKPASS: sudo's password window when it has no terminal to ask in.
+# It names the command, as anything in the session can bring it up.
+mapfile -d '' -t args 2>/dev/null <"/proc/$PPID/cmdline"
+printf -v command '%q ' "${args[@]}"
+((${#command} > 300)) && command="${command:0:300}..."
+# The window grows to fit its longest line
+command=$(fold -s -w 60 <<<"$command")
+# In --text a backslash starts an escape and an underscore marks a shortcut key
+command=${command//\\/\\\\}
+command=${command//_/__}
+exec zenity --entry --hide-text --title="Password for sudo" --width=420 \
+  --text="Enter your password to run:"$'\n\n'"$command"
