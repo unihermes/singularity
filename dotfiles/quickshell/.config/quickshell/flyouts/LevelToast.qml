@@ -76,8 +76,9 @@ OverlayWindow {
             : Theme.barPosition === "bottom" ? root.height - Theme.barExtent - height
             : Theme.barExtent
 
-        width: root.edge ? Theme.fs(44) : root.number ? Theme.fit(140) : Theme.fit(220)
-        height: root.edge ? Theme.fs(220) : root.number ? numberRow.implicitHeight + Theme.sp(18)
+        width: root.edge ? Theme.fs(44) : root.number ? Math.max(Theme.fit(92), numberRow.implicitWidth + Theme.spaceXl * 2)
+            : Theme.fit(220)
+        height: root.edge ? Theme.fs(220) : root.number ? numberRow.implicitHeight + Theme.spaceL
             : row.implicitHeight + Theme.sp(18)
 
         // the edge: the icon over a level that fills upward
@@ -139,14 +140,14 @@ OverlayWindow {
             id: numberRow
             visible: root.number
             anchors.centerIn: parent
-            spacing: Theme.spaceL
+            spacing: Theme.spaceM
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.icon
                 color: Theme.text
                 font.family: Theme.fontIcon
-                font.pixelSize: Theme.fontHero
+                font.pixelSize: Theme.fontLead
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -155,7 +156,7 @@ OverlayWindow {
                     : root.mode === "volume" && Audio.muted ? "Muted" : root.level + "%"
                 color: Theme.textStrong
                 font.family: Theme.textFont(QsWindow.window)
-                font.pixelSize: Theme.fontHero
+                font.pixelSize: Theme.fontLead
                 font.bold: true
             }
         }
