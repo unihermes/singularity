@@ -27,8 +27,16 @@ FlyoutPanel {
     required property var systemWin
     required property var keybindsWin
 
-    // Terminal's one-list panel: its pages take shorter words and fewer columns
+    // Terminal's narrow panel: tabs over the pages (CcTabs), which take
+    // shorter words and fewer columns
     readonly property bool narrow: Theme.ccHome === "console"
+
+    // the tab or foot button under the pointer, named in the account line
+    property string hint: ""
+    function point(name, on) {
+        if (on) hint = name
+        else if (hint === name) hint = ""
+    }
 
     // "" is home, anything else a page drawn in the same box
     property string page: ""
@@ -50,7 +58,7 @@ FlyoutPanel {
     }
     Component.onCompleted: if (open) opened()
     onOpenChanged: if (open) opened()
-        else { sampledOpen = false; page = "" }
+        else { sampledOpen = false; page = ""; hint = "" }
     Connections {
         target: controlCentre.scope
         function onControlPageChanged() {
@@ -168,12 +176,11 @@ FlyoutPanel {
     property string widgetHover: ""
 
     // the note at the right of a page's title
+    readonly property var widgetHints: [widgetHover !== "" ? (Settings.widgetMeta[widgetHover] || {}).label
+        : widgetsShown + " of " + widgetKeys.length]
     readonly property var pageHints: controlCentre.page === "appearance"
             ? (Settings.diffs.length > 0 ? [Settings.diffs.length + " changed"] : [])
-            : controlCentre.page === "widgets"
-            ? [controlCentre.widgetHover !== ""
-                ? (Settings.widgetMeta[controlCentre.widgetHover] || {}).label
-                : controlCentre.widgetsShown + " of " + controlCentre.widgetKeys.length]
+            : controlCentre.page === "widgets" ? widgetHints
             : controlCentre.page === "power"
             ? ["up " + controlCentre.uptime + " · since " + Qt.formatTime(SystemStats.bootTime, Theme.timeFormat)]
             : []
@@ -238,6 +245,8 @@ FlyoutPanel {
             onClicked: controlCentre.page = "power"
         }
     }
+
+    CcTabs { id: iconTabs; visible: controlCentre.narrow; cc: controlCentre }
 
     // Solid: the pages as tabs across the top, the launcher, Settings and
     // Lock beside them
@@ -309,7 +318,8 @@ FlyoutPanel {
                 height: Math.min(contentHeight, Math.max(Theme.rowHeightTall,
                     controlCentre.height - controlCentre.topOffset - controlCentre.padTop - controlCentre.padBottom
                         - (accountHeader.visible ? accountHeader.height + Theme.flyoutSpacing : 0)
-                        - (tabStrip.visible ? tabStrip.height + Theme.flyoutSpacing : 0)))
+                        - (tabStrip.visible ? tabStrip.height + Theme.flyoutSpacing : 0)
+                        - (controlCentre.narrow ? iconTabs.height + foot.height + Theme.flyoutSpacing * 2 : 0)))
                 contentHeight: pageBody.height
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -332,7 +342,7 @@ FlyoutPanel {
                     FlyoutHeading {
                         visible: !Theme.quickSettings && controlCentre.page !== "" && !(tabStrip.visible
                             && ["network", "bluetooth", "sound", "display", "power"].indexOf(controlCentre.page) >= 0)
-                        crumb: controlCentre.narrow ? "HOME" : "CONTROL CENTRE"
+                        crumb: controlCentre.narrow ? "" : "CONTROL CENTRE"
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
                         hints: controlCentre.pageHints
@@ -394,10 +404,10 @@ FlyoutPanel {
                         spacing: Theme.flyoutSpacing
                         // its headings and rows get sections as if they sat in the panel
                         readonly property bool isSectionGroup: true
-                        readonly property bool sectioned: true
+                        readonly property bool sectioned: controlCentre.framedRuns
 
                         FlyoutRow {
-                        visible: Theme.style !== "pane"
+                        visible: Theme.style !== "pane" && !controlCentre.narrow
                         leadingIcon: "󰕮"
                         label: "Bar Widgets"
                         trailingIcons: ["󰅂"]
@@ -686,14 +696,24 @@ FlyoutPanel {
                     }
                     }
 
+                    // under the tabs the bar's modules finish the Look page
+                    FlyoutHeading {
+                        visible: controlCentre.narrow && controlCentre.page === "appearance"
+                        text: "BAR WIDGETS"
+                        hints: controlCentre.widgetHints
+                    }
+
                     GlassPage {
-                        visible: controlCentre.page === "widgets"
+                        id: widgetsPage
+                        readonly property bool shown: controlCentre.page === "widgets"
+                            || (controlCentre.narrow && controlCentre.page === "appearance")
+                        visible: shown
                     Column {
-                        visible: controlCentre.page === "widgets"
+                        visible: widgetsPage.shown
                         width: parent.width
                         spacing: Theme.flyoutSpacing
                         readonly property bool isSectionGroup: true
-                        readonly property bool sectioned: true
+                        readonly property bool sectioned: controlCentre.framedRuns
                         onVisibleChanged: if (!visible) controlCentre.widgetHover = ""
 
                         // a style's bar layout keeps an arrangement of its own
@@ -839,4 +859,6 @@ FlyoutPanel {
             flickable: pageScroll
         }
     }
+
+    CcFoot { id: foot; visible: controlCentre.narrow; cc: controlCentre }
 }

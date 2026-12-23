@@ -1,6 +1,5 @@
-// A level on one line: a short label, the style's slider, the value and an
-// optional chevron that opens its page. Click or drag along it; scroll steps
-// by five.
+// A level on one line: a short label, the style's slider, the value. Click
+// or drag along it; scroll steps by five.
 import Quickshell
 import QtQuick
 import "../services"
@@ -11,9 +10,7 @@ Item {
     property real value: 0
     property string valueText: Math.round(value) + "%"
     property bool warn: false
-    property bool chevron: false
     signal moved(real v)
-    signal moreClicked()
 
     width: parent ? parent.width : 0
     height: Theme.rowHeightTall
@@ -32,23 +29,15 @@ Item {
     }
     Text {
         id: readout
-        anchors.right: root.chevron ? more.left : parent.right
+        anchors.right: parent.right
         anchors.rightMargin: Theme.spaceS
         anchors.verticalCenter: parent.verticalCenter
-        width: Theme.fs(root.chevron ? 34 : 46)
+        width: Theme.fs(46)
         horizontalAlignment: Text.AlignRight
         text: root.warn ? "MUTE" : root.valueText
         color: Theme.subtext
         font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontSmall
-    }
-    IconButton {
-        id: more
-        visible: root.chevron
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        icon: "󰅂"
-        onClicked: root.moreClicked()
     }
     Slider {
         anchors.left: name.right
