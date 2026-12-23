@@ -23,6 +23,15 @@ remove_noctalia_qs() {
     || die "${found[*]} is still installed: Singularity can't go on alongside it"
 }
 
+# Package names as yay should get them: -git ones by repository, since a bare
+# name matches a repo package that provides it (noctalia-qs for quickshell-git).
+aur_names() {
+  local p
+  for p in "$@"; do
+    case $p in *-git) echo "aur/$p" ;; *) echo "$p" ;; esac
+  done
+}
+
 # install.sh's choices, one per line: -NAME for a package or step:NAME turned
 # off, +NAME for an opt-in one (tagged `#+` in its list) turned on.
 choices_file=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices

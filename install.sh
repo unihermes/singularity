@@ -209,7 +209,7 @@ machine_aur=("${aur_pkgs[@]}")
 read_list aur_pkgs packages/aur.txt
 aur_pkgs+=("${machine_aur[@]}")
 if (( ${#aur_pkgs[@]} > 0 )); then
-  yay -S --needed --sudoloop --answerclean None "${aur_pkgs[@]}" || aur_failed=1
+  yay -S --needed --sudoloop --answerclean None $(aur_names "${aur_pkgs[@]}") || aur_failed=1
 fi
 # An AUR build breaking should not stop dotfiles and services from being set
 # up. It gets reported again at the end so it cannot be missed.
@@ -458,6 +458,18 @@ if ! skipping step:boot-menu && [[ -e /sys/firmware/efi/efivars/LoaderConfigTime
   sudo bootctl set-timeout "" || true
 fi
 
+# drop_unused_image PRESET -- removes the separate initramfs PRESET no longer
+# builds, now that it's inside the UKI: on a small ESP the two don't both fit.
+# One that a boot entry still loads stays.
+drop_unused_image() {
+  local img
+  img=$(sed -n 's/^#default_image="\(.*\)"$/\1/p' "$1")
+  [[ -n $img ]] && sudo test -f "$img" || return 0
+  sudo grep -rqsF "${img##*/}" "$esp/loader/entries" && return 0
+  log "removing $img, which the unified kernel image replaces"
+  sudo rm -f "$img"
+}
+
 # Other kernels boot the way linux does: each preset builds a UKI next to
 # linux's, or (ESP at /boot) a systemd-boot entry copies linux's. The first
 # time linux-cachyos is installed it becomes the default entry; Settings >
@@ -478,6 +490,9 @@ for kernel in linux-cachyos linux-zen linux-lts; do
       sudo sed -i -E -e "s|^#?default_uki=.*|default_uki=\"$uki\"|" -e 's|^default_image=|#&|' "$preset"
       rebuild_initramfs=1
     fi
+    drop_unused_image "$preset"
+    # an earlier build that failed, say on a full ESP
+    sudo test -s "$uki" || rebuild_initramfs=1
     entry=${uki##*/}
   elif [[ $esp == /boot && -n $linux_conf ]]; then
     conf=${linux_conf%/*}/$kernel.conf
@@ -742,7 +757,10 @@ if (( cmdline_changed )); then
 fi
 if (( rebuild_initramfs )); then
   log "rebuilding the initramfs"
-  sudo mkinitcpio -P
+  sudo mkinitcpio -P || {
+    df -h "${esp:-/boot}" >&2 || true
+    die "a boot image didn't build (see above; often a full boot partition). Fix that and rerun before rebooting"
+  }
 fi
 
 # Links behind Intel VMD stay at full power when the firmware denies ASPM,

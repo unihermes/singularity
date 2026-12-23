@@ -165,7 +165,7 @@ main() {
   mapfile -t new < <(pacman -T "${want[@]}" || true)
   if (( ${#new[@]} > 0 )); then
     log "installing ${new[*]} from the AUR"
-    yay -S --needed --answerclean None "${new[@]}"
+    yay -S --needed --answerclean None $(aur_names "${new[@]}")
   fi
 
   log "done"
