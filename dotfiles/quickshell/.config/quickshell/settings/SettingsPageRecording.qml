@@ -106,7 +106,7 @@ SettingsPage {
                 }
             }
             FlyoutChip {
-                visible: zenityProbe.found
+                visible: Zenity.found
                 enabled: !picker.running
                 icon: "󰉖"
                 text: "Change"
@@ -156,7 +156,6 @@ SettingsPage {
             }
         }
     }
-    CommandProbe { id: zenityProbe; name: "zenity" }
 
     SettingsNote {
         text: "SUPER+R saves the replay, SUPER+SHIFT+S records"

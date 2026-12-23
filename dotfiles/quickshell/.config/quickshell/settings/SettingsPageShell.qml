@@ -176,14 +176,8 @@ SettingsPage {
         printErrors: false
     }
 
-    // whether Ghostty can be picked yet: terminal.sh opens Alacritty until
-    // it's installed
-    property bool ghosttyInstalled: true
-    Process {
-        running: true
-        command: ["sh", "-c", "command -v ghostty"]
-        onExited: code => page.ghosttyInstalled = code === 0
-    }
+    // terminal.sh opens Alacritty until Ghostty is installed
+    CommandProbe { id: ghosttyProbe; name: "ghostty" }
 
     // --- aliases -------------------------------------------------------------
 
@@ -312,7 +306,7 @@ SettingsPage {
 
     SettingsField {
         label: "Terminal"
-        hint: page.ghostty && !page.ghosttyInstalled
+        hint: page.ghostty && ghosttyProbe.checked && !ghosttyProbe.found
             ? "Ghostty isn't installed, so Alacritty opens until it is"
             : "Opens on SUPER+Return and from the shell"
         FlyoutSegmented {

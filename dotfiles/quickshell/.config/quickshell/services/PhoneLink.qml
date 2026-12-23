@@ -43,7 +43,7 @@ Singleton {
     function act(n, action) { if (device) send({ cmd: "action", id: device.id, nid: n.id, action: action }) }
 
     // files to send, picked in a dialog
-    readonly property bool canPick: zenityProbe.found
+    readonly property bool canPick: Zenity.found
     function pickFiles() {
         if (device && !picker.running) picker.running = true
     }
@@ -74,8 +74,6 @@ Singleton {
             onStreamFinished: root.share(text.split("\n").filter(p => p !== ""))
         }
     }
-
-    CommandProbe { id: zenityProbe; name: "zenity" }
 
     IpcHandler {
         target: "phonelink"
