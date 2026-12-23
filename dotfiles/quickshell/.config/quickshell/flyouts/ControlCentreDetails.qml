@@ -6,6 +6,7 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import "../services"
 
+// Under Terminal's tabs (cc.narrow) hairlines stand in for the headings.
 Column {
     id: root
     required property var cc
@@ -100,7 +101,8 @@ Column {
             FlyoutChip { text: "Connect"; onClicked: root.connectTo(root.pendingSsid, pass.text) }
             FlyoutChip { text: "Cancel"; onClicked: root.clearPassphrase() }
         }
-        FlyoutHeading { visible: root.pendingSsid === "" && Network.device !== ""; text: "NETWORKS" }
+        FlyoutHeading { visible: !root.cc.narrow && root.pendingSsid === "" && Network.device !== ""; text: "NETWORKS" }
+        FlyoutDivider { visible: root.cc.narrow && root.pendingSsid === "" && Network.device !== "" }
         Repeater {
             model: ScriptModel { values: root.page === "network" && root.pendingSsid === "" && Network.powered ? (root.allNetworks ? Network.networks : Network.networks.slice(0, 8)) : [] }
             FlyoutRow {
@@ -140,7 +142,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { text: "CONNECTIONS" }
+        FlyoutHeading { visible: !root.cc.narrow; text: "CONNECTIONS" }
+        FlyoutDivider { visible: root.cc.narrow }
         FlyoutRow {
             visible: Network.wired
             label: "Ethernet"
@@ -190,7 +193,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { text: "YOUR DEVICES" }
+        FlyoutHeading { visible: !root.cc.narrow; text: "YOUR DEVICES" }
+        FlyoutDivider { visible: root.cc.narrow }
         Repeater {
             model: ScriptModel { values: root.page === "bluetooth" && root.btOn ? root.saved : [] }
             BtDeviceRow { required property var modelData; device: modelData }
@@ -208,7 +212,8 @@ Column {
                 else { root.adapter.discovering = true; root.scanning = true }
             }
         }
-        FlyoutHeading { visible: root.scanning; text: "NEARBY" }
+        FlyoutHeading { visible: !root.cc.narrow && root.scanning; text: "NEARBY" }
+        FlyoutDivider { visible: root.cc.narrow && root.scanning }
         Repeater {
             model: ScriptModel { values: root.page === "bluetooth" && root.btOn && root.scanning ? root.nearby : [] }
             BtDeviceRow { required property var modelData; device: modelData }
@@ -247,7 +252,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { text: "OUTPUT" }
+        FlyoutHeading { visible: !root.cc.narrow; text: "OUTPUT" }
+        FlyoutDivider { visible: root.cc.narrow }
         Repeater {
             model: ScriptModel { values: root.page === "sound" ? root.sinks : [] }
             FlyoutRow {
@@ -264,7 +270,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { text: "INPUT" }
+        FlyoutHeading { visible: !root.cc.narrow; text: "INPUT" }
+        FlyoutDivider { visible: root.cc.narrow }
         Repeater {
             model: ScriptModel { values: root.page === "sound" ? Audio.sources : [] }
             FlyoutRow {

@@ -1,6 +1,7 @@
 // The top of Terminal's Control Centre, over every page: the account line,
 // then the pages as icon tabs, the open one on an accent block with its name.
-// Pointing at a tab or a foot button (CcFoot) names it in the account line.
+// Pointing at a tab, a bar module or a foot button (CcFoot) names it in the
+// account line.
 import Quickshell
 import QtQuick
 import "../services"
@@ -88,4 +89,6 @@ Column {
             }
         }
     }
+
+    FlyoutDivider {}
 }

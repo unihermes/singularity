@@ -176,11 +176,12 @@ FlyoutPanel {
     property string widgetHover: ""
 
     // the note at the right of a page's title
-    readonly property var widgetHints: [widgetHover !== "" ? (Settings.widgetMeta[widgetHover] || {}).label
-        : widgetsShown + " of " + widgetKeys.length]
     readonly property var pageHints: controlCentre.page === "appearance"
             ? (Settings.diffs.length > 0 ? [Settings.diffs.length + " changed"] : [])
-            : controlCentre.page === "widgets" ? widgetHints
+            : controlCentre.page === "widgets" 
+            ? [controlCentre.widgetHover !== ""
+                ? (Settings.widgetMeta[controlCentre.widgetHover] || {}).label
+                : controlCentre.widgetsShown + " of " + controlCentre.widgetKeys.length]
             : controlCentre.page === "power"
             ? ["up " + controlCentre.uptime + " · since " + Qt.formatTime(SystemStats.bootTime, Theme.timeFormat)]
             : []
@@ -340,9 +341,9 @@ FlyoutPanel {
                     }
 
                     FlyoutHeading {
-                        visible: !Theme.quickSettings && controlCentre.page !== "" && !(tabStrip.visible
+                        visible: !Theme.quickSettings && !controlCentre.narrow && controlCentre.page !== "" && !(tabStrip.visible
                             && ["network", "bluetooth", "sound", "display", "power"].indexOf(controlCentre.page) >= 0)
-                        crumb: controlCentre.narrow ? "" : "CONTROL CENTRE"
+                        crumb: "CONTROL CENTRE"
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
                         hints: controlCentre.pageHints
@@ -489,7 +490,9 @@ FlyoutPanel {
                             }
                         }
 
+                        FlyoutDivider { visible: controlCentre.narrow }
                         FlyoutHeading {
+                            visible: !controlCentre.narrow
                             text: "WALLPAPER"
                             hints: [Wallpaper.title !== "" ? Wallpaper.title : "None"]
                         }
@@ -697,11 +700,7 @@ FlyoutPanel {
                     }
 
                     // under the tabs the bar's modules finish the Look page
-                    FlyoutHeading {
-                        visible: controlCentre.narrow && controlCentre.page === "appearance"
-                        text: "BAR WIDGETS"
-                        hints: controlCentre.widgetHints
-                    }
+                    FlyoutDivider { visible: controlCentre.narrow && controlCentre.page === "appearance" }
 
                     GlassPage {
                         id: widgetsPage
@@ -729,12 +728,15 @@ FlyoutPanel {
                             Column {
                                 id: zone
                                 required property string modelData
+                                required property int index
                                 readonly property var keys: Settings.widgetLayout()[modelData]
                                 visible: keys.length > 0
                                 width: parent.width
                                 spacing: Theme.spaceS
 
+                                FlyoutDivider { visible: controlCentre.narrow && zone.index > 0 }
                                 FlyoutHeading {
+                                    visible: !controlCentre.narrow
                                     text: zone.modelData === "centre" ? "CENTRE" : zone.modelData.toUpperCase()
                                     hints: [zone.keys.filter(k => Settings.widgetVisible(k)).length + " of " + zone.keys.length]
                                 }
@@ -757,6 +759,7 @@ FlyoutPanel {
                                             text: (Settings.widgetMeta[modelData] || { icon: "" }).icon
                                             opacity: shown ? 1 : 0.4
                                             onHotChanged: {
+                                                controlCentre.point((Settings.widgetMeta[modelData] || { label: "" }).label, hot)
                                                 if (hot) controlCentre.widgetHover = modelData
                                                 else if (controlCentre.widgetHover === modelData) controlCentre.widgetHover = ""
                                             }

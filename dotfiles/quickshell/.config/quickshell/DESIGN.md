@@ -846,7 +846,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   **Strip** (`ControlCentreStrip`, a wide three-column panel: switches, two
   upright levels, now playing/battery/account, icon ways out along the foot);
   Terminal the **Console** (`ControlCentreConsole`, reworked 2026-12-23: a narrow
-  one-frame list, its groups under headings; name and uptime
+  one-frame list, its groups parted by hairlines, with no headings on any page; name and uptime
   on the top line; levels named as on the bar, drawn by the style's own `Slider`;
   switches (`CcSwitchRow`) with their icon on an accent block while on and their state in
   words. The pages are icon tabs under the top line (`CcTabs`, picked 2026-12-23 over

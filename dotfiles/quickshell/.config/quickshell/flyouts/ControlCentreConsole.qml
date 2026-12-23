@@ -1,5 +1,5 @@
-// Console home (Terminal): the levels, the switches and what's playing, under
-// headings. The pages are tabs over it (CcTabs), the ways out under it (CcFoot).
+// Console home (Terminal): the levels, the switches and what's playing,
+// parted by hairlines. The pages are tabs over it (CcTabs), the ways out under it (CcFoot).
 import QtQuick
 import "../services"
 
@@ -22,7 +22,6 @@ Column {
     }
     CcSwitches { id: sw; cc: root.cc }
 
-    FlyoutHeading { text: "LEVELS" }
     SegLevel {
         label: "VOL"
         value: Audio.percent
@@ -35,17 +34,17 @@ Column {
         value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
         onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
     }
-    FlyoutHeading { text: "RADIOS" }
+    FlyoutDivider {}
     Repeater {
         model: sw.list.slice(0, 3)
         CcSwitchRow { required property var modelData; entry: modelData; visible: modelData.usable }
     }
-    FlyoutHeading { text: "SESSION" }
+    FlyoutDivider {}
     Repeater {
         model: sw.list.slice(3)
         CcSwitchRow { required property var modelData; entry: modelData; visible: modelData.usable }
     }
 
-    FlyoutHeading { visible: media.playing; text: "NOW PLAYING" }
+    FlyoutDivider { visible: media.playing }
     CcMedia { id: media; cc: root.cc; framed: false }
 }
