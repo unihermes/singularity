@@ -63,7 +63,9 @@ are using them. Anything shown while testing goes on a virtual output, and is re
   screen and prints its workspace N. Send the app there with a temporary
   `hyprctl eval 'hl.window_rule({ ..., workspace = "N silent", no_initial_focus = true })'`, use
   `shot`, then close the app, `stop` and `hyprctl reload`. Window logic on its own: `tools/window-harness.lua`. Clicks: a nested Hyprland on that
-  output with a virtual pointer, not the real one.
+  output with a virtual pointer, not the real one. Start it with `HYPRLAND_NO_SD_VARS=1
+  HYPRLAND_NO_SD_TARGET=1`, or it points the user's portals at its own display and stops hypridle and the
+  polkit agent when it exits.
 - Saving a file under `dotfiles/quickshell` reloads the user's live shell. For a change that breaks
   between saves, write new files first, and edit in place: `git checkout` of a file can fail
   the reload, and rewriting one unchanged doesn't trigger it. Then `qs log` for errors (it keeps old ones from
