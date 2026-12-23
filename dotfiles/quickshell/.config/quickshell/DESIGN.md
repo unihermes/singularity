@@ -845,8 +845,14 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
 - **Homes by style** (picked 2026-12-10, `Theme.ccHome`): Channel gets the
   **Strip** (`ControlCentreStrip`, a wide three-column panel: switches, two
   upright levels, now playing/battery/account, icon ways out along the foot);
-  Terminal the **Console** (`ControlCentreConsole`: segmented levels named as on the bar, checkbox
-  lines with their state in words, page chips); Solid **Tabs** (a segmented
+  Terminal the **Console** (`ControlCentreConsole`, reworked 2026-12-23: a narrow
+  one-frame list, its groups parted by hairlines with no headings; name and uptime
+  on the top line; levels named as on the bar, drawn by the style's own `Slider`;
+  switches (`CcSwitchRow`) with their icon on an accent block while on and their state in
+  words; chevrons on the rows open Sound, Display, Network, Bluetooth and Focus; the
+  rest is an icon strip whose names show in the top line on hover. Its pages keep the
+  width (`ControlCentre.narrow`): crumb `HOME`, looks three to a line, long
+  choices three to a line in `SegmentedRows`); Solid **Tabs** (a segmented
   strip Quick / Network / Sound / Display / Power over the pages, with Apps,
   Settings and Lock beside it; Quick is the Dashboard); Double the
   **Instrument** (`ControlCentreInstrument`: CPU, RAM, temperature and battery

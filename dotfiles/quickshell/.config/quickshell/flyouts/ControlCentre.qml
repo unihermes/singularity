@@ -17,6 +17,7 @@ FlyoutPanel {
     menuWidth: Theme.style === "pane" ? Theme.flyoutMenuWidth + Theme.fs(360)
         : Theme.glass ? Theme.flyoutMenuWidth + Theme.fs(60)
         : Theme.ccHome === "strip" ? Theme.flyoutMenuWidth + Theme.fs(320)
+        : narrow ? Theme.flyoutMenuWidth - Theme.fs(32)
         : Theme.flyoutMenuWidth + Theme.fs(120)
     // first module in the bar -- run it into the left corner
     edgeMargin: Theme.glass ? Theme.edgeMargin : 0
@@ -25,6 +26,9 @@ FlyoutPanel {
     required property var settingsWin
     required property var systemWin
     required property var keybindsWin
+
+    // Terminal's one-list panel: its pages take shorter words and fewer columns
+    readonly property bool narrow: Theme.ccHome === "console"
 
     // "" is home, anything else a page drawn in the same box
     property string page: ""
@@ -328,7 +332,7 @@ FlyoutPanel {
                     FlyoutHeading {
                         visible: !Theme.quickSettings && controlCentre.page !== "" && !(tabStrip.visible
                             && ["network", "bluetooth", "sound", "display", "power"].indexOf(controlCentre.page) >= 0)
-                        crumb: "CONTROL CENTRE"
+                        crumb: controlCentre.narrow ? "HOME" : "CONTROL CENTRE"
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
                         hints: controlCentre.pageHints
@@ -411,7 +415,7 @@ FlyoutPanel {
                         Grid {
                             id: lookGrid
                             width: parent.width
-                            columns: 4
+                            columns: controlCentre.narrow ? 3 : 4
                             spacing: Theme.spaceXs
                             readonly property real cell: (width - spacing * (columns - 1)) / columns
 
@@ -582,16 +586,19 @@ FlyoutPanel {
                                     onPicked: v => Settings.set("colourMode", v)
                                 }
                                 // only means anything once the colours come from the image
-                                FlyoutSegmented {
+                                SegmentedRows {
+                                    width: parent.width
                                     visible: Settings.colourMode === "wallpaper"
+                                    perRow: controlCentre.narrow ? 3 : model.length
                                     model: Settings.choices.colourScheme.map(v => ({ value: v, text: Settings.choiceLabel(v) }))
                                     current: Settings.colourScheme
                                     onPicked: v => Settings.set("colourScheme", v)
                                 }
                             }
-                            FlyoutSegmented {
+                            SegmentedRows {
                                 visible: controlCentre.expanded === "style"
                                 width: lookTiles.width
+                                perRow: controlCentre.narrow ? 3 : model.length
                                 model: Settings.choices.style.map(v => ({ value: v, text: Settings.choiceLabel(v, "style") }))
                                 current: Settings.style
                                 onPicked: v => Settings.set("style", v)
@@ -620,9 +627,10 @@ FlyoutPanel {
                                 }
                                 onMoreClicked: controlCentre.expand("motion")
                             }
-                            FlyoutSegmented {
+                            SegmentedRows {
                                 visible: controlCentre.expanded === "motion"
                                 width: lookTiles.width
+                                perRow: controlCentre.narrow ? 3 : model.length
                                 model: Settings.animTimeMarks.map(m => ({ value: m.at, text: m.label }))
                                 current: Settings.animTime
                                 onPicked: v => Settings.set("animTime", v)
@@ -749,7 +757,7 @@ FlyoutPanel {
                             FlyoutChip {
                                 width: (widgetChips.width - widgetChips.spacing) / 2
                                 icon: "󰏫"
-                                text: "Arrange on the bar"
+                                text: controlCentre.narrow ? "Arrange" : "Arrange on the bar"
                                 onClicked: controlCentre.scope.editBar()
                             }
                             FlyoutChip {

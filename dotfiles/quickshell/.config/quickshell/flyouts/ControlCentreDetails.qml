@@ -322,7 +322,7 @@ Column {
         ControlRow {
             icon: "󰖔"; title: "Night Light"; checked: root.cc.shellRoot.nightLight
             usable: root.cc.shellRoot.hasHyprsunset
-            caption: root.cc.shellRoot.hasHyprsunset ? "Warmer display colours" : "Hyprsunset unavailable"
+            caption: root.cc.shellRoot.hasHyprsunset ? (root.cc.narrow ? "Warmer colours" : "Warmer display colours") : "Hyprsunset unavailable"
             onClicked: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
         }
         FlyoutSliderRow {
@@ -354,6 +354,6 @@ Column {
             icon: "󰊴"; title: "Game Mode"; caption: GameMode.active ? "On" : "Off"
             checked: GameMode.active; onClicked: GameMode.toggle()
         }
-        FlyoutRow { label: "Quiet keeps notifications in history"; enabled: false }
+        FlyoutRow { label: root.cc.narrow ? "Quiet keeps the history" : "Quiet keeps notifications in history"; enabled: false }
     }
 }

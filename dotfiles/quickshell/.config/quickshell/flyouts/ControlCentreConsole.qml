@@ -1,6 +1,7 @@
-// Console home (Terminal): one dense list. Levels are rows of cells, the
-// switches are checkbox lines with their state in words, and the pages are
-// a few chips at the foot.
+// Console home (Terminal): one narrow list in the panel's own frame, its
+// groups parted by hairlines. A click on a switch's row flips it, the chevron
+// at a row's end opens its page, and the rest is an icon strip at the foot
+// whose names show in the top line.
 import Quickshell
 import QtQuick
 import "../services"
@@ -12,6 +13,8 @@ Column {
     spacing: Theme.flyoutSpacing
     readonly property string output: cc.scope.modelData.name
     readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
+    // the foot icon under the pointer
+    property string hint: ""
 
     Timer {
         id: ddcRead
@@ -20,7 +23,7 @@ Column {
     }
     Connections {
         target: root.cc
-        function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else ddcRead.stop() }
+        function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else { ddcRead.stop(); root.hint = "" } }
     }
     CcSwitches { id: sw; cc: root.cc }
 
@@ -28,82 +31,83 @@ Column {
         compact: true
         glyph: "󰣇"
         title: Quickshell.env("USER") + "@" + root.cc.hostName
-        lines: ["up " + root.cc.uptime]
-        Repeater {
-            model: [
-                { icon: "󰀻", act: "apps" }, { icon: "󰒓", act: "settings" },
-                { icon: "󰌾", act: "lock" }, { icon: "󰐥", act: "page:power" },
-            ]
-            IconButton {
-                required property var modelData
-                icon: modelData.icon
-                onClicked: root.cc.go(modelData.act)
-            }
+        Text {
+            text: root.hint !== "" ? root.hint : "up " + root.cc.uptime
+            color: Theme.subtext
+            font.family: Theme.textFont(QsWindow.window)
+            font.weight: Theme.bodyWeight(QsWindow.window)
+            font.pixelSize: Theme.fontBody
         }
     }
+    FlyoutDivider {}
 
-    FlyoutHeading { text: "LEVELS" }
     SegLevel {
         label: "VOL"
         value: Audio.percent
         warn: Audio.muted
+        chevron: true
         onMoved: v => Audio.setVolume(v)
+        onMoreClicked: root.cc.page = "sound"
     }
     SegLevel {
         visible: root.ddc || Brightness.available
         label: "LUX"
         value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
+        chevron: true
         onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+        onMoreClicked: root.cc.page = "display"
     }
+    FlyoutDivider {}
 
-    FlyoutHeading { text: "RADIOS" }
     Repeater {
         model: sw.list.slice(0, 3)
-        FlyoutRow {
+        CcSwitchRow {
             required property var modelData
+            cc: root.cc
+            entry: modelData
             visible: modelData.usable
-            leadingIcon: modelData.on ? "󰄲" : "󰄱"
-            leadingColor: modelData.on ? Theme.meterFill : Theme.subtext
-            label: modelData.title
-            trailing: modelData.caption
-            onActivated: modelData.toggle()
+            // Airplane shares Wi-Fi's page, so leads there only without a Wi-Fi row
+            page: modelData.key === "air" && sw.get("wifi").usable ? "" : modelData.page
         }
     }
-
-    FlyoutHeading { text: "SESSION" }
+    FlyoutDivider {}
     Repeater {
         model: sw.list.slice(3)
-        FlyoutRow {
-            required property var modelData
-            visible: modelData.usable
-            leadingIcon: modelData.on ? "󰄲" : "󰄱"
-            leadingColor: modelData.on ? Theme.meterFill : Theme.subtext
-            label: modelData.title
-            trailing: modelData.caption
-            onActivated: modelData.toggle()
+        CcSwitchRow { required property var modelData; cc: root.cc; entry: modelData; visible: modelData.usable }
+    }
+
+    FlyoutDivider { visible: media.playing }
+    CcMedia { id: media; cc: root.cc; framed: false }
+    FlyoutDivider {}
+
+    Row {
+        id: foot
+        width: parent.width
+        Repeater {
+            id: ways
+            model: [
+                { icon: "󰀻", name: "Apps", act: "apps" },
+                { icon: "󰏘", name: "Appearance", act: "page:appearance" },
+                { icon: "󰕮", name: "Bar Widgets", act: "page:widgets" },
+                { icon: "󰹑", name: "Screenshot", act: "screenshot" },
+                { icon: "󰒓", name: "Settings", act: "settings" },
+                { icon: "󰌾", name: "Lock", act: "lock" },
+                { icon: "󰐥", name: "Power", act: "page:power" },
+            ]
+            IconButton {
+                id: way
+                required property var modelData
+                width: foot.width / ways.count
+                height: Theme.rowHeightTall
+                icon: modelData.icon
+                onClicked: { root.hint = ""; root.cc.go(modelData.act) }
+                HoverHandler {
+                    onHoveredChanged: {
+                        if (hovered) root.hint = way.modelData.name
+                        else if (root.hint === way.modelData.name) root.hint = ""
+                    }
+                }
+            }
         }
-    }
-
-    FlyoutHeading { visible: media.playing; text: "NOW PLAYING" }
-    CcMedia { id: media; cc: root.cc }
-
-    FlyoutHeading { text: "GO TO" }
-    FlyoutChipLine {
-        onPicked: act => root.cc.go(act)
-        chips: [
-            { icon: "󰀻", text: "Apps", act: "apps" },
-            { icon: "󰤨", text: "Network", act: "page:network" },
-            { icon: "󰕾", text: "Sound", act: "page:sound" },
-            { icon: "󰃠", text: "Display", act: "page:display" },
-        ]
-    }
-    FlyoutChipLine {
-        onPicked: act => root.cc.go(act)
-        chips: [
-            { icon: "󰂚", text: "Focus", act: "page:focus" },
-            { icon: "󰏘", text: "Look", act: "page:appearance" },
-            { icon: "󰕮", text: "Widgets", act: "page:widgets" },
-            { icon: "󰹑", text: "Capture", act: "screenshot" },
-        ]
     }
 }

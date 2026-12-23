@@ -7,16 +7,19 @@ import "../services"
 Item {
     id: root
     required property var cc
+    // false: no outline of its own, in line with the rows round it
+    property bool framed: true
     readonly property bool playing: !!Media.player && Media.titleOf(Media.player) !== ""
     function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;") }
 
     visible: playing
     width: parent ? parent.width : 0
-    height: Theme.rowHeightTall + Theme.spaceM + 4
+    height: Theme.rowHeightTall + (framed ? Theme.spaceM + 4 : 0)
 
     // the player's own outline
     Rectangle {
         id: outline
+        visible: root.framed
         anchors.fill: parent
         radius: Theme.cardRadius(parent)
         color: Theme.controlFill("transparent")
@@ -34,7 +37,7 @@ Item {
     Rectangle {
         id: noteGlyph
         anchors.left: parent.left
-        anchors.leftMargin: Theme.spaceS + 2
+        anchors.leftMargin: root.framed ? Theme.spaceS + 2 : 0
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.rowHeightTall
         height: width
@@ -91,7 +94,7 @@ Item {
     Row {
         id: transport
         anchors.right: parent.right
-        anchors.rightMargin: Theme.spaceS
+        anchors.rightMargin: root.framed ? Theme.spaceS : 0
         anchors.verticalCenter: parent.verticalCenter
         Repeater {
             model: [
