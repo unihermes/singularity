@@ -31,6 +31,8 @@ greeter. Every step is idempotent, so rerunning is safe.
   `packages/extras.txt` included), shell extras, fonts and boot/system steps. Choices are
   saved in `~/.local/state/singularity/install-choices`, which `update.sh` follows too.
   `./install.sh --dry-run` shows the menu and what would be installed, changing nothing.
+- `./setup.sh` sets up a system that already has its packages: dotfiles, helpers, DKMS modules,
+  boot images, caches and services, with the saved choices. Nothing is installed or upgraded.
 - `./link.sh` links the dotfiles only (no packages, services or sudo).
 - `./update.sh` pulls (keeping local commits and uncommitted changes), relinks and installs newly listed packages.
 - Packages: `packages/pacman.txt`, `aur.txt`, `desktop.txt`, `laptop.txt`, `extras.txt`,

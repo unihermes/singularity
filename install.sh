@@ -23,6 +23,7 @@ usage() {
 usage: ./install.sh [laptop|desktop|auto]
        ./install.sh --plan [laptop|desktop|auto]
        ./install.sh --dry-run [laptop|desktop|auto]
+       ./install.sh --setup [laptop|desktop|auto]   (what setup.sh runs)
 
 First interactive install asks for a profile, with firmware detection as the
 suggestion; the checklist's first row, Preset, switches it (the desktop adds the
@@ -33,13 +34,18 @@ Hardware-specific packages and fixes still require matching hardware.
 On a terminal, a checklist picks the kernel, optional apps and setup steps;
 what is turned off is remembered for later runs and update.sh. --dry-run shows
 the checklist and what would be installed, then stops, changing nothing.
+
+--setup is for a system that already has its packages: everything but the
+installing and upgrading, with the saved choices instead of the checklist.
+Boot images, DKMS modules and caches are rebuilt whether or not they look current.
 EOF
 }
 
-preview=false dry_run=false
+preview=false dry_run=false setup_only=false
 case ${1:-} in
   --plan) preview=true; shift ;;
   --dry-run) dry_run=true; shift ;;
+  --setup) setup_only=true; shift ;;
 esac
 case ${1:-} in -h|--help) usage; exit 0 ;; esac
 (( $# <= 1 )) || { usage >&2; exit 2; }
@@ -87,7 +93,7 @@ choice_add System step:fstrim "Weekly SSD TRIM" "util-linux's fstrim.timer"
 }
 build_choices
 
-if [[ -t 0 && -t 1 ]]; then
+if [[ -t 0 && -t 1 ]] && ! $setup_only; then
   while true; do
     choice_preset=$machine rc=0
     if $dry_run; then
@@ -131,17 +137,22 @@ if $dry_run; then
   rm -f "$choices_file"
   exit 0
 fi
-choice_save "$choices_file" "$choices_file"
+$setup_only || choice_save "$choices_file" "$choices_file"
 
 # Ask for sudo once up front so the rest of the run is unattended.
 sudo -v
 
+save_machine
+
+new_kernel=0 aur_failed=0
+
+# Every package from the lists, and yay to get the AUR's; --setup leaves it out.
+install_packages() {
 remove_noctalia_qs
 
 # Steam and the lib32 drivers need [multilib] (gaming policy only)
 skipping steam || enable_multilib
 # linux-cachyos, the desktop's default kernel, comes from CachyOS's repo
-new_kernel=0
 if cachyos_wanted; then
   enable_cachyos
   pacman -Q linux-cachyos &>/dev/null || new_kernel=1
@@ -167,8 +178,6 @@ read_list() {
   local -n _out=$1
   mapfile -t _out < <(wanted "$2")
 }
-
-save_machine
 
 # the machine's lists (repo and AUR packages mixed), split between pacman and yay
 extra_pkgs=()
@@ -204,7 +213,6 @@ fi
 log "installing AUR packages"
 # Not --noconfirm, so PKGBUILD diffs are shown; --sudoloop keeps sudo alive
 # through long builds.
-aur_failed=0
 machine_aur=("${aur_pkgs[@]}")
 read_list aur_pkgs packages/aur.txt
 aur_pkgs+=("${machine_aur[@]}")
@@ -215,6 +223,32 @@ fi
 # up. It gets reported again at the end so it cannot be missed.
 if (( aur_failed )); then
   warn "one or more AUR packages failed, continuing"
+fi
+}
+
+# What pacman's hooks do after an upgrade, for one that was cut short.
+run_hooks() {
+  local kernel
+  if command -v dkms &>/dev/null; then
+    for kernel in /usr/lib/modules/*/pkgbase; do
+      kernel=${kernel%/pkgbase}; kernel=${kernel##*/}
+      log "building DKMS modules for $kernel"
+      sudo dkms autoinstall -k "$kernel" || warn "a DKMS module didn't build for $kernel: see dkms status"
+      sudo depmod "$kernel"
+    done
+  fi
+  log "refreshing the MIME, app and icon caches"
+  sudo update-mime-database /usr/share/mime || warn "could not refresh the MIME database"
+  sudo update-desktop-database -q || warn "could not refresh the app database"
+  sudo gtk-update-icon-cache -qtf /usr/share/icons/hicolor || warn "could not refresh the icon cache"
+}
+
+if $setup_only; then
+  pacman -Qq quickshell-git 2>/dev/null | grep -qx quickshell-git ||
+    warn "quickshell-git, which the shell runs on, isn't installed: ./install.sh puts it in"
+  run_hooks
+else
+  install_packages
 fi
 
 log "linking dotfiles"
@@ -317,7 +351,7 @@ fi
 
 # Codex CLI for the sidebar's Codex tab: npm's package is the maintained one
 # (the AUR has only forks and stale -git builds).
-if ! skipping step:codex && ! command -v codex &>/dev/null; then
+if ! $setup_only && ! skipping step:codex && ! command -v codex &>/dev/null; then
   log "installing the Codex CLI"
   sudo npm install -g @openai/codex || warn "could not install the Codex CLI (sudo npm install -g @openai/codex)"
 fi
@@ -361,6 +395,7 @@ else
 fi
 cmdline_changed=0
 rebuild_initramfs=0
+if $setup_only; then rebuild_initramfs=1; fi
 
 # Puts $1 over $2 only when the options differ as a set of words, and never
 # an empty one or one without root= (GRUB's has none: grub-mkconfig adds it).
@@ -555,7 +590,7 @@ fi
 # firmware boot order; linux-bootmgr-first puts systemd-boot first again at
 # every boot.
 if [[ -n $esp && -d /sys/firmware/efi ]]; then
-  sudo pacman -S --needed --noconfirm efibootmgr >/dev/null
+  $setup_only || sudo pacman -S --needed --noconfirm efibootmgr >/dev/null
   if ! skipping step:dual-boot && efibootmgr 2>/dev/null | grep -q 'Windows Boot Manager'; then
     log "keeping systemd-boot first in the firmware boot order"
     put /usr/local/lib/singularity/linux-bootmgr-first
@@ -929,7 +964,7 @@ if have_unit ollama.service; then
   # One small model so the Ollama tab has something to run, only when none is
   # there yet; OLLAMA_MODEL=name picks another, OLLAMA_MODEL=none skips it.
   ollama_model=${OLLAMA_MODEL:-qwen3.5:4b}
-  if [[ $ollama_model != none ]] && ! skipping step:ollama-model && command -v ollama &>/dev/null; then
+  if [[ $ollama_model != none ]] && ! $setup_only && ! skipping step:ollama-model && command -v ollama &>/dev/null; then
     for _ in {1..20}; do ollama list &>/dev/null && break; sleep 0.5; done
     if [[ $(ollama list 2>/dev/null | tail -n +2) == "" ]]; then
       log "downloading the $ollama_model model for the Ollama tab"
@@ -1106,6 +1141,11 @@ fi
 if (( aur_failed )); then
   warn "AUR packages did not all install. Rerun ./install.sh, or install the"
   warn "failures one at a time with: yay -S <name>"
+fi
+
+if $setup_only; then
+  log "done. Reboot for boot and kernel changes to apply"
+  exit 0
 fi
 
 cat <<'EOF'
