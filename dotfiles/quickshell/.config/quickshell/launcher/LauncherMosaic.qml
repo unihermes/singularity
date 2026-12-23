@@ -60,7 +60,6 @@ Item {
         var t = tiles[sel]
         return t && t.on ? { item: t.item, kind: t.kind } : null
     }
-    function chord(name) {}
 
     Connections {
         target: view.launcher

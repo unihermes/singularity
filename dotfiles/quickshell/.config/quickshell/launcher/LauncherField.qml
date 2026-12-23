@@ -1,7 +1,8 @@
 // The launcher's search field, in whichever layout: the mode's glyph, the
 // query, and the keys, handed to `view` (the layout): the arrows to
 // move(dx, dy), Enter and its variants to current(). Ctrl+P pins the
-// current app; a layout's own chords (`view.chords`) go to view.chord().
+// current app; a layout's own chords (`view.chords`), if it has any, go to
+// its chord(name).
 
 import QtQuick
 import "../services"
@@ -54,7 +55,7 @@ FlyoutInput {
         if (name === "ctrl+p") {
             var c = view.current()
             if (c && c.kind === "app") Apps.togglePin(c.item)
-        } else view.chord(name)
+        } else if (view.chord) view.chord(name)
     }
     // Spotlight narrowed to one kind widens again
     onEmptyBackspace: if (launcher.layout === "spotlight" && launcher.mode !== "apps") launcher.setMode("apps")

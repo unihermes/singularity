@@ -31,7 +31,6 @@ Item {
     function current() {
         return shown.count > 0 ? { item: launcher.items[shown.currentIndex], kind: launcher.kind } : null
     }
-    function chord(name) {}
 
     Connections {
         target: view.launcher

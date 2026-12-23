@@ -33,7 +33,6 @@ Item {
         var r = rows[list.currentIndex]
         return list.count > 0 && r ? { item: r.item, kind: r.kind } : null
     }
-    function chord(name) {}
 
     Connections {
         target: view.launcher

@@ -36,7 +36,6 @@ Item {
         if (homeApps) return pins.length > 0 ? { item: pins[pinGrid.current], kind: "app" } : null
         return list.count > 0 ? { item: launcher.items[list.currentIndex], kind: launcher.kind } : null
     }
-    function chord(name) {}
 
     Connections {
         target: view.launcher

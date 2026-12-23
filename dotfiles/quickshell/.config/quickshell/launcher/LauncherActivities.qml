@@ -95,7 +95,6 @@ Item {
         if (gridOn) return apps.length > 0 ? { item: apps[Math.min(sel, apps.length - 1)], kind: "app" } : null
         return foundAt(hit)
     }
-    function chord(name) {}
 
     onFrequentChanged: sel = 0
     onPageSizeChanged: sel = Math.min(sel, Math.max(0, apps.length - 1))
