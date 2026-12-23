@@ -1004,6 +1004,48 @@ assert(W.windowState[popup.address] == nil and W.windowState[owner.address] == n
 `)
 });
 
+test("an event fetches the active window and the window list once, and again after a dispatch", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+require("windows")
+local a = H.window({ address = "a", pid = 1, floating = false, fullscreen = 1 })
+local b = H.window({ address = "b", pid = 2, floating = false, fullscreen = 1 })
+H.active = a
+H.hooks["window.active"]()
+H.flush()
+
+local fetched = { active = 0, list = 0 }
+local getActive, getWindows = hl.get_active_window, hl.get_windows
+hl.get_active_window = function() fetched.active = fetched.active + 1 return getActive() end
+hl.get_windows = function() fetched.list = fetched.list + 1 return getWindows() end
+
+-- nothing to do for the window in focus: no dispatch, so one fetch
+local before = #H.dispatched
+H.hooks["window.active"]()
+assert(#H.dispatched == before, "the settled window was dispatched on")
+assert(fetched.active == 1, "active window fetched " .. fetched.active .. " times")
+
+-- focus moved by a dispatch is seen by what runs next
+W.beginEvent()
+assert(W.activeWindow() == a and W.windows() == H.windows)
+H.active = b
+assert(W.activeWindow() == a)
+hl.dispatch(hl.dsp.focus({ window = "address:b" }))
+assert(W.activeWindow() == b)
+H.active = nil
+W.forgetWindows()
+assert(W.activeWindow() == nil)
+W.endEvent()
+
+-- outside an event it always asks
+H.active = a
+assert(W.activeWindow() == a)
+H.active = b
+assert(W.activeWindow() == b)
+`)
+});
+
 test('App search preserves prefix priority, usage order, metadata matches and hidden entries', () => {
     const S = load('AppSearch.js')
     const entries = [

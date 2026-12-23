@@ -16,7 +16,7 @@ end
 function W.onOpenTab(win)
     if not win or not TABBED_CLASSES[win.class] or not win.workspace then return end
     local host
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         if w.address ~= win.address and w.class == win.class and w.workspace
             and w.workspace.id == win.workspace.id and (not host or (w.group and not host.group)) then
             host = w
@@ -28,6 +28,7 @@ function W.onOpenTab(win)
     end
     if not host.group then return end
     host.group:add(win)
+    W.forgetWindows()  -- a change made without a dispatch
     refitGroup(win)
 end
 
@@ -43,7 +44,7 @@ end
 
 -- The Tabs binds are live only while a tabbed app has focus.
 function W.syncTabBinds()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     local on = win ~= nil and TABBED_CLASSES[win.class] == true
     for _, b in ipairs(S.tabBinds or {}) do b:set_enabled(on) end
 end

@@ -54,7 +54,7 @@ end
 -- back, or loses it.
 local shapeWatch = nil
 function W.onFocusLeave()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     if shapeWatch and (not win or win.address ~= shapeWatch) then
         local left = hl.get_window("address:" .. shapeWatch)
         W.captureShape(left)
@@ -66,7 +66,7 @@ function W.onFocusLeave()
 end
 
 function W.onFocusBorder()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     if win then W.syncFillBorder(win.address) end
 end
 
@@ -77,7 +77,7 @@ end
 -- fullscreen: the window focused is drawn over it, and goes back under when
 -- the game is focused again.
 function W.yieldFullscreen()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     if not win or not win.workspace then return end
     local st = stateOf(win.address)
     local yielded = st.yieldedFullscreen
@@ -90,7 +90,7 @@ function W.yieldFullscreen()
         return
     end
     if win.fullscreen == 2 and S.isGame(win) then
-        for _, w in ipairs(hl.get_windows()) do
+        for _, w in ipairs(W.windows()) do
             if w.address ~= win.address and w.floating and not w.pinned and w.workspace
                     and w.workspace.id == win.workspace.id then
                 hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = "address:" .. w.address }))
@@ -98,7 +98,7 @@ function W.yieldFullscreen()
         end
     end
     if win.fullscreen ~= 0 then return end
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         if w.address ~= win.address and w.fullscreen == 2 and w.workspace
                 and w.workspace.id == win.workspace.id then
             if S.isGame(w) then

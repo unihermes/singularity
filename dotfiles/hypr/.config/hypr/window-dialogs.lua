@@ -30,7 +30,7 @@ function W.launchOutOfScratchpad(win)
         return win
     end
     if not W.launch.waiting then
-        for _, w in ipairs(hl.get_windows()) do
+        for _, w in ipairs(W.windows()) do
             if w.pid == win.pid and w.address ~= win.address and w.mapped and inScratchpad(w) then return win end
         end
     end
@@ -155,7 +155,7 @@ end
 -- The window focus lands on: remembered, and its dialogs and owners restacked.
 local restacking = false
 function W.onFocusStack()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     if not win then return end
     if win.address ~= focusedNow then focusedBefore, focusedNow = focusedNow, win.address end
     -- Each raise puts another window under the pointer, which focuses it

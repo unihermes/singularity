@@ -126,7 +126,7 @@ local function cascade(win)
     local area = fillArea(win, mon)
     local x, y = win.at.x, win.at.y
     local function taken()
-        for _, o in ipairs(hl.get_windows()) do
+        for _, o in ipairs(W.windows()) do
             if o.address ~= win.address and o.class == win.class and o.floating
                     and o.workspace and o.workspace.id == win.workspace.id
                     and math.abs(o.at.x - x) < 8 and math.abs(o.at.y - y) < 8 then
@@ -233,7 +233,7 @@ end
 -- workspace, if there is one.
 function W.focusShowing(hidden)
     local next
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         if w.address ~= hidden.address and w.mapped and not w.hidden
                 and w.workspace and hidden.workspace and w.workspace.id == hidden.workspace.id
                 and not stateOf(w.address).minimized
@@ -248,7 +248,7 @@ end
 -- hands focus on, a monocle window is re-fitted and raised, a tiled window
 -- left in monocle is floated into it, a dwindle one is maximized if it's alone.
 function W.onFocus()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
 
     -- a hidden window a focus dispatch asked for comes back and is raised
     -- (a re-fit would cut the restore short); one Hyprland fell back to
@@ -355,7 +355,7 @@ end
 -- Re-fits every monocle window when the monitors change (dock, undock,
 -- resolution, arrangement), keeping their shapes.
 local function refitMonocle()
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         if w.floating and hasTag(w, "monocle") and monocleOn(w.workspace) and w.monitor then
             placeMonocle(w, w.monitor)
         end
@@ -374,7 +374,7 @@ end
 -- than the usable area shrinks to it, one whose centre is off the monitor
 -- moves in. Monocle and filled windows have their own re-fit.
 local function fitOverflowing()
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         local mon = w.monitor
         if free(w) and not hasTag(w, "monocle") and not hasTag(w, "filled") and W.isSettled(w) then
             local area = usableArea(mon)

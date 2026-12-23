@@ -8,6 +8,43 @@ local R = require("window-rules")
 
 local W = { G = G, S = S, R = R }
 
+-- WHAT'S OPEN --------------------------------------------------------------
+-- W.activeWindow() and W.windows() are Hyprland's answers, asked for once
+-- per event and shared by its handlers. Any dispatch may change focus, the
+-- stacking or what's open, so it drops them and the next reader asks again.
+-- Outside an event (a bind, a timer) they always ask.
+local eventDepth, activeNow, windowsNow = 0, nil, nil
+function W.forgetWindows() activeNow, windowsNow = nil, nil end
+local forget = W.forgetWindows
+
+function W.beginEvent()
+    eventDepth = eventDepth + 1
+    forget()
+end
+function W.endEvent()
+    eventDepth = eventDepth - 1
+    forget()
+end
+
+local dispatch = hl.dispatch
+hl.dispatch = function(...)
+    forget()
+    -- again after it: an event it set off may have asked meanwhile
+    return (function(...) forget() return ... end)(dispatch(...))
+end
+
+function W.activeWindow()
+    if eventDepth == 0 then return hl.get_active_window() end
+    if activeNow == nil then activeNow = hl.get_active_window() or false end
+    return activeNow or nil
+end
+
+function W.windows()
+    if eventDepth == 0 then return hl.get_windows() end
+    windowsNow = windowsNow or hl.get_windows()
+    return windowsNow
+end
+
 -- TAGS --------------------------------------------------------------------
 
 -- A window's tags as a list: Hyprland hands over a lone tag as a string.

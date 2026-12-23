@@ -38,13 +38,16 @@ local function h(name) return (assert(W[name], "window handler missing: " .. nam
 -- One hook per event, running its handlers in this order (a handler that
 -- reads what an earlier one changed comes after it). A handler that fails
 -- doesn't keep the rest from running; the first failure is raised after them.
+-- They share one fetch of the active window and the window list (window-core).
 local function on(event, handlers)
     hl.on(event, function(...)
         local failed
+        W.beginEvent()
         for _, handler in ipairs(handlers) do
             local ok, err = pcall(handler, ...)
             if not ok and not failed then failed = err end
         end
+        W.endEvent()
         if failed then error(failed, 0) end
     end)
 end

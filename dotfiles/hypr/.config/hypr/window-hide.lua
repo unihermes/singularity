@@ -332,7 +332,7 @@ end
 -- the focused window comes back at once and goes on top, or the next sync
 -- would park it again
 function W.onFocusUnpark()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     if win and stateOf(win.address).parked then
         unparkWin(win)
         hl.dispatch(hl.dsp.window.bring_to_top())

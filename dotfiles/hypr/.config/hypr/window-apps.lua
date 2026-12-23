@@ -16,7 +16,7 @@ local launchPending = {}
 -- daemon already has windows. Give it the configured main-window size.
 function W.browserOpenedThunar(win)
     if not win.class or win.class:lower() ~= "thunar" or win.modal then return win end
-    local active = hl.get_active_window()
+    local active = W.activeWindow()
     local previous = active and active.address ~= win.address and active
         or hl.get_window("address:" .. (W.previousFocus(win.address) or ""))
     local class = previous and previous.class and previous.class:lower()
@@ -47,7 +47,7 @@ end
 local function syncAppRules(closing)
     if #appRules == 0 then return end
     local open = {}
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         if w.address ~= closing then
             for _, app in ipairs(appRules) do
                 if hasTag(w, app.tag) then open[app.tag] = true end

@@ -96,7 +96,7 @@ end
 -- trade focus until the app's Wayland connection overflows.
 local redirectedFrom = {}
 function W.redirectBlocked()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     local pop = win and blockingPopout(win.address)
     if not pop or redirectedFrom[win.address] then return end
     local owner = win.address
@@ -131,7 +131,7 @@ local onActiveWorkspace = W.onActiveWorkspace
 -- of its main ones if it has any. Returns it and whether it's a main one.
 local function popoutOwnerOf(win)
     local owner, ownerMain
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         if w.pid == win.pid and w.address ~= win.address and w.mapped then
             local main = not isPopout(w)
             if not owner or (main and not ownerMain)
@@ -200,7 +200,7 @@ end
 -- fullscreen one, which a new window can open behind without focus.
 local function isX11Popup(win)
     if not win.xwayland or hasTag(win, "modal") then return false end
-    local active = hl.get_active_window()
+    local active = W.activeWindow()
     return active ~= nil and active.address ~= win.address and active.xwayland and active.fullscreen == 0
         and active.class == win.class
         and active.workspace ~= nil and win.workspace ~= nil and active.workspace.id == win.workspace.id
@@ -396,7 +396,7 @@ local function holdPopup(win)
     -- stepped down and right off another of the app's popouts already there
     for _ = 1, 10 do
         local taken = false
-        for _, o in ipairs(hl.get_windows()) do
+        for _, o in ipairs(W.windows()) do
             if o.pid == win.pid and o.address ~= win.address and hasTag(o, "popout")
                     and math.abs(o.at.x - x) < 8 and math.abs(o.at.y - y) < 8 then
                 taken = true
@@ -434,7 +434,7 @@ W.holdPopup = holdPopup
 -- A window that took focus without opening here first (a window opened at a
 -- reload, one Thunar opens for a browser) goes through the same gates.
 function W.holdActive()
-    local win = hl.get_active_window()
+    local win = W.activeWindow()
     if win and not knownWindows[win.address] then win = W.browserOpenedThunar(win) end
     holdPopup(win)
 end
@@ -476,12 +476,12 @@ end
 -- holdPopup takes it for a popout; if the splash closes within SPLASH_SECS,
 -- leaving no main window, promote it.
 local function promoteAfterSplash(closed)
-    for _, w in ipairs(hl.get_windows()) do
+    for _, w in ipairs(W.windows()) do
         local held = w.address ~= closed.address and W.windowState[w.address] and W.windowState[w.address].heldFrom
         if held and held.owner == closed.address and os.time() - held.at <= W.SPLASH_SECS then
             W.windowState[w.address].heldFrom = nil
             local hasMain = false
-            for _, o in ipairs(hl.get_windows()) do
+            for _, o in ipairs(W.windows()) do
                 if o.pid == w.pid and o.address ~= w.address and o.address ~= closed.address and o.mapped
                         and not isPopout(o) then
                     hasMain = true
