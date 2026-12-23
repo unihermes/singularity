@@ -849,6 +849,8 @@ log "enabling services"
 
 # seatd: through logind, Hyprland could ask for the touchpad before logind
 # had it, and never retried.
+put /etc/systemd/system/seatd.service.d/singularity.conf
+sudo systemctl daemon-reload
 sudo systemctl enable --now seatd.service
 sudo usermod -aG seat "$USER"
 
