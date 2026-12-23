@@ -10,7 +10,9 @@ Item {
 
     // the accent, for a level module that's open
     property bool lit: false
-    readonly property color ink: lit ? Theme.headingMarkColor : Theme.border
+    // a step over the bar, and another over a hover fill, which is that grey itself
+    readonly property color ink: lit ? Theme.headingMarkColor
+        : parent && Qt.colorEqual(parent.color, Theme.overlay) ? Theme.border : Theme.overlay
 
     anchors.fill: parent
     visible: Theme.textBar
