@@ -43,17 +43,35 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 
 ## Reference docs (read only when relevant)
 
-- `docs/CHECKS.md`: check/test commands. Run `python3 tools/check-syntax.py` plus the check for what you touched.
+- `docs/CHECKS.md`: check and test commands.
 - `docs/HARDWARE.md`: device profiles and `has`/`feature`/`Platform.has()` gating; before device or policy code.
-- `docs/MOCKUPS.md`: before proposing UI changes.
+- `docs/MOCKUPS.md`: before proposing UI changes or making a mockup.
 - `docs/STATE-MIGRATION.md`: before changing `Paths.qml` or state locations.
 
-## Running and testing
+## Testing: always on a virtual screen
 
-- `qs log` for errors (keeps old ones from earlier reloads; check order). `qs ipc show` lists IPC targets.
-- To screenshot a flyout, add a temp `IpcHandler` in `screenScope` (`shell.qml`) calling
-  `screenScope.toggleFlyout(name, screenScope.barWindow.widgetItem(name))`, then `grim`. Remove before committing.
-- `tools/test-sidebar-focus.py` is live (moves the real pointer on DP-2); restart the AI host first.
+Never open, move or focus test windows, flyouts or the pointer on the user's screens: they
+are using them. Anything shown while testing goes on a virtual output, and is removed after.
+
+- **The shell:** `python3 tools/test-shell.py start [style]` runs a copy of `qs/` as it is on
+  disk, on a virtual screen with its own home and settings. `ipc t go <flyout> [page]`,
+  `ipc t win <settings|system|notes|keybinds> [page]`, `shot out.png ["x,y WxH"]`, `log`, then
+  always `stop`. Restart it after edits. Switch styles and settings only there.
+- **Never** start a second shell or AI host by hand: `state-paths.py` would move the user's
+  real settings into its state folder.
+- **Apps and window behaviour:** `python3 tools/test-shell.py screen` makes just the virtual
+  screen and prints its workspace N. Send the app there with a temporary
+  `hyprctl eval 'hl.window_rule({ ..., workspace = "N silent", no_initial_focus = true })'`, use
+  `shot`, then close the app, `stop` and `hyprctl reload`. Window logic on its own: `tools/window-harness.lua`. Clicks: a nested Hyprland on that
+  output with a virtual pointer, not the real one.
+- Saving a file under `dotfiles/quickshell` reloads the user's live shell. For a change that breaks
+  between saves, write new files first, and edit in place: `git checkout` of a file can fail
+  the reload, and rewriting one unchanged doesn't trigger it. Then `qs log` for errors (it keeps old ones from
+  earlier reloads; check order). `qs ipc show` lists IPC targets.
+- `tools/test-sidebar-focus.py` and `tools/test-scratchpad-focus.py` move the real pointer on
+  the user's screens: ask before running either.
+- Before committing: `python3 tools/check-syntax.py` plus the check for what you touched
+  (the pre-commit hook runs them too).
 
 ## Conventions
 

@@ -1,9 +1,8 @@
 # Mockups
 
 How UI choices get made here: mock first, in the real look, let the user pick, then
-build and record. The starter template is a local file, kept out of the repo (mockups and their
-supporting files are never committed): `~/.claude/projects/-home-giordano-Singularity/memory/mockup-template.html`.
-Copy it, fill in the modules, and deliver it as an artifact in chat (not a file in Downloads).
+build and record. A mockup is one self-contained interactive HTML artifact; it and its
+supporting files are never committed.
 
 ## The loop
 
@@ -30,8 +29,7 @@ Copy it, fill in the modules, and deliver it as an artifact in chat (not a file 
 7. **Collect the picks.** A fixed bar at the bottom lists only what differs from today
    (New controls changed, plus 💬 for comments); "Copy picks" writes each page as
    `Name / Changes: … / Comment: …`. The user pastes that back as the brief.
-8. **Deliver as an artifact in chat** (four-backtick fence, `artifact html Title`),
-   not a file the user has to go find. Re-send the whole artifact on every change.
+8. **Deliver as an artifact**, not a file the user has to go find, and update that same one.
 
 ## Fidelity
 
@@ -67,10 +65,7 @@ The mock is the shell itself, so the page keeps the shell's dark look.
   done and what can't be done (no data source, a risky action) and say so plainly
   instead of faking it.
 - Reuse the shared components; no hand-picked colours or sizes (`Theme` only).
-- To look at a flyout, add a temporary `IpcHandler` inside `screenScope` in
-  `shell.qml` that calls `screenScope.toggleFlyout(name, barWindow.widgetItem(widget))`,
-  then `grim -g "x,y WxH"` over the flyout (each call toggles it; the monitors have
-  different origins). Remove it before committing; commit with explicit paths.
+- Look at the result with `tools/test-shell.py`, on its virtual screen (see `CLAUDE.md`).
 - One commit per module: `Area: what changed, in plain words`. Run
   `python3 tools/check-unused.py` (removed code leaves unused ids and tokens).
 - Hardware the machine lacks (battery, VPN, failed units) can't be screenshotted: say

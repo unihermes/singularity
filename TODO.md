@@ -10,7 +10,8 @@
 
 5. Theme helpers: `Qt.rgba(Theme.x.r, Theme.x.g, Theme.x.b, a)` appears 25 times and `Theme.isLight ? Qt.rgba(0,0,0,a) : Qt.rgba(1,1,1,b)` 14 times. Add `Theme.alpha(c, a)` and `Theme.ink(lightA, darkA)` and use them; replace the raw knob/fill hex colours in `GlassSlider`, `Switch` and `Slider`.
 
-
 6. Shell scripts: settle on one shebang (`/bin/bash` under `system/`, `/usr/bin/env bash` elsewhere) and one strict mode (`set -uo pipefail` at least); 12 bash scripts have none.
 
 7. Launcher layouts: six `Launcher*.qml` declare an empty `chord(name)`; have the caller check for it instead.
+
+8. `viz-capture.py` runs `pw-dump` synchronously every two seconds while capturing, so a slow dump can delay the audio. Changing it needs stream switching, reconnect and shutdown covered.
