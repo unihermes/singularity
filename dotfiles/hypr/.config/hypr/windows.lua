@@ -98,7 +98,7 @@ on("window.close", {
 })
 
 on("window.fullscreen", {
-    h"unflagFloating",
+    h"onMaximizeAsked",
     h"keepNewWindowTiled",
     function() W.scheduleParking() end,
 })

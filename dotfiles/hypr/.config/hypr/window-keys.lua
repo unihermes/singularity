@@ -65,6 +65,23 @@ function toggleMaximize()
     syncFillBorder(win.address)
 end
 
+-- An app asking to be maximized (a double-click on its title bar). A filled
+-- floater doesn't know it is, so it asks again to be restored: it goes back
+-- to its shape, as SUPER+X would. Not just after it opens, when apps ask for
+-- the size they were closed at.
+function W.onMaximizeAsked(win)
+    if not win then return end
+    local st = stateOf(win.address)
+    if win.floating and win.fullscreen == 1 and hasTag(win, "filled")
+            and not st.minimized and not W.isShell(win) and not hasTag(win, "browser-popup")
+            and not (st.openedAt and os.time() - st.openedAt < 3) then
+        toggleMaximizeWin(win)
+        syncFillBorder(win.address)
+    else
+        W.unflagFloating(win)
+    end
+end
+
 -- SUPER+equal/minus: a floater steps through 55%, 70%, 85%, filled, about
 -- its centre. A tiled window maximizes or restores.
 function stepWindowSize(dir)

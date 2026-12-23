@@ -893,6 +893,29 @@ end
 `)
 })
 
+test("An app's own maximize fills its window, and asking again restores it", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+local area = W.fillArea({}, H.mon)
+local w = H.window({ address = "app", tags = { "monocle" }, at = { x = 200, y = 200 }, size = { x = 800, y = 500 } })
+H.active = w
+W.captureShape(w)
+local function ask() w.fullscreen = 1; W.onMaximizeAsked(w); H.flush() end
+ask()
+assert(W.isFitted(w, area) and w.fullscreen == 0 and H.has(w, "filled"))
+ask()
+assert(not W.isFitted(w, area) and w.fullscreen == 0 and not H.has(w, "filled"))
+assert(math.abs(w.size.x - 800) <= 2 and math.abs(w.size.y - 500) <= 2, "back to its shape")
+ask()
+assert(W.isFitted(w, area))
+-- one that has only just opened stays filled
+W.stateOf(w.address).openedAt = os.time()
+ask()
+assert(W.isFitted(w, area), "a request at startup must not shrink it")
+`)
+})
+
 test("Browser sign-in popups keep dialog geometry with a filled monocle parent and late titles", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")

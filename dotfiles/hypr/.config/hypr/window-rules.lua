@@ -6,7 +6,7 @@
 local S = require("shared")
 
 -- Maximize events aren't suppressed: a titlebar double-click sends one, and
--- on a floater window-layout.lua turns it into a fill (fillFloating).
+-- on a floater window-keys.lua turns it into a fill, or back (onMaximizeAsked).
 
 hl.window_rule({
     -- Fixes dragging issues with XWayland
