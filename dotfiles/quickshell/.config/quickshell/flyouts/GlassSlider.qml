@@ -14,7 +14,7 @@ Rectangle {
 
     implicitHeight: Theme.fs(30)
     radius: height / 2
-    color: Theme.isLight ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.16)
+    color: Theme.ink(0.12, 0.16)
     border.width: 1
     border.color: Theme.stroke
     clip: true
@@ -22,7 +22,7 @@ Rectangle {
     GlassLevelFill {
         fraction: root.value / 100
         corner: root.radius
-        fillColor: root.dimmed ? Theme.subtext : Theme.isLight ? "#2a2a2a" : "#f2f2f2"
+        fillColor: root.dimmed ? Theme.subtext : Theme.glassLevel
         animated: !mouse.pressed
     }
 
@@ -30,7 +30,7 @@ Rectangle {
         x: Theme.spaceL
         anchors.verticalCenter: parent.verticalCenter
         text: root.icon
-        color: root.value > 6 ? (Theme.isLight ? "#f2f2f2" : "#222222") : Theme.text
+        color: root.value > 6 ? Theme.textOnGlassLevel : Theme.text
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontIconSize
     }

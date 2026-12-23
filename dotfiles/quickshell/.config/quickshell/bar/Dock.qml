@@ -263,7 +263,7 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: Theme.radius
-            color: Qt.rgba(Theme.bar.r, Theme.bar.g, Theme.bar.b, Math.min(1, Theme.barOpacity + 0.2))
+            color: Theme.alpha(Theme.bar, Math.min(1, Theme.barOpacity + 0.2))
             border.width: 1
             border.color: pill.border.color
 
@@ -394,9 +394,9 @@ PanelWindow {
             : Math.round((dock.height - height) / 2)
         radius: dock.panel ? 0 : Theme.radius + Theme.sp(6)
         color: dock.unblurred ? Qt.alpha(Theme.unfrostedTone(Theme.barTone), Theme.unfrosted(Theme.barOpacity))
-            : Qt.rgba(Theme.barTone.r, Theme.barTone.g, Theme.barTone.b, Theme.barOpacity)
+            : Theme.alpha(Theme.barTone, Theme.barOpacity)
         border.width: dock.panel ? 0 : 1
-        border.color: Theme.isLight ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.2)
+        border.color: Theme.ink(0.12, 0.2)
 
         Shadow { visible: !dock.panel; radius: pill.radius }
 
@@ -485,8 +485,8 @@ PanelWindow {
                             anchors.fill: parent
                             anchors.margins: -Theme.sp(3)
                             radius: Theme.radius
-                            color: slot.focused ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, slotMouse.containsMouse ? 0.2 : 0.14)
-                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.1)
+                            color: slot.focused ? Theme.alpha(Theme.text, slotMouse.containsMouse ? 0.2 : 0.14)
+                                : Theme.alpha(Theme.text, 0.1)
                         }
                         IconImage {
                             anchors.fill: parent
@@ -604,7 +604,7 @@ PanelWindow {
                 anchors.margins: -Theme.sp(3)
                 radius: Theme.radius
                 readonly property bool lit: dock.screenScope.openFlyout === "launcher"
-                color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, lit ? 0.18 : appsMouse.containsMouse ? 0.1 : 0)
+                color: Theme.alpha(Theme.text, lit ? 0.18 : appsMouse.containsMouse ? 0.1 : 0)
             }
             Text {
                 anchors.centerIn: parent

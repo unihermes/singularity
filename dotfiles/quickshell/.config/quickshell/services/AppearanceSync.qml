@@ -267,7 +267,7 @@ Scope {
         // between the panels at half that. Window transparency in Equicord
         // lets it through the window too.
         var o = Theme.panelOpacity
-        var see = (c, a) => css(Qt.rgba(c.r, c.g, c.b, a))
+        var see = (c, a) => css(Theme.alpha(c, a))
         // the heading mark: Theme.headingPrefix's text, or its shape drawn
         // with the --n-mark-* boxes either side of the label
         var shape = Theme.headingShape
@@ -1022,7 +1022,7 @@ Scope {
         // the tab bar over grouped windows
         "groupbar": [Settings.tabBar === "accent" ? Theme.accent : Theme.selectedFill, Theme.bar,
                      Settings.tabBar === "accent" ? Theme.textOnAccent : Theme.text, Theme.subtext, Theme.accent]
-            .map(c => hyprColour(Qt.rgba(c.r, c.g, c.b, 1))).join(" "),
+            .map(c => hyprColour(Theme.alpha(c, 1))).join(" "),
         // the windows' gap from the screen's edges, which a floating bar keeps too
         "gaps": String(Settings.edgeGap),
         // focused and unfocused opacity, as 0-1 fractions

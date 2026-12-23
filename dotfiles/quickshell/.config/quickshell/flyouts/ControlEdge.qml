@@ -45,6 +45,6 @@ Item {
         border.width: Theme.borderWidth
         // fainter at rest, so the pair reads as one edge; lit with the state
         border.color: Qt.colorEqual(root.stroke, Theme.stroke)
-            ? Qt.rgba(Theme.frameStroke.r, Theme.frameStroke.g, Theme.frameStroke.b, 0.45) : Theme.frameStroke
+            ? Theme.alpha(Theme.frameStroke, 0.45) : Theme.frameStroke
     }
 }

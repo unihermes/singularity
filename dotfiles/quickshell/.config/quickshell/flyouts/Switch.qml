@@ -74,8 +74,8 @@ Item {
         color: {
             switch (root.kind) {
             case "double": return "transparent"
-            case "glass": return root.checked ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
-                : Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
+            case "glass": return root.checked ? Theme.alpha(Theme.accent, 0.6)
+                : Theme.ink(0.05, 0.06)
             default: return root.checked ? root.onFill : Theme.overlay
             }
         }
@@ -90,7 +90,7 @@ Item {
             z: -1
             radius: parent.radius
             blur: Theme.sp(10)
-            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
+            color: Theme.alpha(Theme.accent, 0.6)
         }
     }
 
@@ -105,8 +105,8 @@ Item {
         color: {
             switch (root.kind) {
             case "double": return root.checked ? Theme.accent : Theme.muted
-            case "solid": return "#ffffff"
-            default: return root.checked ? "#ffffff" : Theme.muted
+            case "solid": return Theme.knob
+            default: return root.checked ? Theme.knob : Theme.muted
             }
         }
         Behavior on x { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }

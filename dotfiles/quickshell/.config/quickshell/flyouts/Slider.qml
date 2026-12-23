@@ -176,7 +176,7 @@ Item {
             width: parent.width
             height: 4
             radius: Theme.pill(height)
-            color: Theme.isLight ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(1, 1, 1, 0.1)
+            color: Theme.ink(0.08, 0.1)
             border.width: 1
             border.color: Theme.stroke
 
@@ -201,14 +201,14 @@ Item {
                 anchors.fill: parent
                 radius: Theme.pill(width)
                 blur: Theme.sp(10)
-                color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7)
+                color: Theme.alpha(Theme.accent, 0.7)
             }
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.pill(width)
                 color: root.fillColor
                 border.width: 2
-                border.color: Theme.isLight ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(1, 1, 1, 0.3)
+                border.color: Theme.alpha(Theme.knob, Theme.isLight ? 0.9 : 0.3)
             }
         }
 

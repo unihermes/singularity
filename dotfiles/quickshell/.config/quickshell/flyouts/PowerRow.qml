@@ -42,7 +42,7 @@ Item {
             : mouse.containsMouse ? Theme.strokeHover : Theme.stroke
         anchors.fill: parent
         radius: Theme.radiusInner
-        color: root.armed ? Qt.rgba(Theme.alert.r, Theme.alert.g, Theme.alert.b, 0.12)
+        color: root.armed ? Theme.alpha(Theme.alert, 0.12)
             : Theme.controlFill(mouse.containsMouse ? Theme.hoverFillSoft : "transparent")
         border.width: Theme.controlBorder(edge)
         border.color: Theme.controlStroke(edge)

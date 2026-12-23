@@ -115,7 +115,7 @@ Item {
         anchors.rightMargin: -Theme.spaceS
         radius: Theme.cardRadius(root)
         color: root.highlighted && mouse.containsMouse ? (Theme.glass ? Theme.washHover : Theme.hoverFill)
-            : root.highlighted ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, mark === "tint" ? 0.24 : 0.18)
+            : root.highlighted ? Theme.alpha(Theme.accent, mark === "tint" ? 0.24 : 0.18)
             : mouse.containsMouse ? (Theme.glass ? Theme.washHover : Theme.hoverFill) : "transparent"
     }
 

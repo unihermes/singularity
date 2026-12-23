@@ -15,9 +15,9 @@ Rectangle {
     width: tipText.implicitWidth + Theme.sp(16)
     height: tipText.implicitHeight + Theme.sp(8)
     radius: Theme.radius
-    color: Qt.rgba(Theme.bar.r, Theme.bar.g, Theme.bar.b, Math.min(1, Theme.barOpacity + 0.25))
+    color: Theme.alpha(Theme.bar, Math.min(1, Theme.barOpacity + 0.25))
     border.width: 1
-    border.color: Theme.isLight ? Qt.rgba(0, 0, 0, 0.12) : Qt.rgba(1, 1, 1, 0.2)
+    border.color: Theme.ink(0.12, 0.2)
     Text {
         id: tipText
         anchors.centerIn: parent

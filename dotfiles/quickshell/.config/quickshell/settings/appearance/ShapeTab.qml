@@ -338,7 +338,7 @@ SettingsTab {
                             anchors.fill: parent
                             visible: ["channel", "ubuntu", "rail", "pane", "bevel"].indexOf(ya.v) === -1
                             radius: ya.r
-                            color: ya.v === "glass" ? (chip.lit ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7) : Qt.rgba(1, 1, 1, 0.08))
+                            color: ya.v === "glass" ? (chip.lit ? Theme.alpha(Theme.accent, 0.7) : Qt.rgba(1, 1, 1, 0.08))
                                 : ya.v === "double" ? (chip.lit ? Theme.overlay : Theme.panel)
                                 : chip.lit ? Theme.accent : Theme.surface
                             border.width: ya.v === "double" || ya.v === "glass" ? 1 : 0

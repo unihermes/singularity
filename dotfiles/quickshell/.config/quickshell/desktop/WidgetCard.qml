@@ -22,7 +22,7 @@ Item {
     readonly property color fg: Theme.textStrong
     readonly property color fgDim: Theme.text
     readonly property color fgFaint: Theme.subtext
-    readonly property color track: Qt.rgba(Theme.muted.r, Theme.muted.g, Theme.muted.b, 0.6)
+    readonly property color track: Theme.alpha(Theme.muted, 0.6)
     // lifted on a dark palette, so it reads through the see-through ground
     readonly property color accent: Theme.isLight ? Theme.accent : Qt.lighter(Theme.accent, 1.4)
     readonly property string font: Theme.fontText

@@ -15,7 +15,7 @@ Rectangle {
     implicitWidth: Theme.fs(34)
     implicitHeight: implicitWidth
     radius: width / 2
-    color: lit ? Theme.accent : Theme.isLight ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.14)
+    color: lit ? Theme.accent : Theme.ink(0.10, 0.14)
     opacity: usable ? 1 : 0.45
     Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
 
@@ -25,7 +25,7 @@ Rectangle {
         z: -1
         radius: root.radius
         blur: Theme.sp(12)
-        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.5)
+        color: Theme.alpha(Theme.accent, 0.5)
     }
 
     Text {

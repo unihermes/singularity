@@ -34,10 +34,10 @@ Item {
         id: box
         readonly property color edge: root.lit ? Theme.strokeFocus
             : root.hot ? Theme.strokeHover : Theme.stroke
-        readonly property color frost: Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
+        readonly property color frost: Theme.ink(0.05, 0.06)
         anchors.fill: parent
         radius: Theme.radiusInner
-        readonly property color faceFill: root.kind === "solid" ? (root.lit ? Qt.tint(Theme.surface, Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25))
+        readonly property color faceFill: root.kind === "solid" ? (root.lit ? Qt.tint(Theme.surface, Theme.alpha(Theme.accent, 0.25))
                 : root.hot ? Theme.overlay : Theme.surface)
             : root.kind === "glass" ? (root.hot ? Theme.stroke : frost)
             : Theme.controlFill(root.hot ? Theme.hoverFillSoft : "transparent")

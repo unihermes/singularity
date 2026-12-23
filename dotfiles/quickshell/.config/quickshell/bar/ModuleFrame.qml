@@ -82,8 +82,8 @@ Item {
         readonly property color wash: root.active ? Theme.washActive : hover.hovered ? Theme.washHover : "transparent"
         // a solid chip's own ground: Glass's is a faint frost, and Solid's
         // tint option mixes in the accent
-        readonly property color restFill: Theme.glass ? (Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06))
-            : Theme.style === "solid" && Theme.opt("tint") ? Qt.tint(Theme.surface, Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16))
+        readonly property color restFill: Theme.glass ? Theme.ink(0.05, 0.06)
+            : Theme.style === "solid" && Theme.opt("tint") ? Qt.tint(Theme.surface, Theme.alpha(Theme.accent, 0.16))
             : Theme.surface
 
         height: grouped ? Theme.groupHeight - Theme.channelWidth * 2
@@ -92,7 +92,7 @@ Item {
         // Glass's level chip is its well alone (the track below)
         readonly property bool glassWell: Theme.glass && root.gauge
         readonly property color ground: tabbed || glassWell ? "transparent" : flush ? (Theme.washed ? wash : Theme.textBar && root.active && !root.gauge ? Theme.accent : root.active || hover.hovered ? Theme.overlay : "transparent")
-            : openFill ? (Theme.glass ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7) : Theme.accent)
+            : openFill ? (Theme.glass ? Theme.alpha(Theme.accent, 0.7) : Theme.accent)
             : root.hovered ? (Theme.glass ? Theme.stroke : Theme.overlay)
             : root.active ? Theme.selectedFill
             : solid ? restFill : "transparent"
@@ -123,7 +123,7 @@ Item {
             z: -1
             radius: frame.radius
             blur: Theme.sp(12)
-            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45)
+            color: Theme.alpha(Theme.accent, 0.45)
         }
 
         // Keep the inner stroke above content fills, including end slots.
@@ -164,7 +164,7 @@ Item {
                 : Theme.meterTrack
             // an open Glass tab's outline is the flyout's
             border.width: Theme.glass && !frame.tabbed ? 1 : 0
-            border.color: Theme.glass ? (Theme.isLight ? Qt.rgba(0, 0, 0, 0.10) : Qt.rgba(1, 1, 1, 0.10)) : Theme.stroke
+            border.color: Theme.glass ? Theme.ink(0.10, 0.10) : Theme.stroke
 
             // Clipped from a full-size rounded fill, so the width is the
             // level's own share even when narrower than the corner.

@@ -18,9 +18,9 @@ ModuleFrame {
     spacing: Theme.textBar ? 0 : Theme.spaceS
     // Glass lifts marks for contrast over wallpaper; other styles keep the palette.
     readonly property color activeMark: Theme.glass
-        ? Qt.tint(Theme.accent, Qt.rgba(Theme.textStrong.r, Theme.textStrong.g, Theme.textStrong.b, 0.35)) : Theme.accent
+        ? Qt.tint(Theme.accent, Theme.alpha(Theme.textStrong, 0.35)) : Theme.accent
     readonly property color emptyMark: Theme.glass
-        ? Qt.tint(Theme.muted, Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.25)) : Theme.muted
+        ? Qt.tint(Theme.muted, Theme.alpha(Theme.text, 0.25)) : Theme.muted
     readonly property color occupiedMark: Theme.glass ? Theme.text : Theme.subtext
     // each mark already sits in a slot 2px wider on either side
     padH: Theme.modulePadH - 2

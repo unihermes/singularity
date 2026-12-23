@@ -38,7 +38,7 @@ Item {
         readonly property color edge: root.armed ? Theme.alert
             : root.lit ? Theme.selectedStroke
             : root.hot ? Theme.strokeHover : Theme.stroke
-        readonly property color frost: Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)
+        readonly property color frost: Theme.ink(0.05, 0.06)
         anchors.fill: parent
         radius: Theme.cardRadius(root)
         readonly property color faceFill: root.armed ? Theme.alert

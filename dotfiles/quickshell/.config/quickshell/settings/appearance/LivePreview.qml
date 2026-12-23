@@ -94,7 +94,7 @@ ClippingRectangle {
                 width: parent.width
                 height: Theme.barHeight
                 radius: Theme.barFloating ? Theme.barRadius : Theme.radiusSmall
-                color: Qt.rgba(Theme.barTone.r, Theme.barTone.g, Theme.barTone.b, Theme.barOpacity)
+                color: Theme.alpha(Theme.barTone, Theme.barOpacity)
                 border.width: Theme.barFloating ? Theme.borderWidth : 0
                 border.color: Theme.stroke
             }
@@ -132,7 +132,7 @@ ClippingRectangle {
                         width: parent.width + sect.edge * 2
                         height: parent.height
                         radius: Theme.barRadius
-                        color: Qt.rgba(Theme.barTone.r, Theme.barTone.g, Theme.barTone.b, Theme.barOpacity)
+                        color: Theme.alpha(Theme.barTone, Theme.barOpacity)
                         border.width: Theme.borderWidth
                         border.color: Theme.stroke
                     }

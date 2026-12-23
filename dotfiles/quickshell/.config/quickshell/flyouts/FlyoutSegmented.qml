@@ -93,7 +93,7 @@ Item {
         radius: root.kind === "solid" || root.kind === "glass" ? Theme.radius : Theme.radiusInner
         color: root.loose ? "transparent"
             : root.kind === "solid" ? Theme.meterTrack
-            : root.kind === "glass" ? (Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06))
+            : root.kind === "glass" ? Theme.ink(0.05, 0.06)
             : Theme.controlFill("transparent")
         border.width: root.loose || root.kind === "solid" ? 0
             : Theme.controlBorder(Theme.stroke)

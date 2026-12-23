@@ -78,8 +78,7 @@ PanelWindow {
     WlrLayershell.namespace: unblurred ? "unblurred-quickshell" : "quickshell"
     readonly property color barBase: unblurred ? Theme.unfrostedTone(bar.barTone) : bar.barTone
     readonly property real groundOpacity: Theme.barOpacity * (Theme.glass ? 0.94 : 1)
-    readonly property color barGround: Qt.rgba(barBase.r, barBase.g, barBase.b,
-        unblurred ? Theme.unfrosted(groundOpacity) : groundOpacity)
+    readonly property color barGround: Theme.alpha(barBase, unblurred ? Theme.unfrosted(groundOpacity) : groundOpacity)
     property Gradient barShading: Gradient {
         GradientStop { position: 0; color: Theme.shadeTop(bar.barGround) }
         GradientStop { position: 1; color: Theme.shadeBottom(bar.barGround) }
@@ -171,7 +170,7 @@ PanelWindow {
                 visible: !Theme.frameChannel && !Theme.frameCustom
                 anchors.fill: parent
                 radius: Theme.groupRadius
-                color: Theme.glass ? (Theme.isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.06)) : Theme.surface
+                color: Theme.glass ? Theme.ink(0.05, 0.06) : Theme.surface
                 border.width: Theme.frameStroked ? Theme.borderWidth : 0
                 border.color: Theme.stroke
 

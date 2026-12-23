@@ -65,7 +65,7 @@ Singleton {
     readonly property color muted:   roles.muted
     // under Glass the dim text is drawn over the wallpaper, so it's pulled
     // most of the way to the main text colour to stay legible
-    readonly property color subtext: glass ? Qt.tint(roles.subtext, Qt.rgba(text.r, text.g, text.b, 0.65))
+    readonly property color subtext: glass ? Qt.tint(roles.subtext, alpha(text, 0.65))
         : roles.subtext
     readonly property color text:    roles.text
     readonly property color bright:  roles.bright
@@ -82,6 +82,14 @@ Singleton {
     readonly property bool hasAccent: Settings.accent !== "" && Settings.colourMode !== "wallpaper"
     readonly property color accent: hasAccent ? Settings.accent : bright
 
+    // a colour at an opacity
+    function alpha(c: color, a: real): color { return Qt.rgba(c.r, c.g, c.b, a) }
+    // a wash that shows on the ground: black on a light theme, white on a dark
+    // one, each at its own opacity
+    function ink(lightA: real, darkA: real): color {
+        return isLight ? Qt.rgba(0, 0, 0, lightA) : Qt.rgba(1, 1, 1, darkA)
+    }
+
     // --- semantic colours -----------------------------------------------------
     // named for the state; components prefer these over the ramp
 
@@ -92,8 +100,8 @@ Singleton {
     // a bare chip under the pointer or open on a see-through bar (Glass, the
     // taskbar): a wash of the foreground, which an opaque grey would clash with
     readonly property bool washed: glass || moduleTaskbar
-    readonly property color washHover:  isLight ? Qt.rgba(0, 0, 0, 0.07) : Qt.rgba(1, 1, 1, 0.09)
-    readonly property color washActive: isLight ? Qt.rgba(0, 0, 0, 0.13) : Qt.rgba(1, 1, 1, 0.16)
+    readonly property color washHover:  ink(0.07, 0.09)
+    readonly property color washActive: ink(0.13, 0.16)
     // a ground's alpha where the blur can't frost it (a display scaled under
     // 1, looks.lua), lifted so it reads as frosted as elsewhere
     // and a shade deeper, as frost over the wallpaper would be
@@ -122,7 +130,7 @@ Singleton {
     // every style with none of its own); Glass and Ubuntu keep their own
     readonly property string ccHome: glass ? "glass" : quickSettings ? "quick"
         : ({ pane: "dashboard", channel: "strip", terminal: "console", solid: "tabs" })[style] || "instrument"
-    readonly property color stroke: glass ? (isLight ? Qt.rgba(0, 0, 0, 0.14) : Qt.rgba(1, 1, 1, 0.14))
+    readonly property color stroke: glass ? ink(0.14, 0.14)
         : border
     readonly property color strokeHover:   muted
     readonly property color strokeFocus:   hasAccent ? accent : subtext
@@ -134,6 +142,11 @@ Singleton {
     readonly property color meterFill:     Settings.levelColour === "good" ? good
         : Settings.levelColour === "text" ? text : accent
     readonly property color gaugeFill:     meterFill
+    // a switch's lit knob
+    readonly property color knob: "#ffffff"
+    // Glass's level capsules (GlassSlider): the fill, and the glyph on it
+    readonly property color glassLevel: isLight ? "#2a2a2a" : "#f2f2f2"
+    readonly property color textOnGlassLevel: isLight ? "#f2f2f2" : "#222222"
     // text on a level-colour fill, chosen as textOnAccent is
     readonly property color textOnMeter: 0.299 * meterFill.r + 0.587 * meterFill.g + 0.114 * meterFill.b > 0.65 ? "#111111" : "#ffffff"
     // the dimming behind full-screen overlays
@@ -144,16 +157,16 @@ Singleton {
     readonly property real panelOpacity: Math.min(1, resolved.opacity / 100 + (resolved.opacity < 100 ? (glass ? 0.18 : 0.06) : 0))
     function glassTone(c) {
         var frost = isLight ? c : Qt.tint(c, Qt.rgba(1, 1, 1, 0.14))
-        return opt("tint") ? Qt.tint(frost, Qt.rgba(accent.r, accent.g, accent.b, 0.14)) : frost
+        return opt("tint") ? Qt.tint(frost, alpha(accent, 0.14)) : frost
     }
     readonly property color barTone: glass ? glassTone(bar) : bar
     readonly property color panelTone: glass ? glassTone(panel) : panel
-    readonly property color panelFill:     Qt.rgba(panelTone.r, panelTone.g, panelTone.b, panelOpacity)
+    readonly property color panelFill:     alpha(panelTone, panelOpacity)
     // flyouts share the bar's ground, tone and opacity, so they read as one frosted material
-    readonly property color flyoutFill: Qt.rgba(barTone.r, barTone.g, barTone.b, barOpacity * (glass ? 0.94 : 1))
+    readonly property color flyoutFill: alpha(barTone, barOpacity * (glass ? 0.94 : 1))
     // Inner groups are a light wash over the frost, rather than another
     // opaque panel obscuring the wallpaper and the optional accent tint.
-    readonly property color sectionFill: glass ? (isLight ? Qt.rgba(0, 0, 0, 0.05) : Qt.rgba(1, 1, 1, 0.07)) : panelFill
+    readonly property color sectionFill: glass ? ink(0.05, 0.07) : panelFill
     // Glass's glow option: lit things glow in the accent
     readonly property bool glow: glass && opt("glow") && !plain
 
@@ -287,7 +300,7 @@ Singleton {
     readonly property color sectionLine: frameChannel ? channelInner : frameDouble ? frameStroke : stroke
 
     // the channel's bands, outside in; channelWidth is all of them
-    readonly property color channelOuter: Qt.tint(border, Qt.rgba(muted.r, muted.g, muted.b, 0.3))
+    readonly property color channelOuter: Qt.tint(border, alpha(muted, 0.3))
     readonly property color channelGroove: base
     readonly property color channelInner: border
     readonly property int channelGrooveWidth: 1
@@ -379,9 +392,9 @@ Singleton {
     readonly property int switchHeight:  row(16)
     readonly property int headingHeight: Math.max(fs(16), fontHeadingSize + 2)
     // the faint surface a window's framed panels sit on (WindowPanel.qml)
-    readonly property color panelTint: Qt.rgba(surface.r, surface.g, surface.b, 0.35)
+    readonly property color panelTint: alpha(surface, 0.35)
     // the scrim under a caption over an image
-    readonly property color captionScrim: Qt.rgba(base.r, base.g, base.b, 0.75)
+    readonly property color captionScrim: alpha(base, 0.75)
     // the column an icon sits in at the start of a row
     readonly property int iconCell:      fs(20)
 
