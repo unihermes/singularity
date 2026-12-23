@@ -44,8 +44,28 @@ function W.launchOutOfScratchpad(win)
     return hl.get_window(target) or win
 end
 
+-- Whether a process runs under the scratchpad's terminal, as sudo's password
+-- window for a command there does.
+local function fromScratchpad(pid)
+    local terminals = {}
+    for _, w in ipairs(hl.get_windows({ class = SCRATCH_CLASS })) do terminals[w.pid] = true end
+    if not next(terminals) then return false end
+    for _ = 1, 32 do
+        if not pid or pid <= 1 then return false end
+        if terminals[pid] then return true end
+        local f = io.open("/proc/" .. math.floor(pid) .. "/stat")
+        if not f then return false end
+        local stat = f:read("a") or ""
+        f:close()
+        -- "pid (name) state parent ..."; the name can hold spaces and brackets
+        pid = tonumber(stat:match("^.*%) %S (%d+)"))
+    end
+    return false
+end
+
 -- A prompt that maps while the scratchpad is up joins it, centred on the
--- scratchpad terminal (not wherever the pointer is) and focused.
+-- scratchpad terminal (not wherever the pointer is) and focused. One for a
+-- command running in a hidden scratchpad opens it.
 function W.promptIntoScratchpad(win)
     if not (win and isPrompt(win.class)) then return win end
     local shown = false
@@ -53,7 +73,10 @@ function W.promptIntoScratchpad(win)
         local special = mon.active_special_workspace
         if special and special.name == "special:scratchpad" then shown = true break end
     end
-    if not shown then return win end
+    if not shown then
+        if not fromScratchpad(win.pid) then return win end
+        toggleScratchpad()
+    end
     local target = "address:" .. win.address
     if not inScratchpad(win) then
         hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", window = target }))

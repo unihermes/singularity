@@ -247,10 +247,10 @@ function toggleStashed()
     end
 end
 
--- Prompts with a process of their own (polkit, keyring, pinentry, share
+-- Prompts with a process of their own (polkit, keyring, pinentry, zenity, share
 -- picker, file chooser portal): holdPopup can't tell them from an app's
 -- first window, so they float centred at their own size.
-local PROMPTS = { "hyprpolkitagent", "gcr-prompter", "hyprland-share-picker",
+local PROMPTS = { "hyprpolkitagent", "gcr-prompter", "zenity", "hyprland-share-picker",
     "xdg-desktop-portal-gtk", "xdg-desktop-portal-hyprland" }
 -- every pinentry flavour
 local PROMPT_CLASSES = "^(" .. table.concat(PROMPTS, "|"):gsub("%.", "\\.")
