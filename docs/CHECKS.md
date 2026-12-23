@@ -19,6 +19,7 @@ most of them on every push. To run one by hand:
 | `python3 tools/test-tools.py` | the repo tools and the hook's selection |
 | `python3 tools/test-calendar-events.py` | calendar cache and refresh failures (needs `icalendar`, `recurring_ical_events`) |
 | `python3 tools/test-phone-link.py` | large clipboard changes, failed payloads |
+| `python3 tools/test-viz-capture.py` | the visualizer's capture: slow scans, stream switches, shutdown |
 | `python3 tools/test-ollama-claude.py`, `python3 tools/test-ollama-status.py` | Claude Code on Ollama: local only, no account; model discovery |
 
 `update.sh` commits uncommitted changes and pushes what is ahead; `git config

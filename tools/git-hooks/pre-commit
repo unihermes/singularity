@@ -55,6 +55,10 @@ if changed 'quickshell/scripts/phone-link\.py$|^tools/test-phone-link\.py$'; the
     run python3 tools/test-phone-link.py
 fi
 
+if changed 'quickshell/scripts/viz-capture\.py$|^tools/test-viz-capture\.py$'; then
+    run python3 tools/test-viz-capture.py
+fi
+
 if changed '^tools/(ollama-status|test-ollama-status)\.py$'; then
     run python3 tools/test-ollama-status.py
 fi

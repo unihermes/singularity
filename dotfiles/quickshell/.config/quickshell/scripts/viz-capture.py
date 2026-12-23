@@ -8,8 +8,9 @@
 # passed on is the stream named after the title (a browser's stream per
 # tab) while it makes sound, else the one that made sound last, so
 # switching to a muted or silent tab keeps the bars of the tab still
-# playing. Streams are looked for again every two seconds. Never falls
-# back to another app, so a paused player stays silent.
+# playing. Streams are looked for again every two seconds, in the
+# background, so a slow answer doesn't hold up the sound. Never falls back
+# to another app, so a paused player stays silent.
 
 import ctypes
 import json
@@ -28,18 +29,38 @@ CHUNK = 4096    # bytes read at a time: about 23 ms
 LOUD = 64       # a sample past this (of 32767) is sound
 HOLD = 1.0      # seconds a stream counts as sounding after its last sound
 RESCAN = 2.0
+SCAN_LIMIT = 5.0  # seconds before a scan is given up
+POLL = 0.25
 
 
 def die_with_parent():
     ctypes.CDLL(None).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
 
 
-def running_streams():
-    """serial -> its name, for the app's running streams"""
+class Scan:
+    """a pw-dump under way, its output gathered as it comes"""
+
+    def __init__(self, now):
+        self.started = now
+        self.data = bytearray()
+        self.proc = subprocess.Popen(["pw-dump"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                     preexec_fn=die_with_parent)
+        self.fd = self.proc.stdout.fileno()
+
+    def read(self):
+        """takes what has come; True once that was the last of it"""
+        part = os.read(self.fd, 1 << 16)
+        self.data += part
+        return not part
+
+
+def running_streams(dump):
+    """serial -> its name, for the app's running streams in pw-dump's
+    output; None when it isn't whole"""
     try:
-        nodes = json.loads(subprocess.run(["pw-dump"], capture_output=True, text=True, timeout=5).stdout)
-    except (subprocess.SubprocessError, ValueError):
-        return {}
+        nodes = json.loads(dump)
+    except ValueError:
+        return None
     found = {}
     for o in nodes:
         info = o.get("info") or {}
@@ -67,9 +88,15 @@ class Tap:
     def titled(self):
         return bool(title) and title in self.name.lower()
 
-    def stop(self):
-        self.proc.terminate()
-        self.proc.wait()
+
+leaving = []  # processes told to stop, not yet gone
+
+
+def stop(source):
+    """ends a Tap's or Scan's process without waiting for it"""
+    source.proc.terminate()
+    source.proc.stdout.close()
+    leaving.append(source.proc)
 
 
 def pick(taps, now, last):
@@ -87,35 +114,43 @@ def pick(taps, now, last):
     return next((t for t in taps if t.titled), taps[0] if taps else None)
 
 
+def update(taps, streams):
+    """a tap for each running stream, and none for the rest"""
+    for serial in [s for s in taps if s not in streams]:
+        stop(taps.pop(serial))
+    for serial, name in streams.items():
+        if serial in taps:
+            taps[serial].name = name
+        else:
+            taps[serial] = Tap(serial, name)
+
+
 die_with_parent()
 taps = {}
-scanned = 0.0
+scan = None
+scanned = -RESCAN  # when the last scan started
 chosen = None
 try:
     while True:
         now = time.monotonic()
-        if now - scanned >= RESCAN:
+        leaving[:] = [p for p in leaving if p.poll() is None]
+        if scan and now - scan.started > SCAN_LIMIT:
+            stop(scan)
+            scan = None
+        if not scan and now - scanned >= RESCAN:
             scanned = now
-            streams = running_streams()
-            for serial in [s for s in taps if s not in streams]:
-                taps.pop(serial).stop()
-            for serial, name in streams.items():
-                if serial in taps:
-                    taps[serial].name = name
-                else:
-                    taps[serial] = Tap(serial, name)
+            scan = Scan(now)
         by_fd = {t.fd: (s, t) for s, t in taps.items()}
-        if not by_fd:
-            time.sleep(0.25)
-            continue
-        ready = select.select(list(by_fd), [], [], 0.25)[0]
+        ready = select.select([*by_fd, *([scan.fd] if scan else [])], [], [], POLL)[0]
         now = time.monotonic()
         chosen = pick(list(taps.values()), now, chosen)
         for fd in ready:
+            if fd not in by_fd:  # the scan's, dealt with after the sound
+                continue
             serial, tap = by_fd[fd]
             data = os.read(fd, CHUNK)
             if not data:  # its stream went away
-                taps.pop(serial).stop()
+                stop(taps.pop(serial))
                 continue
             data = tap.rest + data
             cut = len(data) // 4 * 4  # whole stereo frames, so a switch keeps them aligned
@@ -126,8 +161,20 @@ try:
             if tap is chosen:
                 sys.stdout.buffer.write(data)
                 sys.stdout.buffer.flush()
+        if scan and scan.fd in ready and scan.read():
+            streams = running_streams(scan.data)
+            stop(scan)
+            scan = None
+            if streams is not None:  # a failed scan leaves the taps as they are
+                update(taps, streams)
 except (BrokenPipeError, KeyboardInterrupt):
     pass
 finally:
-    for t in taps.values():
-        t.stop()
+    for source in [*taps.values(), *([scan] if scan else [])]:
+        stop(source)
+    for proc in leaving:
+        try:
+            proc.wait(1)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
