@@ -29,7 +29,8 @@ Singleton {
     readonly property string style: resolved.styleName
     readonly property string controlStyle: resolved.controlStyle
     // Terminal's bar: plain modules, on an accent block while open, the
-    // levels written out (VOL 21%) instead of an icon and a fill
+    // levels written out over their fill (VOL 21%), and a thick line above
+    // and below every filled background (BlockLines)
     readonly property bool textBar: resolved.textBar
     // Plain (Shape) over any style: a classic flat desktop. Styles.resolve
     // gives bare chips, flush flyouts, no shadows and hairlines; here the
@@ -535,7 +536,7 @@ Singleton {
     // chips follow the bar's height, floored so the frame doesn't eat them
     readonly property int moduleHeight: moduleTaskbar ? barHeight : Math.max(18, barHeight - 6)
     // the tallest a bar chip's level fill is drawn
-    readonly property int levelHeight: barHeight - 12
+    readonly property int levelHeight: textBar ? moduleHeight : barHeight - 12
     readonly property int modulePadH:   sp(Math.max(0, Settings.modulePad + (moduleTaskbar ? 4 : glass ? -1 : 0)))
     // One open window's slot in the bar's strip, and the hover box's
     // height there and in the tray; slots sit flush, so neighbouring boxes
@@ -562,6 +563,10 @@ Singleton {
     readonly property int iconSize:     Math.min(moduleHeight - (glass ? 4 : 8), barFs(Settings.barIconSize))
     // one size for every bar label (clock, media, counts), capped the same way
     readonly property int barLabelSize: textBar ? Math.min(moduleHeight - 4, barFs(14.4)) : Math.min(moduleHeight - 8, barFs(15))
-    // a level's name before its percent (VOL)
-    readonly property color barTag: headingMarkColor
+    readonly property int blockLine: Math.max(2, borderWidth * 2)
+    // a level's fill under Terminal's light text: a pale colour is deepened
+    function underText(c) {
+        var l = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b
+        return l > 0.4 ? Qt.darker(c, l / 0.36) : c
+    }
 }

@@ -80,6 +80,7 @@ ModuleFrame {
                 visible: Theme.textBar && parent.textual && (parent.current || wsMouse.containsMouse)
                 anchors.fill: parent
                 color: parent.current ? Theme.accent : Theme.overlay
+                BlockLines {}
             }
 
             // Join adjacent visible marks without covering other workspaces.

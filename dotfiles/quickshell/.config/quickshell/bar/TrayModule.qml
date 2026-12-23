@@ -263,6 +263,7 @@ ModuleFrame {
                 color: Theme.textBar && trayIcon.opened ? Theme.accent : Theme.overlay
                 border.width: (trayIcon.opened || trayIcon.dragged) && !Theme.textBar ? Theme.borderWidth : 0
                 border.color: Theme.strokeFocus
+                BlockLines {}
             }
 
             TintedIcon {

@@ -179,8 +179,8 @@ ClippingRectangle {
                 active: (lp.kind === "bar" && lp.picked === pm.pid) || (lp.kind === "flyout" && pm.key === "volume")
                 readonly property bool level: pm.key === "volume" || pm.key === "battery"
                 fixedWidth: level && !Theme.textBar ? Theme.moduleWidth : 0
-                fillValue: !level || Theme.textBar ? -1 : pm.key === "volume" ? 0.45 : 0.8
-                fillColor: pm.key === "battery" ? Theme.good : Theme.gaugeFill
+                fillValue: !level ? -1 : pm.key === "volume" ? 0.45 : 0.8
+                fillColor: pm.key !== "battery" ? Theme.gaugeFill : Theme.textBar ? Theme.underText(Theme.good) : Theme.good
                 Item {
                     visible: pm.art !== ""
                     readonly property string value: pm.artValue
@@ -194,7 +194,7 @@ ClippingRectangle {
                     visible: mf.level && Theme.textBar
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     text: pm.key === "volume" ? "VOL 45%" : "BAT 80%"
-                    color: mf.active ? Theme.textOnAccent : Theme.textStrong
+                    color: Theme.textStrong
                     font.family: Theme.fontText
                     font.pixelSize: Theme.barLabelSize
                     font.weight: Theme.weightBody

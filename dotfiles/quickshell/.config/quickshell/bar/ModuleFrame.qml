@@ -90,7 +90,7 @@ Item {
         radius: Theme.radius
         // Glass's level chip is its well alone (the track below)
         readonly property bool glassWell: Theme.glass && root.gauge
-        readonly property color ground: tabbed || glassWell ? "transparent" : flush ? (Theme.washed ? wash : Theme.textBar && root.active ? Theme.accent : root.active || hover.hovered ? Theme.overlay : "transparent")
+        readonly property color ground: tabbed || glassWell ? "transparent" : flush ? (Theme.washed ? wash : Theme.textBar && root.active && !root.gauge ? Theme.accent : root.active || hover.hovered ? Theme.overlay : "transparent")
             : openFill ? (Theme.glass ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7) : Theme.accent)
             : root.hovered ? (Theme.glass ? Theme.stroke : Theme.overlay)
             : root.active ? Theme.selectedFill
@@ -158,7 +158,8 @@ Item {
             radius: Theme.glass ? Theme.pill(height) : frame.flush ? frame.radius : Theme.radiusSmall
             color: Theme.glass ? (frame.tabbed ? "transparent" : hover.hovered ? Theme.washHover
                     : Theme.isLight ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(0, 0, 0, 0.16))
-                : frame.flush || frame.taskbar ? (Theme.washed ? frame.wash : root.active || hover.hovered ? Theme.overlay : "transparent")
+                : frame.flush || frame.taskbar ? (Theme.washed ? frame.wash : root.active || hover.hovered ? Theme.overlay
+                    : Theme.textBar ? Theme.surface : "transparent")
                 : Theme.meterTrack
             // an open Glass tab's outline is the flyout's
             border.width: Theme.glass && !frame.tabbed ? 1 : 0
@@ -187,6 +188,12 @@ Item {
                 opacity: frame.tabbed ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
             }
+        }
+
+        // Terminal: round whatever ground is showing
+        BlockLines {
+            visible: Theme.textBar && frame.flush && (root.gauge || root.active || hover.hovered)
+            lit: root.gauge && root.active
         }
 
         // Flat's open slot: the outer edge lit, over any gauge fill

@@ -90,9 +90,11 @@ Item {
         active: root.active
         tabbable: root.tabbable
         padH: root.padH
-        fillValue: root.levelText ? -1 : root.fillValue
-        fillColor: root.fillColor
-        fixedWidth: root.levelText ? 0 : root.fixedWidth
+        fillValue: root.levelText && !root.worded ? -1 : root.fillValue
+        fillColor: root.worded ? Theme.underText(root.fillColor) : root.fillColor
+        // room for 100%, so the fill's track never changes width
+        fixedWidth: root.worded ? Math.ceil(wordMetrics.advanceWidth) + root.chrome
+            : root.levelText ? 0 : root.fixedWidth
 
         Text {
             id: iconText
@@ -100,7 +102,8 @@ Item {
             anchors.verticalCenterOffset: root.worded ? labelText.anchors.verticalCenterOffset : 0
             visible: root.icon !== ""
             text: root.worded ? root.word : root.icon
-            color: root.onBlock ? Theme.textOnAccent : root.iconColor.a > 0 ? root.iconColor : root.worded ? Theme.barTag : root.fg
+            color: root.worded ? Theme.textStrong : root.onBlock ? Theme.textOnAccent
+                : root.iconColor.a > 0 ? root.iconColor : root.fg
             font.family: Theme.fontIcon
             font.pixelSize: root.worded ? Theme.barLabelSize : root.iconSize
             font.weight: root.worded ? Theme.weightBody : Font.Normal
@@ -163,7 +166,8 @@ Item {
             width: root.labelMaxWidth > 0 ? Math.min(implicitWidth, root.labelMaxWidth) : implicitWidth
             elide: Text.ElideRight
             // a level's warning colour (a low battery) carries into its text
-            color: root.onBlock ? Theme.textOnAccent : root.levelText && !Qt.colorEqual(root.fillColor, Theme.gaugeFill) ? root.fillColor : root.fg
+            color: root.worded ? Theme.textStrong : root.onBlock ? Theme.textOnAccent
+                : root.levelText && !Qt.colorEqual(root.fillColor, Theme.gaugeFill) ? root.fillColor : root.fg
             font.family: Theme.fontText
             font.pixelSize: root.stacked ? Theme.stackLabelSize : Theme.barLabelSize
             font.weight: root.labelBold || root.glassLevel ? Theme.weightStrong : Theme.weightBody
@@ -174,6 +178,12 @@ Item {
 
     // a label of two lines (the clock's Stack style), set a size smaller
     readonly property bool stacked: label.indexOf("\n") !== -1
+
+    TextMetrics {
+        id: wordMetrics
+        font: labelText.font
+        text: "VOL 100%"
+    }
 
     // A fixed reference string, not the live text: per-glyph ink varies, and
     // following the label would make it bob every time the number changed.
