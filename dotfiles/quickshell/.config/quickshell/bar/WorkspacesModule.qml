@@ -208,7 +208,7 @@ ModuleFrame {
 
         visible: count > 0
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: scratchRow.implicitWidth + (Theme.textBar ? Theme.modulePadH : 4)
+        implicitWidth: Theme.textBar ? Math.max(Theme.iconSlotW, scratchRow.implicitWidth + 4) : scratchRow.implicitWidth + 4
         implicitHeight: Theme.moduleHeight - 8
 
         Row {
@@ -263,7 +263,7 @@ ModuleFrame {
         visible: !Theme.moduleTaskbar && !Theme.glass
         readonly property bool open: host.screenScope.openFlyout === "workspaces"
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: overviewGlyph.implicitWidth + (Theme.textBar ? Theme.modulePadH : 4)
+        implicitWidth: Theme.textBar ? Theme.iconSlotW : overviewGlyph.implicitWidth + 4
         implicitHeight: Theme.moduleHeight - 8
 
         Text {

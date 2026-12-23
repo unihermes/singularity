@@ -305,9 +305,10 @@ ModuleFrame {
                     implicitHeight: Theme.moduleHeight
 
                     // the rule between one workspace's windows and the next's,
-                    // centred in the gap so it takes no room of its own
+                    // centred in the gap so it takes no room of its own; none in
+                    // Terminal, whose icons are evenly spaced throughout
                     Rectangle {
-                        visible: winIcon.index > 0 && winIcon.modelData.groupStart
+                        visible: !Theme.textBar && winIcon.index > 0 && winIcon.modelData.groupStart
                         z: 1
                         x: -Math.round(stripRow.spacing / 2)
                         anchors.verticalCenter: parent.verticalCenter
@@ -614,14 +615,24 @@ ModuleFrame {
                             grey: winIcon.fade && !winIcon.lit
                         }
 
-                        // apps with no themed icon, and the shell's own windows
+                        // apps with no themed icon, and the shell's own windows:
+                        // sized and centred by its ink, so it fills its slot as
+                        // an app's icon does and the gaps either side match
                         Text {
-                            anchors.centerIn: parent
+                            id: winGlyph
+                            readonly property rect ink: glyphInk.tightBoundingRect
+                            x: Math.round((parent.width - ink.width) / 2 - ink.x)
+                            y: Math.round((parent.height - ink.height) / 2 - ink.y - glyphFont.ascent)
                             visible: winIcon.modelData.source === ""
                             text: winIcon.modelData.glyph
                             color: winIcon.focused ? Theme.textStrong : Theme.text
                             font.family: Theme.fontIcon
-                            font.pixelSize: Math.round(parent.height * 15 / 16)
+                            font.pixelSize: Math.max(1, Math.round(parent.height * 100
+                                / Math.max(1, glyphBase.tightBoundingRect.width, glyphBase.tightBoundingRect.height)))
+                            // the ink at 100px, then at the size that gives
+                            TextMetrics { id: glyphBase; font.family: Theme.fontIcon; font.pixelSize: 100; text: winGlyph.text }
+                            TextMetrics { id: glyphInk; font: winGlyph.font; text: winGlyph.text }
+                            FontMetrics { id: glyphFont; font: winGlyph.font }
                         }
                     }
 
