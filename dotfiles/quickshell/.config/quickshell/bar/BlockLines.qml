@@ -10,7 +10,7 @@ Item {
 
     // the accent, for a level module that's open
     property bool lit: false
-    readonly property color ink: lit ? Theme.headingMarkColor : Theme.muted
+    readonly property color ink: lit ? Theme.headingMarkColor : Theme.border
 
     anchors.fill: parent
     visible: Theme.textBar
