@@ -8,6 +8,11 @@ Item {
     id: root
 
     property string icon: ""
+    // a level's name, which Terminal's bar writes in the icon's place (VOL)
+    property string word: ""
+    readonly property bool worded: Theme.textBar && word !== ""
+    // open on Terminal's accent block
+    readonly property bool onBlock: Theme.textBar && active
     property string label: ""
     // highlights the module while its flyout is open
     property bool active: false
@@ -21,7 +26,9 @@ Item {
     // -1 for a normal chip; 0..1 replaces the readout with a fill bar and
     // the exact number moves into the flyout (Plain bar, or Level numbers: the number as text)
     property real fillValue: -1
-    readonly property bool levelText: (Theme.barPlain || Settings.levelNumbers) && fillValue >= 0
+    readonly property bool levelText: (Theme.barPlain || Theme.textBar && word !== "" || Settings.levelNumbers) && isLevel && fillValue >= 0
+    // false for a fill that is a warning, not a level (privacy): never a percent
+    property bool isLevel: true
     property color fillColor: Theme.gaugeFill
     property int fixedWidth: 0
     // the width the chip adds around its content: padding and brackets
@@ -90,11 +97,13 @@ Item {
         Text {
             id: iconText
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: root.worded ? labelText.anchors.verticalCenterOffset : 0
             visible: root.icon !== ""
-            text: root.icon
-            color: root.iconColor.a > 0 ? root.iconColor : root.fg
+            text: root.worded ? root.word : root.icon
+            color: root.onBlock ? Theme.textOnAccent : root.iconColor.a > 0 ? root.iconColor : root.worded ? Theme.barTag : root.fg
             font.family: Theme.fontIcon
-            font.pixelSize: root.iconSize
+            font.pixelSize: root.worded ? Theme.barLabelSize : root.iconSize
+            font.weight: root.worded ? Theme.weightBody : Font.Normal
 
             RotationAnimation on rotation {
                 running: root.spinning
@@ -154,7 +163,7 @@ Item {
             width: root.labelMaxWidth > 0 ? Math.min(implicitWidth, root.labelMaxWidth) : implicitWidth
             elide: Text.ElideRight
             // a level's warning colour (a low battery) carries into its text
-            color: root.levelText && !Qt.colorEqual(root.fillColor, Theme.gaugeFill) ? root.fillColor : root.fg
+            color: root.onBlock ? Theme.textOnAccent : root.levelText && !Qt.colorEqual(root.fillColor, Theme.gaugeFill) ? root.fillColor : root.fg
             font.family: Theme.fontText
             font.pixelSize: root.stacked ? Theme.stackLabelSize : Theme.barLabelSize
             font.weight: root.labelBold || root.glassLevel ? Theme.weightStrong : Theme.weightBody

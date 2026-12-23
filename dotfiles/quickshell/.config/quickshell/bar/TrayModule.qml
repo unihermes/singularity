@@ -260,8 +260,8 @@ ModuleFrame {
                 width: parent.width
                 height: Theme.iconHoverHeight
                 radius: Theme.moduleStyle === "grouped" ? Theme.radius : Theme.radiusSmall
-                color: Theme.overlay
-                border.width: trayIcon.opened || trayIcon.dragged ? Theme.borderWidth : 0
+                color: Theme.textBar && trayIcon.opened ? Theme.accent : Theme.overlay
+                border.width: (trayIcon.opened || trayIcon.dragged) && !Theme.textBar ? Theme.borderWidth : 0
                 border.color: Theme.strokeFocus
             }
 

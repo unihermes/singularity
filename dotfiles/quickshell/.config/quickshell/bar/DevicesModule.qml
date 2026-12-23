@@ -55,6 +55,8 @@ ModuleFrame {
             readonly property string deviceKey: modelData.key
             readonly property bool opened: root.host.screenScope.openFlyout === "devices"
                 && root.host.screenScope.flyoutAnchorItem === slot
+            // open on Terminal's accent block
+            readonly property bool onBlock: Theme.textBar && root.active
             readonly property bool low: Peripherals.isLow(modelData)
 
             anchors.verticalCenter: parent.verticalCenter
@@ -67,8 +69,8 @@ ModuleFrame {
                 width: parent.width
                 height: Theme.iconHoverHeight
                 radius: Theme.moduleStyle === "grouped" ? Theme.radius : Theme.radiusSmall
-                color: Theme.overlay
-                border.width: slot.opened ? Theme.borderWidth : 0
+                color: slot.onBlock ? Theme.accent : Theme.overlay
+                border.width: slot.opened && !slot.onBlock ? Theme.borderWidth : 0
                 border.color: Theme.strokeFocus
             }
 
@@ -80,7 +82,7 @@ ModuleFrame {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: slot.modelData.glyph
-                    color: slot.modelData.key === "phone" && Phone.unauthorized ? Theme.alert
+                    color: slot.onBlock ? Theme.textOnAccent : slot.modelData.key === "phone" && Phone.unauthorized ? Theme.alert
                         : slot.modelData.level < 0 ? Theme.subtext : Theme.text
                     font.family: Theme.fontIcon
                     font.pixelSize: Math.round(Theme.iconSize * 0.82)
@@ -90,7 +92,7 @@ ModuleFrame {
                     visible: slot.modelData.level >= 0
                     anchors.verticalCenter: parent.verticalCenter
                     text: slot.modelData.level + "%"
-                    color: slot.low ? Theme.alert : slot.modelData.charging ? Theme.good : Theme.text
+                    color: slot.onBlock ? Theme.textOnAccent : slot.low ? Theme.alert : slot.modelData.charging ? Theme.good : Theme.text
                     font.family: Theme.fontText
                     font.weight: Theme.weightBody
                     font.pixelSize: Theme.barLabelSize

@@ -177,8 +177,9 @@ ClippingRectangle {
             ModuleFrame {
                 id: mf
                 active: (lp.kind === "bar" && lp.picked === pm.pid) || (lp.kind === "flyout" && pm.key === "volume")
-                fixedWidth: pm.key === "volume" || pm.key === "battery" ? Theme.moduleWidth : 0
-                fillValue: pm.key === "volume" ? 0.45 : pm.key === "battery" ? 0.8 : -1
+                readonly property bool level: pm.key === "volume" || pm.key === "battery"
+                fixedWidth: level && !Theme.textBar ? Theme.moduleWidth : 0
+                fillValue: !level || Theme.textBar ? -1 : pm.key === "volume" ? 0.45 : 0.8
                 fillColor: pm.key === "battery" ? Theme.good : Theme.gaugeFill
                 Item {
                     visible: pm.art !== ""
@@ -188,7 +189,16 @@ ClippingRectangle {
                     height: Theme.fs(28)
                     ModuleArt { kind: pm.art; width: parent.width }
                 }
-                PreviewGlyph { visible: pm.glyph !== ""; text: pm.glyph }
+                PreviewGlyph { visible: pm.glyph !== "" && !(mf.level && Theme.textBar); text: pm.glyph }
+                Text {
+                    visible: mf.level && Theme.textBar
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                    text: pm.key === "volume" ? "VOL 45%" : "BAT 80%"
+                    color: mf.active ? Theme.textOnAccent : Theme.textStrong
+                    font.family: Theme.fontText
+                    font.pixelSize: Theme.barLabelSize
+                    font.weight: Theme.weightBody
+                }
                 Text {
                     visible: pm.textClock
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined

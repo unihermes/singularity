@@ -236,6 +236,7 @@ Item {
         // switched off (its dongle still there) show crossed out and dim.
         readonly property bool headsetOff: Audio.onHead(Audio.sink) && Channels.headset === "off"
         icon: Audio.muted ? "󰖁" : headsetOff ? "󰟎" : Audio.onHead(Audio.sink) ? "󰋋" : "󰕾"
+        word: Audio.muted ? "MUTE" : "VOL"
         dimmed: headsetOff
         fillValue: Audio.muted ? 0 : Audio.percent / 100
         active: screenScope.openFlyout === "volume"
@@ -255,6 +256,7 @@ Item {
         fixedWidth: Theme.levelChipWidth
         // the moon while Night Light is on
         icon: shellRoot.nightLight ? "󰖔" : "󰃠"
+        word: "LUX"
         fillValue: level / 100
         active: screenScope.openFlyout === "brightness"
         acceptWheel: true
@@ -269,6 +271,7 @@ Item {
         // charging is all the glyph still needs to say; the
         // level is the bar's job
         icon: UPower.onBattery ? "󰁹" : "󰂄"
+        word: "BAT"
         fillValue: Battery.percent / 100
         // Charging wins over the low warning on purpose: at 8%
         // and plugged in, the useful fact is that it's recovering.
@@ -346,7 +349,7 @@ Item {
             visible: !Settings.vizShown && !Settings.musicTitle
             anchors.verticalCenter: parent.verticalCenter
             text: Media.shownPlaying ? "󰏤" : "󰐊"
-            color: Theme.text
+            color: Theme.textBar && musicFrame.active ? Theme.textOnAccent : Theme.text
             font.family: Theme.fontIcon
             font.pixelSize: Theme.iconSize
         }
@@ -368,7 +371,7 @@ Item {
             text: !musicFrame.player ? ""
                 : (Media.artistOf(musicFrame.player) ? Media.artistOf(musicFrame.player) + " – " : "")
                     + (Media.titleOf(musicFrame.player) || musicFrame.player.identity)
-            color: Theme.text
+            color: Theme.textBar && musicFrame.active ? Theme.textOnAccent : Theme.text
             font.family: Theme.fontText
             font.weight: Theme.weightBody
             font.pixelSize: Theme.barLabelSize
@@ -487,6 +490,7 @@ Item {
         // filled with the palette's alert hue, on purpose: this is the
         // one module that exists to be noticed
         fillValue: 1
+        isLevel: false
         fillColor: Theme.alert
         iconColor: Theme.base
         active: screenScope.openFlyout === "privacy"
@@ -566,6 +570,7 @@ Item {
                 : desktopMouse.containsMouse ? Theme.overlay : "transparent"
 
             Rectangle {
+                visible: !Theme.textBar
                 width: Theme.borderWidth
                 height: parent.height
                 color: desktopBtn.shown ? Theme.accent : Theme.stroke

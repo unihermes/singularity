@@ -28,6 +28,9 @@ Singleton {
     // the style in force
     readonly property string style: resolved.styleName
     readonly property string controlStyle: resolved.controlStyle
+    // Terminal's bar: plain modules, on an accent block while open, the
+    // levels written out (VOL 21%) instead of an icon and a fill
+    readonly property bool textBar: resolved.textBar
     // Plain (Shape) over any style: a classic flat desktop. Styles.resolve
     // gives bare chips, flush flyouts, no shadows and hairlines; here the
     // bar runs full width with levels as text, rows in panels go unframed,
@@ -122,8 +125,8 @@ Singleton {
         : border
     readonly property color strokeHover:   muted
     readonly property color strokeFocus:   hasAccent ? accent : subtext
-    // dim text, kept legible over a see-through ground
-    readonly property color textDisabled:  glass ? subtext : muted
+    // dim text, kept legible over a see-through ground and in Terminus' thin strokes
+    readonly property color textDisabled:  glass || textBar ? subtext : muted
     readonly property color meterTrack:    glass ? washHover : base
     readonly property color meterStroke:   glass ? stroke : surface
     // level colour: meters, sliders and the bar's level chips
@@ -513,7 +516,7 @@ Singleton {
     // "taskbar": bare full-height slots, an accent rule on the open one
     readonly property bool moduleTaskbar: moduleStyle === "taskbar"
     // the styles whose open chip fills with the accent
-    readonly property bool moduleOpenFill: moduleStyle === "filled"
+    readonly property bool moduleOpenFill: moduleStyle === "filled" || textBar
     readonly property int groupHeight: moduleHeight + 2
     readonly property int groupRadius: radius > 0 ? radius + channelWidth : 0
     // "grown": a flyout hangs off its module's group, one outline round both
@@ -544,7 +547,7 @@ Singleton {
     readonly property real appIconFill: /^(MacTahoe|Rounded)/.test(Settings.iconTheme) ? 1.13 : 1
     readonly property int iconSlotW:    windowIconSize + windowIconPadding * 2
     readonly property int iconHoverHeight: moduleStyle === "grouped" ? groupHeight - channelWidth * 2
-        : moduleTaskbar ? moduleHeight : moduleHeight - 2
+        : moduleTaskbar || textBar ? moduleHeight : moduleHeight - 2
     // a tray icon's slot, tighter than a window's
     readonly property int trayIconSize: barFs(moduleTaskbar ? 20 : 16)
     readonly property int traySlotW:    trayIconSize + spaceM
@@ -558,5 +561,7 @@ Singleton {
     // the space inside the chip's frame, capped to it
     readonly property int iconSize:     Math.min(moduleHeight - (glass ? 4 : 8), barFs(Settings.barIconSize))
     // one size for every bar label (clock, media, counts), capped the same way
-    readonly property int barLabelSize: Math.min(moduleHeight - 8, barFs(15))
+    readonly property int barLabelSize: textBar ? Math.min(moduleHeight - 4, barFs(14.4)) : Math.min(moduleHeight - 8, barFs(15))
+    // a level's name before its percent (VOL)
+    readonly property color barTag: headingMarkColor
 }

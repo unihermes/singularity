@@ -77,7 +77,7 @@ Item {
         // an open Glass tab: the flyout's frosted ground carries the chip
         readonly property bool tabbed: Theme.glassTab && root.active && root.tabbable
         readonly property bool openFill: Theme.moduleOpenFill && root.active && !root.gauge && !tabbed
-        readonly property bool openRing: root.active && !tabbed && !Theme.washed && (flush || (Theme.moduleOpenFill && root.gauge))
+        readonly property bool openRing: root.active && !tabbed && !Theme.washed && !Theme.textBar && (flush || (Theme.moduleOpenFill && root.gauge))
         // what a bare chip's hover and open states fill with
         readonly property color wash: root.active ? Theme.washActive : hover.hovered ? Theme.washHover : "transparent"
         // a solid chip's own ground: Glass's is a faint frost, and Solid's
@@ -90,7 +90,7 @@ Item {
         radius: Theme.radius
         // Glass's level chip is its well alone (the track below)
         readonly property bool glassWell: Theme.glass && root.gauge
-        readonly property color ground: tabbed || glassWell ? "transparent" : flush ? (Theme.washed ? wash : root.active || hover.hovered ? Theme.overlay : "transparent")
+        readonly property color ground: tabbed || glassWell ? "transparent" : flush ? (Theme.washed ? wash : Theme.textBar && root.active ? Theme.accent : root.active || hover.hovered ? Theme.overlay : "transparent")
             : openFill ? (Theme.glass ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.7) : Theme.accent)
             : root.hovered ? (Theme.glass ? Theme.stroke : Theme.overlay)
             : root.active ? Theme.selectedFill

@@ -343,8 +343,9 @@ ModuleFrame {
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed || winIcon.seg ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
-                        color: Theme.washed ? (winIcon.focused ? Theme.washActive : Theme.washHover) : Theme.overlay
-                        border.width: winIcon.opened && !strip.framed ? Theme.borderWidth : 0
+                        color: Theme.washed ? (winIcon.focused ? Theme.washActive : Theme.washHover)
+                            : Theme.textBar && winIcon.opened ? Theme.accent : Theme.overlay
+                        border.width: winIcon.opened && !strip.framed && !Theme.textBar ? Theme.borderWidth : 0
                         border.color: Theme.strokeFocus
                     }
 

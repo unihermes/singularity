@@ -15,7 +15,7 @@ ModuleFrame {
     required property var host
     visible: Settings.widgetVisible("workspaces")
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Theme.spaceS
+    spacing: Theme.textBar ? 0 : Theme.spaceS
     // Glass lifts marks for contrast over wallpaper; other styles keep the palette.
     readonly property color activeMark: Theme.glass
         ? Qt.tint(Theme.accent, Qt.rgba(Theme.textStrong.r, Theme.textStrong.g, Theme.textStrong.b, 0.35)) : Theme.accent
@@ -72,8 +72,15 @@ ModuleFrame {
             // the apps style: an app open there, or null when it's empty
             readonly property var app: Theme.workspaceStyle === "apps" ? host.bar.workspaceApp(wsId) : null
             readonly property bool appMark: Theme.workspaceStyle === "apps" && app !== null
-            implicitWidth: (appMark ? appBox.width : textual ? num.width : pip.width) + 4
-            implicitHeight: Theme.moduleHeight - 8
+            implicitWidth: (appMark ? appBox.width : textual ? num.width : pip.width) + (Theme.textBar ? Theme.modulePadH * 2 : 4)
+            implicitHeight: Theme.textBar ? Theme.moduleHeight : Theme.moduleHeight - 8
+
+            // Terminal: the current one on an accent block
+            Rectangle {
+                visible: Theme.textBar && parent.textual && (parent.current || wsMouse.containsMouse)
+                anchors.fill: parent
+                color: parent.current ? Theme.accent : Theme.overlay
+            }
 
             // Join adjacent visible marks without covering other workspaces.
             Rectangle {
@@ -128,8 +135,8 @@ ModuleFrame {
                     ? ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][parent.wsId - 1] || parent.wsId
                     : Theme.workspaceStyle === "names" ? Theme.workspaceNames[parent.wsId - 1] || parent.wsId
                     : parent.wsId
-                color: parent.current ? wsFrame.activeMark
-                    : parent.occupied ? Theme.text : wsFrame.emptyMark
+                color: parent.current ? (Theme.textBar ? Theme.textOnAccent : wsFrame.activeMark)
+                    : parent.occupied ? Theme.text : Theme.textBar ? Theme.subtext : wsFrame.emptyMark
                 font.family: Theme.fontText
                 font.pixelSize: Theme.barLabelSize
                 font.weight: parent.current ? Theme.weightStrong : Theme.weightBody
@@ -171,7 +178,9 @@ ModuleFrame {
             }
 
             MouseArea {
+                id: wsMouse
                 anchors.fill: parent
+                hoverEnabled: Theme.textBar
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hyprland.dispatch("hl.dsp.focus({workspace=" + parent.wsId + "})")
                 onWheel: wheel => wsFrame.wheelStep(wheel.angleDelta.y)
@@ -198,7 +207,7 @@ ModuleFrame {
 
         visible: count > 0
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: scratchRow.implicitWidth + 4
+        implicitWidth: scratchRow.implicitWidth + (Theme.textBar ? Theme.modulePadH : 4)
         implicitHeight: Theme.moduleHeight - 8
 
         Row {
@@ -240,7 +249,7 @@ ModuleFrame {
     // chip's last mark after a divider: the selector and the
     // pips it expands on read as one control
     Rectangle {
-        visible: !Theme.moduleTaskbar && !Theme.glass
+        visible: !Theme.moduleTaskbar && !Theme.glass && !Theme.textBar
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.borderWidth
         height: Theme.moduleHeight - 12
@@ -253,7 +262,7 @@ ModuleFrame {
         visible: !Theme.moduleTaskbar && !Theme.glass
         readonly property bool open: host.screenScope.openFlyout === "workspaces"
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: overviewGlyph.implicitWidth + 4
+        implicitWidth: overviewGlyph.implicitWidth + (Theme.textBar ? Theme.modulePadH : 4)
         implicitHeight: Theme.moduleHeight - 8
 
         Text {

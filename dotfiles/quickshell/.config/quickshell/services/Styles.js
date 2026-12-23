@@ -13,6 +13,7 @@
 //   anim     how flyouts open when left to the style
 //   glass    grounds 30% more see-through, light hairline
 //   square   every corner square
+//   textBar  a plain bar whose levels are words (Theme.textBar)
 //   finish   the Finish switches picking it sets
 //   options  its own switches { id, label, hint, on }; one with `key` stands
 //            for a shared Finish setting (with `value`/`off`), the rest are
@@ -174,11 +175,11 @@ var styles = {
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100, terminalOpacity: 95 },
     },
-    // a tmux status line: Terminus, a short dense bar, the session (the
-    // workspaces and windows) at the left and the status running to the
-    // date and time at the far right
+    // a stock status bar: Terminus, plain modules with no frames round them
+    // and the levels in words (VOL 21%), the workspaces and windows at the
+    // left and the status running to the date and time at the far right
     terminal: {
-        name: "Terminal", hint: "Text mode: Terminus, square boxes, [bracketed] headings, block meters, nothing animated",
+        name: "Terminal", hint: "Text mode: Terminus, a plain bar with its levels in words, [bracketed] headings, block meters, nothing animated",
         layout: "order",
         bar: {
             left: ["controlcentre", "workspaces", "windows"],
@@ -188,14 +189,14 @@ var styles = {
         },
         settings: {
             fontFamily: "Terminess Nerd Font", fontSize: 20, headingSize: "same", controlIcon: "terminal",
-            barHeight: 30, barIconSize: 17, modulePad: 4, windowIconSize: 16, spacing: 80, rowScale: 90,
-            workspaceStyle: "numbers", windowStyle: "segmented", clockStyle: "iso", vizStyle: "dots",
+            barHeight: 30, barIconSize: 15, modulePad: 8, windowIconSize: 16, spacing: 80, rowScale: 100, flyoutWidth: 115,
+            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "iso", vizStyle: "dots",
             launcherLayout: "line", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
             overviewBackdrop: "solid", windowAnim: "none", animShell: 25,
         },
         // Pane's check boxes, segmented meters and ruled choices read as a TUI's
-        frame: "single", modules: "outline", mark: "pill", controls: "pane",
-        shadow: "none", lines: true, attach: "auto", anim: "none", square: true,
+        frame: "single", modules: "bare", mark: "pill", controls: "pane",
+        shadow: "none", lines: true, attach: "auto", anim: "none", square: true, textBar: true,
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "shape-brackets", clockIsland: false },
         options: [
             { id: "order", label: "Terminal's module order", hint: "A status line: the session at the left, the date and time last", on: true },
@@ -464,5 +465,6 @@ function resolve(s) {
         moduleGap: modules === "taskbar" || st.glass ? 0 : Math.max(1, Math.round(2 * s.spacing / 100)),
         opacity: Math.round(s.seeThrough * see),
         glass: !!st.glass,
+        textBar: !!st.textBar,
     }
 }

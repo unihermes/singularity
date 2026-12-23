@@ -51,7 +51,7 @@ Column {
     }
     SegLevel {
         visible: root.ddc || Brightness.available
-        label: "bri"
+        label: "lux"
         value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
         onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
     }

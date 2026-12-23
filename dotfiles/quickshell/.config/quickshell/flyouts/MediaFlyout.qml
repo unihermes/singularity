@@ -200,6 +200,9 @@ FlyoutPanel {
         Text {
             width: parent.width
             text: mediaFlyout.player ? (Media.titleOf(mediaFlyout.player) || "Nothing playing") : "No player open"
+            // Terminal's wide letters need the second line
+            wrapMode: Theme.textBar ? Text.Wrap : Text.NoWrap
+            maximumLineCount: 2
             elide: Text.ElideRight
             color: Theme.textStrong
             font.family: Theme.textFont(QsWindow.window)
@@ -223,7 +226,7 @@ FlyoutPanel {
     Item {
         id: progress
         width: parent.width
-        height: Theme.rowHeight
+        height: Theme.fit(21)
         readonly property real length: Media.lengthOf(mediaFlyout.player)
         visible: length > 0
 

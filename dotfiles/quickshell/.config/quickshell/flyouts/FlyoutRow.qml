@@ -339,7 +339,7 @@ Item {
         color: root.trailingAlert ? Theme.alert
             : root.trailingIsValue ? (root.charging ? Theme.good : Theme.textStrong)
             : root.busy ? Theme.text
-            : root.enabled ? Theme.muted : Theme.textDisabled
+            : root.enabled && !Theme.textBar ? Theme.muted : Theme.textDisabled
         // icon glyphs turn up here (the check/ban marks on toggle rows),
         // and this is the one font that has them
         font.family: Theme.fontIcon
