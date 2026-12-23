@@ -8,19 +8,6 @@ Column {
     required property var cc
     width: parent.width
     spacing: Theme.flyoutSpacing
-    readonly property string output: cc.scope.modelData.name
-    readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
-
-    Timer {
-        id: ddcRead
-        interval: Theme.durMedium + 100
-        onTriggered: if (DdcBrightness.has(root.output)) DdcBrightness.refresh()
-    }
-    Connections {
-        target: root.cc
-        function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else ddcRead.stop() }
-    }
-    CcSwitches { id: sw; cc: root.cc }
 
     SegLevel {
         label: "VOL"
@@ -29,19 +16,19 @@ Column {
         onMoved: v => Audio.setVolume(v)
     }
     SegLevel {
-        visible: root.ddc || Brightness.available
+        visible: root.cc.levels.dimmable
         label: "LUX"
-        value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-        onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+        value: root.cc.levels.brightness
+        onMoved: v => root.cc.levels.setBrightness(v)
     }
     FlyoutDivider {}
     Repeater {
-        model: sw.list.slice(0, 3)
+        model: root.cc.switches.list.slice(0, 3)
         CcSwitchRow { required property var modelData; entry: modelData; visible: modelData.usable }
     }
     FlyoutDivider {}
     Repeater {
-        model: sw.list.slice(3)
+        model: root.cc.switches.list.slice(3)
         CcSwitchRow { required property var modelData; entry: modelData; visible: modelData.usable }
     }
 

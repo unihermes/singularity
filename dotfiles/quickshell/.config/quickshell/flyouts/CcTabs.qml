@@ -1,5 +1,5 @@
-// The top of Terminal's Control Centre, over every page: the account line,
-// then the pages as icon tabs, the open one on an accent block with its name.
+// The top of the Control Centre's tabbed homes, over every page: the account
+// line, then the pages as icon tabs, the open one with its name (ChoiceFace).
 // Pointing at a tab, a bar module or a foot button (CcFoot) names it in the
 // account line.
 import Quickshell
@@ -37,54 +37,64 @@ Column {
         }
     }
 
-    Row {
-        id: strip
+    // Solid and Islands sink the tabs in a track
+    Rectangle {
+        readonly property int pad: Theme.controlStyle === "solid" ? Theme.spaceXs : 0
         width: parent.width
-        spacing: Theme.spaceXs
-        // the open tab is as wide as its name; the others share what's left
-        property real openWidth: 0
-        readonly property real cell: (width - openWidth - spacing * (root.tabs.length - 1)) / (root.tabs.length - 1)
+        height: Theme.rowHeight + pad * 2
+        radius: Theme.radius
+        color: pad > 0 ? Theme.meterTrack : "transparent"
+        Row {
+            id: strip
+            x: parent.pad
+            y: parent.pad
+            width: parent.width - parent.pad * 2
+            spacing: Theme.spaceXs
+            // the open tab is as wide as its name; the others share what's left
+            property real openWidth: 0
+            readonly property real cell: (width - openWidth - spacing * (root.tabs.length - 1)) / (root.tabs.length - 1)
 
-        Repeater {
-            model: root.tabs
-            Rectangle {
-                id: tab
-                required property var modelData
-                readonly property bool open: modelData.page === root.current
-                width: open ? face.implicitWidth + Theme.spaceL * 2 : strip.cell
-                height: Theme.rowHeight
-                radius: Theme.radiusInner
-                color: open ? Theme.accent : tabMouse.containsMouse ? Theme.hoverFill : "transparent"
-                Binding { when: tab.open; target: strip; property: "openWidth"; value: face.implicitWidth + Theme.spaceL * 2; restoreMode: Binding.RestoreNone }
+            Repeater {
+                model: root.tabs
+                ChoiceFace {
+                    id: tab
+                    required property var modelData
+                    readonly property bool open: modelData.page === root.current
+                    width: open ? face.implicitWidth + Theme.spaceL * 2 : strip.cell
+                    height: Theme.rowHeight
+                    on: open
+                    hot: tabMouse.containsMouse
+                    Binding { when: tab.open; target: strip; property: "openWidth"; value: face.implicitWidth + Theme.spaceL * 2; restoreMode: Binding.RestoreNone }
 
-                Row {
-                    id: face
-                    anchors.centerIn: parent
-                    spacing: Theme.spaceS
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: tab.modelData.icon
-                        color: tab.open ? Theme.textOnAccent : tabMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                        font.family: Theme.fontIcon
-                        font.pixelSize: Theme.fontIconSize
+                    Row {
+                        id: face
+                        anchors.centerIn: parent
+                        spacing: Theme.spaceS
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tab.modelData.icon
+                            color: tab.open || tab.hot ? tab.ink : Theme.subtext
+                            font.family: Theme.fontIcon
+                            font.pixelSize: Theme.fontIconSize
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: tab.open
+                            text: tab.modelData.name
+                            color: tab.ink
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: Theme.bodyWeight(QsWindow.window)
+                            font.pixelSize: Theme.fontBody
+                        }
                     }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: tab.open
-                        text: tab.modelData.name
-                        color: Theme.textOnAccent
-                        font.family: Theme.textFont(QsWindow.window)
-                        font.weight: Theme.bodyWeight(QsWindow.window)
-                        font.pixelSize: Theme.fontBody
+                    MouseArea {
+                        id: tabMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onContainsMouseChanged: root.cc.point(tab.modelData.name, containsMouse)
+                        onClicked: root.cc.page = tab.modelData.page
                     }
-                }
-                MouseArea {
-                    id: tabMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onContainsMouseChanged: root.cc.point(tab.modelData.name, containsMouse)
-                    onClicked: root.cc.page = tab.modelData.page
                 }
             }
         }

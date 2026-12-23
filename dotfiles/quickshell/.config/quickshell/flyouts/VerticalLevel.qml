@@ -14,7 +14,7 @@ ClippingRectangle {
     signal moved(real v)
     signal iconClicked()
 
-    implicitWidth: Theme.fs(54)
+    implicitWidth: Theme.fs(46)
     implicitHeight: Theme.fs(150)
     radius: Theme.cardRadius(root)
     color: Theme.meterTrack

@@ -13,7 +13,7 @@ Item {
     readonly property int pad: Theme.glass ? Theme.spaceL : 0
 
     width: parent ? parent.width : 0
-    height: Theme.glass ? Math.max(fillHeight, inner.height + pad * 2) : inner.height
+    implicitHeight: Theme.glass ? Math.max(fillHeight, inner.height + pad * 2) : inner.height
 
     GlassCard {
         anchors.fill: parent

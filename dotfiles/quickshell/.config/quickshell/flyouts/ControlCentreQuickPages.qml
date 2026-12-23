@@ -26,8 +26,6 @@ Column {
     readonly property var sinks: Audio.sinks.filter(n => Audio.unplugged.indexOf(n.id) < 0 || n === Audio.sink)
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool sourceReady: !!source && source.ready && !!source.audio
-    readonly property string output: cc.scope.modelData.name
-    readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
     property string pendingSsid: ""
     property bool scanning: false
     property bool allNetworks: false
@@ -61,11 +59,6 @@ Column {
     Connections {
         target: Network
         function onPoweredChanged() { if (!Network.powered) root.clearPassphrase() }
-    }
-    Timer {
-        interval: Theme.durMedium + 100
-        running: root.cc.open && root.page === "display"
-        onTriggered: if (DdcBrightness.has(root.output)) DdcBrightness.refresh()
     }
 
     // a quiet line: an empty state or a note
@@ -367,12 +360,12 @@ Column {
         spacing: Theme.spaceS
 
         Level {
-            visible: root.ddc || Brightness.available
+            visible: root.cc.levels.dimmable
             icon: "󰃠"
-            value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-            onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+            value: root.cc.levels.brightness
+            onMoved: v => root.cc.levels.setBrightness(v)
         }
-        Note { visible: !root.ddc && !Brightness.available; text: "Brightness control unavailable" }
+        Note { visible: !root.cc.levels.dimmable; text: "Brightness control unavailable" }
         QuickToggle {
             width: parent.width
             menu: false

@@ -30,7 +30,7 @@ Item {
     property string armed: ""
 
     width: parent ? parent.width : 0
-    height: rows * tileH + Math.max(0, rows - 1) * spacing
+    implicitHeight: rows * tileH + Math.max(0, rows - 1) * spacing
 
     Timer {
         id: disarm

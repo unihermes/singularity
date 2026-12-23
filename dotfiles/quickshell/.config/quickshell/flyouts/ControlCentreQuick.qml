@@ -17,27 +17,11 @@ Column {
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property bool btOn: !!bar && bar.btAdapterOn(adapter)
     readonly property var btConnected: (adapter && adapter.devices ? adapter.devices.values : []).filter(d => d.connected)
-    readonly property string output: cc.scope.modelData.name
-    readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
     readonly property real cell: (width - spacing) / 2
 
     width: parent.width
     spacing: Theme.spaceM
 
-    // the monitor's own brightness is read a moment after the panel opens
-    Timer {
-        id: ddcRead
-        interval: Theme.durMedium + 100
-        onTriggered: if (DdcBrightness.has(root.output)) DdcBrightness.refresh()
-    }
-    Connections {
-        target: root.cc
-        function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else ddcRead.stop() }
-    }
-
-    // a round, filled button
-    // a thin track, filled from the left, with a round handle
-    // a pill toggle: the body switches it, the arrow opens its page
     // --- battery and the round buttons ---------------------------
 
     Item {
@@ -103,15 +87,15 @@ Column {
     }
 
     Row {
-        visible: root.ddc || Brightness.available
+        visible: root.cc.levels.dimmable
         width: parent.width
         spacing: Theme.spaceM
         QuickRound { icon: "󰃠"; onClicked: root.cc.page = "display" }
         QuickLevel {
             width: parent.width - Theme.fs(36) * 2 - parent.spacing * 2
             anchors.verticalCenter: parent.verticalCenter
-            value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-            onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+            value: root.cc.levels.brightness
+            onMoved: v => root.cc.levels.setBrightness(v)
         }
         QuickRound { icon: "󰅂"; onClicked: root.cc.page = "display" }
     }

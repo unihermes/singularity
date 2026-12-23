@@ -1,4 +1,4 @@
-// The foot of Terminal's Control Centre, under every page: the ways out as
+// The foot of the Control Centre's tabbed homes, under every page: the ways out as
 // an icon strip.
 import QtQuick
 import "../services"

@@ -4,7 +4,6 @@
 // picture of them as set, the sidebar and where they stand. Nothing folds away.
 
 import Quickshell
-import Quickshell.Widgets
 import QtQuick
 import "../../services"
 import "../../flyouts"
@@ -44,74 +43,7 @@ SettingsTab {
         }
     }
 
-    // one line of images that scrolls sideways, so only the ones in view are
-    // decoded; the last shows in part when there are more. Click one to show it
-    ListView {
-        id: strip
-        readonly property int columns: 6
-        readonly property bool more: count > columns
-        readonly property real cellWidth: more ? (width - spacing * columns) / (columns + 0.5)
-            : (width - spacing * (columns - 1)) / columns
-
-        visible: count > 0
-        width: parent.width
-        height: Math.round(cellWidth * 9 / 16)
-        orientation: ListView.Horizontal
-        spacing: Theme.spaceM
-        clip: true
-        cacheBuffer: 0
-        boundsBehavior: Flickable.StopAtBounds
-        interactive: more
-        model: Wallpaper.images
-        // the arrows on the heading bring their image into view
-        currentIndex: Wallpaper.index
-        highlightMoveDuration: Theme.durMedium
-
-        // a plain wheel moves the line too, and the page once it's at its end
-        MouseArea {
-            parent: strip
-            anchors.fill: parent
-            z: -1
-            acceptedButtons: Qt.NoButton
-            onWheel: event => {
-                var to = Math.max(0, Math.min(strip.contentWidth - strip.width,
-                    strip.contentX - strip.originX - event.angleDelta.y / 120 * (strip.cellWidth + strip.spacing)))
-                event.accepted = Math.abs(to + strip.originX - strip.contentX) > 0.5
-                if (event.accepted) strip.contentX = to + strip.originX
-            }
-        }
-
-        delegate: ClippingRectangle {
-            id: thumb
-            required property string modelData
-            readonly property bool current: modelData === Wallpaper.current
-
-            width: strip.cellWidth
-            height: strip.height
-            radius: Theme.radiusInner
-            color: Theme.base
-            border.width: current ? 2 : Theme.borderWidth
-            border.color: current ? Theme.accent
-                : thumbMouse.containsMouse ? Theme.strokeFocus : Theme.stroke
-
-            Image {
-                anchors.fill: parent
-                source: "file://" + thumb.modelData
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                // decoded at thumbnail size, not the image's own 4K
-                sourceSize.width: 240
-            }
-
-            MouseArea {
-                id: thumbMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Wallpaper.set(thumb.modelData)
-            }
-        }
-    }
+    WallpaperStrip { spacing: Theme.spaceM; thumbWidth: 240 }
 
     Text {
         visible: Wallpaper.images.length === 0

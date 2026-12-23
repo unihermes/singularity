@@ -2,12 +2,10 @@
 // Detail pages share services and stay inside the same flyout.
 
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import "../services"
 import "../services/Looks.js" as Looks
-import "../services/Styles.js" as Styles
 import "../services/Format.js" as Format
 
 FlyoutPanel {
@@ -16,8 +14,8 @@ FlyoutPanel {
     sectionFrames: Theme.glass
     menuWidth: Theme.style === "pane" ? Theme.flyoutMenuWidth + Theme.fs(360)
         : Theme.glass ? Theme.flyoutMenuWidth + Theme.fs(60)
-        : Theme.ccHome === "strip" ? Theme.flyoutMenuWidth + Theme.fs(320)
-        : narrow ? Theme.flyoutMenuWidth - Theme.fs(32)
+        : Theme.ccHome === "console" ? Theme.flyoutMenuWidth - Theme.fs(32)
+        : tabbed ? Theme.flyoutMenuWidth + Theme.fs(40)
         : Theme.flyoutMenuWidth + Theme.fs(120)
     // first module in the bar -- run it into the left corner
     edgeMargin: Theme.glass ? Theme.edgeMargin : 0
@@ -27,9 +25,13 @@ FlyoutPanel {
     required property var systemWin
     required property var keybindsWin
 
-    // Terminal's narrow panel: tabs over the pages (CcTabs), which take
-    // shorter words and fewer columns
-    readonly property bool narrow: Theme.ccHome === "console"
+    // tabs over the pages (CcTabs) and the ways out under them (CcFoot), in
+    // a narrow panel whose pages take fewer columns and hairlines for headings
+    readonly property bool tabbed: ["console", "strip", "tabs", "instrument"].indexOf(Theme.ccHome) >= 0
+
+    // the levels and switches every home and page draws its own way
+    readonly property CcLevels levels: CcLevels { cc: controlCentre }
+    readonly property CcSwitches switches: CcSwitches { cc: controlCentre }
 
     // the tab or foot button under the pointer, named in the account line
     property string hint: ""
@@ -74,6 +76,7 @@ FlyoutPanel {
     }
 
     readonly property var pageTitles: ({
+        "": "OVERVIEW",
         "power": "POWER",
         "appearance": "APPEARANCE",
         "widgets": "BAR WIDGETS",
@@ -247,38 +250,7 @@ FlyoutPanel {
         }
     }
 
-    CcTabs { id: iconTabs; visible: controlCentre.narrow; cc: controlCentre }
-
-    // Solid: the pages as tabs across the top, the launcher, Settings and
-    // Lock beside them
-    Row {
-        id: tabStrip
-        visible: Theme.ccHome === "tabs"
-        width: parent.width
-        spacing: Theme.spaceS
-        readonly property var tabs: ["", "network", "sound", "display", "power"]
-        readonly property var names: ({ "": "Quick", network: "Network", sound: "Sound", display: "Display", power: "Power" })
-        FlyoutSegmented {
-            width: parent.width - buttons.width - parent.spacing
-            model: tabStrip.tabs
-            labelFor: k => tabStrip.names[k]
-            current: controlCentre.page === "bluetooth" ? "network" : controlCentre.page
-            onPicked: k => controlCentre.page = k
-        }
-        Row {
-            id: buttons
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.spaceXs
-            Repeater {
-                model: [{ icon: "󰀻", act: "apps" }, { icon: "󰒓", act: "settings" }, { icon: "󰌾", act: "lock" }]
-                IconButton {
-                    required property var modelData
-                    icon: modelData.icon
-                    onClicked: controlCentre.go(modelData.act)
-                }
-            }
-        }
-    }
+    CcTabs { id: iconTabs; visible: controlCentre.tabbed; cc: controlCentre }
 
     Item {
         width: parent.width
@@ -294,12 +266,12 @@ FlyoutPanel {
                 spacing: Theme.spaceXs
                 Repeater {
                     model: [
-                        { key: "", label: "Overview", icon: "󰕮" },
+                        { key: "", label: "Overview", icon: "󰋜" },
                         { key: "network", label: "Network", icon: "󰤨" },
                         { key: "bluetooth", label: "Bluetooth", icon: "󰂯" },
                         { key: "sound", label: "Sound", icon: "󰕾" },
                         { key: "display", label: "Display", icon: "󰃠" },
-                        { key: "focus", label: "Focus", icon: "󰖔" },
+                        { key: "focus", label: "Focus", icon: "󰂚" },
                         { key: "power", label: "Power", icon: "󰐥" },
                         { key: "appearance", label: "Appearance", icon: "󰏘" },
                         { key: "widgets", label: "Bar Widgets", icon: "󰕮" },
@@ -319,8 +291,7 @@ FlyoutPanel {
                 height: Math.min(contentHeight, Math.max(Theme.rowHeightTall,
                     controlCentre.height - controlCentre.topOffset - controlCentre.padTop - controlCentre.padBottom
                         - (accountHeader.visible ? accountHeader.height + Theme.flyoutSpacing : 0)
-                        - (tabStrip.visible ? tabStrip.height + Theme.flyoutSpacing : 0)
-                        - (controlCentre.narrow ? iconTabs.height + foot.height + Theme.flyoutSpacing * 2 : 0)))
+                        - (controlCentre.tabbed ? iconTabs.height + foot.height + Theme.flyoutSpacing * 2 : 0)))
                 contentHeight: pageBody.height
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -341,511 +312,52 @@ FlyoutPanel {
                     }
 
                     FlyoutHeading {
-                        visible: !Theme.quickSettings && !controlCentre.narrow && controlCentre.page !== "" && !(tabStrip.visible
-                            && ["network", "bluetooth", "sound", "display", "power"].indexOf(controlCentre.page) >= 0)
-                        crumb: "CONTROL CENTRE"
+                        visible: !Theme.quickSettings && !controlCentre.tabbed && (navigation.visible || controlCentre.page !== "")
+                        // Pane's navigation is beside it already
+                        crumb: navigation.visible ? "" : "CONTROL CENTRE"
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
                         hints: controlCentre.pageHints
                     }
 
-                    ControlCentreGlass {
-                        visible: controlCentre.home && Theme.ccHome === "glass"
-                        cc: controlCentre
+                    CcPart { when: controlCentre.home && Theme.ccHome === "glass"; sourceComponent: ControlCentreGlass { cc: controlCentre } }
+                    CcPart { when: controlCentre.home && Theme.ccHome === "quick"; sourceComponent: ControlCentreQuick { cc: controlCentre } }
+                    CcPart {
+                        when: controlCentre.home && (Theme.ccHome === "dashboard" || Theme.ccHome === "tabs")
+                        sourceComponent: ControlCentreHome { cc: controlCentre }
+                    }
+                    CcPart { when: controlCentre.home && Theme.ccHome === "instrument"; sourceComponent: ControlCentreInstrument { cc: controlCentre } }
+                    CcPart { when: controlCentre.home && Theme.ccHome === "strip"; sourceComponent: ControlCentreStrip { cc: controlCentre } }
+                    CcPart { when: controlCentre.home && Theme.ccHome === "console"; sourceComponent: ControlCentreConsole { cc: controlCentre } }
+
+                    CcPart {
+                        readonly property bool device: ["network", "bluetooth", "sound", "display"].indexOf(controlCentre.page) >= 0
+                        when: !Theme.quickSettings && (device || (!Theme.glass && controlCentre.page === "focus"))
+                        sourceComponent: ControlCentreDetails { cc: controlCentre }
+                    }
+                    CcPart {
+                        when: Theme.quickSettings && ["network", "bluetooth", "sound", "display", "focus"].indexOf(controlCentre.page) >= 0
+                        sourceComponent: ControlCentreQuickPages { cc: controlCentre }
+                    }
+                    CcPart {
+                        when: Theme.glass && (controlCentre.page === "focus" || controlCentre.page === "tools")
+                        sourceComponent: ControlCentreTilesGlass { cc: controlCentre }
                     }
 
-                    ControlCentreQuick {
-                        visible: controlCentre.home && Theme.ccHome === "quick"
-                        cc: controlCentre
-                    }
-
-                    ControlCentreHome {
-                        visible: controlCentre.home && (Theme.ccHome === "dashboard" || Theme.ccHome === "tabs")
-                        cc: controlCentre
-                    }
-
-                    ControlCentreInstrument {
-                        visible: controlCentre.home && Theme.ccHome === "instrument"
-                        cc: controlCentre
-                    }
-
-                    ControlCentreStrip {
-                        visible: controlCentre.home && Theme.ccHome === "strip"
-                        cc: controlCentre
-                    }
-
-                    ControlCentreConsole {
-                        visible: controlCentre.home && Theme.ccHome === "console"
-                        cc: controlCentre
-                    }
-
-                    ControlCentreDetails {
-                        readonly property var pages: Theme.glass ? ["network", "bluetooth", "sound", "display"]
-                            : ["network", "bluetooth", "sound", "display", "focus"]
-                        visible: !Theme.quickSettings && pages.indexOf(controlCentre.page) >= 0
-                        cc: controlCentre
-                    }
-
-                    ControlCentreQuickPages {
-                        visible: Theme.quickSettings && pages.indexOf(controlCentre.page) >= 0
-                        cc: controlCentre
-                    }
-
-                    ControlCentreTilesGlass {
-                        visible: Theme.glass && (controlCentre.page === "focus" || controlCentre.page === "tools")
-                        cc: controlCentre
-                    }
-
-                    GlassPage {
-                        visible: controlCentre.page === "appearance"
-                    Column {
-                        id: appearancePage
-                        visible: controlCentre.page === "appearance"
-                        width: parent.width
-                        spacing: Theme.flyoutSpacing
-                        // its headings and rows get sections as if they sat in the panel
-                        readonly property bool isSectionGroup: true
-                        readonly property bool sectioned: controlCentre.framedRuns
-
-                        FlyoutRow {
-                        visible: Theme.style !== "pane" && !controlCentre.narrow
-                        leadingIcon: "󰕮"
-                        label: "Bar Widgets"
-                        trailingIcons: ["󰅂"]
-                        onActivated: controlCentre.page = "widgets"
-                    }
-
-                    // a look's palette, dark to light, then its accent if it has one
-                        function swatches(name) {
-                            var l = Looks.looks[name]
-                            if (!l) return []
-                            var p = l.palette
-                            return [p.base, p.border, p.subtext, p.text].concat(l.accent ? [l.accent] : [])
-                        }
-
-                        Grid {
-                            id: lookGrid
-                            width: parent.width
-                            columns: controlCentre.narrow ? 3 : 4
-                            spacing: Theme.spaceXs
-                            readonly property real cell: (width - spacing * (columns - 1)) / columns
-
-                            Repeater {
-                                model: Looks.order
-
-                                Rectangle {
-                                    id: lookCard
-                                    required property string modelData
-                                    readonly property bool isCurrent: modelData === Settings.look
-                                    width: lookGrid.cell
-                                    height: lookCol.implicitHeight + Theme.spaceS * 2
-                                    radius: Theme.radiusInner
-                                    color: lookMouse.containsMouse ? Theme.hoverFill : Theme.base
-                                    border.width: isCurrent ? 2 : Theme.borderWidth
-                                    border.color: isCurrent ? Theme.selectedStroke : Theme.stroke
-
-                                    Column {
-                                        id: lookCol
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        anchors.margins: Theme.spaceS
-                                        spacing: Theme.spaceXs
-
-                                        Row {
-                                            id: band
-                                            width: parent.width
-                                            readonly property var colours: appearancePage.swatches(lookCard.modelData)
-                                            Repeater {
-                                                model: band.colours
-                                                Rectangle {
-                                                    required property string modelData
-                                                    width: band.width / band.colours.length
-                                                    height: Theme.spaceS
-                                                    color: modelData
-                                                }
-                                            }
-                                        }
-
-                                        Text {
-                                            width: parent.width
-                                            horizontalAlignment: Text.AlignHCenter
-                                            elide: Text.ElideRight
-                                            text: (Looks.looks[lookCard.modelData] || {}).name || lookCard.modelData
-                                            color: lookCard.isCurrent ? Theme.textStrong : Theme.text
-                                            font.family: Theme.textFont(QsWindow.window)
-                                            font.weight: Theme.bodyWeight(QsWindow.window)
-                                            font.pixelSize: Theme.fontCaption
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: lookMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Settings.set("look", lookCard.modelData)
-                                    }
-                                }
-                            }
-                        }
-
-                        FlyoutDivider { visible: controlCentre.narrow }
-                        FlyoutHeading {
-                            visible: !controlCentre.narrow
-                            text: "WALLPAPER"
-                            hints: [Wallpaper.title !== "" ? Wallpaper.title : "None"]
-                        }
-
-                        // every wallpaper, four to a line, the one showing lit; shuffle last
-                        Grid {
-                            id: strip
-                            width: parent.width
-                            columns: 4
-                            spacing: Theme.spaceXs
-                            readonly property real cell: (width - spacing * (columns - 1)) / columns
-                            readonly property real thumbHeight: Math.round(cell * 0.625)
-
-                            Repeater {
-                                model: Wallpaper.images
-
-                                ClippingRectangle {
-                                    id: thumb
-                                    required property string modelData
-                                    readonly property bool isCurrent: modelData === Wallpaper.current
-                                    width: strip.cell
-                                    height: strip.thumbHeight
-                                    radius: Theme.radiusSmall
-                                    color: Theme.base
-
-                                    Image {
-                                        anchors.fill: parent
-                                        source: "file://" + thumb.modelData
-                                        fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true
-                                        // decoded at thumbnail size, not the wallpaper's 4K
-                                        sourceSize.width: 128
-                                    }
-
-                                    // the lit groove round the current one, a stroke on hover
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        radius: thumb.radius
-                                        color: "transparent"
-                                        border.width: thumb.isCurrent ? 2 : Theme.borderWidth
-                                        border.color: thumb.isCurrent ? Theme.selectedStroke
-                                            : thumbMouse.containsMouse ? Theme.textStrong : Theme.stroke
-                                    }
-
-                                    MouseArea {
-                                        id: thumbMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Wallpaper.set(thumb.modelData)
-                                    }
-                                }
-                            }
-
-                            FlyoutChip {
-                                width: strip.cell
-                                height: strip.thumbHeight
-                                glyph: true
-                                text: "󰒝"
-                                enabled: Wallpaper.images.length > 1
-                                onClicked: Wallpaper.shuffle()
-                            }
-                        }
-
-                        FlyoutDivider {}
-
-                        Flow {
-                            id: lookTiles
-                            width: parent.width
-                            spacing: Theme.spaceS
-                            readonly property real cell: (width - spacing) / 2
-
-                            // the look's own colours, or tinted by the wallpaper
-                            QuickTile {
-                                width: lookTiles.cell
-                                icon: "󰏘"
-                                title: "Colours"
-                                caption: Settings.colourMode === "wallpaper"
-                                    ? "Wallpaper · " + Settings.choiceLabel(Settings.colourScheme) + (Wallpaper.generating ? " …" : "")
-                                    : "From the look"
-                                split: true
-                                expanded: controlCentre.expanded === "colours"
-                                onClicked: Settings.set("colourMode", Settings.colourMode === "wallpaper" ? "grayscale" : "wallpaper")
-                                onMoreClicked: controlCentre.expand("colours")
-                            }
-                            QuickTile {
-                                width: lookTiles.cell
-                                icon: "󰕰"
-                                title: "Style"
-                                caption: Settings.choiceLabel(Settings.style, "style")
-                                split: true
-                                expanded: controlCentre.expanded === "style"
-                                onClicked: Settings.set("style", controlCentre.nextOf(Settings.choices.style, Settings.style))
-                                onMoreClicked: controlCentre.expand("style")
-                            }
-                            Column {
-                                visible: controlCentre.expanded === "colours"
-                                width: lookTiles.width
-                                spacing: Theme.spaceS
-
-                                FlyoutSegmented {
-                                    model: [{ value: "grayscale", text: "Look" }, { value: "wallpaper", text: "Wallpaper" }]
-                                    current: Settings.colourMode
-                                    onPicked: v => Settings.set("colourMode", v)
-                                }
-                                // only means anything once the colours come from the image
-                                SegmentedRows {
-                                    width: parent.width
-                                    visible: Settings.colourMode === "wallpaper"
-                                    perRow: controlCentre.narrow ? 3 : model.length
-                                    model: Settings.choices.colourScheme.map(v => ({ value: v, text: Settings.choiceLabel(v) }))
-                                    current: Settings.colourScheme
-                                    onPicked: v => Settings.set("colourScheme", v)
-                                }
-                            }
-                            SegmentedRows {
-                                visible: controlCentre.expanded === "style"
-                                width: lookTiles.width
-                                perRow: controlCentre.narrow ? 3 : model.length
-                                model: Settings.choices.style.map(v => ({ value: v, text: Settings.choiceLabel(v, "style") }))
-                                current: Settings.style
-                                onPicked: v => Settings.set("style", v)
-                            }
-                            // two ends only, so a click is the whole choice
-                            QuickTile {
-                                width: lookTiles.cell
-                                icon: Settings.barPosition === "top" ? "󰁝" : "󰁅"
-                                title: "Bar"
-                                caption: Settings.barPosition === "top" ? "At the top" : "At the bottom"
-                                onClicked: Settings.set("barPosition", Settings.barPosition === "top" ? "bottom" : "top")
-                            }
-                            // the slider's named points; anything between them is Settings' to set
-                            QuickTile {
-                                id: motion
-                                readonly property var mark: Settings.animTimeMarks.find(m => m.at === Settings.animTime)
-                                width: lookTiles.cell
-                                icon: "󰄉"
-                                title: "Animations"
-                                caption: mark ? mark.label : Settings.animTime + "%"
-                                split: true
-                                expanded: controlCentre.expanded === "motion"
-                                onClicked: {
-                                    var next = Settings.animTimeMarks.find(m => m.at > Settings.animTime) || Settings.animTimeMarks[0]
-                                    Settings.set("animTime", next.at)
-                                }
-                                onMoreClicked: controlCentre.expand("motion")
-                            }
-                            SegmentedRows {
-                                visible: controlCentre.expanded === "motion"
-                                width: lookTiles.width
-                                perRow: controlCentre.narrow ? 3 : model.length
-                                model: Settings.animTimeMarks.map(m => ({ value: m.at, text: m.label }))
-                                current: Settings.animTime
-                                onPicked: v => Settings.set("animTime", v)
-                            }
-                        }
-
-                        FlyoutSliderRow {
-                            label: "See-through"
-                            inline: true
-                            suffix: "%"
-                            // fives: nothing between two of them is visible anyway
-                            step: 5
-                            value: Settings.seeThrough
-                            minimum: Settings.limits.seeThrough.min
-                            maximum: Settings.limits.seeThrough.max
-                            onMoved: v => Settings.set("seeThrough", v)
-                        }
-
-                        // a step a click: each one rescales this panel
-                        FlyoutStepper {
-                            label: "Font size"
-                            suffix: "px"
-                            value: Settings.fontSize
-                            minimum: Settings.limits.fontSize.min
-                            maximum: Settings.limits.fontSize.max
-                            onStepped: d => Settings.set("fontSize", Settings.fontSize + d)
-                        }
-
-                        FlyoutDivider {}
-
-                        Row {
-                            id: wayOut
-                            width: parent.width
-                            spacing: Theme.spaceS
-
-                            FlyoutChip {
-                                width: (wayOut.width - wayOut.spacing) / 2
-                                icon: "󰕌"
-                                text: "Reset"
-                                confirmText: "Reset?"
-                                enabled: !Settings.isDefault
-                                onClicked: Settings.reset()
-                            }
-
-                            // everything this page leaves out
-                            FlyoutChip {
-                                width: (wayOut.width - wayOut.spacing) / 2
-                                icon: "󰒓"
-                                text: "All settings"
-                                onClicked: scope.openSettings("appearance/colour")
-                            }
-                        }
-                    }
-                    }
-
+                    CcPart { when: controlCentre.page === "appearance"; sourceComponent: ControlCentreLook { cc: controlCentre } }
                     // under the tabs the bar's modules finish the Look page
-                    FlyoutDivider { visible: controlCentre.narrow && controlCentre.page === "appearance" }
-
-                    GlassPage {
-                        id: widgetsPage
-                        readonly property bool shown: controlCentre.page === "widgets"
-                            || (controlCentre.narrow && controlCentre.page === "appearance")
-                        visible: shown
-                    Column {
-                        visible: widgetsPage.shown
-                        width: parent.width
-                        spacing: Theme.flyoutSpacing
-                        readonly property bool isSectionGroup: true
-                        readonly property bool sectioned: controlCentre.framedRuns
-                        onVisibleChanged: if (!visible) controlCentre.widgetHover = ""
-
-                        // a style's bar layout keeps an arrangement of its own
-                        FlyoutRow {
-                            visible: Settings.taskbarLayoutOn
-                            label: "Editing the " + ({ menubar: "Menu bar", topbar: "Top bar", order: Styles.get(Settings.style).name }[Settings.layoutKind] || "Taskbar") + " layout"
-                            enabled: false
-                        }
-
-                        Repeater {
-                            model: Settings.widgetSections
-
-                            Column {
-                                id: zone
-                                required property string modelData
-                                required property int index
-                                readonly property var keys: Settings.widgetLayout()[modelData]
-                                visible: keys.length > 0
-                                width: parent.width
-                                spacing: Theme.spaceS
-
-                                FlyoutDivider { visible: controlCentre.narrow && zone.index > 0 }
-                                FlyoutHeading {
-                                    visible: !controlCentre.narrow
-                                    text: zone.modelData === "centre" ? "CENTRE" : zone.modelData.toUpperCase()
-                                    hints: [zone.keys.filter(k => Settings.widgetVisible(k)).length + " of " + zone.keys.length]
-                                }
-
-                                Flow {
-                                    id: mods
-                                    width: parent.width
-                                    spacing: Theme.spaceXs
-                                    readonly property real cell: (width - spacing * 6) / 7
-
-                                    Repeater {
-                                        model: zone.keys
-
-                                        FlyoutChip {
-                                            required property string modelData
-                                            readonly property bool shown: Settings.widgetVisible(modelData)
-                                            width: mods.cell
-                                            height: mods.cell
-                                            glyph: true
-                                            text: (Settings.widgetMeta[modelData] || { icon: "" }).icon
-                                            opacity: shown ? 1 : 0.4
-                                            onHotChanged: {
-                                                controlCentre.point((Settings.widgetMeta[modelData] || { label: "" }).label, hot)
-                                                if (hot) controlCentre.widgetHover = modelData
-                                                else if (controlCentre.widgetHover === modelData) controlCentre.widgetHover = ""
-                                            }
-                                            onClicked: Settings.setWidgetVisible(modelData, !shown)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        FlyoutDivider {}
-
-                        Row {
-                            id: widgetChips
-                            width: parent.width
-                            spacing: Theme.spaceS
-
-                            FlyoutChip {
-                                width: (widgetChips.width - widgetChips.spacing) / 2
-                                icon: "󰏫"
-                                text: controlCentre.narrow ? "Arrange" : "Arrange on the bar"
-                                onClicked: controlCentre.scope.editBar()
-                            }
-                            FlyoutChip {
-                                width: (widgetChips.width - widgetChips.spacing) / 2
-                                icon: "󰕌"
-                                text: "Reset"
-                                confirmText: "Reset?"
-                                enabled: !Settings.widgetsDefault
-                                onClicked: Settings.resetWidgets()
-                            }
-                        }
-                    }
+                    FlyoutDivider { visible: controlCentre.tabbed && controlCentre.page === "appearance" }
+                    CcPart {
+                        when: controlCentre.page === "widgets" || (controlCentre.tabbed && controlCentre.page === "appearance")
+                        sourceComponent: ControlCentreWidgets { cc: controlCentre }
                     }
 
-                    ControlCentrePowerGlass {
-                        visible: controlCentre.page === "power" && Theme.glass
-                        cc: controlCentre
+                    CcPart { when: controlCentre.page === "power" && Theme.glass; sourceComponent: ControlCentrePowerGlass { cc: controlCentre } }
+                    CcPart { when: controlCentre.page === "power" && Theme.quickSettings; sourceComponent: ControlCentreQuickPower { cc: controlCentre } }
+                    CcPart {
+                        when: controlCentre.page === "power" && !Theme.glass && !Theme.quickSettings
+                        sourceComponent: ControlCentrePower { cc: controlCentre }
                     }
-
-                    ControlCentreQuickPower {
-                        visible: controlCentre.page === "power" && Theme.quickSettings
-                        cc: controlCentre
-                    }
-
-                    Column {
-                        visible: controlCentre.page === "power" && !Theme.glass && !Theme.quickSettings
-                        width: parent.width
-
-                        FlyoutRow {
-                            visible: Battery.present
-                            label: "Battery"
-                            trailing: Battery.percent + "%"
-                            enabled: false
-                        }
-
-                        Repeater {
-                            model: controlCentre.powerActions
-
-                            Column {
-                                id: powerItem
-                                required property var modelData
-                                width: parent.width
-                                bottomPadding: Theme.spaceS
-
-                                PowerRow {
-                                    icon: powerItem.modelData.icon
-                                    label: powerItem.modelData.label
-                                    caption: controlCentre.shortDetail[powerItem.modelData.act] || powerItem.modelData.detail || ""
-                                    confirmText: controlCentre.confirmed.indexOf(powerItem.modelData.act) !== -1 ? "Click again" : ""
-                                    // Reboot's boot targets
-                                    buttons: powerItem.modelData.act === "reboot" ? Session.rebootTargets : []
-                                    onActivated: controlCentre.run(powerItem.modelData.act)
-                                    onPicked: act => controlCentre.run("into:" + act)
-                                }
-                            }
-                        }
-
-                        FlyoutSegmented {
-                            visible: PpdProfile.profile !== ""
-                            model: PpdProfile.choices
-                            current: PpdProfile.profile
-                            onPicked: v => PpdProfile.set(v)
-                        }
-                    }
-
                 }
             }
         }
@@ -855,5 +367,5 @@ FlyoutPanel {
         }
     }
 
-    CcFoot { id: foot; visible: controlCentre.narrow; cc: controlCentre }
+    CcFoot { id: foot; visible: controlCentre.tabbed; cc: controlCentre }
 }

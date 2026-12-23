@@ -1,32 +1,20 @@
 // Instrument home (Double, and every style with no home of its own): the
 // machine's readouts as full fills, the switches as a grid of chips, the two
-// levels, and a row of icon buttons at the foot.
+// levels and what's playing. The pages are tabs over it (CcTabs), the ways
+// out under it (CcFoot).
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../services"
-import "../services/Format.js" as Format
 
 Column {
     id: root
     required property var cc
     width: parent.width
     spacing: Theme.flyoutSpacing
-    readonly property string output: cc.scope.modelData.name
-    readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
 
     // CPU, memory and temperature only sample while something shows them
     Binding { when: root.cc.open && root.visible; target: SystemStats; property: "flyoutActive"; value: true }
-    Timer {
-        id: ddcRead
-        interval: Theme.durMedium + 100
-        onTriggered: if (DdcBrightness.has(root.output)) DdcBrightness.refresh()
-    }
-    Connections {
-        target: root.cc
-        function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else ddcRead.stop() }
-    }
-    CcSwitches { id: sw; cc: root.cc }
 
     // a readout: the fill is the share, the figure and its name over it
     component Gauge: ClippingRectangle {
@@ -36,7 +24,7 @@ Column {
         property string figure: ""
         property string name: ""
         property bool warn: false
-        height: Theme.fs(64)
+        height: figures.height + Theme.spaceS * 2
         radius: Theme.cardRadius(gauge)
         color: Theme.meterTrack
         border.width: Theme.borderWidth
@@ -49,17 +37,18 @@ Column {
             color: gauge.warn ? Theme.alert : Theme.meterFill
         }
         Text {
-            x: Theme.spaceM
+            anchors.right: parent.right
+            anchors.rightMargin: Theme.spaceM
             y: Theme.spaceS
             text: gauge.icon
             color: Theme.textStrong
             font.family: Theme.fontIcon
-            font.pixelSize: Theme.fontIconSize
+            font.pixelSize: Theme.fontBody
         }
         Column {
+            id: figures
             x: Theme.spaceM
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.spaceS
+            y: Theme.spaceS
             Text {
                 text: gauge.figure
                 color: Theme.textStrong
@@ -77,7 +66,6 @@ Column {
         }
     }
 
-    FlyoutHeading { text: "SYSTEM"; hints: ["up " + root.cc.uptime] }
     Row {
         id: gauges
         width: parent.width
@@ -100,21 +88,21 @@ Column {
         }
     }
 
-    FlyoutHeading { text: "TOGGLES" }
+    FlyoutDivider {}
     Grid {
         id: toggles
         width: parent.width
-        columns: 3
+        columns: 2
         spacing: Theme.spaceS
-        readonly property real cell: (width - spacing * (columns - 1)) / columns
+        readonly property real cell: Math.floor((width - spacing * (columns - 1)) / columns)
         Repeater {
-            model: sw.list
+            model: root.cc.switches.list
             FlyoutChip {
                 required property var modelData
                 width: toggles.cell
-                height: Theme.rowHeightTall + Theme.spaceM
+                height: Theme.rowHeightTall
                 icon: modelData.icon
-                text: modelData.title === "Night Light" ? "Night" : modelData.title === "Keep Awake" ? "Awake" : modelData.title
+                text: modelData.title
                 selected: modelData.on
                 enabled: modelData.usable
                 onClicked: modelData.toggle()
@@ -122,38 +110,23 @@ Column {
         }
     }
 
-    FlyoutHeading { text: "LEVELS" }
+    FlyoutDivider {}
     LevelRow {
-        icon: Audio.muted ? "󰖁" : "󰕾"
+        icon: root.cc.levels.volumeIcon
         warn: Audio.muted
         value: Audio.percent
         valueText: Audio.muted ? "Muted" : Audio.percent + "%"
-        chevron: true
         onIconClicked: Audio.toggleMute()
         onMoved: v => Audio.setVolume(v)
-        onMoreClicked: root.cc.page = "sound"
     }
     LevelRow {
-        visible: root.ddc || Brightness.available
+        visible: root.cc.levels.dimmable
         icon: "󰃠"
-        value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-        chevron: true
+        value: root.cc.levels.brightness
         onIconClicked: root.cc.page = "display"
-        onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
-        onMoreClicked: root.cc.page = "display"
+        onMoved: v => root.cc.levels.setBrightness(v)
     }
 
-    CcMedia { cc: root.cc }
-
-    FlyoutChipLine {
-        onPicked: act => root.cc.go(act)
-        chips: [
-            { icon: "󰀻", text: "", act: "apps" },
-            { icon: "󰹑", text: "", act: "screenshot" },
-            { icon: "󰏘", text: "", act: "page:appearance" },
-            { icon: "󰒓", text: "", act: "settings" },
-            { icon: "󰌾", text: "", act: "lock" },
-            { icon: "󰐥", text: "", act: "page:power" },
-        ]
-    }
+    FlyoutDivider { visible: media.playing }
+    CcMedia { id: media; cc: root.cc; framed: false }
 }

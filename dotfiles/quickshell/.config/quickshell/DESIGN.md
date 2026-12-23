@@ -830,12 +830,10 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
 - **Header (Linux and Pane):** the Arch mark, user@host over the system's
   name and uptime, then Settings, Lock and Power. It remains above the pages.
   Application search belongs to the launcher (Pane also has taskbar search).
-- **Linux Dashboard** (`ControlCentreHome`): Network and Bluetooth cards open
-  their pages, followed by volume and this display's brightness with detail
-  chevrons. Session has Quiet, Night Light and Keep Awake switches, then Focus
-  and Power links. Now playing appears only with a track. Appearance and Bar
-  Widgets are paired tiles; Screen tools and Settings finish the dashboard.
-- **Pane Split:** the same quick controls on Overview, beside persistent
+- **Quick controls** (`ControlCentreHome`, Pane's Overview and Solid's Home,
+  2026-12-23): volume and brightness, the six switches, now playing when there's
+  a track, then the screen tools as chips.
+- **Pane Split:** the quick controls on Overview, beside persistent
   navigation for Overview, Network, Bluetooth, Sound, Display, Focus, Power,
   Appearance, Bar Widgets and Screen tools. The selected row has the style's
   tick. Category changes replace only the right-hand content.
@@ -846,33 +844,32 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   track. Battery, Appearance and Power form a quiet footer. Discs toggle;
   labels open focused detail pages in the same flyout. Game Mode is in Focus,
   profiles are in Power, and Bar Widgets is reachable through Appearance.
-- **Homes by style** (picked 2026-12-10, `Theme.ccHome`): Channel gets the
-  **Strip** (`ControlCentreStrip`, a wide three-column panel: switches, two
-  upright levels, now playing/battery/account, icon ways out along the foot);
-  Terminal the **Console** (`ControlCentreConsole`, reworked 2026-12-23: a narrow
-  one-frame list, its groups parted by hairlines, with no headings on any page; name and uptime
-  on the top line; levels named as on the bar, drawn by the style's own `Slider`;
-  switches (`CcSwitchRow`) with their icon on an accent block while on and their state in
-  words. The pages are icon tabs under the top line (`CcTabs`, picked 2026-12-23 over
-  a side rail, details opening in place and the crumb): Home first, the open one on an
-  accent block with its name, there on every page. Apps, Screenshot, Settings and Lock
-  are an icon strip at the foot (`CcFoot`); hovering either names it in the top line.
-  The pages keep the width (`ControlCentre.narrow`): Bar Widgets finishes Look, looks
-  and long choices go three to a line in `SegmentedRows`); Solid **Tabs** (a segmented
-  strip Quick / Network / Sound / Display / Power over the pages, with Apps,
-  Settings and Lock beside it; Quick is the Dashboard); Double the
-  **Instrument** (`ControlCentreInstrument`: CPU, RAM, temperature and battery
-  as full fills, a 3x2 chip grid of switches, the levels, icon buttons) and
-  every style without a home of its own. Pane keeps the Dashboard, Glass its
-  mosaic, Ubuntu Quick Settings. Every home but Ubuntu's has an Apps button
-  (the app drawer). Shared parts: `CcSwitches`, `CcMedia`, `LevelRow`,
-  `SegLevel`, `VerticalLevel`. Not built: the Console's j/k/space keyboard
-  navigation.
+- **One frame for the tabbed styles** (2026-12-23, `ControlCentre.tabbed`: every
+  style but Pane, Glass and Ubuntu; picked for Terminal over a side rail, details
+  opening in place and the crumb, then carried to the rest): a narrow panel with
+  the name and uptime on the top line, the pages as icon tabs under it on every
+  page (`CcTabs`, Home first, the open one with its name), hairlines in place of
+  headings, and Apps, Screenshot, Settings and Lock as an icon strip at the foot
+  (`CcFoot`); hovering a tab or a foot icon names it in the top line. Bar Widgets
+  finishes Look; looks and long choices go three to a line. Pane has its
+  navigation, Glass and Ubuntu their own headers, so they have neither strip.
+- **Homes by style** (picked 2026-12-10, `Theme.ccHome`; only Home differs):
+  Channel the **Strip** (`ControlCentreStrip`: the switches beside two upright
+  levels, then now playing); Terminal the **Console** (`ControlCentreConsole`:
+  levels named as on the bar, then the switches, `CcSwitchRow`, with their icon on
+  an accent block while on and their state in words); Solid the quick controls;
+  Double, Islands, Ruled and Bevel the **Instrument** (`ControlCentreInstrument`:
+  CPU, RAM, temperature and battery as full fills, the switches two across, the
+  levels, now playing). Pane keeps the Overview, Glass its mosaic, Ubuntu Quick
+  Settings. Not built: the Console's j/k/space keyboard navigation.
+- **Shared parts:** one `CcLevels` (volume and this display's brightness) and one
+  `CcSwitches` for the flyout; `CcSwitchList`, `CcMedia`, `LevelRow`, `SegLevel`,
+  `VerticalLevel`. Only the page on show is built (`CcPart`).
 - **Power page** (picked 2026-12-23 over smaller two-line boxes, a plain list and two
   columns; not Glass or Ubuntu): the battery, one-line boxed actions (`PowerRow`, the
   caption at the right; Reboot's boot targets are icon buttons at its end, named in
   the caption on hover, two clicks each), then the power profile at the foot.
-- **Pages:** outside Terminal the breadcrumb reads `CONTROL CENTRE › NETWORK` (or the relevant
+- **Pages:** where there are no tabs or navigation the breadcrumb reads `CONTROL CENTRE › NETWORK` (or the relevant
   page); its first part returns home. Network includes radio, networks,
   passphrase entry for new secured networks, rescan, disconnect, Ethernet, VPN
   servers and Airplane. The first eight networks show initially; Show all reveals
@@ -887,8 +884,9 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   app and Settings results. Arrows walk it, Enter opens, Escape clears then
   closes. Other styles use the launcher for app search.
 - **Appearance:** every look as a palette card, four to a line, the
-  current one outlined; every wallpaper as a thumbnail, four to a line,
-  shuffle last; Colours (details: Look · Wallpaper, intensity), Style
+  current one outlined; the wallpapers in one line that scrolls sideways,
+  opening at the current one, shuffle fixed at its end (`WallpaperStrip`,
+  Settings' Desktop tab too); Colours (details: Look · Wallpaper, intensity), Style
   (details: every style), Bar (a click flips it) and Animations (details:
   the named points) as tiles; See-through and Font size as rows; Reset
   (two clicks) and All settings as chips.

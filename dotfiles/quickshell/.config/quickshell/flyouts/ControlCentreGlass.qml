@@ -133,22 +133,10 @@ Column {
     // --- Display and Sound ------------------------------------
 
     // this screen's brightness: its DDC monitor, else the backlight
-    readonly property string output: cc.scope.modelData.name
-    readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
-    readonly property var ddcDisplay: DdcBrightness.find(output)
-
-    Timer {
-        id: ddcRead
-        interval: Theme.durMedium + 100
-        onTriggered: if (DdcBrightness.has(root.output)) DdcBrightness.refresh()
-    }
-    Connections {
-        target: root.cc
-        function onOpenChanged() { if (root.cc.open) ddcRead.restart(); else ddcRead.stop() }
-    }
+    readonly property var ddcDisplay: DdcBrightness.find(cc.levels.output)
 
     GlassCard {
-        visible: root.ddc || Brightness.available
+        visible: root.cc.levels.dimmable
         width: parent.width
         height: displayCol.height + Theme.spaceL * 2
         Column {
@@ -159,15 +147,15 @@ Column {
             spacing: Theme.spaceM
             GlassLevelHead {
                 title: "Display"
-                device: root.ddc ? ((root.ddcDisplay && root.ddcDisplay.model) || root.output) : "Built-in display"
+                device: root.cc.levels.ddc ? ((root.ddcDisplay && root.ddcDisplay.model) || root.cc.levels.output) : "Built-in display"
                 chevron: true
                 onDeviceClicked: root.cc.page = "display"
             }
             GlassSlider {
                 width: parent.width
                 icon: "󰃠"
-                value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-                onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+                value: root.cc.levels.brightness
+                onMoved: v => root.cc.levels.setBrightness(v)
             }
         }
     }

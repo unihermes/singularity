@@ -6,7 +6,7 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import "../services"
 
-// Under Terminal's tabs (cc.narrow) hairlines stand in for the headings.
+// Under the tabs (cc.tabbed) hairlines stand in for the headings.
 Column {
     id: root
     required property var cc
@@ -23,8 +23,6 @@ Column {
     readonly property var sinks: Audio.sinks.filter(n => Audio.unplugged.indexOf(n.id) < 0 || n === Audio.sink)
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool sourceReady: !!source && source.ready && !!source.audio
-    readonly property string output: cc.scope.modelData.name
-    readonly property bool ddc: DdcBrightness.answered.indexOf(output) >= 0
     property string pendingSsid: ""
     property bool scanning: false
     property bool allNetworks: false
@@ -57,11 +55,6 @@ Column {
     Connections {
         target: Network
         function onPoweredChanged() { if (!Network.powered) root.clearPassphrase() }
-    }
-    Timer {
-        interval: Theme.durMedium + 100
-        running: root.cc.open && root.page === "display"
-        onTriggered: if (DdcBrightness.has(root.output)) DdcBrightness.refresh()
     }
 
     Column {
@@ -101,8 +94,8 @@ Column {
             FlyoutChip { text: "Connect"; onClicked: root.connectTo(root.pendingSsid, pass.text) }
             FlyoutChip { text: "Cancel"; onClicked: root.clearPassphrase() }
         }
-        FlyoutHeading { visible: !root.cc.narrow && root.pendingSsid === "" && Network.device !== ""; text: "NETWORKS" }
-        FlyoutDivider { visible: root.cc.narrow && root.pendingSsid === "" && Network.device !== "" }
+        FlyoutHeading { visible: !root.cc.tabbed && root.pendingSsid === "" && Network.device !== ""; text: "NETWORKS" }
+        FlyoutDivider { visible: root.cc.tabbed && root.pendingSsid === "" && Network.device !== "" }
         Repeater {
             model: ScriptModel { values: root.page === "network" && root.pendingSsid === "" && Network.powered ? (root.allNetworks ? Network.networks : Network.networks.slice(0, 8)) : [] }
             FlyoutRow {
@@ -142,8 +135,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { visible: !root.cc.narrow; text: "CONNECTIONS" }
-        FlyoutDivider { visible: root.cc.narrow }
+        FlyoutHeading { visible: !root.cc.tabbed; text: "CONNECTIONS" }
+        FlyoutDivider { visible: root.cc.tabbed }
         FlyoutRow {
             visible: Network.wired
             label: "Ethernet"
@@ -193,8 +186,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { visible: !root.cc.narrow; text: "YOUR DEVICES" }
-        FlyoutDivider { visible: root.cc.narrow }
+        FlyoutHeading { visible: !root.cc.tabbed; text: "YOUR DEVICES" }
+        FlyoutDivider { visible: root.cc.tabbed }
         Repeater {
             model: ScriptModel { values: root.page === "bluetooth" && root.btOn ? root.saved : [] }
             BtDeviceRow { required property var modelData; device: modelData }
@@ -212,8 +205,8 @@ Column {
                 else { root.adapter.discovering = true; root.scanning = true }
             }
         }
-        FlyoutHeading { visible: !root.cc.narrow && root.scanning; text: "NEARBY" }
-        FlyoutDivider { visible: root.cc.narrow && root.scanning }
+        FlyoutHeading { visible: !root.cc.tabbed && root.scanning; text: "NEARBY" }
+        FlyoutDivider { visible: root.cc.tabbed && root.scanning }
         Repeater {
             model: ScriptModel { values: root.page === "bluetooth" && root.btOn && root.scanning ? root.nearby : [] }
             BtDeviceRow { required property var modelData; device: modelData }
@@ -252,8 +245,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { visible: !root.cc.narrow; text: "OUTPUT" }
-        FlyoutDivider { visible: root.cc.narrow }
+        FlyoutHeading { visible: !root.cc.tabbed; text: "OUTPUT" }
+        FlyoutDivider { visible: root.cc.tabbed }
         Repeater {
             model: ScriptModel { values: root.page === "sound" ? root.sinks : [] }
             FlyoutRow {
@@ -270,8 +263,8 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { visible: !root.cc.narrow; text: "INPUT" }
-        FlyoutDivider { visible: root.cc.narrow }
+        FlyoutHeading { visible: !root.cc.tabbed; text: "INPUT" }
+        FlyoutDivider { visible: root.cc.tabbed }
         Repeater {
             model: ScriptModel { values: root.page === "sound" ? Audio.sources : [] }
             FlyoutRow {
@@ -301,23 +294,23 @@ Column {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutRow { label: root.output; trailing: "This display"; enabled: false }
+        FlyoutRow { label: root.cc.levels.output; trailing: "This display"; enabled: false }
         FlyoutSliderRow {
-            visible: !Theme.glass && (root.ddc || Brightness.available)
+            visible: !Theme.glass && root.cc.levels.dimmable
             label: "Brightness"; suffix: "%"
-            value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-            onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+            value: root.cc.levels.brightness
+            onMoved: v => root.cc.levels.setBrightness(v)
         }
-        GlassLevelHead { visible: Theme.glass && (root.ddc || Brightness.available); title: "Brightness" }
+        GlassLevelHead { visible: Theme.glass && root.cc.levels.dimmable; title: "Brightness" }
         GlassSlider {
-            visible: Theme.glass && (root.ddc || Brightness.available)
+            visible: Theme.glass && root.cc.levels.dimmable
             width: parent.width
             icon: "󰃠"
-            value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
-            onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
+            value: root.cc.levels.brightness
+            onMoved: v => root.cc.levels.setBrightness(v)
         }
         FlyoutRow {
-            visible: !root.ddc && !Brightness.available
+            visible: !root.cc.levels.dimmable
             label: "Brightness control unavailable"; enabled: false
         }
             }
@@ -329,7 +322,7 @@ Column {
         ControlRow {
             icon: "󰖔"; title: "Night Light"; checked: root.cc.shellRoot.nightLight
             usable: root.cc.shellRoot.hasHyprsunset
-            caption: root.cc.shellRoot.hasHyprsunset ? (root.cc.narrow ? "Warmer colours" : "Warmer display colours") : "Hyprsunset unavailable"
+            caption: root.cc.shellRoot.hasHyprsunset ? (root.cc.tabbed ? "Warmer colours" : "Warmer display colours") : "Hyprsunset unavailable"
             onClicked: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
         }
         FlyoutSliderRow {
@@ -361,6 +354,6 @@ Column {
             icon: "󰊴"; title: "Game Mode"; caption: GameMode.active ? "On" : "Off"
             checked: GameMode.active; onClicked: GameMode.toggle()
         }
-        FlyoutRow { label: root.cc.narrow ? "Quiet keeps the history" : "Quiet keeps notifications in history"; enabled: false }
+        FlyoutRow { label: root.cc.tabbed ? "Quiet keeps the history" : "Quiet keeps notifications in history"; enabled: false }
     }
 }
