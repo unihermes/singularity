@@ -6,8 +6,11 @@
 # and restarts from it with none of its arguments. /usr/bin/equicord patches
 # only the folder it starts, so that Discord runs without Equicord and without
 # the launcher's flags. This patches the current folder the way
-# /usr/bin/equicord does, and restarts Discord through it if it started before
-# the patch, or with no arguments when the launcher has some.
+# /usr/bin/equicord does, then swaps in Equicord's latest release, once per
+# folder: the package's build is only as new as its last rebuild, and an old
+# one leaves a newer Discord stuck loading. It restarts Discord through
+# /usr/bin/equicord if it started before the patch, or with no arguments when
+# the launcher has some.
 set -u
 
 config=${XDG_CONFIG_HOME:-$HOME/.config}/discord
@@ -22,6 +25,18 @@ if ! cmp -s "$res/app.asar" "$pkg/app.asar"; then
     [[ -f $res/_app.asar ]] || mv "$res/app.asar" "$res/_app.asar"
     cp "$pkg"/*.asar "$res/" || exit 1
     patched_at=$(date +%s)
+fi
+
+# offline, the package's build stays and the next run tries again
+release=https://github.com/Equicord/Equicord/releases/download/latest/desktop.asar
+if [[ ! -f $res/.equicord-latest ]]; then
+    if curl -fsSL --connect-timeout 10 --max-time 120 -o "$res/equicord.asar.new" "$release"; then
+        mv "$res/equicord.asar.new" "$res/equicord.asar" || exit 1
+        touch "$res/.equicord-latest"
+        patched_at=$(date +%s)
+    else
+        rm -f "$res/equicord.asar.new"
+    fi
 fi
 
 # every process of this folder's Discord
