@@ -3,7 +3,7 @@
 // the pinned apps and whatever else is open. Glass marks a running app with
 // a dot under it; Ubuntu with a dot per window (up to four) on the edge
 // side, lights the focused app's tile, and ends with Show Apps (the
-// launcher). Ubuntu's Panel mode (Settings.dockPanel) runs the whole edge,
+// full-screen app grid). Ubuntu's Panel mode (Settings.dockPanel) runs the whole edge,
 // square to it. Click raises an app's window (minimizes the one in focus), or
 // starts it; middle click starts another; dragging a pinned app moves it
 // among the pinned ones; right click opens its menu (windows, new window,
@@ -199,11 +199,13 @@ PanelWindow {
         menu.anchor.item = slot ? slot : pill
         menu.visible = true
     }
-    // Show Apps: the launcher, again to close it
+    // Show Apps: every app in a full-screen grid (the launcher's Activities
+    // layout, whatever the set one is), again to close it
     function showApps() {
         var sc = dock.screenScope
         if (sc.openFlyout === "launcher") { sc.openFlyout = ""; return }
         sc.launcherMode = "apps"
+        sc.launcherLayout = "activities"
         sc.openFlyout = "launcher"
     }
     function winCmd(w, verb) { Hyprland.dispatch("hl.dsp.window." + verb + "({window=\"address:0x" + w.address + "\"})") }

@@ -22,7 +22,7 @@ Item {
 
     // the grid shows with nothing typed in the apps mode; anything else is rows
     readonly property bool gridOn: launcher.mode === "apps" && launcher.query.trim() === ""
-    property bool frequent: true
+    property bool frequent: !launcher.allApps
     readonly property var apps: frequent ? launcher.items.slice(0, columns * 2) : Apps.list("", true)
 
     // the search, as GNOME lays it out: the apps as a row of icons, then a
@@ -103,7 +103,7 @@ Item {
     Connections {
         target: view.launcher
         function onWasReset() {
-            view.sel = 0; view.hit = 0; view.frequent = true
+            view.sel = 0; view.hit = 0; view.frequent = !view.launcher.allApps
             Hyprland.refreshMonitors()
         }
         function onWasTyped() { view.sel = 0; view.hit = 0 }

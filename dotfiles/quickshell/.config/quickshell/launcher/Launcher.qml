@@ -36,6 +36,9 @@ OverlayWindow {
     property string query: ""
     readonly property string layout: scope.launcherLayout !== "" ? scope.launcherLayout : Theme.launcherLayout
 
+    // asked for Activities (the Dock's Show Apps): it opens on All
+    readonly property bool allApps: scope.launcherLayout === "activities"
+
     function setMode(m) { root.scope.launcherMode = m }
     function stepMode(delta) {
         var i = modes.indexOf(mode)

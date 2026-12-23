@@ -466,7 +466,8 @@ ShellRoot {
             // what's typed into the taskbar's search box (BarSearchFlyout)
             property string searchQuery: ""
             // the layout the next launcher open takes instead of the setting's
-            // ("" for the setting's); the Control Centre's Apps button asks for the drawer
+            // ("" for the setting's); the Control Centre's Apps button asks for the drawer,
+            // the Dock's Show Apps for Activities
             property string launcherLayout: ""
             function openApps() {
                 launcherMode = "apps"
