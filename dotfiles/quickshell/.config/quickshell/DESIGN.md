@@ -279,7 +279,8 @@ How each setting meets the style:
   puts it on the left, bottom or right edge.
 - **Panels tab.** Launcher, notification, switcher, overview, power and
   level popup styles start at the style's and any works under any style;
-  their frames, controls and grounds are always the style's.
+  their frames, controls and grounds are always the style's. The number
+  level popup's box fills behind its figure up to the level.
 - **Motion tab.** Window animation and the speeds start at the style's.
   Flyouts open "Style" uses the style's (first table); any other choice
   holds under every style.

@@ -151,6 +151,12 @@ ClippingRectangle {
                 anchors.bottomMargin: 10 * art.u
                 width: 36 * art.u
                 height: 22 * art.u
+                Rectangle {
+                    x: 1; y: 1
+                    width: (parent.width - 2) * 0.62; height: parent.height - 2
+                    radius: Math.max(0, parent.radius - 1)
+                    color: Theme.isLight ? Qt.alpha(Theme.accent, 0.45) : Theme.underText(Theme.accent)
+                }
                 Text {
                     anchors.centerIn: parent
                     text: "62"

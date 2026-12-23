@@ -1,6 +1,7 @@
 // Volume/brightness OSD on every screen (both are system-wide), fading on
 // its own, per Theme.levelStyle: a bar under the bar, a vertical bar at the
-// right edge, or the number. The ChatMix dial too, as Game against Chat.
+// right edge, or the number over a box that fills with the level. The
+// ChatMix dial too, as Game against Chat.
 
 import Quickshell
 import QtQuick
@@ -135,7 +136,28 @@ OverlayWindow {
             }
         }
 
-        // the number: the icon and the level as a figure
+        // the number: the icon and the level as a figure, the box filled
+        // behind them up to the level, inside its frame
+        Item {
+            id: numberFill
+            visible: root.number && !root.chatmix
+            anchors.fill: parent
+            anchors.margins: Theme.frameChannel ? Theme.channelWidth
+                : Theme.frameDouble ? Theme.frameInset + Theme.borderWidth
+                : Theme.frameCustom ? 2 : box.border.width
+
+            GlassLevelFill {
+                fraction: root.level / 100
+                corner: Math.max(0, box.radius - numberFill.anchors.margins)
+                sheen: Theme.glass
+                // the figure crosses the fill's edge, so the fill keeps the
+                // panel's text readable on it
+                fillColor: root.mode === "volume" && Audio.muted ? Theme.overlay
+                    : Theme.isLight ? Qt.alpha(Theme.meterFill, 0.45)
+                    : Theme.underText(Theme.meterFill)
+            }
+        }
+
         Row {
             id: numberRow
             visible: root.number
