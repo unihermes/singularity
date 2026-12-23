@@ -1,18 +1,20 @@
 // The edit shelf: open, the bar is in edit mode (BarEditor). It holds the
-// hidden modules as chips, a drop zone for taking one off the bar, Reset
-// and Done. Its chips' drags go through the bar's editor, so a chip can be
+// hidden modules as chips, a drop zone for taking one off the bar, the
+// style's default layout (save, reset, forget) and Done. Its chips' drags go through the bar's editor, so a chip can be
 // dragged straight up into place; it also draws the dragged module while
 // the pointer is off the bar.
 
 import QtQuick
 import Quickshell
 import "../services"
+import "../services/Styles.js" as Styles
 
 FlyoutPanel {
     id: shelf
     flyout: "baredit"
     menuWidth: 300
 
+    readonly property string styleName: Styles.get(Settings.style).name
     readonly property var editor: scope.barWindow ? scope.barWindow.editor : null
     readonly property bool dragging: !!editor && editor.dragKey !== ""
     readonly property bool hideLit: dragging && !editor.overBar
@@ -134,11 +136,29 @@ FlyoutPanel {
 
     FlyoutDivider {}
 
+    // each style keeps a default layout of its own
+    FlyoutRow {
+        leadingIcon: "󰆓"
+        label: "Save as " + shelf.styleName + "'s default"
+        trailing: Settings.widgetsDefault ? (Settings.layoutDefault ? "Saved" : "Stock") : ""
+        enabled: !Settings.widgetsDefault
+        onActivated: Settings.saveLayoutDefault()
+    }
+
     FlyoutRow {
         leadingIcon: "󰑓"
-        label: "Reset to defaults"
+        label: "Reset to " + (Settings.layoutDefault ? "saved default" : "stock")
+        confirmText: "Reset the layout?"
         enabled: !Settings.widgetsDefault
         onActivated: Settings.resetWidgets()
+    }
+
+    FlyoutRow {
+        visible: !!Settings.layoutDefault
+        leadingIcon: "󰅖"
+        label: "Forget saved default"
+        confirmText: "Back to stock?"
+        onActivated: Settings.forgetLayoutDefault()
     }
 
     FlyoutRow {

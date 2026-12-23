@@ -567,11 +567,13 @@ Singleton {
     // A style's own bar arrangement (Styles' `layout`: Pane's taskbar,
     // Glass's menu bar, Ubuntu's top bar, the others' module order) while
     // its option of that name is on: the centre only what the style names.
-    // Until rearranged (into styleLayouts) it's the style's `bar`, or the
+    // Until rearranged (into styleLayouts) it's its saved default
+    // (layoutDefaults), else the style's `bar`, or the
     // usual one with the centre moved right.
     readonly property string layoutKind: {
         var k = Styles.get(adapter.style).layout || ""
-        return k !== "" && Styles.has(adapter.styleOptions, k) ? k : ""
+        // a module order saved as the style's default is its own either way
+        return k !== "" && (Styles.has(adapter.styleOptions, k) || (k === "order" && layoutDefault)) ? k : ""
     }
     readonly property bool taskbarLayoutOn: layoutKind !== ""
     // the Dock (Glass's, Ubuntu's) holds the open windows, so the bar's strip goes
@@ -591,12 +593,12 @@ Singleton {
     // until a rearranged layout carries `off`, which dragging one on edits
     readonly property var styleHidden: {
         var b = taskbarLayoutOn ? Styles.get(adapter.style).bar : null
+        if (!taskbarLayoutOn) return []
         var own = ((adapter.styleLayouts || {})[adapter.style] || {}).off
-        return own || (b && b.hidden ? b.hidden : [])
+        return own || (layoutDefault ? layoutDefault.hidden : b && b.hidden ? b.hidden : [])
     }
     function ownLayout() {
-        var own = (adapter.styleLayouts || {})[adapter.style]
-        return own || {}
+        return (adapter.styleLayouts || {})[adapter.style] || layoutDefault || {}
     }
     function taskbarOf(l) {
         var b = Styles.get(adapter.style).bar
@@ -717,22 +719,59 @@ Singleton {
     readonly property alias centreAnchor: adapter.centreAnchor
     function setCentreAnchor(key) { adapter.centreAnchor = key }
 
-    function resetWidgets() {
-        adapter.barLayout = {}
-        adapter.styleLayouts = {}
+    // Each style's module layout can have a saved default, over its stock:
+    // { "<style>": { left, centre, right, hidden, anchor } }. Reset goes back
+    // to it, and it's what a style not rearranged since shows.
+    readonly property var layoutDefault: (adapter.layoutDefaults || {})[adapter.style] || null
+    readonly property var hiddenWidgets: styleHidden.concat((adapter.barHidden || []).filter(k => styleHidden.indexOf(k) === -1))
+
+    function keepLayoutDefault(saved) {
+        var all = Object.assign({}, adapter.layoutDefaults || {})
+        if (saved) all[adapter.style] = saved
+        else delete all[adapter.style]
+        adapter.layoutDefaults = all
+    }
+    function saveLayoutDefault() {
+        keepLayoutDefault(Object.assign({}, widgetLayout(), { hidden: hiddenWidgets.slice(), anchor: adapter.centreAnchor }))
+        if (taskbarLayoutOn) dropOwnLayout()
+    }
+    // back to the style's stock layout
+    function forgetLayoutDefault() {
+        var own = taskbarLayoutOn
+        keepLayoutDefault(null)
+        // one that only had a layout of its own through its saved default
+        // goes back to the shared one, left as it is
+        if (own && !taskbarLayoutOn) dropOwnLayout()
+        else resetWidgets()
+    }
+    function dropOwnLayout() {
+        var all = Object.assign({}, adapter.styleLayouts || {})
+        delete all[adapter.style]
+        adapter.styleLayouts = all
         adapter.barHidden = []
-        adapter.centreAnchor = "clock"
     }
 
-    // reads both properties every time, with no early return, so the binding
-    // re-runs when either changes
+    // the current style's layout back to its default; the others keep theirs
+    function resetWidgets() {
+        var d = layoutDefault
+        if (taskbarLayoutOn) dropOwnLayout()
+        else {
+            adapter.barLayout = d ? { left: d.left, centre: d.centre, right: d.right } : {}
+            adapter.barHidden = d ? d.hidden : []
+        }
+        adapter.centreAnchor = d ? d.anchor : "clock"
+    }
+
+    // reads every property each time, with no early return, so the binding
+    // re-runs when any changes
     readonly property bool widgetsDefault: {
-        var noneHidden = (adapter.barHidden || []).length === 0
-            && adapter.centreAnchor === "clock"
-        var stock = resolveLayout({})
-        if (taskbarLayoutOn) stock = taskbarOf(stock)
+        var d = layoutDefault, stock = resolveLayout(d || {})
+        var b = taskbarLayoutOn ? Styles.get(adapter.style).bar : null
+        if (taskbarLayoutOn && !d) stock = taskbarOf(stock)
+        var hidden = d ? d.hidden : b && b.hidden ? b.hidden : []
+        var hiddenMatch = hiddenWidgets.slice().sort().join() === hidden.slice().sort().join()
         var ordersMatch = JSON.stringify(widgetLayout()) === JSON.stringify(stock)
-        return noneHidden && ordersMatch
+        return hiddenMatch && ordersMatch && adapter.centreAnchor === (d ? d.anchor : "clock")
     }
 
     // the bounds set() clamps to, hand edits included
@@ -904,13 +943,17 @@ Singleton {
     // A style arrives as its default, keeping the look's colours.
     function setStyle(v) {
         if (Styles.order.indexOf(v) === -1) return
-        if (v !== adapter.style) reinstateModules(v)
+        if (v !== adapter.style) {
+            reinstateModules(v)
+            var d = (adapter.layoutDefaults || {})[v]
+            if (d) adapter.centreAnchor = d.anchor
+        }
         applyValues(styleDefaultOf(v))
     }
 
     // Modules taken off the bar come back with a different style: the hidden
     // list empties, and the incoming style's own `off` list goes back to its
-    // arrangement's stock.
+    // default's.
     function reinstateModules(st) {
         adapter.barHidden = []
         var all = adapter.styleLayouts || {}
@@ -1225,6 +1268,7 @@ Singleton {
             property var barLayout: ({})
             // the same per style (Pane's, Glass's), keyed by its name
             property var styleLayouts: ({})
+            property var layoutDefaults: ({})
             property var barHidden: []
             // Bar Widgets' arrangement, held while a look with its own
             // layout is on (applyLayout)

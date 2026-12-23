@@ -365,6 +365,9 @@ Style: `channel` (frame `channel` in `Styles.js`).
   stands in as its dimmed icon. A dragged module leaves an outlined gap
   filled `selectedFill` and follows the pointer as a live copy with an accent
   ring; off the bar it's a chip over the shelf, whose hidden zone lights up.
+  Under it, Save as this style's default keeps the layout (order, hidden
+  modules, centre pin) for the style on now; Reset goes back to that, or to
+  stock, for this style only; Forget drops the saved one (2026-12-23).
   The centre anchor wears an accent pin.
 
 ## Flyouts

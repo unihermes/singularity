@@ -64,3 +64,47 @@ test('Hand edits and imported defaults are normalized before use', () => {
     s.applyValues({ seeThrough: 100 })
     assert.equal(a.seeThrough, 85)
 })
+
+test('A module layout saved as default belongs to its style, and Reset returns to it', () => {
+    const { ctx: s, adapter: a } = settings()
+    const text = source('Settings.qml')
+    Object.assign(a, { style: 'terminal', barLayout: {}, styleLayouts: {}, layoutDefaults: {}, barHidden: [], centreAnchor: 'clock' })
+    const stock = { left: ['menu'], centre: [], right: ['wifi', 'clock'] }
+    // the bindings these functions read, as Settings.qml derives them
+    const live = () => {
+        s.taskbarLayoutOn = true
+        s.layoutDefault = a.layoutDefaults[a.style] || null
+        const own = s.ownLayout()
+        s.styleHidden = own.off || (s.layoutDefault ? s.layoutDefault.hidden : [])
+        s.hiddenWidgets = [...s.styleHidden, ...a.barHidden]
+        const { left, centre, right } = Object.keys(own).length ? own : stock
+        return { left, centre, right }
+    }
+    s.widgetLayout = live
+    const same = (x, y) => assert.deepEqual(JSON.parse(JSON.stringify(x)), y)
+    live()
+    const mine = { left: ['menu', 'clock'], centre: [], right: ['wifi'] }
+    s.setWidgetLayout(mine)
+    a.barHidden = ['wifi']
+    a.centreAnchor = 'menu'
+    live()
+    s.saveLayoutDefault()
+    same(a.layoutDefaults, { terminal: { ...mine, hidden: ['wifi'], anchor: 'menu' } })
+    a.styleLayouts = { ...a.styleLayouts, glass: { left: ['wifi'] } }
+    s.setWidgetLayout(stock)
+    a.barHidden = ['menu']
+    a.centreAnchor = 'clock'
+    live()
+    s.resetWidgets()
+    same(live(), mine)
+    same(s.styleHidden, ['wifi'])
+    assert.equal(a.centreAnchor, 'menu')
+    same(a.styleLayouts, { glass: { left: ['wifi'] } })
+    a.style = 'glass'
+    same(live().left, ['wifi'])
+    a.style = 'terminal'
+    live()
+    s.forgetLayoutDefault()
+    same(a.layoutDefaults, {})
+    assert.match(text, /property var layoutDefaults: \(\{\}\)/)
+})
