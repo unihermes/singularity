@@ -1101,8 +1101,8 @@ Settings') are laid out the same way.
   Focused border and Unfocused border, each with a swatch of the colour
   it comes to before its choice (the hex row under it on Custom), then
   Border width. WALLPAPER: the image's name and the previous, shuffle and
-  next arrows on the heading, every image six to a line, New wallpaper,
-  Fit and Folder.
+  next arrows on the heading, the images on one line that scrolls
+  sideways, New wallpaper, Fit and Folder.
 - **Shape tab** (picked 2026-10-31, A "live canvas" for every section):
   the live preview of two windows on top follows every change. Numbers
   are sliders with their value at the end (`SlideControl`, via
