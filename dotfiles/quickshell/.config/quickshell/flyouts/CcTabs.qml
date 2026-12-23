@@ -29,7 +29,7 @@ Column {
         glyph: "󰣇"
         title: Quickshell.env("USER") + "@" + root.cc.hostName
         Text {
-            text: root.cc.hint !== "" ? root.cc.hint : "up " + root.cc.uptime
+            text: "up " + root.cc.uptime
             color: Theme.subtext
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
@@ -92,7 +92,6 @@ Column {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onContainsMouseChanged: root.cc.point(tab.modelData.name, containsMouse)
                         onClicked: root.cc.page = tab.modelData.page
                     }
                 }

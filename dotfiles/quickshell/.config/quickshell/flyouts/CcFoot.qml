@@ -22,13 +22,11 @@ Column {
                 { icon: "󰌾", name: "Lock", act: "lock" },
             ]
             IconButton {
-                id: way
                 required property var modelData
                 width: strip.width / ways.count
                 height: Theme.rowHeightTall
                 icon: modelData.icon
                 onClicked: root.cc.go(modelData.act)
-                HoverHandler { onHoveredChanged: root.cc.point(way.modelData.name, hovered) }
             }
         }
     }

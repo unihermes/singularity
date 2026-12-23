@@ -850,7 +850,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   the name and uptime on the top line, the pages as icon tabs under it on every
   page (`CcTabs`, Home first, the open one with its name), hairlines in place of
   headings, and Apps, Screenshot, Settings and Lock as an icon strip at the foot
-  (`CcFoot`); hovering a tab or a foot icon names it in the top line. Bar Widgets
+  (`CcFoot`); the top line always shows the uptime, whatever is hovered. Bar Widgets
   finishes Look; looks and long choices go three to a line. Pane has its
   navigation, Glass and Ubuntu their own headers, so they have neither strip.
 - **Homes by style** (picked 2026-12-10, `Theme.ccHome`; only Home differs):
@@ -892,7 +892,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   (two clicks) and All settings as chips.
 - **Bar Widgets:** each group under its heading (shown of total in its
   hints), every module a square, dim while hidden; a click hides or shows
-  it, hover names it in the page heading. Arrange on the bar (the bar's
+  it, hover names it in the page heading (under the tabs, in the page's first row). Arrange on the bar (the bar's
   edit mode, where order and the centre anchor are set) and Reset.
 - **Power:** the power menu's actions and Restart Shell as full-width rows with a
   short note each; Log Out, Reboot and Shut Down take a second click

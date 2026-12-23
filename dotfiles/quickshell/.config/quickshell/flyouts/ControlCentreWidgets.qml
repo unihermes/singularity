@@ -15,10 +15,13 @@ GlassPage {
         readonly property bool isSectionGroup: true
         readonly property bool sectioned: root.cc.framedRuns
 
-        // a style's bar layout keeps an arrangement of its own
+        // a style's bar layout keeps an arrangement of its own; under the tabs,
+        // with no page heading, the module under the pointer is named here
         FlyoutRow {
-            visible: Settings.taskbarLayoutOn
-            label: "Editing the " + ({ menubar: "Menu bar", topbar: "Top bar", order: Styles.get(Settings.style).name }[Settings.layoutKind] || "Taskbar") + " layout"
+            visible: Settings.taskbarLayoutOn || root.cc.tabbed
+            label: root.cc.tabbed && root.cc.widgetHover !== "" ? (Settings.widgetMeta[root.cc.widgetHover] || { label: "" }).label
+                : !Settings.taskbarLayoutOn ? "Bar widgets"
+                : "Editing the " + ({ menubar: "Menu bar", topbar: "Top bar", order: Styles.get(Settings.style).name }[Settings.layoutKind] || "Taskbar") + " layout"
             enabled: false
         }
 
@@ -60,7 +63,6 @@ GlassPage {
                             text: (Settings.widgetMeta[modelData] || { icon: "" }).icon
                             opacity: shown ? 1 : 0.4
                             onHotChanged: {
-                                root.cc.point((Settings.widgetMeta[modelData] || { label: "" }).label, hot)
                                 if (hot) root.cc.widgetHover = modelData
                                 else if (root.cc.widgetHover === modelData) root.cc.widgetHover = ""
                             }

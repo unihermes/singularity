@@ -33,13 +33,6 @@ FlyoutPanel {
     readonly property CcLevels levels: CcLevels { cc: controlCentre }
     readonly property CcSwitches switches: CcSwitches { cc: controlCentre }
 
-    // the tab or foot button under the pointer, named in the account line
-    property string hint: ""
-    function point(name, on) {
-        if (on) hint = name
-        else if (hint === name) hint = ""
-    }
-
     // "" is home, anything else a page drawn in the same box
     property string page: ""
     // the one tile whose details are open, "" for none
@@ -60,7 +53,7 @@ FlyoutPanel {
     }
     Component.onCompleted: if (open) opened()
     onOpenChanged: if (open) opened()
-        else { sampledOpen = false; page = ""; hint = "" }
+        else { sampledOpen = false; page = "" }
     Connections {
         target: controlCentre.scope
         function onControlPageChanged() {
