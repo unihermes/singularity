@@ -13,6 +13,7 @@
 #                                            text, or else just its path
 #   ai.py sessions DIR                       Claude Code's past sessions there
 #   ai.py history DIR ID                     one session as transcript rows
+#                                            (both: "local" last for Ollama's)
 #   ai.py projects                           the folders Claude Code has run in
 #   ai.py dirs PATH                          whether PATH is a folder, and the
 #                                            folders its last part completes to
@@ -36,6 +37,9 @@ HOME = os.path.expanduser("~")
 CACHE = os.path.join((os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")),
                      "singularity", "ai")
 PROJECTS = os.path.join(HOME, ".claude", "projects")
+# the same for the local model's Claude Code (ollama-claude.py)
+LOCAL_PROJECTS = os.path.join((os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "state")),
+                              "singularity", "ollama-claude", "projects")
 # the long edge the model downscales to anyway
 LONG_EDGE = 1568
 # pasted text past this is cut, so one paste can't fill the context
@@ -164,9 +168,9 @@ def file(path):
     return {"kind": "text", "label": name, "text": text}
 
 
-def project_dir(path):
+def project_dir(path, root=PROJECTS):
     # how Claude Code names a folder's sessions directory
-    return os.path.join(PROJECTS, re.sub(r"[^A-Za-z0-9]", "-", path))
+    return os.path.join(root, re.sub(r"[^A-Za-z0-9]", "-", path))
 
 
 def text_of(content):
@@ -180,8 +184,8 @@ def is_noise(text):
     return text.lstrip().startswith("<")
 
 
-def sessions(path):
-    d = project_dir(path)
+def sessions(path, root=PROJECTS):
+    d = project_dir(path, root)
     if not os.path.isdir(d):
         return []
     files = sorted((f for f in os.listdir(d) if f.endswith(".jsonl")),
@@ -220,8 +224,8 @@ def sessions(path):
     return rows
 
 
-def history(path, sid):
-    p = os.path.join(project_dir(path), sid + ".jsonl")
+def history(path, sid, root=PROJECTS):
+    p = os.path.join(project_dir(path, root), sid + ".jsonl")
     rows = []
     try:
         fh = open(p)
@@ -339,6 +343,7 @@ def main():
     if not a:
         sys.exit(__doc__ or "usage: ai.py shot|paste|sessions|history|projects")
     cmd = a[0]
+    root = LOCAL_PROJECTS if a[-1] == "local" else PROJECTS
     if cmd == "shot" and len(a) >= 2:
         out(shot(a[1], a[2] if len(a) > 2 else ""))
     elif cmd == "paste" and len(a) >= 2:
@@ -346,9 +351,9 @@ def main():
     elif cmd == "file" and len(a) >= 2:
         out(file(a[1]))
     elif cmd == "sessions" and len(a) >= 2:
-        out(sessions(a[1]))
+        out(sessions(a[1], root))
     elif cmd == "history" and len(a) >= 3:
-        out(history(a[1], a[2]))
+        out(history(a[1], a[2], root))
     elif cmd == "projects":
         out(projects())
     elif cmd == "dirs" and len(a) >= 2:

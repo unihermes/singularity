@@ -1,7 +1,9 @@
 // One conversation with Claude Code: `claude -p` kept running with
 // stream-json both ways, so follow-ups, Stop, a model or mode change and the
 // answers to its permission prompts all go in over stdin. It starts on the
-// first message; if it dies, the next one resumes the session.
+// first message; if it dies, the next one resumes the session. A local one
+// runs on an Ollama model instead, apart from the Claude account
+// (scripts/ollama-claude.py).
 //
 // The transcript is a ListModel whose rows are only ever appended, so a
 // row's index stays its id. Every row has every role:
@@ -30,6 +32,7 @@ AiSession {
     property string appendPrompt: ""
     property var extraArgs: []
     property var env: ({})
+    property bool local: false
     readonly property var rows: transcript
 
     // --- sending ---------------------------------------------------------
@@ -38,6 +41,10 @@ AiSession {
         text = (text || "").trim()
         if (busy || commandRunning || (text === "" && attachments.length === 0)) return false
         if (text.startsWith("!")) return runCommand(text)
+        if (root.local && modelPick === "") {
+            add({ kind: "error", text: "No Ollama models found. Start Ollama and download a model, then switch engines to refresh." })
+            return false
+        }
         var content = [], labels = [], images = []
         attachments.forEach(a => {
             if (a.kind === "image") {
@@ -157,9 +164,9 @@ AiSession {
     }
 
     function start() {
-        var c = ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json",
+        var c = (root.local ? ["python3", Quickshell.shellPath("scripts/ollama-claude.py")] : ["claude"]).concat(["-p", "--input-format", "stream-json", "--output-format", "stream-json",
                  "--verbose", "--include-partial-messages", "--permission-prompt-tool", "stdio",
-                 "--permission-mode", mode]
+                 "--permission-mode", mode])
         if (modelPick !== "") c.push("--model", modelPick)
         if (reasoningPick !== "") c.push("--effort", reasoningPick)
         if (tools !== null) c.push("--tools", tools)
@@ -260,7 +267,8 @@ AiSession {
     function takeMode(m) {
         if (!m) return
         cliMode = m
-        mode = m
+        // a local one follows the Code tab's mode
+        if (!local) mode = m
     }
 
     function stream(e) {

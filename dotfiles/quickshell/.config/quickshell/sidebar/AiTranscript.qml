@@ -34,7 +34,7 @@ Item {
     }
 
     readonly property string emptyText: !available ? (Ai.hermes(tab) ? "Hermes Agent isn't installed (~/.local/bin/hermes)."
-            : Ai.ollama(tab) || Ai.codex(tab) ? "Codex is required for this engine." : "Claude Code isn't installed. Install it (the claude-code package) and sign in with `claude` once.")
+            : Ai.codex(tab) ? "Codex is required for this engine." : "Claude Code isn't installed. Install it (the claude-code package) and sign in with `claude` once.")
         : tab === "chat" ? (Ai.hermes("chat") ? "Ask Hermes anything" : Ai.ollama("chat") ? "Ask Ollama anything" : Ai.codex("chat") ? "Ask Codex anything" : "Ask anything") + ". Attach a screenshot, the clipboard or the selected text with 󰐕 below."
         : Ai.hermes("code") ? "Hermes Agent on your local model, in the folder above. It asks before it edits a file, unless you change that under the box, and before risky commands."
         : (Ai.ollama("code") ? "Ollama" : Ai.codex("code") ? "Codex" : "Claude Code") + " in the folder above. It asks before it runs a command or edits a file, unless you change that under the box."

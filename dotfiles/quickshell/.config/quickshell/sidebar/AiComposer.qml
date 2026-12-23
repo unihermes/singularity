@@ -615,8 +615,8 @@ Column {
             }
             FlyoutChip {
                 visible: Ai.tab === "code"
-                text: Ai.label(Ai.modeChoices, Ai.codeMode)
-                selected: Ai.codeMode !== "default"
+                text: Ai.label(Ai.modeChoices, Ai.shownMode)
+                selected: Ai.shownMode !== "default"
                 onClicked: Ai.cycleMode()
             }
         }

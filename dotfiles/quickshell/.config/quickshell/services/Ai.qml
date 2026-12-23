@@ -2,7 +2,8 @@
 // on the user's own subscription, one a tab, both with tools.
 //   Chat     in a folder of its own, asking before it acts
 //   Code     Claude Code in a project folder, in the mode its chip sets
-// Either can run on Codex, local Ollama (CodexSession) or Hermes Agent
+// Either can run on Codex (CodexSession), on a local Ollama model (Claude Code
+// again, apart from the account and its limits) or on Hermes Agent
 // (HermesSession) instead, the engine chip, each engine keeping its own
 // conversation.
 // Screenshots, the clipboard, the selection and files dropped on the
@@ -24,7 +25,7 @@ Singleton {
     // inherits the variable, a shell restarted from one included.
     readonly property bool hosted: Quickshell.env("SINGULARITY_AI_HOST") === String(Quickshell.processId)
     property var hostStatus: ({})
-    readonly property bool available: hermes(tab) ? hermesAvailable : ollama(tab) || codex(tab) ? codexAvailable : probe.found
+    readonly property bool available: hermes(tab) ? hermesAvailable : codex(tab) ? codexAvailable : probe.found
 
     // the sidebar: on which screen, and whether it's out
     property bool shown: false
@@ -57,7 +58,8 @@ Singleton {
     readonly property bool hermesAvailable: hermesProbe.found
     // the engines a tab can switch to, as they're installed
     function enginesFor(t) {
-        return ["claude"].concat(codexAvailable ? ["codex", "ollama"] : [])
+        return ["claude"].concat(codexAvailable ? ["codex"] : [])
+            .concat(probe.found && ollamaCommand.found ? ["ollama"] : [])
             .concat(hermesAvailable ? ["hermes"] : [])
     }
     onCodexAvailableChanged: if (hosted && codexAvailable && shown) readUsage()
@@ -166,7 +168,14 @@ Singleton {
         { value: "plan", text: "Plan" }, { value: "auto", text: "Auto" }]
     // Codex has no plan mode
     readonly property var codexModeChoices: modeChoices.filter(c => c.value !== "plan")
-    function modesFor(t) { return codex(t) || ollama(t) || hermes(t) ? codexModeChoices : modeChoices }
+    function modesFor(t) {
+        return ollama(t) ? modeChoices.filter(c => c.value !== "plan" && c.value !== "auto")
+            : codex(t) || hermes(t) ? codexModeChoices : modeChoices
+    }
+    // A local model has no plan mode, and Auto's safety check only runs on
+    // Anthropic's servers, so there it still asks before commands.
+    readonly property string ollamaMode: codeMode === "plan" ? "default" : codeMode === "auto" ? "acceptEdits" : codeMode
+    readonly property string shownMode: ollama("code") ? ollamaMode : codeMode
 
     // Codex models by power tier, newest first within each tier; Default stays first.
     property var codexModels: []
@@ -277,7 +286,7 @@ Singleton {
 
     function cycleMode() {
         var list = modesFor("code")
-        var i = list.findIndex(c => c.value === codeMode)
+        var i = list.findIndex(c => c.value === shownMode)
         setCodeMode(list[(i + 1) % list.length].value)
     }
     // Code's mode, shared by both engines (Codex reads plan as Ask first)
@@ -391,8 +400,8 @@ Singleton {
 
     function listPast() {
         pastLoading = true
-        if (codex(tab) || ollama(tab) || hermes(tab)) { past = []; current.listPast(); return }
-        pastProc.command = [py, "sessions", current.cwd]
+        if (codex(tab) || hermes(tab)) { past = []; current.listPast(); return }
+        pastProc.command = [py, "sessions", current.cwd].concat(current.local ? ["local"] : [])
         pastProc.running = true
     }
     function tookPast(rows) {
@@ -401,7 +410,7 @@ Singleton {
     }
 
     function resume(id) {
-        if (codex(tab) || ollama(tab) || hermes(tab)) current.resume(id)
+        if (codex(tab) || hermes(tab)) current.resume(id)
         else resumeIn(current, id)
     }
 
@@ -424,7 +433,7 @@ Singleton {
             historyProc.job = r
             historyProc.collected = false
             historyProc.exited = false
-            historyProc.command = [py, "history", r.target.cwd, r.id]
+            historyProc.command = [py, "history", r.target.cwd, r.id].concat(r.target.local ? ["local"] : [])
             historyProc.running = true
             return
         }
@@ -679,22 +688,20 @@ Singleton {
         onListed: rows => root.tookPast(rows)
     }
 
-    CodexSession {
+    ClaudeSession {
         id: chatOllamaSession
         cwd: root.chatDir
         local: true
         modelPick: root.models.chatOllama || (root.ollamaModels.length ? root.ollamaModels[0].value : "")
-        instructions: "You are the chat in the user's desktop sidebar. Replies are markdown in a narrow panel." + root.artifactPrompt + root.mockupPrompt
-        onListed: rows => root.tookPast(rows)
+        appendPrompt: "You are the chat in the user's desktop sidebar. Replies are markdown in a narrow panel." + root.artifactPrompt + root.mockupPrompt
     }
-    CodexSession {
+    ClaudeSession {
         id: codeOllamaSession
         cwd: root.codeDir
         local: true
-        mode: root.codeMode
+        mode: root.ollamaMode
         modelPick: root.models.codeOllama || (root.ollamaModels.length ? root.ollamaModels[0].value : "")
-        instructions: "You are the coding agent in the user's desktop sidebar. Replies are markdown in a narrow panel." + root.artifactPrompt + root.mockupPrompt
-        onListed: rows => root.tookPast(rows)
+        appendPrompt: "You are the coding agent in the user's desktop sidebar. Replies are markdown in a narrow panel." + root.artifactPrompt + root.mockupPrompt
     }
 
     HermesSession {
@@ -736,6 +743,7 @@ Singleton {
 
     CommandProbe { id: probe; name: "claude" }
     CommandProbe { id: codexProbe; name: "codex" }
+    CommandProbe { id: ollamaCommand; name: "ollama" }
     // installed per user, off the shell's PATH
     CommandProbe { id: hermesProbe; name: root.codeHermes.command }
 
@@ -743,9 +751,9 @@ Singleton {
     function restore(ids) {
         if (ids.chat) resumeIn(chat, ids.chat)
         if (ids.code) resumeIn(code, ids.code)
+        if (ids.chatOllama) resumeIn(chatOllama, ids.chatOllama)
+        if (ids.codeOllama) resumeIn(codeOllama, ids.codeOllama)
         // Codex's come back through its own app-server, started for it
-        if (ids.chatOllama) chatOllama.resume(ids.chatOllama)
-        if (ids.codeOllama) codeOllama.resume(ids.codeOllama)
         if (ids.chatCodex) chatCodex.resume(ids.chatCodex)
         if (ids.codeCodex) codeCodex.resume(ids.codeCodex)
         if (ids.chatHermes) chatHermes.resume(ids.chatHermes)

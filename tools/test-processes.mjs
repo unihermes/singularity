@@ -223,7 +223,7 @@ function session(engine) {
 }
 
 test('Ollama refuses to start a turn without an installed model', () => {
-    const c = session('Codex')
+    const c = session('Claude')
     c.s.local = true
     assert.equal(c.s.send('hello'), false)
     assert.match(c.data[0].text, /No Ollama models found/)
