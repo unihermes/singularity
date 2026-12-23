@@ -13,6 +13,8 @@
 //   anim     how flyouts open when left to the style
 //   glass    grounds 30% more see-through, light hairline
 //   square   every corner square
+//   evenCorners  every part takes Roundness as it is, a panel no rounder than
+//            the chips in it
 //   textBar  a plain bar whose levels are words (Theme.textBar)
 //   finish   the Finish switches picking it sets
 //   options  its own switches { id, label, hint, on }; one with `key` stands
@@ -188,7 +190,7 @@ var styles = {
                     "network", "bluetooth", "volume", "brightness", "battery", "weather", "notifications", "clock", "desktop"],
         },
         settings: {
-            fontFamily: "Terminess Nerd Font", fontSize: 20, headingSize: "same", controlIcon: "terminal",
+            radius: 4, fontFamily: "Terminess Nerd Font", fontSize: 20, headingSize: "same", controlIcon: "terminal",
             barHeight: 30, barIconSize: 15, modulePad: 8, windowIconSize: 16, spacing: 80, rowScale: 100, flyoutWidth: 115,
             workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "iso", vizStyle: "dots",
             launcherLayout: "line", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
@@ -196,7 +198,7 @@ var styles = {
         },
         // Pane's check boxes, segmented meters and ruled choices read as a TUI's
         frame: "single", modules: "bare", mark: "pill", controls: "pane",
-        shadow: "none", lines: true, attach: "auto", anim: "none", square: true, textBar: true,
+        shadow: "none", lines: true, attach: "auto", anim: "none", evenCorners: true, textBar: true,
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "shape-brackets", clockIsland: false },
         options: [
             { id: "order", label: "Terminal's module order", hint: "A status line: the session at the left, the date and time last", on: true },
@@ -466,5 +468,6 @@ function resolve(s) {
         opacity: Math.round(s.seeThrough * see),
         glass: !!st.glass,
         textBar: !!st.textBar,
+        evenCorners: !!st.evenCorners,
     }
 }

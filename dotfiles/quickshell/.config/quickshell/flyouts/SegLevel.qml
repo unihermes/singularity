@@ -1,5 +1,5 @@
-// A level as a row of cells: a short label, twenty cells lit up to the
-// value, the value. Click or drag along it; scroll steps by five.
+// A level on one line: a short label, the style's slider, the value. Click
+// or drag along it; scroll steps by five.
 import Quickshell
 import QtQuick
 import "../services"
@@ -12,7 +12,6 @@ Item {
     property bool warn: false
     signal moved(real v)
 
-    readonly property int cells: 20
     width: parent ? parent.width : 0
     height: Theme.rowHeightTall
 
@@ -35,39 +34,21 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.fs(46)
         horizontalAlignment: Text.AlignRight
-        text: root.warn ? "mute" : root.valueText
+        text: root.warn ? "MUTE" : root.valueText
         color: Theme.subtext
         font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontSmall
     }
-    Row {
-        id: track
+    Slider {
         anchors.left: name.right
         anchors.leftMargin: Theme.spaceS
         anchors.right: readout.left
         anchors.rightMargin: Theme.spaceS
         anchors.verticalCenter: parent.verticalCenter
-        height: Theme.fs(12)
-        spacing: Theme.fs(2)
-        Repeater {
-            model: root.cells
-            Rectangle {
-                required property int index
-                width: (track.width - track.spacing * (root.cells - 1)) / root.cells
-                height: track.height
-                radius: Theme.fs(2)
-                color: !root.warn && index < Math.round(root.value / 100 * root.cells) ? Theme.meterFill : Theme.overlay
-            }
-        }
+        value: root.warn ? 0 : root.value
+        onMoved: v => root.moved(v)
     }
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        function at(x) {
-            root.moved(Math.round(Math.max(0, Math.min(1, (x - track.x) / track.width)) * 100))
-        }
-        onPressed: m => at(m.x)
-        onPositionChanged: m => { if (pressed) at(m.x) }
+    WheelHandler {
         onWheel: w => root.moved(Math.max(0, Math.min(100, root.value + (w.angleDelta.y > 0 ? 5 : -5))))
     }
 }

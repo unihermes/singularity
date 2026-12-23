@@ -44,14 +44,14 @@ Column {
 
     FlyoutHeading { text: "LEVELS" }
     SegLevel {
-        label: "vol"
+        label: "VOL"
         value: Audio.percent
         warn: Audio.muted
         onMoved: v => Audio.setVolume(v)
     }
     SegLevel {
         visible: root.ddc || Brightness.available
-        label: "lux"
+        label: "LUX"
         value: root.ddc ? DdcBrightness.level(root.output) : Brightness.level
         onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
     }
@@ -63,6 +63,7 @@ Column {
             required property var modelData
             visible: modelData.usable
             leadingIcon: modelData.on ? "󰄲" : "󰄱"
+            leadingColor: modelData.on ? Theme.meterFill : Theme.subtext
             label: modelData.title
             trailing: modelData.caption
             onActivated: modelData.toggle()
@@ -76,6 +77,7 @@ Column {
             required property var modelData
             visible: modelData.usable
             leadingIcon: modelData.on ? "󰄲" : "󰄱"
+            leadingColor: modelData.on ? Theme.meterFill : Theme.subtext
             label: modelData.title
             trailing: modelData.caption
             onActivated: modelData.toggle()

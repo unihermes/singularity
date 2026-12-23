@@ -42,7 +42,7 @@ part of its default (see Styles and settings).
 | Glass | frosted track, knob glows | thin line, glowing round thumb | frosted strip | glass chip | tick |
 | Ubuntu | Solid's (`controls`): fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
 | Rail | underlined, the rule accent when on | slim track, upright marker | separate underlined choices | underlined action | tick |
-| Terminal | Pane's (`controls`): square box with a check | segmented bar | separate ruled choices | ruled action | tick |
+| Terminal | Pane's (`controls`): box with a check, its corners rounded | segmented bar, each cell rounded | separate ruled choices | ruled action | tick |
 | Pane | square box with a check | segmented bar | separate ruled choices | ruled action | tick |
 | Capsule | pill with a white knob | rounded thick bar, round thumb | pill track and chosen pill | rounded filled action | accent-tinted ground |
 | Bevel | recessed well, accent when on | recessed filled track | recessed strip, pressed choice | raised, pressed when selected | tick |
@@ -57,7 +57,7 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 |---|---|---|---|---|---|
 | Rail | typeset rules, no sides: heavy above and below a panel and under the bar, a hairline above each section; flyouts flush under a full bar | underlined chips; masthead order (date and weather left, workspaces centred, windows right) | title case, `§`, rule | fade | square corners; Space Mono 17, menu button, Roman workspaces, Glide windows, long clock, Drawer launcher, number level popup, fade windows |
 | Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 40px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 24px task icons |
-| Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall between 2px lines above and below (`Theme.textBar`, `BlockLines`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | square corners; Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, icon windows, dots visualizer, One-line launcher, number level popup, no window animation |
+| Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall between 2px lines above and below (`Theme.textBar`, `BlockLines`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | Roundness 4, the same corner on every part (`evenCorners`); Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, icon windows, dots visualizer, One-line launcher, number level popup, no window animation |
 | Capsule | rounded grounds, soft shadow | independent islands, chips bare on them, 36px; music and weather left, workspaces and windows centred, clock right | title case, no mark or rule | scale | Roundness 14, roomy spacing; Cascadia Code 17, Dots, Liquid windows, day clock, Mosaic launcher, banner notifications |
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 32px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 17, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
 
@@ -69,7 +69,7 @@ macOS, Windows and Ubuntu has an `order` option: its `bar` arrangement
 (Settings.layoutKind "order"), kept per style once rearranged; Channel uses
 Bar Widgets' own order.
 
-These inherit the shared stock unless listed above. Pane and Terminal keep
+These inherit the shared stock unless listed above. Pane and Rail keep
 their angular corners regardless of Roundness. Bevel's shell shadows are hard offsets;
 its application-window shadow uses the compositor's Small preset. The stock
 comparison tables below describe the original five styles.
@@ -153,8 +153,10 @@ comparison tables below describe the original five styles.
 
 Across every style, a chosen segment, tab or chip fills with the accent
 (text in `Theme.textOnAccent`) unless its row in the table says otherwise.
-Pane and Terminal keep every corner square whatever Roundness says (the style's
-`square`). The shell's layers blur what's behind them (a Hyprland layer rule), so
+Pane and Rail keep every corner square whatever Roundness says (the style's
+`square`). Terminal has one corner for everything, chips, rows, sections,
+panels and windows alike (`evenCorners`), where the others round a panel more
+than what's in it. The shell's layers blur what's behind them (a Hyprland layer rule), so
 Glass and see-through grounds stay readable. Level chips fill the whole chip
 in every style.
 
@@ -248,7 +250,7 @@ How each setting meets the style:
   bands are Muted, Base and Border. Level colour fills meters, sliders and
   level chips in every style. Border width "Style" is 1px, 2px with Heavy
   lines on a style with strokes.
-- **Shape tab.** Roundness does nothing under Pane and Terminal. Shadows does nothing
+- **Shape tab.** Roundness does nothing under Pane and Rail. Shadows does nothing
   under Channel and Double (they have none); under Solid, Pane and Ubuntu it's
   one of the style's own options. Heavy lines does nothing under Solid and
   Glass; under Double it's an option. Shaded grounds works everywhere and is
@@ -843,7 +845,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
 - **Homes by style** (picked 2026-12-10, `Theme.ccHome`): Channel gets the
   **Strip** (`ControlCentreStrip`, a wide three-column panel: switches, two
   upright levels, now playing/battery/account, icon ways out along the foot);
-  Terminal the **Console** (`ControlCentreConsole`: cell-bar levels, checkbox
+  Terminal the **Console** (`ControlCentreConsole`: segmented levels named as on the bar, checkbox
   lines with their state in words, page chips); Solid **Tabs** (a segmented
   strip Quick / Network / Sound / Display / Power over the pages, with Apps,
   Settings and Lock beside it; Quick is the Dashboard); Double the

@@ -237,9 +237,10 @@ test("Styles: new defaults reset layout and retain their frame and control famil
         assert.equal(overridden.flyoutAnim, "fade", name)
         assert.equal(overridden.shadow, "none", name)
     }
-    // Terminal: square, Pane's controls, nothing animated
+    // Terminal: slightly rounded all over, Pane's controls, nothing animated
     const term = S.stockOf("terminal"), tui = S.resolve(term)
-    assert.equal(tui.radius, 0)
+    assert.equal(tui.radius, 4)
+    assert.equal(tui.evenCorners, true)
     assert.equal(tui.controlStyle, "pane")
     assert.equal(tui.flyoutAnim, "none")
     assert.equal(tui.shadow, "none")

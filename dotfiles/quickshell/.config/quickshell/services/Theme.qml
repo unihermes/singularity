@@ -128,7 +128,7 @@ Singleton {
     readonly property color strokeFocus:   hasAccent ? accent : subtext
     // dim text, kept legible over a see-through ground and in Terminus' thin strokes
     readonly property color textDisabled:  glass || textBar ? subtext : muted
-    readonly property color meterTrack:    glass ? washHover : base
+    readonly property color meterTrack:    glass ? washHover : textBar ? overlay : base
     readonly property color meterStroke:   glass ? stroke : surface
     // level colour: meters, sliders and the bar's level chips
     readonly property color meterFill:     Settings.levelColour === "good" ? good
@@ -250,18 +250,23 @@ Singleton {
     // --- shape -----------------------------------------------------------------
 
     readonly property int radius:      resolved.radius
+    // Terminal: one corner for everything, with no steps in or out from it
+    readonly property bool evenCorners: resolved.evenCorners
     // a floating bar or islands: concentric with the chips (or groups)
     // centred in it
     readonly property int barRadius: resolved.barRadius <= 0 ? 0
+        : evenCorners ? radius
         : moduleGrouped ? groupRadius + Math.floor((barHeight - groupHeight) / 2)
         : resolved.barRadius + Math.floor((barHeight - moduleHeight) / 2)
     // one step in from the outer stroke, floored at 0
-    readonly property int radiusInner: Math.max(0, radius - 2)
+    readonly property int radiusInner: evenCorners ? radius : Math.max(0, radius - 2)
     // a page's blocks in Settings and System: section frames, the tab strip,
     // previews and the bars at a page's foot
-    readonly property int sectionRadius: radius > 0 ? radius + 3 : 0
+    readonly property int sectionRadius: evenCorners ? radius : radius > 0 ? radius + 3 : 0
     // small controls inside a row: stepper buttons, drag handles
-    readonly property int radiusSmall: Math.max(0, radius - 3)
+    readonly property int radiusSmall: evenCorners ? radius : Math.max(0, radius - 3)
+    // one cell of a segmented level (Slider)
+    readonly property int radiusCell: Math.min(fs(2), radiusSmall)
     // a pill, dot or capsule `size` px across: round only as far as Roundness
     function pill(size) { return Math.min(size / 2, radius) }
     // the corner of a shape `by` px inside one with corner `outer`, so the
@@ -313,7 +318,7 @@ Singleton {
     // a panel's outer corners (flyouts, toasts, the windows' and
     // Hyprland's): concentric with the sections inside, so a section is
     // never rounder than the panel around it. Square at Roundness 0.
-    readonly property int panelFrameRadius: radius > 0 ? sectionRadius + sectionInset : 0
+    readonly property int panelFrameRadius: evenCorners ? radius : radius > 0 ? sectionRadius + sectionInset : 0
     // Hyprland's windows: rounded like the panels, bordered like the strokes,
     // unless Appearance's Desktop tab sets them its own way
     readonly property int windowRadius: Settings.windowRounding === "own" ? Settings.windowRadius : panelFrameRadius

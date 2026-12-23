@@ -54,8 +54,7 @@ Item {
         readonly property bool hot: drag.pressed || drag.containsMouse
 
         Rectangle {
-            id: customTrack
-            visible: ["rail", "pane", "bevel"].indexOf(track.kind) !== -1
+            visible: track.kind === "rail" || track.kind === "bevel"
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: track.kind === "rail" ? Theme.meterHeight : Theme.switchHeight
@@ -67,18 +66,6 @@ Item {
                 width: Math.max(0, (parent.width - x * 2) * track.frac)
                 height: Math.max(0, parent.height - y * 2)
                 color: root.fillColor
-            }
-
-            Repeater {
-                id: divisions
-                model: track.kind === "pane" ? Math.max(1, Math.floor(customTrack.width / Theme.sp(12))) : 0
-                Rectangle {
-                    required property int index
-                    x: (index + 1) * customTrack.width / (divisions.count + 1) - width / 2
-                    width: Theme.spaceXs
-                    height: customTrack.height
-                    color: Theme.panel
-                }
             }
 
             StyleFrame {
@@ -94,6 +81,34 @@ Item {
                 height: Theme.switchHeight
                 x: Math.max(0, Math.min(parent.width - width, parent.width * track.frac - width / 2))
                 color: Theme.bright
+            }
+        }
+
+        // pane: a row of cells, the one at the level part filled
+        Row {
+            id: cells
+            visible: track.kind === "pane"
+            anchors.fill: parent
+            spacing: Theme.spaceXs
+
+            Repeater {
+                id: cellList
+                model: cells.visible ? Math.max(1, Math.floor(track.width / Theme.sp(12))) : 0
+                Rectangle {
+                    id: cell
+                    required property int index
+                    width: (track.width - cells.spacing * (cellList.count - 1)) / cellList.count
+                    height: track.height
+                    radius: Theme.radiusCell
+                    color: Theme.meterTrack
+
+                    GlassLevelFill {
+                        fraction: track.frac * cellList.count - cell.index
+                        corner: cell.radius
+                        fillColor: root.fillColor
+                        animated: false
+                    }
+                }
             }
         }
 

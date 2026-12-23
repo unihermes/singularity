@@ -42,6 +42,7 @@ Item {
     property string tag: ""
     // a glyph in a fixed cell before the label (a device's type)
     property string leadingIcon: ""
+    property color leadingColor: labelText.color
     // an image in the same cell, for an app's own icon
     property string leadingImage: ""
     // a quieter word straight after the label (a display's connector)
@@ -151,7 +152,7 @@ Item {
         width: Theme.iconCell
         horizontalAlignment: Text.AlignHCenter
         text: root.leadingIcon
-        color: labelText.color
+        color: root.leadingColor
         font.family: Theme.fontIcon
         font.pixelSize: Theme.fontBody
         font.weight: Theme.bodyWeight(root.fontWindow)

@@ -79,6 +79,7 @@ ModuleFrame {
             Rectangle {
                 visible: Theme.textBar && parent.textual && (parent.current || wsMouse.containsMouse)
                 anchors.fill: parent
+                radius: Theme.radius
                 color: parent.current ? Theme.accent : Theme.overlay
                 BlockLines {}
             }

@@ -44,6 +44,7 @@ Item {
     Rectangle {
         visible: !root.knobbed && root.kind !== "channel"
         anchors.fill: parent
+        radius: root.kind === "pane" ? Theme.radiusSmall : 0
         color: root.kind === "rail" ? "transparent" : root.checked ? root.onFill : Theme.meterTrack
         border.width: root.kind === "pane" ? Theme.borderWidth : 0
         border.color: root.hovered ? Theme.strokeHover : Theme.stroke

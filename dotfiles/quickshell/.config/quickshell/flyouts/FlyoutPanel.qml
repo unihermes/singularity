@@ -300,7 +300,7 @@ OverlayWindow {
                 readonly property bool compactMenu: root.compactMenu
                 // unframed, cards and row hovers sit in the panel's padding:
                 // concentric with its corner
-                readonly property real cardRadius: root.framedRuns ? Theme.radiusInner
+                readonly property real cardRadius: root.framedRuns || Theme.evenCorners ? Theme.radiusInner
                     : Theme.inside(Theme.panelFrameRadius, root.padX)
 
                 // the marker FlyoutHeading looks for to tell a flyout from a window

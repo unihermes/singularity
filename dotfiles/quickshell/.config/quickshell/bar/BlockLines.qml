@@ -17,6 +17,25 @@ Item {
     anchors.fill: parent
     visible: Theme.textBar
 
-    Rectangle { width: parent.width; height: Theme.blockLine; color: root.ink }
-    Rectangle { y: parent.height - height; width: parent.width; height: Theme.blockLine; color: root.ink }
+    // each a strip of the parent's own shape, so the line follows its corners
+    Repeater {
+        model: 2
+
+        Item {
+            id: edge
+            required property int index
+            y: index * (root.height - height)
+            width: root.width
+            height: Theme.blockLine
+            clip: true
+
+            Rectangle {
+                y: -edge.y
+                width: root.width
+                height: root.height
+                radius: root.parent ? root.parent.radius : 0
+                color: root.ink
+            }
+        }
+    }
 }
