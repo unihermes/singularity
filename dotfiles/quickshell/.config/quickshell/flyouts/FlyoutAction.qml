@@ -96,7 +96,6 @@ Item {
     // The switch. Lightness carries on/off, as everywhere else in the shell:
     // a bright track with a dark knob is on, a dark track with a dim knob off.
     Switch {
-        shellStyle: root.shellStyle
         id: toggle
         visible: root.checkable
         anchors.right: parent.right

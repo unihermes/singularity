@@ -251,9 +251,9 @@ Item {
 
                     Text {
                         id: groupLabel
-                        text: root.openSections ? Theme.sentence(run.modelData.name) : Theme.heading(run.modelData.name)
+                        text: Theme.heading(run.modelData.name)
                         color: root.openSections ? Theme.subtext : Theme.headingMarkColor
-                        font.family: root.openSections ? Theme.fontUi : Theme.fontHeading
+                        font.family: Theme.fontHeading
                         font.pixelSize: Theme.fontCaption
                         font.weight: Theme.strongWeight(QsWindow.window)
                     }

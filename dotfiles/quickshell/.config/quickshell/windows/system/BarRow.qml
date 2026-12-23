@@ -1,4 +1,4 @@
-// A label and its figure on one line with a full-width meter under them,
+// A label and its figure on one line with a full-width level under them,
 // for anything with a name of its own: a filesystem's mount point and
 // device, a sensor, the battery's capacity left.
 
@@ -17,7 +17,7 @@ Item {
     property bool critical: false
 
     width: parent ? parent.width : 0
-    implicitHeight: top.implicitHeight + Theme.spaceS + Theme.meterHeight
+    implicitHeight: top.implicitHeight + Theme.spaceS + Theme.switchHeight
 
     Item {
         id: top
@@ -62,11 +62,12 @@ Item {
         }
     }
 
-    Meter {
+    Slider {
+        interactive: false
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        fraction: root.fraction
+        value: root.fraction * 100
         fillColor: root.critical ? Theme.alert : Theme.meterFill
     }
 }

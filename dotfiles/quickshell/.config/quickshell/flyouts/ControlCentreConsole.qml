@@ -1,5 +1,5 @@
 // Console home (Terminal): one narrow list in the panel's own frame, its
-// groups parted by hairlines. A click on a switch's row flips it, the chevron
+// groups under headings. A click on a switch's row flips it, the chevron
 // at a row's end opens its page, and the rest is an icon strip at the foot
 // whose names show in the top line.
 import Quickshell
@@ -39,8 +39,7 @@ Column {
             font.pixelSize: Theme.fontBody
         }
     }
-    FlyoutDivider {}
-
+    FlyoutHeading { text: "LEVELS" }
     SegLevel {
         label: "VOL"
         value: Audio.percent
@@ -57,8 +56,7 @@ Column {
         onMoved: v => root.ddc ? DdcBrightness.set(root.output, v) : Brightness.set(v)
         onMoreClicked: root.cc.page = "display"
     }
-    FlyoutDivider {}
-
+    FlyoutHeading { text: "RADIOS" }
     Repeater {
         model: sw.list.slice(0, 3)
         CcSwitchRow {
@@ -70,13 +68,13 @@ Column {
             page: modelData.key === "air" && sw.get("wifi").usable ? "" : modelData.page
         }
     }
-    FlyoutDivider {}
+    FlyoutHeading { text: "SESSION" }
     Repeater {
         model: sw.list.slice(3)
         CcSwitchRow { required property var modelData; cc: root.cc; entry: modelData; visible: modelData.usable }
     }
 
-    FlyoutDivider { visible: media.playing }
+    FlyoutHeading { visible: media.playing; text: "NOW PLAYING" }
     CcMedia { id: media; cc: root.cc; framed: false }
     FlyoutDivider {}
 

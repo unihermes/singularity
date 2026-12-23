@@ -16,9 +16,9 @@ Item {
     // a preview of the shell inside a window keeps the shell's face
     property bool shellFont: false
     readonly property var fontWindow: shellFont ? null : QsWindow.window
-    // in the Settings, System and Keybinds windows: no mark or rule, the
-    // label small, in sentence case
-    readonly property bool quiet: Theme.isUi(fontWindow)
+    // in the Settings, System and Keybinds windows, whose sections have no
+    // frames to line up with
+    readonly property bool inWindow: Theme.isUi(fontWindow)
 
     property string text: ""
     property url icon: ""
@@ -62,9 +62,9 @@ Item {
     // in a sectioned flyout, room round the heading for the sections' frames:
     // below it, and above it too unless it opens the column
     readonly property int sectionRoom: !parent || parent.sectioned !== true ? 0
-        : inFlyout ? Theme.flyoutSpacing : quiet ? Theme.spaceL : Theme.spaceM
+        : inFlyout ? Theme.flyoutSpacing : inWindow ? Theme.spaceL : Theme.spaceM
     readonly property int outdent: mirrorOf ? mirrorOf.outdent
-        : !parent || quiet ? 0
+        : !parent || inWindow ? 0
         : !parent || parent.sectioned !== true ? 0
         : inFlyout ? Theme.spaceM : Theme.spaceL
     readonly property bool inFlyout: {
@@ -178,7 +178,7 @@ Item {
         if (collapsed) toggle()
     }
 
-    readonly property string shape: quiet ? "none" : Theme.headingShape
+    readonly property string shape: Theme.headingShape
 
     // what comes before the label: the look's mark (Theme.headingPrefix),
     // or the opening piece of its shape (Theme.headingShape)
@@ -196,7 +196,7 @@ Item {
             id: prefix
             visible: text !== ""
             anchors.verticalCenter: parent.verticalCenter
-            text: root.shape === "brackets" ? "[" : root.quiet ? "" : Theme.headingPrefix
+            text: root.shape === "brackets" ? "[" : Theme.headingPrefix
             color: Theme.headingMarkColor
             opacity: 0.65
             font: label.font
@@ -242,9 +242,9 @@ Item {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.quiet ? Theme.sentence(root.crumb) : Theme.heading(root.crumb)
+            text: Theme.heading(root.crumb)
             color: crumbMouse.containsMouse ? Theme.headingColor : Theme.subtext
-            font.family: root.quiet ? Theme.fontUi : Theme.fontHeading
+            font.family: Theme.fontHeading
             font.pixelSize: Theme.fontCaption
             font.weight: label.font.weight
 
@@ -306,13 +306,13 @@ Item {
             + (root.shape === "tag" ? Theme.spaceS : 0)
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: root.lift + root.centerOffset
-        text: (root.quiet ? Theme.sentence(root.text) : Theme.heading(root.text)) + (root.asWritten !== "" ? "  " + root.asWritten : "") + (root.labelClickable ? "  ▾" : "")
-        color: root.shape === "tag" ? Theme.textOnAccent : root.quiet ? Theme.subtext : Theme.headingColor
-        font.family: root.quiet ? Theme.fontUi : Theme.fontHeading
-        font.pixelSize: root.quiet ? Theme.fontSmall : root.textSize
+        text: Theme.heading(root.text) + (root.asWritten !== "" ? "  " + root.asWritten : "") + (root.labelClickable ? "  ▾" : "")
+        color: root.shape === "tag" ? Theme.textOnAccent : Theme.headingColor
+        font.family: Theme.fontHeading
+        font.pixelSize: root.textSize
         font.weight: Theme.headingBold ? Theme.strongWeight(root.fontWindow) : Theme.bodyWeight(root.fontWindow)
         // tighter beside a crumb, which shares the line
-        font.letterSpacing: root.quiet ? 0 : root.crumb !== "" ? Theme.headingSpacing / 2 : Theme.headingSpacing
+        font.letterSpacing: root.crumb !== "" ? Theme.headingSpacing / 2 : Theme.headingSpacing
 
         MouseArea {
             anchors.fill: parent
@@ -353,7 +353,7 @@ Item {
 
     // the tab shape is drawn on the rule, so keeps it
     Rectangle {
-        visible: !root.quiet && (Theme.headingRule || root.shape === "tab")
+        visible: Theme.headingRule || root.shape === "tab"
         anchors.left: tail.right
         anchors.leftMargin: root.shape === "tab" ? 0 : root.shape === "tag" ? Theme.spaceL + Theme.spaceS : Theme.spaceL
         anchors.right: controlBox.active ? controlBox.left : chevron.visible ? chevron.left : hintRow.left

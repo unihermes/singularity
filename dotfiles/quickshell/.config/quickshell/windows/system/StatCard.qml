@@ -79,10 +79,12 @@ Item {
             ceiling: root.historyCeiling
         }
 
-        Meter {
+        // the style's own level
+        Slider {
+            interactive: false
             visible: root.fraction >= 0
             width: parent.width
-            fraction: root.available ? root.fraction : 0
+            value: root.available ? root.fraction * 100 : 0
             fillColor: root.critical ? Theme.alert : Theme.meterFill
         }
 

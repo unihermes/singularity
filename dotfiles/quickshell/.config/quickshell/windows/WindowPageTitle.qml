@@ -34,7 +34,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             color: Theme.textStrong
-            font.family: Theme.textFont(QsWindow.window)
+            font.family: Theme.fontHeading
             font.pixelSize: Theme.fontTitle
             font.weight: Theme.strongWeight(QsWindow.window)
         }

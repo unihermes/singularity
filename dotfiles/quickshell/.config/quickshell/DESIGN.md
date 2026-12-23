@@ -846,7 +846,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   **Strip** (`ControlCentreStrip`, a wide three-column panel: switches, two
   upright levels, now playing/battery/account, icon ways out along the foot);
   Terminal the **Console** (`ControlCentreConsole`, reworked 2026-12-23: a narrow
-  one-frame list, its groups parted by hairlines with no headings; name and uptime
+  one-frame list, its groups under headings; name and uptime
   on the top line; levels named as on the bar, drawn by the style's own `Slider`;
   switches (`CcSwitchRow`) with their icon on an accent block while on and their state in
   words; chevrons on the rows open Sound, Display, Network, Bluetooth and Focus; the
@@ -1011,14 +1011,14 @@ Settings') are laid out the same way.
   modern" mockup): text in the system font (`uiText` on the window,
   `Theme.textFont(QsWindow.window)`; previews of the shell keep its own
   via `shellFont` / `shellStyle`). Sections are open, unframed
-  (`SettingsPage.openSections`), under quiet headings: no mark or rule,
-  small, subtext, in sentence case (`Theme.sentence`, which keeps
-  acronyms and names like qBittorrent). Hairlines run between rows. One
+  (`SettingsPage.openSections`), under the style's own headings: its mark,
+  case, font and rule, as in the flyouts (2026-12-23; quiet ones before).
+  Hairlines run between rows. One
   setting to a line, never two across. Controls sit in one fixed column
   (`fit(300)`) at the right and the label takes the rest; a row with no
   control gives its label the full width. On/off is always a switch, a
-  set of on/offs is chips; switches are round pills, sliders a thin line
-  with a round knob; more than four choices is a dropdown
+  set of on/offs is chips; switches, sliders and System's levels are drawn
+  by the style, as in the flyouts (2026-12-23); more than four choices is a dropdown
   (`FlyoutSegmented.asDropdown`). A choice of modes that each want saying
   is radio rows (`SettingsRadio`). Pictures sit on a full-width stage
   above their rows (`SettingsPicture`). Nothing hides: a setting that
@@ -1051,12 +1051,12 @@ Settings') are laid out the same way.
   chevron, under its four headline cards.
 - **A page** (Settings and System; picked 2026-10-18): one framed panel
   split by a hairline: the pages on the left (`WindowSidebar`, `fit(260)`),
-  the open page on the right. The sidebar groups the pages under quiet
-  group names; a row is one line, `fieldHeight` tall: the page's icon,
+  the open page on the right. The sidebar groups the pages under
+  headings; a row is one line, `fieldHeight` tall: the page's icon,
   its name, and what it's set to or reading now at the right in its
   colour, eliding first (`SettingsSectionRow.oneLine`; only live values,
   no descriptions). The page on show sits on a soft accent pill
-  (2026-12-10). The page opens under its icon (lightened accent) and name
+  (2026-12-10), a full accent block under Terminal. The page opens under its icon (lightened accent) and name
   at `fontTitle` (`WindowPageTitle`), the page's `actions` at the right.
 - **Page layout:** open sections showing every row: nothing folds behind
   More or Advanced, and no status card (2026-12-10).
@@ -1404,7 +1404,7 @@ Settings') are laid out the same way.
 ## System window
 
 Laid out like the open Settings pages (`SystemPage`, 2026-12-10): no
-frames, quiet headings, one fact or row to a line with hairlines between
+frames, the style's headings, one fact or row to a line with hairlines between
 (`InfoRow`); a page keeps its one-line subtitle, as it holds facts (the
 CPU model, RAM installed, drives' free and total). Only the CPU threads
 and the sensors stay two across, as levels.
@@ -1487,9 +1487,8 @@ and the sensors stay two across, as levels.
   pointer is on it, or while the section is folded (picked 2026-10-11).
 - In sectioned flyouts they get room above and below so the section frames
   clear them.
-- In the Settings, System and Keybinds windows they are quiet
-  (`FlyoutHeading.quiet`): no mark, shape or rule, small, in the subtext
-  colour, in sentence case (2026-12-10).
+- The Settings, System and Keybinds windows use the same headings
+  (2026-12-23), in the shell font, as are the window's and page's titles.
 
 ## Rows and selection
 
