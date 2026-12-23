@@ -69,12 +69,12 @@ OverlayWindow {
 
     PanelFrame {
         id: box
-        // Flush against the bar, whichever edge it's on -- no gap; or
+        // A small gap off the bar, whichever edge it's on; or
         // halfway down the screen's right edge
         x: root.edge ? root.width - width - Theme.edgeMargin * 2 : Math.round((root.width - width) / 2)
         y: root.edge ? Math.round((root.height - height) / 2)
-            : Theme.barPosition === "bottom" ? root.height - Theme.barExtent - height
-            : Theme.barExtent
+            : Theme.barPosition === "bottom" ? root.height - Theme.barExtent - height - Theme.spaceL
+            : Theme.barExtent + Theme.spaceL
 
         width: root.edge ? Theme.fs(44) : root.number ? Math.max(Theme.fit(92), numberRow.implicitWidth + Theme.spaceXl * 2)
             : Theme.fit(220)
