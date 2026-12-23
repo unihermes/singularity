@@ -77,7 +77,7 @@ OverlayWindow {
             : Theme.barPosition === "bottom" ? root.height - Theme.barExtent - height - Theme.spaceL
             : Theme.barExtent + Theme.spaceL
 
-        width: root.edge ? Theme.fs(44) : root.number ? Math.max(Theme.fit(92), numberRow.implicitWidth + Theme.spaceXl * 2)
+        width: root.edge ? Theme.fs(44) : root.number ? Math.max(Theme.fit(130), numberRow.implicitWidth + Theme.spaceXl * 2)
             : Theme.fit(220)
         height: root.edge ? Theme.fs(220) : root.number ? numberRow.implicitHeight + Theme.spaceL
             : row.implicitHeight + Theme.sp(18)
