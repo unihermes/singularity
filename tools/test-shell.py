@@ -8,6 +8,7 @@
     tools/test-shell.py ipc style set NAME  any IPC target of the shell works
     tools/test-shell.py shot OUT.png [X,Y WxH]  the screen, or part of it
     tools/test-shell.py screen              only the virtual screen, for testing apps; prints its workspace
+    tools/test-shell.py nested CONFIG       a Hyprland of its own on that screen; prints how to reach it
     tools/test-shell.py log                 errors so far
     tools/test-shell.py stop                always finish with this
 
@@ -29,6 +30,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 DOTS = ROOT / "dotfiles"
 BASE = Path(tempfile.gettempdir()) / f"singularity-test-shell-{os.getuid()}"
+NESTED = "SINGULARITY_TEST_NESTED"
 HOME, BIN, LOG = BASE / "home", BASE / "bin", BASE / "qs.log"
 QS = HOME / ".config/quickshell"
 SCREEN, AT = "SGTEST", (10000, 0)     # far off, so the real pointer can't slide onto it
@@ -124,12 +126,13 @@ def has_screen():
 
 
 def ours():
-    """The processes started from this copy, by its path in their environment or arguments."""
+    """The processes started here, by their environment: the copy's home, or the nested Hyprland's mark."""
     found = []
     for proc in Path("/proc").iterdir():
         if proc.name.isdigit():
             try:
-                if f"HOME={HOME}\0".encode() in (proc / "environ").read_bytes():
+                env = (proc / "environ").read_bytes()
+                if f"HOME={HOME}\0".encode() in env or f"{NESTED}=1\0".encode() in env:
                     found.append(int(proc.name))
             except OSError:
                 pass
@@ -167,6 +170,37 @@ def screen():
     print(next(m["activeWorkspace"]["id"] for m in json.loads(hyprctl("monitors", "-j")) if m["name"] == SCREEN))
 
 
+def nested(config):
+    """LIBSEAT_BACKEND names no real backend: a nested Hyprland also asks for the seat, and one that
+    gets it takes the screen and keyboard from the user's session. The other two keep it off the
+    user's systemd session."""
+    kill()
+    open_screen()
+    workspace = next(m["activeWorkspace"]["id"] for m in json.loads(hyprctl("monitors", "-j")) if m["name"] == SCREEN)
+    hyprctl("eval", "hl.window_rule({ match = { class = 'aquamarine' }, "
+                    f"workspace = '{workspace} silent', no_initial_focus = true }})")
+    BASE.mkdir(mode=0o700, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k not in ("HYPRLAND_INSTANCE_SIGNATURE", "DISPLAY")}
+    env.update({"LIBSEAT_BACKEND": "none", "HYPRLAND_NO_SD_VARS": "1", "HYPRLAND_NO_SD_TARGET": "1", NESTED: "1"})
+    runtime = Path(os.environ["XDG_RUNTIME_DIR"])
+    before = set((runtime / "hypr").iterdir())
+    with (BASE / "nested.log").open("w") as log:
+        proc = subprocess.Popen(["Hyprland", "-c", str(Path(config).resolve())], env=env, stdout=log, stderr=log,
+                                start_new_session=True)
+    for _ in range(40):
+        time.sleep(.25)
+        lock = next((d / "hyprland.lock" for d in set((runtime / "hypr").iterdir()) - before
+                     if (d / ".socket.sock").exists() and (d / "hyprland.lock").exists()), None)
+        if proc.poll() is not None:
+            break
+        if lock:
+            print(f"HYPRLAND_INSTANCE_SIGNATURE={lock.parent.name} WAYLAND_DISPLAY={lock.read_text().split()[1]}")
+            return
+    print((BASE / "nested.log").read_text(errors="replace")[-2000:])
+    stop()
+    sys.exit("test-shell: the nested Hyprland didn't start")
+
+
 def start(style=""):
     kill()
     build()
@@ -198,9 +232,12 @@ def errors():
 
 
 def stop():
+    had_nested = (BASE / "nested.log").exists()
     kill()
     if has_screen():
         hyprctl("output", "remove", SCREEN)
+    if had_nested:
+        hyprctl("reload")       # drops its window rule
     shutil.rmtree(BASE, ignore_errors=True)
 
 
@@ -224,7 +261,7 @@ def main():
         done = ipc(*args)
         print((done.stdout + done.stderr).strip())
         sys.exit(done.returncode)
-    actions = {"start": start, "stop": stop, "screen": screen, "shot": shot, "log": lambda: print(errors() or "no errors")}
+    actions = {"start": start, "stop": stop, "screen": screen, "nested": nested, "shot": shot, "log": lambda: print(errors() or "no errors")}
     if command not in actions:
         sys.exit(__doc__)
     actions[command](*args)
