@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Singularity - lid
 # ~/.config/hypr/lid.sh
 #
@@ -37,7 +37,7 @@
 #   input, seen through hypridle.conf's first listener ($input_seen,
 #   $idle_seen).
 # The lid and monitors are read from sysfs, so the timer needs no Hyprland.
-set -u
+set -uo pipefail
 
 # Lid policy only applies where the kernel exposes a lid switch.
 source "$HOME/.config/singularity/platform.sh"

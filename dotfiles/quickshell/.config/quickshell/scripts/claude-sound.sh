@@ -3,6 +3,8 @@
 # rendered by tools/make-claude-sounds.py. Used by Notifications.qml, the
 # sidebar and Claude Code's terminal hooks. Silent while you're looking at
 # the terminal it was called from (its window is the focused one).
+set -uo pipefail
+
 f="$(dirname "$(readlink -f "$0")")/../sounds/claude-${1:-done}.wav"
 [ -r "$f" ] || exit 0
 focus=$(hyprctl activewindow -j 2>/dev/null | sed -n 's/.*"pid": *\([0-9]\+\).*/\1/p')

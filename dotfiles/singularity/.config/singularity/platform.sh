@@ -173,6 +173,8 @@ platform_json() {
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  # only when run: a script that sources this keeps its own mode
+  set -uo pipefail
   case ${1:-} in
     type) machine_type ;;
     has) has "${2:-}" ;;

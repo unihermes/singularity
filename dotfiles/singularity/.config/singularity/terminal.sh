@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Singularity - the terminal
 # ~/.config/singularity/terminal.sh
 #
@@ -12,7 +12,7 @@
 #   --dir     the working directory
 #   COMMAND   run instead of the shell; everything after it is its own.
 #             -e or -- before it is optional.
-set -u
+set -uo pipefail
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/appearance.json
 app=$(sed -n 's/^ *"terminalApp": *"\([a-z]*\)".*/\1/p' "$state" 2>/dev/null)

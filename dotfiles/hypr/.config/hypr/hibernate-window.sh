@@ -4,6 +4,8 @@
 # waking and hibernating).
 #   hibernate-window.sh active   the file exists: suspends are plain, not suspend-then-hibernate
 #   hibernate-window.sh open     the window is open now
+set -uo pipefail
+
 conf=/etc/singularity/hibernate.conf
 case ${1:-} in
 active) [[ -r $conf ]] ;;

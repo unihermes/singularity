@@ -6,6 +6,8 @@
 # kept, for the Health scan. Only since the last config load, minus noise
 # from outside the shell (portal app ID, MPRIS races, Qt text input).
 # --dismiss marks the current lines read until the next log (per-run id).
+set -uo pipefail
+
 dismiss=0
 [[ ${1-} == --dismiss ]] && { dismiss=1; shift; }
 log=${1:-$HOME/.cache/quickshell.log}

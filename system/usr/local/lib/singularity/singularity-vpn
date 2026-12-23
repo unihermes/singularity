@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # singularity-vpn up full|split SERVER [killswitch]   (its WireGuard config on stdin)
 # singularity-vpn down
 # singularity-vpn killswitch on|off
@@ -10,7 +10,8 @@
 # (full only) lets nothing out but the tunnel and the LAN until down.
 # What's up is kept in /run/singularity-vpn for the shell to read: mode,
 # server, killswitch.
-set -eu
+set -euo pipefail
+shopt -s inherit_errexit  # a failure inside $( ) ends that too
 PATH=/usr/bin
 iface=proton
 run=/run/singularity-vpn
@@ -100,10 +101,10 @@ up() {
   wg-quick up "$conf" >/dev/null 2>"$run/err" || { cat "$run/err" >&2; down; exit 1; }
   rm -f "$run/err"
   if [ "$mode" = split ]; then
-    gw=$(printf '%s\n' $dns | grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' || echo 10.2.0.1)
+    gw=$(grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' <<<"${dns// /$'\n'}" || echo 10.2.0.1)
     ip route replace "$gw/32" dev "$iface"
     ip route replace default dev "$iface" metric 2000000000
-    if ip -6 addr show dev "$iface" scope global | grep -q inet6; then
+    if [ -n "$(ip -6 addr show dev "$iface" scope global)" ]; then
       ip -6 route replace default dev "$iface" metric 2000000000
     fi
   elif [ -n "$dns" ]; then

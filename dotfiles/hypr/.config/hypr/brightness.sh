@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Singularity - brightness
 # ~/.config/hypr/brightness.sh
 #
@@ -6,11 +6,12 @@
 # 5 -> 1 -> 0).
 #
 #   brightness.sh up | down
+set -uo pipefail
 
 read -r cur max < <(brightnessctl -m | awk -F, '{ print $3, $5 }')
 pct=$(( (cur * 100 + max / 2) / max ))
 
-case "$1" in
+case "${1:-}" in
     up)
         if   (( pct < 1 )); then pct=1
         elif (( pct < 5 )); then pct=5

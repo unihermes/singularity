@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Singularity - open a file the way the desktop should
 # ~/.config/quickshell/scripts/open-file.sh
 #
@@ -7,7 +7,7 @@
 # xdg-terminal-exec). So: the configured handler if it can launch, terminal
 # handlers in a terminal, the editor for text, else the containing folder.
 #   open-file.sh <path>
-set -u
+set -uo pipefail
 
 term=~/.config/singularity/terminal.sh
 editor=nvim

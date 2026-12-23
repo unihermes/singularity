@@ -3,6 +3,8 @@
 # current folder as an accent pill (starship's `directory` has one style).
 # Colours and shape from term-colors.sh (AppearanceSync); defaults are
 # Singularity's.
+set -uo pipefail
+
 N_OVERLAY='36;36;36' N_SUBTEXT='122;122;122'
 N_ACCENT='85;85;200' N_ON_ACCENT='235;235;235' T_ROUND=1
 . "$HOME/.local/state/singularity/term-colors.sh" 2>/dev/null

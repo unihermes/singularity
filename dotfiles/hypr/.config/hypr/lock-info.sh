@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Singularity - lock screen info line
 # ~/.config/hypr/lock-info.sh
 #
@@ -6,9 +6,10 @@
 # lock-info state (track, unread count), joined by middle dots.
 #
 #   lock-info.sh [date]
+set -uo pipefail
 
 parts=()
-[[ $1 == date ]] && parts+=("$(date +'%A, %B %-d')")
+[[ ${1:-} == date ]] && parts+=("$(date +'%A, %B %-d')")
 info="${XDG_STATE_HOME:-$HOME/.local/state}/singularity/lock-info"
 if [[ -s $info ]]; then
     while IFS= read -r line; do

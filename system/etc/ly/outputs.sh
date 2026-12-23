@@ -1,10 +1,12 @@
-#!/bin/sh
+#!/bin/bash
 # Installed by singularity's install.sh. `outputs.sh [off|on]` holds monitors
 # off for the greeter, or gives them back to the session. The console mirrors
 # every screen at the smallest one's size, so `off` holds off each connected
 # monitor whose preferred mode is smaller than the largest monitor's, plus any
 # named as video=<connector>:d on the kernel command line. The held names are
 # kept in $held for `on`. `off` also grows the console to the main monitor.
+set -uo pipefail
+
 held=/run/singularity-ly-held
 state=${1:-off}
 

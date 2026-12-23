@@ -3,7 +3,9 @@
 # sleep. Some firmware (the XPS 9315's) declares no ASPM support, so the kernel
 # leaves the VMD domain's links at full power, the CPU package stays above C6 and
 # s2idle never reaches S0ix. A no-op where there is no VMD domain.
-[[ $1 == pre || $1 == post ]] || exit 0
+set -uo pipefail
+
+[[ ${1:-} == pre || ${1:-} == post ]] || exit 0
 
 # the 16-bit-domain devices are normal; VMD's sub-buses use domain 10000 and up
 for d in /sys/bus/pci/devices/[1-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]:*; do

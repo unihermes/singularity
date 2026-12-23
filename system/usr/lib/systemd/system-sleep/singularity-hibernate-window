@@ -6,10 +6,12 @@
 #   HibernateAfter=3600 seconds asleep before hibernating, inside the window
 # A plain suspend arms the RTC for the later of the delay and the window's
 # opening; if that alarm is what wakes the machine, it hibernates.
+set -uo pipefail
+
 conf=/etc/singularity/hibernate.conf
 stamp=/run/singularity-hibernate-at
 alarm=/sys/class/rtc/rtc0/wakealarm
-[[ $2 == suspend && -r $conf ]] || exit 0
+[[ ${2:-} == suspend && -r $conf ]] || exit 0
 
 from=19 until=5 after=3600
 while IFS='=' read -r k v; do

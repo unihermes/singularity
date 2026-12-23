@@ -1,6 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Session sleep hooks. Lid policy belongs only to machines with a lid;
 # desktops restore DPMS without laptop timers or monitor-rule rewrites.
+set -uo pipefail
+
 case ${1:-} in
     sleep|resume) ;;
     *) echo 'usage: sleep.sh sleep|resume' >&2; exit 2 ;;

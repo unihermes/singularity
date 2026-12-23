@@ -1,7 +1,7 @@
-#!/bin/sh
+#!/bin/bash
 # singularity-autologin on    boot straight into Hyprland as the pkexec caller
 # singularity-autologin off   ask for the password at the greeter again
-set -eu
+set -euo pipefail
 conf=/etc/ly/config.ini
 set_key() {
   grep -q "^$1 = " "$conf" || { echo "ly's config has no $1" >&2; exit 1; }

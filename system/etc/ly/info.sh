@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Installed by singularity's install.sh. ly runs `info.sh <line>` for each
 # status line at the greeter's bottom-right, the [lbl:<line>] sections
 # install.sh adds to /etc/ly/config.ini.
@@ -6,6 +6,8 @@
 # characters, so the lines are kept to ASCII, where the two agree, and each
 # is padded to the longest of them: the stack lines up on its left edge
 # and the longest line ends at the screen's right edge.
+set -uo pipefail
+
 export LC_ALL=C
 out() { printf '%-12s%s' "$1" "$2"; }
 read_num() { v=$(cat "$1" 2>/dev/null); echo "${v:-0}"; }
@@ -92,4 +94,4 @@ for l in $(sed -n 's/^\[lbl:\(.*\)\]$/\1/p' /etc/ly/config.ini); do
   t=$(line $l)
   [ ${#t} -gt $width ] && width=${#t}
 done
-printf '%-*s' "$width" "$(line "$1")"
+printf '%-*s' "$width" "$(line "${1:-}")"

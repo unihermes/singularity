@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Singularity - keeps Equicord in a Discord that updated itself
 # ~/.config/singularity/equicord-repatch.sh, run by equicord-repatch.path
 #
@@ -11,7 +11,7 @@
 # one leaves a newer Discord stuck loading. It restarts Discord through
 # /usr/bin/equicord if it started before the patch, or with no arguments when
 # the launcher has some.
-set -u
+set -uo pipefail
 
 config=${XDG_CONFIG_HOME:-$HOME/.config}/discord
 pkg=/usr/share/equicord
