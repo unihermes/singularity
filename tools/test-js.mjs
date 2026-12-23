@@ -512,7 +512,21 @@ test("Settings defaults, looks and styles obey their choices and bounds", () => 
     // Installed choices must also accept the declared stock names.
     assert.ok(L.order.includes(V.defaults.look))
     assert.ok(S.order.includes(V.defaults.style))
-    assert.ok(L.systemFonts.includes(V.defaults.systemFontFamily))
+    assert.ok(L.fonts.includes(V.defaults.systemFontFamily))
+})
+
+test("Every installed font is listed once, by its own name", () => {
+    const L = load("Looks.js")
+    const found = L.parseFonts([
+        "Terminess Nerd Font\t/f/T-Regular.ttf", "Terminess Nerd Font\t/f/T-Bold.ttf",
+        "Terminess Nerd Font Mono\t/f/TM.ttf", "Terminess Nerd Font\t/f/T-Bold.ttf", "Foo-Bar Sans\t/f/a b.otf", 'Bad"Name\t/f/x.ttf', "",
+    ].join("\n"))
+    assert.deepEqual(JSON.parse(JSON.stringify(found)), {
+        "Foo-Bar Sans": ["/f/a b.otf"],
+        "Terminess Nerd Font": ["/f/T-Bold.ttf", "/f/T-Regular.ttf"],
+    })
+    assert.equal(L.fontLabel("Terminess Nerd Font"), "Terminus")
+    assert.equal(L.fontLabel("Lilex Nerd Font"), "Lilex")
 })
 
 test("Settings reject invalid numeric edits and repair invalid stored values", () => {

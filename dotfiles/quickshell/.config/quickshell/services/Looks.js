@@ -202,9 +202,9 @@ var accents = [
 // their colours are this ramp, and AppearanceSync maps each one to the current role.
 var reference = "singularity"
 
-// Fonts Appearance offers: monospace Nerd Font families (not "Mono", which
-// squashes icons; not "Propo"). The first is the fallback; the page lists
-// only the installed ones.
+// The fonts packages/pacman.txt and the styles name: Nerd Font families (not
+// "Mono", which squashes icons; not "Propo"). The first is the fallback.
+// Appearance offers these and every other installed font (Fonts.qml).
 var fonts = [
     "UbuntuMono Nerd Font", "JetBrainsMono Nerd Font", "FiraCode Nerd Font", "Hack Nerd Font",
     "CaskaydiaCove Nerd Font", "SauceCodePro Nerd Font", "BlexMono Nerd Font", "VictorMono Nerd Font",
@@ -227,17 +227,27 @@ var fontLabels = {
     "Liberation Sans": "Liberation Sans", "Noto Sans": "Noto Sans",
     "Ubuntu Nerd Font": "Ubuntu",
 }
+function fontLabel(family) { return fontLabels[family] || family.replace(/ Nerd Font$/, "") }
+
+// fc-list's "family<tab>file" lines as { family: [files] }, both in order,
+// without the Nerd Fonts' Mono and Propo variants and names that would need
+// escaping in the configs they're written to
+function parseFonts(text) {
+    var found = {}
+    text.split("\n").sort().forEach(line => {
+        var tab = line.indexOf("\t")
+        var family = line.slice(0, Math.max(0, tab)).trim()
+        if (family === "" || family[0] === "." || / Nerd Font (Mono|Propo)$/.test(family) || /["\\,;]/.test(family)) return
+        if (!found[family]) found[family] = []
+        var file = line.slice(tab + 1)
+        if (found[family].indexOf(file) === -1) found[family].push(file)
+    })
+    return found
+}
 
 // The weight body text is set in, for the fonts that need other than
 // regular: Ubuntu Mono has no medium, and its regular reads thin.
 var fontWeights = { "UbuntuMono Nerd Font": "bold" }
-
-// GTK and Qt apps' font (AppearanceSync), proportional faces pacman.txt
-// installs; the first is the fallback
-var systemFonts = ["Ubuntu Nerd Font", "Noto Sans"]
-var systemFontLabels = {
-    "Ubuntu Nerd Font": "Ubuntu", "Noto Sans": "Noto Sans",
-}
 
 // Density's presets: Spacing, Row height and Bar height at once (rows move
 // half as far as the gaps)

@@ -5,7 +5,6 @@
 
 import Quickshell
 import QtQuick
-import "../../services/Looks.js" as Looks
 import "../../services"
 import "../../flyouts"
 import ".."
@@ -17,26 +16,27 @@ SettingsTab {
     FlyoutHeading { text: "SHELL FONT" }
 
     // The box shows the font in use, set in itself, and the list sets every
-    // installed choice in its own font.
+    // choice in its own font (one new since startup, once picked).
     SettingsField {
         label: "Font"
         defaultKey: "fontFamily"
-        hint: Theme.textFont(QsWindow.window) !== Settings.fontFamily
-            ? page.label(Settings.fontFamily) + " isn't available, so " + page.label(Theme.textFont(QsWindow.window)) + " stands in"
-            : "Monospace; text and icons alike"
+        hint: Theme.fontText !== Settings.fontFamily
+            ? page.label(Settings.fontFamily) + " isn't available, so " + page.label(Theme.fontText) + " stands in"
+            : "Text and icons alike"
 
         SettingsDropdown {
             anchors.right: parent.right
             model: Fonts.available
-            current: Theme.textFont(QsWindow.window)
+            maxRows: 12
+            onOpenChanged: if (open) Fonts.refresh()
+            current: Theme.fontText
             labelFor: v => page.label(v)
-            fontFor: v => v
+            fontFor: v => Fonts.has(v) ? v : Theme.textFont(QsWindow.window)
             onPicked: v => Settings.set("fontFamily", v)
         }
     }
 
-    // Fonts installed since the shell started, which Qt can't draw until
-    // it's restarted (see Fonts.qml)
+    // a picked font Qt couldn't load while running (see Fonts.qml)
     SettingsField {
         visible: Fonts.pending.length > 0
         label: Fonts.pending.length === 1 ? "1 new font" : Fonts.pending.length + " new fonts"
@@ -114,19 +114,19 @@ SettingsTab {
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "APPS" }
 
-    // GTK/Qt apps' own font -- independent of the shell's Font above. Every
-    // choice here is always installed (see Looks.systemFonts), so there's no
-    // pending/restart state to show like the shell font has.
+    // GTK/Qt apps' own font, independent of the shell's Font above
     SettingsField {
         label: "System font"
         hint: "GTK and Qt apps outside the shell"
 
         SettingsDropdown {
             anchors.right: parent.right
-            model: Looks.systemFonts
+            model: Fonts.available
+            maxRows: 12
+            onOpenChanged: if (open) Fonts.refresh()
             current: Settings.systemFontFamily
             labelFor: v => page.label(v)
-            fontFor: v => v
+            fontFor: v => Fonts.has(v) ? v : Theme.textFont(QsWindow.window)
             onPicked: v => Settings.set("systemFontFamily", v)
         }
     }

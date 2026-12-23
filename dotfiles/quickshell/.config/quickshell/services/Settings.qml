@@ -230,7 +230,7 @@ Singleton {
         look: Looks.order,
         style: Styles.order,
         fontFamily: Fonts.available,
-        systemFontFamily: Looks.systemFonts,
+        systemFontFamily: Fonts.available,
         cursorTheme: DesktopThemes.cursors,
         iconTheme: DesktopThemes.icons,
     })
@@ -292,7 +292,7 @@ Singleton {
         if (key === "style") return Styles.get(v).name
         if (choiceLabels[v]) return choiceLabels[v]
         if (Looks.looks[v]) return Looks.looks[v].name
-        return Looks.fontLabels[v] || Looks.systemFontLabels[v] || v
+        return Fonts.label(v)
     }
 
     function cycle(key, direction) {

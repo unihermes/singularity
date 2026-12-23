@@ -44,7 +44,12 @@ Item {
     visible: open && overlayHost !== null
     enabled: visible
 
-    onOpenChanged: if (open) list.positionViewAtIndex(Math.max(0, currentIndex), ListView.Center)
+    // once the list has its choices, which it only gets on opening
+    onOpenChanged: if (open) Qt.callLater(showCurrent)
+    function showCurrent() {
+        list.forceLayout()
+        list.positionViewAtIndex(Math.max(0, currentIndex), ListView.Center)
+    }
 
     // The catcher only covers its own window: a click into another one
     // reaches that window instead, and this one loses focus.

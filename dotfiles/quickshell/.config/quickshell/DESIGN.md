@@ -1079,7 +1079,8 @@ Settings') are laid out the same way.
   row), Bar (BAR with the layout zones; MODULES with a subhead per
   module; MUSIC AND TRAY), Panels (POPUPS; LAUNCHER; OVERLAYS; DESKTOP
   WIDGETS), Motion (SPEED; ANIMATIONS: window animation, flyouts open) and
-  Type last (SHELL FONT; HEADINGS; APPS: system font, icons, cursor). No status
+  Type last (SHELL FONT; HEADINGS; APPS: system font, icons, cursor; both
+  font lists hold every installed font). No status
   card. Every section shows all its rows. Cut in the 2026-10-31 round: Text on the
   accent (Auto decides), Your mark (a mark set before stays on the Mark
   list), Colours from it (Palette does it). While anything differs from the baseline, the changes
