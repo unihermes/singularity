@@ -815,12 +815,6 @@ FlyoutPanel {
                             trailing: Battery.percent + "%"
                             enabled: false
                         }
-                        FlyoutSegmented {
-                            visible: PpdProfile.profile !== ""
-                            model: PpdProfile.choices
-                            current: PpdProfile.profile
-                            onPicked: v => PpdProfile.set(v)
-                        }
 
                         Repeater {
                             model: controlCentre.powerActions
@@ -845,12 +839,19 @@ FlyoutPanel {
                                     // the boot targets open inside the Reboot box
                                     FlyoutChipLine {
                                         visible: powerItem.hasTargets
-                                        chipHeight: Theme.chipHeight * 2
+                                        chipHeight: Theme.rowHeightTall
                                         onPicked: act => controlCentre.run(act)
                                         chips: Session.rebootTargets.map(t => ({ icon: t.icon, text: t.label, act: "into:" + t.act }))
                                     }
                                 }
                             }
+                        }
+
+                        FlyoutSegmented {
+                            visible: PpdProfile.profile !== ""
+                            model: PpdProfile.choices
+                            current: PpdProfile.profile
+                            onPicked: v => PpdProfile.set(v)
                         }
                     }
 
