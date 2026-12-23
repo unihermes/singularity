@@ -43,7 +43,7 @@ function W.unflagFloating(win)
     hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = addr }))
     win = hl.get_window(addr) or win
     -- Quickshell's own windows size themselves in QML; just unflag them
-    if W.isShell(win) or hasTag(win, "browser-popup") then return win end
+    if W.isShell(win) or hasTag(win, "browser-popup") or W.showIfHidden(win) then return win end
     return W.fillFloating(win)
 end
 local unflagFloating = W.unflagFloating

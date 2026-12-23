@@ -63,6 +63,8 @@ function W.restoreMinimized(win, instant)
                 and saved.monocle ~= monocleOn(w.workspace) then
             W.setWindowMonocle(w, not saved.monocle, w.monitor)
         end
+        -- with animations off this is after `settling` has ended
+        W.syncFillBorder(win.address)
     end
     -- captureShape() leaves it alone until it has arrived
     st.settling = true
@@ -93,6 +95,16 @@ function W.restoreMinimized(win, instant)
     end
 end
 local restoreMinimized = W.restoreMinimized
+
+-- A window hidden with nothing else showing keeps the focus, so sizing or
+-- maximizing can be asked of it: it comes back as it was instead. Sized
+-- where it hides, it would show while still counted as hidden, without the
+-- square corners and missing border of a filled one. True if it was hidden.
+function W.showIfHidden(win)
+    if not stateOf(win.address).minimized then return false end
+    restoreMinimized(win)
+    return true
+end
 
 local function minimizeWindow(win, instant)
     local st = stateOf(win.address)

@@ -868,6 +868,31 @@ assert(not popup("app", true, { "app-opened" }))
 });
 
 
+test("Maximizing a hidden window brings it back, filled and tagged", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+local area = W.fillArea({}, H.mon)
+for name, ask in pairs({
+    key = function() toggleMaximize() end,
+    step = function() stepWindowSize(1) end,
+    app = function(w) w.fullscreen = 1; W.unflagFloating(w) end,
+}) do
+    H.windows, H.timers, W.windowState = {}, {}, {}
+    local w = H.window({ address = "h" .. name, at = { x = area.x, y = area.y }, size = { x = area.w, y = area.h } })
+    H.active = w
+    toggleMinimize()
+    H.flush()
+    assert(w.at.y > area.y + area.h, name .. ": hidden")
+    ask(w)
+    H.flush()
+    assert(W.isFitted(w, area), name .. ": back in place")
+    assert(not W.stateOf(w.address).minimized, name .. ": no longer hidden")
+    assert(H.has(w, "filled"), name .. ": tagged filled")
+end
+`)
+})
+
 test("Browser sign-in popups keep dialog geometry with a filled monocle parent and late titles", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")

@@ -60,7 +60,7 @@ end
 
 function toggleMaximize()
     local win = hl.get_active_window()
-    if not win then return end
+    if not win or W.showIfHidden(win) then return end
     toggleMaximizeWin(win)
     syncFillBorder(win.address)
 end
@@ -69,7 +69,7 @@ end
 -- its centre. A tiled window maximizes or restores.
 function stepWindowSize(dir)
     local win = hl.get_active_window()
-    if not win or W.isShell(win) then return end
+    if not win or W.isShell(win) or W.showIfHidden(win) then return end
     if not win.floating then
         if (dir > 0 and win.fullscreen == 0) or (dir < 0 and win.fullscreen == 1) then
             toggleMaximizeWin(win)
