@@ -19,6 +19,8 @@ Item {
     property bool available: true
     // samples for the line, one a second; empty for none
     property var history: []
+    // false: no line, nor room for one
+    property bool graph: true
     property real historyFloor: 0
     property real historyCeiling: 1
 
@@ -70,7 +72,8 @@ Item {
         }
 
         Spark {
-            visible: root.history.length > 0
+            visible: root.graph
+            opacity: root.history.length > 0 ? 1 : 0
             width: parent.width
             height: Theme.row(26)
             bare: true

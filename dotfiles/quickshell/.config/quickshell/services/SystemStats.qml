@@ -455,8 +455,8 @@ Singleton {
     readonly property real batHealth: batFullWh > 0 && batDesignWh > 0
         ? batFullWh / batDesignWh : -1
     readonly property bool batCharging: String(bat.status || "") === "Charging"
-    // Hours left at the two-minute average draw
-    readonly property real batHours: batWatts > 0 && batNowWh > 0
+    // Hours left at the two-minute average draw; none at a draw that rounds to nothing
+    readonly property real batHours: batWatts >= 0.05 && batNowWh > 0
         ? (batCharging ? (batFullWh - batNowWh) : batNowWh) / batWatts : -1
 
     // --- timers ----------------------------------------------------------

@@ -39,7 +39,7 @@ Column {
     readonly property bool isSectionGroup: true
     readonly property bool sectioned: true
 
-    readonly property int pidW:  Theme.fs(64)
+    readonly property int pidW:  Theme.fs(76)
     readonly property int userW: Theme.fs(74)
     readonly property int cpuW:  Theme.fs(52)
     // the CPU level's room, beside the figure

@@ -81,33 +81,13 @@ Item {
         height: parent.height
     }
 
-    Rectangle {
+    FlyoutChip {
         id: closeBtn
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: closeLabel.implicitWidth + Theme.spaceXl * 2
+        width: implicitWidth + Theme.spaceL * 2
         height: Theme.rowHeight
-        radius: Theme.radiusInner
-        color: closeMouse.containsMouse ? Theme.hoverFill : Theme.fieldFill
-        border.width: Theme.borderWidth
-        border.color: closeMouse.containsMouse ? Theme.strokeHover : Theme.stroke
-
-        Text {
-            id: closeLabel
-            anchors.centerIn: parent
-            text: "Close"
-            color: closeMouse.containsMouse ? Theme.textStrong : Theme.text
-            font.family: Theme.textFont(QsWindow.window)
-            font.pixelSize: Theme.fontSmall
-            font.weight: Theme.strongWeight(QsWindow.window)
-        }
-
-        MouseArea {
-            id: closeMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.window.close()
-        }
+        text: "Close"
+        onClicked: root.window.close()
     }
 }

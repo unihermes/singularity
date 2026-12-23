@@ -2,6 +2,7 @@
 // heading, a row per page (its icon, name and what it's set to or reading
 // now, on one line), the open one on a pill.
 //
+// A group with no heading is just its rows.
 // groups: [{ heading, items: [{ id, icon, label, line, lineColor }] }]
 
 import QtQuick
@@ -58,7 +59,7 @@ Item {
                     width: col.width
                     spacing: 0
 
-                    FlyoutHeading { width: parent.width; text: group.modelData.heading.toUpperCase() }
+                    FlyoutHeading { visible: text !== ""; width: parent.width; text: group.modelData.heading.toUpperCase() }
 
                     Repeater {
                         id: rows

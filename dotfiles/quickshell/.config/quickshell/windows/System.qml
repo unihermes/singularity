@@ -101,7 +101,8 @@ FloatingWindow {
                 color: SystemStats.mem >= 0.9 ? Theme.alert : undefined,
                 history: SystemStats.memHistory }
         case "processes":
-            return { status: SystemStats.threadTotal + " threads · " + SystemStats.procRunning + " running" }
+            return { status: SystemStats.threadTotal + " threads · " + SystemStats.procRunning + " running",
+                     short: SystemStats.threadTotal + " threads" }
         case "storage":
             return SystemStats.diskSize > 0
                 ? { status: Format.bytes(SystemStats.diskSize - SystemStats.diskUsed) + " free on /",
@@ -117,7 +118,8 @@ FloatingWindow {
             return { status: "Battery " + (Number(SystemStats.bat.capacity) || 0) + "%"
                 + (SystemStats.batHours > 0
                     ? " · " + Format.duration(SystemStats.batHours * 3600) + (SystemStats.batCharging ? " to full" : " left")
-                    : SystemStats.batCharging ? " · charging" : "") }
+                    : SystemStats.batCharging ? " · charging" : ""),
+                     short: (Number(SystemStats.bat.capacity) || 0) + "%" + (SystemStats.batCharging ? " · charging" : "") }
         case "hardware":
             return { status: SystemSpecs.board }
         case "config":
@@ -127,17 +129,18 @@ FloatingWindow {
         return { status: "" }
     }
     // the sidebar beside a page: the same figures, or what's inside
-    readonly property var navGroups: homeGroups.map(g => ({
+    // (`short` where the figure is too long for it), with Home first
+    readonly property var navGroups: [{ heading: "", items: [{ id: "", icon: "󰋜", label: "Home", line: "", lineColor: Theme.subtext }] }].concat(homeGroups.map(g => ({
         heading: g.heading,
         items: g.items.map(t => ({ id: t.id, icon: t.icon, label: t.label,
-            line: t.status || t.blurb, lineColor: t.status && t.statusColor ? t.statusColor : Theme.subtext }))
-    }))
+            line: t.short || t.status || t.blurb, lineColor: t.status && t.statusColor ? t.statusColor : Theme.subtext }))
+    })))
 
     readonly property var homeGroups: groups.map(g => ({
         heading: g.heading,
         items: g.ids.map(id => {
             var p = pages.find(p => p.id === id), t = tile(id)
-            return { id: id, icon: p.icon, label: p.label, blurb: p.blurb, status: t.status,
+            return { id: id, icon: p.icon, label: p.label, blurb: p.blurb, status: t.status, short: t.short,
                      statusColor: t.color, history: t.history, historyCeiling: t.historyCeiling }
         })
     }))

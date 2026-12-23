@@ -30,7 +30,7 @@ Item {
             critical: SystemStats.cpu >= 0.9
             history: SystemStats.cpuHistory
             detail: SystemStats.cpuMhz > 0
-                ? (SystemStats.cpuMhz / 1000).toFixed(2) + " GHz · " + SystemStats.cores.length + "T"
+                ? (SystemStats.cpuMhz / 1000).toFixed(2) + " GHz" + (SystemStats.cores.length > 0 ? " · " + SystemStats.cores.length + "T" : "")
                 : SystemStats.cores.length + " threads"
             onActivated: root.activated("cpu")
         }
@@ -78,7 +78,8 @@ Item {
             critical: SystemStats.batNowWh > 0
                 ? !SystemStats.batCharging && Number(SystemStats.bat.capacity) <= 15
                 : SystemStats.diskSize > 0 && SystemStats.diskUsed / SystemStats.diskSize >= 0.9
-            history: SystemStats.batNowWh > 0 ? SystemStats.batHistory : []
+            graph: SystemStats.batNowWh > 0
+            history: graph ? SystemStats.batHistory : []
             detail: SystemStats.batNowWh > 0
                 // short enough for a quarter-width card: the time, then the draw
                 ? (SystemStats.batHours > 0

@@ -128,30 +128,14 @@ Item {
                     width: root.fill
                         ? (strip.width - root.edge * 2 - root.gap * (rep.count - 1)) / rep.count : implicitWidth
 
-                    // the segment's ground
-                    Rectangle {
+                    ChoiceFace {
+                        id: face
                         anchors.fill: parent
                         anchors.margins: root.loose || root.edge === 0 || root.kind === "solid" || root.kind === "glass" ? 0 : 1
                         radius: root.loose ? Theme.radiusSmall : Theme.inside(strip.radius, root.edge + anchors.margins)
-                        readonly property color faceFill: {
-                            var k = root.kind
-                            if (seg.on) {
-                                if (k === "double") return Theme.overlay
-                                if (k === "glass") return Theme.isLight ? Qt.rgba(1, 1, 1, 0.7) : Qt.rgba(1, 1, 1, 0.2)
-                                return Theme.accent
-                            }
-                            return seg.hot ? Theme.hoverFillSoft : "transparent"
-                        }
-                        color: faceFill
-                        border.width: seg.on && root.kind === "double" ? Theme.borderWidth
-                            : seg.on && root.kind === "channel" ? Theme.channelGrooveWidth : 0
-                        border.color: root.kind === "channel" ? Theme.channelGroove : Theme.accent
-
-                        ControlEdge {
-                            visible: Theme.frameCustom
-                                            sunken: seg.on
-                            stroke: seg.on ? Theme.accent : Theme.stroke
-                        }
+                        on: seg.on
+                        hot: seg.hot
+                        edged: true
                     }
 
                     // the hairline between joined segments
@@ -169,27 +153,19 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         x: Math.round((parent.width - width) / 2)
                         spacing: Theme.spaceS
-                        readonly property color ink: {
-                            var k = root.kind
-                            if (seg.on) {
-                                if (k === "double" || k === "glass") return Theme.textStrong
-                                return Theme.textOnAccent
-                            }
-                            return seg.hot ? Theme.textStrong : Theme.text
-                        }
 
                         Text {
                             visible: text !== ""
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.iconOf(seg.modelData)
-                            color: segFace.ink
+                            color: face.ink
                             font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontIconSize
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.textOf(seg.modelData)
-                            color: segFace.ink
+                            color: face.ink
                             font.family: Theme.textFont(QsWindow.window)
                             font.weight: Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontSmall

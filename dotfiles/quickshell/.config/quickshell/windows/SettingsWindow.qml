@@ -18,7 +18,6 @@ import "../services"
 import "../settings"
 import "../flyouts"
 import "../services/SettingsIndex.js" as SettingsIndex
-import "../services/Looks.js" as Looks
 import "../services/Styles.js" as Styles
 
 FloatingWindow {
@@ -137,8 +136,8 @@ FloatingWindow {
             return { text: [c ? c.text : "", Battery.present ? Battery.percent + "%" : ""].filter(t => t).join(" · ") }
         }
         case "appearance": {
-            var look = Looks.looks[Settings.look], style = Styles.get(Settings.style)
-            return { text: [look ? look.name : Settings.look, style ? style.name : ""].filter(t => t).join(" · ") }
+            var style = Styles.get(Settings.style)
+            return { text: style ? style.name : "" }
         }
         case "vpn":
             if (!Vpn.up) return { text: Vpn.servers.length > 0 ? "Off" : "" }
@@ -165,7 +164,7 @@ FloatingWindow {
             return { text: Settings.clock24 ? "24-hour" : "12-hour" }
         case "updates":
             return Updates.count > 0
-                ? { text: Updates.count + (Updates.count === 1 ? " update ready" : " updates ready"), color: Theme.accent }
+                ? { text: Updates.count + (Updates.count === 1 ? " update" : " updates"), color: Theme.accent }
                 : { text: Updates.lastChecked ? "Up to date" : "" }
         }
         return { text: "" }

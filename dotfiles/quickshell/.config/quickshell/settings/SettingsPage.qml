@@ -279,11 +279,15 @@ Item {
             // as round as the sections, the lit tab one step in, so their
             // corners nest
             radius: Theme.sectionRadius
-            color: Theme.controlFill("transparent")
-            border.width: Theme.controlBorder(Theme.stroke)
+            // Solid's and Islands' sunken track, Rail's and Pane's loose
+            // choices, as FlyoutSegmented
+            readonly property bool track: Theme.controlStyle === "solid"
+            readonly property bool loose: Theme.controlStyle === "rail" || Theme.controlStyle === "pane"
+            color: track ? Theme.meterTrack : loose ? "transparent" : Theme.controlFill("transparent")
+            border.width: track || loose ? 0 : Theme.controlBorder(Theme.stroke)
             border.color: Theme.controlStroke(Theme.stroke)
 
-            ControlEdge { sunken: true; radius: tabStrip.radius }
+            ControlEdge { visible: !tabStrip.track && !tabStrip.loose; sunken: true; radius: tabStrip.radius }
 
             Row {
                 x: Theme.borderWidth
@@ -302,18 +306,17 @@ Item {
                         width: (tabStrip.width - Theme.borderWidth * 2) / tabRep.count
                         height: parent.height
 
-                        Rectangle {
+                        ChoiceFace {
+                            id: segFace
                             anchors.fill: parent
                             anchors.margins: 1
                             radius: Theme.inside(tabStrip.radius, Theme.borderWidth + anchors.margins)
-                            color: seg.current ? Theme.accent
-                                : segMouse.containsMouse ? Theme.hoverFillSoft : "transparent"
-                            border.width: seg.current && Theme.frameChannel ? Theme.channelGrooveWidth : 0
-                            border.color: Theme.frameChannel ? Theme.channelGroove : Theme.selectedStroke
+                            on: seg.current
+                            hot: segMouse.containsMouse
                         }
 
                         Rectangle {
-                            visible: seg.index > 0
+                            visible: seg.index > 0 && !tabStrip.track && !tabStrip.loose
                             width: Theme.borderWidth
                             height: parent.height - Theme.spaceS * 2
                             anchors.verticalCenter: parent.verticalCenter
@@ -328,7 +331,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: seg.modelData.icon || ""
                                 visible: text !== ""
-                                color: seg.current ? Theme.textOnAccent : Theme.subtext
+                                color: seg.current ? segFace.ink : Theme.subtext
                                 font.family: Theme.fontIcon
                                 font.pixelSize: Theme.fontIconSize
                             }
@@ -337,8 +340,7 @@ Item {
                                 width: Math.min(implicitWidth, seg.width - segIcon.width - Theme.spaceS * 3)
                                 elide: Text.ElideRight
                                 text: seg.modelData.label
-                                color: seg.current ? Theme.textOnAccent
-                                    : segMouse.containsMouse ? Theme.textStrong : Theme.text
+                                color: segFace.ink
                                 font.family: Theme.textFont(QsWindow.window)
                                 font.pixelSize: Theme.fontSmall
                                 font.weight: seg.current ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)

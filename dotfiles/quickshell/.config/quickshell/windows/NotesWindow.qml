@@ -131,7 +131,7 @@ FloatingWindow {
             highlightFollowsCurrentItem: false
             onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
-            delegate: Rectangle {
+            delegate: ChoiceFace {
                 id: tab
                 required property var modelData
                 required property int index
@@ -140,10 +140,8 @@ FloatingWindow {
 
                 width: row.implicitWidth + Theme.spaceL * 2
                 height: tabList.height
-                radius: Theme.radiusInner
-                color: open ? Theme.selectedFill : tabMouse.containsMouse ? Theme.hoverFillSoft : "transparent"
-                border.width: Theme.borderWidth
-                border.color: open ? Theme.selectedStroke : tabMouse.containsMouse ? Theme.strokeHover : Theme.stroke
+                on: open
+                hot: tabMouse.containsMouse
 
                 MouseArea {
                     id: tabMouse
@@ -167,7 +165,7 @@ FloatingWindow {
                     Text {
                         visible: !tab.editing
                         text: tab.modelData.title
-                        color: tab.open ? Theme.textStrong : Theme.text
+                        color: tab.ink
                         font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
                         font.weight: tab.open ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
@@ -177,7 +175,7 @@ FloatingWindow {
                         id: renameField
                         visible: tab.editing
                         width: Math.max(Theme.fit(60), contentWidth + 2)
-                        color: Theme.textStrong
+                        color: tab.ink
                         selectionColor: Theme.selectedStroke
                         selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
                         font.family: Theme.textFont(QsWindow.window)
@@ -201,7 +199,7 @@ FloatingWindow {
                         visible: !tab.editing && tab.modelData.kind === "list"
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰄬"
-                        color: tab.open ? Theme.accent : Theme.subtext
+                        color: tab.open ? tab.ink : Theme.subtext
                         font.family: Theme.fontIcon
                         font.pixelSize: Theme.fontSmall
                     }
@@ -213,7 +211,7 @@ FloatingWindow {
                         width: Theme.fit(6)
                         height: width
                         radius: width / 2
-                        color: Theme.accent
+                        color: tab.filled ? tab.ink : Theme.accent
                     }
                 }
             }

@@ -8,6 +8,7 @@
 import QtQuick
 import Quickshell
 import "../services"
+import "../flyouts"
 
 Item {
     id: root
@@ -17,11 +18,9 @@ Item {
     property string blurb: ""
     property color blurbColor: Theme.subtext
     property bool current: false
-    // the sidebar's form: name and value on one line, the open page on a
-    // soft accent pill (Terminal: a full accent block, as in its bar) with no
-    // tick or chevron
+    // the sidebar's form: name and value on one line, the open page drawn as
+    // the style's chosen one (ChoiceFace) with no chevron
     property bool oneLine: false
-    readonly property bool block: oneLine && current && Theme.textBar
 
     signal clicked()
     signal hovered()
@@ -34,12 +33,19 @@ Item {
     Item {
         anchors.fill: parent
 
+        ChoiceFace {
+            id: face
+            visible: root.oneLine
+            anchors.fill: parent
+            row: true
+            on: root.current
+            hot: mouse.containsMouse
+        }
         Rectangle {
+            visible: !root.oneLine && (root.current || mouse.containsMouse)
             anchors.fill: parent
             radius: Theme.radiusInner
-            color: root.block ? Theme.accent
-                : root.oneLine && root.current ? Qt.alpha(Theme.hasAccent ? Theme.accent : Theme.textStrong, 0.22)
-                : root.current || mouse.containsMouse ? Theme.hoverFill : "transparent"
+            color: Theme.hoverFill
         }
 
         // the arrow keys' row: a tick on the left edge, as a selected row
@@ -61,8 +67,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: root.icon
-                color: root.block ? Theme.textOnAccent
-                    : root.oneLine && root.current && Theme.hasAccent ? Qt.lighter(Theme.accent, 1.4)
+                color: root.oneLine && root.current ? face.ink
                     : root.current || mouse.containsMouse ? Theme.textStrong : Theme.subtext
                 font.family: Theme.fontIcon
                 font.pixelSize: Theme.fontIconSize
@@ -83,7 +88,7 @@ Item {
                 width: parent.width
                 text: root.label
                 elide: Text.ElideRight
-                color: root.block ? Theme.textOnAccent : root.current || mouse.containsMouse ? Theme.textStrong : Theme.text
+                color: root.oneLine ? face.ink : root.current || mouse.containsMouse ? Theme.textStrong : Theme.text
                 font.family: Theme.textFont(QsWindow.window)
                 font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontBody
@@ -113,7 +118,7 @@ Item {
                 root.width - iconCell.x - iconCell.width - Theme.spaceM - nameText.implicitWidth - Theme.spaceL - Theme.spaceM))
             text: root.blurb
             elide: Text.ElideRight
-            color: root.block ? Theme.textOnAccent : root.blurbColor
+            color: root.current ? face.ink : root.blurbColor
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall

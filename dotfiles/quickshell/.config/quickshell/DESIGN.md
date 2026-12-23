@@ -153,6 +153,9 @@ comparison tables below describe the original five styles.
 
 Across every style, a chosen segment, tab or chip fills with the accent
 (text in `Theme.textOnAccent`) unless its row in the table says otherwise.
+`ChoiceFace` draws it, for segments, the Control Centre's tabs, page tabs,
+a window's sidebar and Notes' tabs alike (2026-12-23); in a sidebar Pane
+keeps its tick.
 Pane and Rail keep every corner square whatever Roundness says (the style's
 `square`). Terminal has one corner for everything, chips, rows, sections,
 panels and windows alike (`evenCorners`), where the others round a panel more
@@ -1038,7 +1041,7 @@ Settings') are laid out the same way.
   `FlyoutRow`, as in the flyouts. No paragraphs.
 - **Window frame** (Settings, System, Keybinds; picked 2026-10-11): one
   title bar line (`WindowHeader`): the accent bar, the name with the
-  hostname quieter after it, and Close. While a sub-page is open the name
+  hostname quieter after it, and Close (the style's chip). While a sub-page is open the name
   is a link back to its parent (`linked`).
 - **Settings' structure** (picked 2026-10-30, round one A): no Home. One
   flat sidebar of short pages under headings (Connections, Device, Look,
@@ -1062,8 +1065,9 @@ Settings') are laid out the same way.
   headings; a row is one line, `fieldHeight` tall: the page's icon,
   its name, and what it's set to or reading now at the right in its
   colour, eliding first (`SettingsSectionRow.oneLine`; only live values,
-  no descriptions). The page on show sits on a soft accent pill
-  (2026-12-10), a full accent block under Terminal. The page opens under its icon (lightened accent) and name
+  no descriptions, short enough to fit). The page on show is drawn as the
+  style's chosen segment (`ChoiceFace`, 2026-12-23). System's sidebar starts
+  with Home. The page opens under its icon (lightened accent) and name
   at `fontTitle` (`WindowPageTitle`), the page's `actions` at the right.
 - **Page layout:** open sections showing every row: nothing folds behind
   More or Advanced, and no status card (2026-12-10).
@@ -1516,7 +1520,7 @@ back. Always the Nerd glyphs (`Theme.fontIcon`), never a typed `>`.
 | Meaning | Glyph | Where |
 |---|---|---|
 | A page from a window's Home | 󰅂, muted until hovered | `HomeRow` |
-| Page on show in a window's sidebar | fill + tick + grey 󰅂 | `WindowSidebar` |
+| Page on show in a window's sidebar | the chosen fill, no chevron | `WindowSidebar` |
 | Row the arrow keys are on | fill + tick + grey 󰅂 | Launcher, Settings search hits |
 | Tab on show | accent fill, no chevron | Settings tabs, `FlyoutSegmented` |
 | Goes deeper in the same flyout or window | 󰅂 | submenus, tray submenus, other System pages, Open Health |
