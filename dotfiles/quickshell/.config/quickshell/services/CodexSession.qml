@@ -1,7 +1,7 @@
 // One conversation with Codex, the same shape as ClaudeSession so the
-// sidebar draws either: `codex app-server` kept running, JSON-RPC a line
-// each way. It starts on the first message (or a resume); a thread is made
-// then and kept as sessionId, and turns go into it. Codex's approval
+// sidebar draws either: `codex app-server` kept running (RpcSession). It
+// starts on the first message (or a resume); a thread is made then and kept
+// as sessionId, and turns go into it. Codex's approval
 // requests for a command or a file change become asks, answered with
 // accept, accept for the session or decline.
 //
@@ -15,21 +15,21 @@
 // and auto allows both without asking. Write modes can access any folder and
 // the network, including a project's git directory for commits and pushes.
 
-import Quickshell
-import Quickshell.Io
 import QtQuick
 
-AiSession {
+RpcSession {
     id: root
 
-    // added to Codex's instructions for a new thread
-    property string instructions: ""
+    label: "Codex"
+    // The sidebar owns completion notifications and their Open action.
+    program: ["codex", "app-server", "-c", "notify=[]"]
+    initParams: ({ clientInfo: { name: "singularity", title: "Singularity", version: "1" }, capabilities: null })
+    readyNotice: "initialized"
 
     property string turnId: ""
-    // thread/list's answer, for the past sessions list
-    signal listed(var threads)
-
-    readonly property var rows: transcript
+    // item id -> row
+    property var itemRows: ({})
+    property var reasoningSource: ({})
 
     readonly property string approval: mode === "auto" ? "never" : "on-request"
     readonly property bool writes: mode === "acceptEdits" || mode === "auto"
@@ -88,33 +88,12 @@ AiSession {
         if (asks.length === 0 && busy) activity = "Working"
     }
 
-    function reset() {
-        resetCommands()
-        if (proc.running) {
-            killing = true
-            proc.signal(15)
-        }
-        pending = ({})
-        waiting = []
-        resuming = false
-        initialized = false
-        threadReady = false
-        rows.clear()
+    function clearThread() {
         itemRows = {}
         reasoningSource = {}
-        sessionId = ""
         turnId = ""
-        busy = false
-        stopping = false
-        activity = ""
-        asks = []
-        attachments = []
-        contextUsed = 0
-        contextWindow = 0
-        modelName = ""
-        slashCommands = []
-        unseen = false
     }
+    function settleTurn() { turnId = "" }
 
     // a past thread: thread/resume brings its turns back as rows
     function resume(id) {
@@ -142,40 +121,11 @@ AiSession {
             }))), () => listed([])))
     }
 
-    // --- JSON-RPC ----------------------------------------------------------
-
-    property bool killing: false
-    property bool stopping: false
-    property bool resuming: false
-    property bool initialized: false
-    property bool threadReady: false
-    property int nextId: 0
-    // request id -> { ok, fail }
-    property var pending: ({})
-    // what waits for the server to be up
-    property var waiting: []
-    // item id -> row
-    property var itemRows: ({})
-    property var reasoningSource: ({})
-
     function reasoningText(summary) {
         if (typeof summary === "string") return summary
         return (summary || []).map(x => typeof x === "string" ? x : x.text || "").filter(Boolean).join("\n\n")
     }
 
-    function write(obj) { proc.write(JSON.stringify(obj) + "\n") }
-    function call(method, params, ok, bad) {
-        var id = ++nextId
-        pending[id] = { ok: ok || null, fail: bad || null }
-        write({ id: id, method: method, params: params })
-    }
-    function reply(id, result) { write({ id: id, result: result }) }
-
-    function whenReady(f) {
-        if (proc.running && initialized && !killing) { f(); return }
-        waiting = waiting.concat([f])
-        if (!proc.running && !killing) start()
-    }
     // a thread to send into: the one there is, else a new one
     function whenThread(f) {
         whenReady(() => {
@@ -203,89 +153,9 @@ AiSession {
         return o
     }
 
-    function start() {
-        initialized = false
-        threadReady = false
-        proc.running = true
-    }
-
-    function fail(e) {
-        resuming = false
-        add({ kind: "error", text: (e && e.message) || "Codex stopped with an error" })
-        endTurn(true)
-    }
-
-    Process {
-        id: proc
-        stdinEnabled: true
-        workingDirectory: root.cwd
-        // The sidebar owns completion notifications and their Open action.
-        command: ["codex", "app-server", "-c", "notify=[]"]
-
-        onStarted: {
-            if (root.killing) return
-            root.call("initialize", { clientInfo: { name: "singularity", title: "Singularity", version: "1" }, capabilities: null }, () => {
-                root.write({ method: "initialized", params: {} })
-                root.initialized = true
-                var w = root.waiting
-                root.waiting = []
-                w.forEach(f => f())
-            }, e => {
-                root.waiting = []
-                root.pending = ({})
-                root.killing = true
-                proc.signal(15)
-                root.fail(e)
-            })
-        }
-
-        stdout: SplitParser {
-            onRead: line => {
-                if (root.killing) return
-                var m
-                try { m = JSON.parse(line) } catch (e) { return }
-                root.handle(m)
-            }
-        }
-        stderr: StdioCollector { id: errors }
-
-        onExited: code => {
-            root.initialized = false
-            if (root.killing) {
-                root.killing = false
-                if (root.waiting.length > 0) root.start()
-                return
-            }
-            var interrupted = root.busy || root.resuming
-            root.pending = ({})
-            root.waiting = []
-            root.resuming = false
-            root.threadReady = false
-            if (interrupted) {
-                root.add({ kind: "error", text: errors.text.trim().split("\n").slice(-3).join("\n")
-                    || "codex stopped (exit code " + code + ")" })
-                root.endTurn(true)
-            }
-        }
-    }
-
     // --- reading ---------------------------------------------------------
 
-    function handle(m) {
-        // an answer to one of ours
-        if (m.id !== undefined && m.method === undefined) {
-            var p = pending[m.id]
-            delete pending[m.id]
-            if (!p) return
-            if (m.error) { if (p.fail) p.fail(m.error) }
-            else if (p.ok) p.ok(m.result)
-            return
-        }
-        // a request of the server's: approvals; anything else is declined
-        if (m.id !== undefined) {
-            request(m)
-            return
-        }
+    function notified(m) {
         var q = m.params || {}
         if (q.threadId && q.threadId !== sessionId) return
         switch (m.method) {
@@ -333,7 +203,7 @@ AiSession {
             if (!stopping && t.status === "completed") markFinal()
             if (stopping || t.status === "interrupted") add({ kind: "note", text: "Stopped" })
             else if (t.status === "failed") add({ kind: "error", text: (t.error && t.error.message) || "Codex stopped with an error" })
-            endTurn(false)
+            endTurn()
             break
         }
         case "error":
@@ -342,10 +212,11 @@ AiSession {
         }
     }
 
+    // approvals; anything else is declined
     function request(m) {
         var q = m.params || {}
         if (m.method !== "item/commandExecution/requestApproval" && m.method !== "item/fileChange/requestApproval") {
-            write({ id: m.id, error: { code: -32601, message: "Not supported here" } })
+            refuse(m.id)
             return
         }
         var command = m.method.indexOf("commandExecution") !== -1
@@ -454,21 +325,5 @@ AiSession {
         if (r === undefined) itemRows[key] = add({ kind: "tool", name: "TodoWrite", toolId: key, phase: "running",
                                                    detail: "To-do list", body: text })
         else setRow(r, { body: text })
-    }
-
-    function endTurn(failed) {
-        for (var i = 0; i < rows.count; i++) {
-            var r = rows.get(i)
-            if (r.kind === "tool" && r.phase === "running") setRow(i, { phase: r.name === "TodoWrite" ? "done" : "stopped" })
-            if (r.streaming) setRow(i, { streaming: false })
-        }
-        var wasStopped = stopping
-        busy = false
-        stopping = false
-        turnId = ""
-        activity = ""
-        asks = []
-        unseen = true
-        if (!wasStopped) turnEnded()
     }
 }

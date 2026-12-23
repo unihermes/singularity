@@ -1,6 +1,6 @@
 // One conversation with Hermes Agent, the same shape as CodexSession so the
-// sidebar draws either: `hermes acp` kept running, ACP (JSON-RPC a line each
-// way). It starts on the first message (or a resume); a session is made then
+// sidebar draws either: `hermes acp` kept running, speaking ACP (RpcSession).
+// It starts on the first message (or a resume); a session is made then
 // and kept as sessionId, and prompts go into it. Hermes's permission requests
 // (file edits, risky commands) become asks.
 //
@@ -12,22 +12,25 @@
 // pick switches the running session to that Ollama model.
 
 import Quickshell
-import Quickshell.Io
 import QtQuick
 
-AiSession {
+RpcSession {
     id: root
 
-    // sent ahead of the first message of a new session
-    property string instructions: ""
+    label: "Hermes"
+    program: [command, "acp"]
+    envelope: ({ jsonrpc: "2.0" })
+    initParams: ({
+        protocolVersion: 1,
+        clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
+        clientInfo: { name: "singularity", title: "Singularity", version: "1" }
+    })
+
     readonly property string command: Quickshell.env("HOME") + "/.local/bin/hermes"
 
-    signal listed(var threads)
-
-    readonly property var rows: transcript
     readonly property string hermesMode: mode === "auto" ? "dont_ask" : mode === "acceptEdits" ? "accept_edits" : "default"
-    onHermesModeChanged: if (sessionReady) call("session/set_mode", { sessionId: sessionId, modeId: hermesMode })
-    onModelPickChanged: if (sessionReady && !busy) applyModel()
+    onHermesModeChanged: if (threadReady) call("session/set_mode", { sessionId: sessionId, modeId: hermesMode })
+    onModelPickChanged: if (threadReady && !busy) applyModel()
 
     // --- sending ---------------------------------------------------------
 
@@ -77,7 +80,7 @@ AiSession {
         stopping = true
         asks.forEach(a => reply(a.id, { outcome: { outcome: "cancelled" } }))
         asks = []
-        write({ jsonrpc: "2.0", method: "session/cancel", params: { sessionId: sessionId } })
+        notify("session/cancel", { sessionId: sessionId })
     }
 
     // how = "allow" | "always" | "deny"
@@ -90,33 +93,18 @@ AiSession {
         if (asks.length === 0 && busy) activity = "Working"
     }
 
-    function reset() {
-        resetCommands()
-        if (proc.running) {
-            killing = true
-            proc.signal(15)
-        }
-        pending = ({})
-        waiting = []
-        resuming = false
+    function clearThread() {
         replaying = false
-        initialized = false
-        sessionReady = false
-        rows.clear()
+        skipping = false
         callRows = {}
         textRow = -1
         textKind = ""
-        sessionId = ""
-        busy = false
-        stopping = false
-        activity = ""
-        asks = []
-        attachments = []
-        contextUsed = 0
-        contextWindow = 0
-        modelName = ""
-        slashCommands = []
-        unseen = false
+    }
+    function settleTurn() {
+        breakText()
+        replaying = false
+        skipping = false
+        delete callRows["plan"]
     }
 
     // a past session: session/load streams its turns back before answering
@@ -141,7 +129,7 @@ AiSession {
                 if ((!row || row.kind === "user") && last >= 0) { setRow(last, { final: true }); last = -1 }
                 if (row && row.kind === "assistant" && row.text.trim() !== "") last = i
             }
-            sessionReady = true
+            threadReady = true
             settle(r, () => {})
             resuming = false
         }, e => { resuming = false; replaying = false; sessionId = ""; add({ kind: "error", text: "Couldn't load that Hermes conversation" }) }))
@@ -155,58 +143,36 @@ AiSession {
         }))), () => listed([])))
     }
 
-    // --- JSON-RPC ----------------------------------------------------------
+    // --- the session -------------------------------------------------------
 
-    property bool killing: false
-    property bool stopping: false
-    property bool resuming: false
     // session/load's replay: rows come in as history
     property bool replaying: false
     // session/resume after a restart replays what the rows already hold
     property bool skipping: false
-    property bool initialized: false
-    property bool sessionReady: false
     property int turnStart: 0
-    property int nextId: 0
-    // request id -> { ok, fail }
-    property var pending: ({})
-    property var waiting: []
     // toolCallId -> row
     property var callRows: ({})
     // the row text chunks go into while they keep coming, and its kind
     property int textRow: -1
     property string textKind: ""
 
-    function write(obj) { proc.write(JSON.stringify(obj) + "\n") }
-    function call(method, params, ok, bad) {
-        var id = ++nextId
-        pending[id] = { ok: ok || null, fail: bad || null }
-        write({ jsonrpc: "2.0", id: id, method: method, params: params })
-    }
-    function reply(id, result) { write({ jsonrpc: "2.0", id: id, result: result }) }
-
-    function whenReady(f) {
-        if (proc.running && initialized && !killing) { f(); return }
-        waiting = waiting.concat([f])
-        if (!proc.running && !killing) start()
-    }
     // a session to prompt: the one there is, else a new one
     function whenSession(f) {
         whenReady(() => {
             if (sessionId !== "") {
-                if (sessionReady) { f(); return }
+                if (threadReady) { f(); return }
                 skipping = true
                 call("session/resume", { sessionId: sessionId, cwd: cwd, mcpServers: [] }, r => {
                     skipping = false
                     if (r && r.sessionId && r.sessionId !== sessionId) sessionId = r.sessionId
-                    sessionReady = true
+                    threadReady = true
                     settle(r, f)
                 }, e => { skipping = false; fail(e) })
                 return
             }
             call("session/new", { cwd: cwd, mcpServers: [] }, r => {
                 sessionId = r.sessionId
-                sessionReady = true
+                threadReady = true
                 settle(r, f)
             }, e => fail(e))
         })
@@ -228,97 +194,15 @@ AiSession {
             modelName = pick
             f()
         }, e => {
-            add({ kind: "error", text: "Couldn't switch Hermes to " + pick + ((e && (e.data && e.data.details || e.message)) ? ": " + (e.data && e.data.details || e.message) : "") })
+            add({ kind: "error", text: "Couldn't switch Hermes to " + pick + (errorText(e) ? ": " + errorText(e) : "") })
             f()
         })
     }
     function shortModel(id) { return String(id).replace(/^custom:/, "") }
 
-    function start() {
-        initialized = false
-        sessionReady = false
-        proc.running = true
-    }
-
-    function fail(e) {
-        resuming = false
-        add({ kind: "error", text: (e && (e.data && e.data.details || e.message)) || "Hermes stopped with an error" })
-        endTurn()
-    }
-
-    Process {
-        id: proc
-        stdinEnabled: true
-        workingDirectory: root.cwd
-        command: [root.command, "acp"]
-
-        onStarted: {
-            if (root.killing) return
-            root.call("initialize", {
-                protocolVersion: 1,
-                clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-                clientInfo: { name: "singularity", title: "Singularity", version: "1" }
-            }, () => {
-                root.initialized = true
-                var w = root.waiting
-                root.waiting = []
-                w.forEach(f => f())
-            }, e => {
-                root.waiting = []
-                root.pending = ({})
-                root.killing = true
-                proc.signal(15)
-                root.fail(e)
-            })
-        }
-
-        stdout: SplitParser {
-            onRead: line => {
-                if (root.killing) return
-                var m
-                try { m = JSON.parse(line) } catch (e) { return }
-                root.handle(m)
-            }
-        }
-        stderr: StdioCollector { id: errors }
-
-        onExited: code => {
-            root.initialized = false
-            root.sessionReady = false
-            if (root.killing) {
-                root.killing = false
-                if (root.waiting.length > 0) root.start()
-                return
-            }
-            var interrupted = root.busy || root.resuming
-            root.pending = ({})
-            root.waiting = []
-            root.resuming = false
-            root.replaying = false
-            root.skipping = false
-            if (interrupted) {
-                root.add({ kind: "error", text: errors.text.trim().split("\n").slice(-3).join("\n")
-                    || "hermes stopped (exit code " + code + ")" })
-                root.endTurn()
-            }
-        }
-    }
-
     // --- reading ---------------------------------------------------------
 
-    function handle(m) {
-        if (m.id !== undefined && m.method === undefined) {
-            var p = pending[m.id]
-            delete pending[m.id]
-            if (!p) return
-            if (m.error) { if (p.fail) p.fail(m.error) }
-            else if (p.ok) p.ok(m.result)
-            return
-        }
-        if (m.id !== undefined) {
-            request(m)
-            return
-        }
+    function notified(m) {
         if (m.method !== "session/update") return
         var q = m.params || {}
         if (q.sessionId !== sessionId || skipping) return
@@ -328,7 +212,7 @@ AiSession {
     // the agent's requests: permission; anything else is declined
     function request(m) {
         if (m.method !== "session/request_permission") {
-            write({ jsonrpc: "2.0", id: m.id, error: { code: -32601, message: "Not supported here" } })
+            refuse(m.id)
             return
         }
         var q = m.params || {}, tc = q.toolCall || {}, options = q.options || []
@@ -461,22 +345,5 @@ AiSession {
             callRows["plan"] = add({ kind: "tool", name: "TodoWrite", toolId: "plan", phase: replaying ? "done" : "running",
                                      detail: "To-do list", body: text })
         } else setRow(r, { body: text })
-    }
-
-    function endTurn() {
-        breakText()
-        for (var i = 0; i < rows.count; i++) {
-            var r = rows.get(i)
-            if (r.kind === "tool" && r.phase === "running") setRow(i, { phase: r.name === "TodoWrite" ? "done" : "stopped" })
-            if (r.streaming) setRow(i, { streaming: false })
-        }
-        delete callRows["plan"]
-        var wasStopped = stopping
-        busy = false
-        stopping = false
-        activity = ""
-        asks = []
-        unseen = true
-        if (!wasStopped) turnEnded()
     }
 }

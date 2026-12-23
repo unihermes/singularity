@@ -34,7 +34,7 @@ if changed 'services/(Settings\.qml|SettingsValues\.js)$|tools/(test-settings|qm
     run node --test tools/test-settings.mjs
 fi
 
-if changed 'quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$|services/(AtomicFileWrite|Files|Ai|AiSession|ClaudeSession|CodexSession)\.qml$|tools/(test-processes|qml-harness)\.mjs$'; then
+if changed 'quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$|services/(AtomicFileWrite|Files|Ai|AiSession|RpcSession|ClaudeSession|CodexSession|HermesSession)\.qml$|tools/(test-processes|qml-harness)\.mjs$'; then
     run node --test tools/test-processes.mjs
 fi
 

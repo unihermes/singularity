@@ -200,7 +200,9 @@ function session(engine) {
             return data[i]
         }, setProperty: (i, key, value) => { rows.get(i)[key] = value } }
     const proc = { running: false, ready: false, write: line => writes.push(JSON.parse(line)), signal: n => signals.push(n) }
-    const s = functions(source('AiSession.qml') + '\n' + source(`${engine}Session.qml`), {
+    // Codex and Hermes keep their process in RpcSession
+    const server = source(engine === 'Claude' ? 'ClaudeSession.qml' : 'RpcSession.qml')
+    const s = functions([source('AiSession.qml'), server, source(`${engine}Session.qml`)].join('\n'), {
         rows, transcript: rows, proc, errors: { text: '' }, console: { warn() {} },
         queue: [], killing: false, stopping: false, initialized: false, resuming: false, threadReady: false,
         pending: {}, waiting: [], itemRows: {}, reasoningSource: {}, toolRows: {}, streamed: {}, streamIndex: {}, streamMsg: '',
@@ -210,11 +212,15 @@ function session(engine) {
         tools: null, appendPrompt: '', extraArgs: [], nextId: 0, nextRequest: 0, cliMode: '',
         commandRunning: false, commandRow: -1, commandOutput: '', commandStopped: false, shellContext: '', generation: 0,
         commandProc: { running: false },
+        label: engine, envelope: engine === 'Hermes' ? { jsonrpc: '2.0' } : {}, initParams: {},
+        readyNotice: engine === 'Codex' ? 'initialized' : '',
+        hermesMode: 'default', replaying: false, skipping: false, callRows: {}, textRow: -1, textKind: '', turnStart: 0,
+        kindNames: { execute: 'Bash' },
         approval: 'never', sandbox: 'workspace-write', sandboxPolicy: {}, instructions: '',
         turnEnded: () => events.push('end'), rateLimit: () => events.push('limit'), asked: () => events.push('ask'),
     })
     s.root = s
-    const process = source(`${engine}Session.qml`).split('        id: proc')[1]
+    const process = server.split('        id: proc')[1]
     const read = handler(process, 'onRead', s)
     const exit = handler(process, 'onExited', s)
     // onStarted uses Process.ready through unqualified names in Claude.
@@ -465,31 +471,65 @@ test('Native Quickshell loads the adapters and completes chained atomic writes',
 }, () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'singularity-qml-'))
     try {
-        for (const name of ['AiSession.qml', 'ClaudeSession.qml', 'CodexSession.qml', 'AtomicFileWrite.qml']) {
+        for (const name of ['AiSession.qml', 'RpcSession.qml', 'ClaudeSession.qml', 'CodexSession.qml', 'HermesSession.qml',
+            'AtomicFileWrite.qml']) {
             fs.writeFileSync(path.join(dir, name), source(name))
         }
         fs.writeFileSync(path.join(dir, 'qmldir'), [
             'singleton AtomicFileWrite 1.0 AtomicFileWrite.qml',
             'AiSession 1.0 AiSession.qml', 'ClaudeSession 1.0 ClaudeSession.qml',
-            'CodexSession 1.0 CodexSession.qml', ''
+            'RpcSession 1.0 RpcSession.qml',
+            'CodexSession 1.0 CodexSession.qml', 'HermesSession 1.0 HermesSession.qml', ''
         ].join('\n'))
-        const target = JSON.stringify(path.join(dir, 'config'))
+        const target = JSON.stringify(path.join(dir, 'config')), agent = JSON.stringify(path.join(dir, 'agent.mjs'))
+        // an agent for both dialects: starts a conversation, says hello, ends the turn
+        fs.writeFileSync(path.join(dir, 'agent.mjs'), `import readline from 'node:readline'
+const say = o => console.log(JSON.stringify(o))
+const answers = {
+    initialize: {}, 'thread/start': { thread: { id: 't' }, model: 'm' }, 'turn/start': { turn: { id: 'u' } },
+    'session/new': { sessionId: 't', models: { currentModelId: 'custom:m' } }
+}
+for await (const line of readline.createInterface({ input: process.stdin })) {
+    const m = JSON.parse(line)
+    if (m.method === 'session/prompt') {
+        say({ method: 'session/update', params: { sessionId: 't', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'hello' } } } })
+        say({ id: m.id, result: { stopReason: 'end_turn' } })
+    } else if (m.id !== undefined) say({ id: m.id, result: answers[m.method] })
+    if (m.method === 'turn/start') {
+        say({ method: 'item/completed', params: { threadId: 't', item: { id: 'i', type: 'agentMessage', text: 'hello' } } })
+        say({ method: 'turn/completed', params: { threadId: 't', turn: { status: 'completed' } } })
+    }
+}`)
         fs.writeFileSync(path.join(dir, 'shell.qml'), `import Quickshell
 import QtQuick
 import "."
 ShellRoot {
     ClaudeSession { id: claude }
-    CodexSession { id: codex }
+    id: shell
+    property int ended: 0
+    property bool written: false
+    function check(s) {
+        var last = s.transcript.get(s.transcript.count - 1)
+        if (last.text !== "hello" || !last.final || s.sessionId !== "t" || s.modelName !== "m") throw Error(s.label + " turn: " + JSON.stringify(last))
+        if (++ended === 2) console.log("NATIVE_AGENT_CHECK_PASSED")
+        finish()
+    }
+    function finish() { if (ended === 2 && written) Qt.quit() }
+    CodexSession { id: codex; cwd: "/"; program: ["node", ${agent}]; onTurnEnded: shell.check(codex) }
+    HermesSession { id: hermes; cwd: "/"; program: ["node", ${agent}]; onTurnEnded: shell.check(hermes) }
     Component.onCompleted: {
         claude.resume("saved", [{kind: "assistant", text: "history"}])
         if (claude.transcript.count !== 1) throw Error("resume failed")
         codex.reset()
+        codex.send("hi")
+        hermes.send("hi")
         AtomicFileWrite.write({path: ${target}, transform: t => "one", done: (status, detail) => {
             if (status !== "ok") throw Error(status + detail)
             AtomicFileWrite.write({path: ${target}, transform: t => t + " two", done: status => {
                 if (status !== "ok") throw Error(status)
                 console.log("NATIVE_PROCESS_CHECK_PASSED")
-                Qt.quit()
+                written = true
+                finish()
             }})
         }})
     }
@@ -501,6 +541,7 @@ ShellRoot {
         const run = spawnSync('qs', ['-p', dir, '--no-color'], { env, encoding: 'utf8', timeout: 5000 })
         assert.equal(run.status, 0, run.stdout + run.stderr)
         assert.match(run.stdout + run.stderr, /NATIVE_PROCESS_CHECK_PASSED/)
+        assert.match(run.stdout + run.stderr, /NATIVE_AGENT_CHECK_PASSED/)
         assert.equal(fs.readFileSync(path.join(dir, 'config'), 'utf8'), 'one two')
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
@@ -521,6 +562,63 @@ test('Codex initialization failure clears old work and restarts for the next sen
     c.started()
     c.read({ id: c.writes.at(-1).id, result: {} })
     assert.equal(c.writes.at(-1).method, 'thread/resume')
+})
+
+test('Hermes replays a past session, drops what a reset interrupts and declines unknown requests', () => {
+    const c = session('Hermes')
+    const chunk = (kind, text) => c.read({ jsonrpc: '2.0', method: 'session/update', params: { sessionId: c.s.sessionId,
+        update: { sessionUpdate: kind, content: { type: 'text', text } } } })
+    const ready = () => { c.started(); c.read({ id: c.writes.at(-1).id, result: {} }) }
+    c.s.resume('saved')
+    ready()
+    assert.ok(c.writes.every(m => m.jsonrpc === '2.0'))
+    assert.equal(c.writes.at(-1).method, 'session/load')
+    chunk('user_message_chunk', 'question')
+    chunk('agent_message_chunk', 'ans')
+    chunk('agent_message_chunk', 'wer')
+    c.read({ id: c.writes.at(-1).id, result: {} })
+    assert.deepEqual(c.data.map(row => [row.kind, row.text, row.final]), [['user', 'question', false], ['assistant', 'answer', true]])
+    assert.equal(c.s.replaying, false)
+    assert.equal(c.s.threadReady, true)
+    c.read({ id: 'x', method: 'fs/read_text_file', params: {} })
+    assert.equal(c.writes.at(-1).id, 'x')
+    assert.equal(c.writes.at(-1).error.code, -32601)
+
+    // the server dies; the next prompt resumes, and a reset comes in the middle of it
+    c.proc.running = false
+    c.exit(1)
+    assert.equal(c.s.send('more'), true)
+    ready()
+    assert.equal(c.writes.at(-1).method, 'session/resume')
+    chunk('agent_message_chunk', 'already here')
+    assert.equal(c.data.at(-1).text, 'more')
+    c.s.reset()
+    c.proc.running = false
+    c.exit(0)
+    assert.equal(c.s.send('fresh'), true)
+    ready()
+    c.read({ id: c.writes.at(-1).id, result: { sessionId: 'new' } })
+    assert.equal(c.writes.at(-1).method, 'session/prompt')
+    chunk('agent_message_chunk', 'reply')
+    c.read({ id: c.writes.at(-1).id, result: { stopReason: 'end_turn' } })
+    assert.deepEqual(c.data.map(row => [row.text, row.final]), [['fresh', false], ['reply', true]])
+    assert.equal(c.s.busy, false)
+    assert.deepEqual(c.events, ['end'])
+})
+
+test('An agent that dies in a turn ends it with an error', () => {
+    for (const engine of ['Codex', 'Hermes']) {
+        const c = session(engine)
+        c.s.send('hi')
+        c.started()
+        c.read({ id: c.writes.at(-1).id, result: {} })
+        c.proc.running = false
+        c.exit(3)
+        assert.equal(c.data.at(-1).text, engine + ' stopped (exit code 3)')
+        assert.equal(c.s.busy, false)
+        assert.equal(c.s.threadReady, false)
+        assert.deepEqual(Object.keys(c.s.pending), [])
+    }
 })
 
 test('File search waits for exit and stdout, rejects stale results and stays cleared', () => {
