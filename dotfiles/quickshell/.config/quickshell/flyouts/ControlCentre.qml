@@ -822,7 +822,6 @@ FlyoutPanel {
                             Column {
                                 id: powerItem
                                 required property var modelData
-                                readonly property bool hasTargets: modelData.act === "reboot" && Session.rebootTargets.length > 0
                                 width: parent.width
                                 bottomPadding: Theme.spaceS
 
@@ -831,18 +830,10 @@ FlyoutPanel {
                                     label: powerItem.modelData.label
                                     caption: controlCentre.shortDetail[powerItem.modelData.act] || powerItem.modelData.detail || ""
                                     confirmText: controlCentre.confirmed.indexOf(powerItem.modelData.act) !== -1 ? "Click again" : ""
-                                    more: powerItem.hasTargets
-                                    expanded: powerItem.hasTargets && controlCentre.expanded === "reboot"
+                                    // Reboot's boot targets
+                                    buttons: powerItem.modelData.act === "reboot" ? Session.rebootTargets : []
                                     onActivated: controlCentre.run(powerItem.modelData.act)
-                                    onMoreClicked: controlCentre.expand("reboot")
-
-                                    // the boot targets open inside the Reboot box
-                                    FlyoutChipLine {
-                                        visible: powerItem.hasTargets
-                                        chipHeight: Theme.rowHeightTall
-                                        onPicked: act => controlCentre.run(act)
-                                        chips: Session.rebootTargets.map(t => ({ icon: t.icon, text: t.label, act: "into:" + t.act }))
-                                    }
+                                    onPicked: act => controlCentre.run("into:" + act)
                                 }
                             }
                         }

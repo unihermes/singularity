@@ -17,6 +17,7 @@ Rectangle {
     property bool warn: false
     property bool spinning: false
     property real glyphSize: Theme.fontIconSize
+    readonly property bool hovered: mouse.containsMouse
 
     signal clicked()
 

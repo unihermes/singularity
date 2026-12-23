@@ -866,7 +866,8 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   navigation.
 - **Power page** (picked 2026-12-23 over smaller two-line boxes, a plain list and two
   columns; not Glass or Ubuntu): the battery, one-line boxed actions (`PowerRow`, the
-  caption at the right), then the power profile at the foot.
+  caption at the right; Reboot's boot targets are icon buttons at its end, named in
+  the caption on hover, two clicks each), then the power profile at the foot.
 - **Pages:** outside Terminal the breadcrumb reads `CONTROL CENTRE › NETWORK` (or the relevant
   page); its first part returns home. Network includes radio, networks,
   passphrase entry for new secured networks, rescan, disconnect, Ethernet, VPN

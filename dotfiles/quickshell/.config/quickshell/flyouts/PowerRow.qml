@@ -1,7 +1,8 @@
 // A one-line boxed row for a session action (Lock, Reboot, Shut Down): the
-// glyph, the title, its caption at the right, and a chevron at the end for
-// `more`, whose options (children) open inside the box. `confirmText`
-// makes it two clicks, armed alert-red for 3s.
+// glyph, the title, its caption at the right, and `buttons` at the end for
+// its variants (Reboot's boot targets), the one under the pointer named in
+// the caption. `confirmText` makes the row and its buttons two clicks,
+// armed for 3s.
 
 import QtQuick
 import Quickshell
@@ -14,20 +15,26 @@ Item {
     property string label: ""
     property string caption: ""
     property string confirmText: ""
-    // something to open beside the row (Reboot's boot targets)
-    property bool more: false
-    property bool expanded: false
+    // the variants at the end: [{ icon, label, act }]
+    property var buttons: []
+    // the armed button's caption, else the hovered one's, "" for none
+    readonly property string hint: {
+        var over = ""
+        for (var i = 0; i < endButtons.count; i++) {
+            var b = endButtons.itemAt(i)
+            if (!b) continue
+            if (b.armed) return b.modelData.label + ": " + root.confirmText.toLowerCase()
+            if (b.hovered) over = b.modelData.label
+        }
+        return over
+    }
     readonly property bool armed: disarm.running
 
     signal activated()
-    signal moreClicked()
-
-    default property alias options: optionsBox.data
-    readonly property real headHeight: Theme.row(27)
+    signal picked(string act)
 
     width: parent ? parent.width : 0
-    implicitHeight: headHeight + (root.expanded && optionsBox.childrenRect.height > 0
-        ? optionsBox.childrenRect.height + Theme.spaceM : 0)
+    implicitHeight: Theme.row(27)
 
     Rectangle {
         id: box
@@ -47,20 +54,11 @@ Item {
         }
     }
 
-    Item {
-        id: optionsBox
-        visible: root.expanded
-        x: Theme.spaceM
-        y: root.headHeight
-        width: parent.width - Theme.spaceM * 2
-        height: childrenRect.height
-    }
-
     Text {
         id: glyph
         anchors.left: parent.left
         anchors.leftMargin: Theme.spaceM
-        y: (root.headHeight - height) / 2
+        y: (root.height - height) / 2
         width: Theme.iconCell
         horizontalAlignment: Text.AlignHCenter
         text: root.icon
@@ -73,7 +71,7 @@ Item {
         id: title
         anchors.left: glyph.right
         anchors.leftMargin: Theme.spaceM
-        y: (root.headHeight - height) / 2
+        y: (root.height - height) / 2
         text: root.label
         color: root.armed ? Theme.alert : Theme.textStrong
         font.family: Theme.textFont(QsWindow.window)
@@ -84,12 +82,12 @@ Item {
     Text {
         anchors.left: title.right
         anchors.leftMargin: Theme.spaceL
-        anchors.right: moreBtn.visible ? moreBtn.left : parent.right
-        anchors.rightMargin: moreBtn.visible ? Theme.spaceXs : Theme.spaceL
-        y: (root.headHeight - height) / 2
+        anchors.right: ends.visible ? ends.left : parent.right
+        anchors.rightMargin: ends.visible ? Theme.spaceS : Theme.spaceL
+        y: (root.height - height) / 2
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
-        text: root.armed ? root.confirmText : root.caption
+        text: root.armed ? root.confirmText : root.hint || root.caption
         color: root.armed ? Theme.alert : Theme.subtext
         font.family: Theme.textFont(QsWindow.window)
         font.pixelSize: Theme.fontCaption
@@ -98,7 +96,7 @@ Item {
     MouseArea {
         id: mouse
         width: parent.width
-        height: root.headHeight
+        height: root.height
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
@@ -108,17 +106,25 @@ Item {
         }
     }
 
-    IconButton {
-        id: moreBtn
-        visible: root.more
+    Row {
+        id: ends
+        visible: root.buttons.length > 0
         anchors.right: parent.right
         anchors.rightMargin: Theme.spaceS
-        y: (root.headHeight - height) / 2
-        implicitWidth: Theme.controlSize
-        implicitHeight: Theme.controlSize
-        glyphSize: Theme.fontIconSize
-        icon: root.expanded ? "󰅀" : "󰅂"
-        onClicked: root.moreClicked()
+        y: (root.height - height) / 2
+        spacing: Theme.spaceXs
+
+        Repeater {
+            id: endButtons
+            model: root.buttons
+
+            IconButton {
+                required property var modelData
+                icon: modelData.icon
+                confirm: root.confirmText !== ""
+                onClicked: root.picked(modelData.act)
+            }
+        }
     }
 
     Timer { id: disarm; interval: 3000 }
