@@ -58,42 +58,32 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "BATTERY" }
 
-    Grid {
-        id: nowGrid
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         InfoRow {
-            width: nowGrid.cell
             label: "State"
             value: page.present ? String(SystemStats.bat.status || "--") : "--"
         }
         InfoRow {
-            width: nowGrid.cell
             label: "Mains"
             value: SystemStats.acOnline ? "connected" : "disconnected"
         }
         InfoRow {
-            width: nowGrid.cell
             label: "Draw"
             value: SystemStats.batWatts > 0 ? SystemStats.batWatts.toFixed(1) + " W" : "--"
         }
         InfoRow {
-            width: nowGrid.cell
             label: "Charge held"
             value: SystemStats.batNowWh > 0
                 ? SystemStats.batNowWh.toFixed(1) + " of " + SystemStats.batFullWh.toFixed(1) + " Wh" : "--"
         }
         InfoRow {
-            width: nowGrid.cell
             label: "Voltage"
             value: Number(SystemStats.bat.voltage_now) > 0
                 ? (Number(SystemStats.bat.voltage_now) / 1e6).toFixed(2) + " V" : "--"
         }
         InfoRow {
-            width: nowGrid.cell
             visible: Number(SystemStats.bat.temp) > 0
             label: "Pack temp"
             // sysfs reports this one in tenths of a degree
@@ -116,26 +106,20 @@ SystemPage {
         critical: SystemStats.batHealth > 0 && SystemStats.batHealth < 0.7
     }
 
-    Grid {
-        id: packGrid
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         InfoRow {
-            width: packGrid.cell
             label: "Charge cycles"
             // plenty of packs never report this; 0 means "not counted", not
             // "never charged"
             value: Number(SystemStats.bat.cycle_count) > 0 ? String(SystemStats.bat.cycle_count) : "not reported"
         }
-        InfoRow { width: packGrid.cell; label: "Reported health"; value: String(SystemStats.bat.health || "--") }
-        InfoRow { width: packGrid.cell; label: "Manufacturer"; value: String(SystemStats.bat.manufacturer || "--") }
-        InfoRow { width: packGrid.cell; label: "Model"; value: String(SystemStats.bat.model_name || "--") }
-        InfoRow { width: packGrid.cell; label: "Chemistry"; value: String(SystemStats.bat.technology || "--") }
+        InfoRow { label: "Reported health"; value: String(SystemStats.bat.health || "--") }
+        InfoRow { label: "Manufacturer"; value: String(SystemStats.bat.manufacturer || "--") }
+        InfoRow { label: "Model"; value: String(SystemStats.bat.model_name || "--") }
+        InfoRow { label: "Chemistry"; value: String(SystemStats.bat.technology || "--") }
         InfoRow {
-            width: packGrid.cell
             visible: SystemStats.bat.manufacture_year !== undefined
             label: "Made"
             value: SystemStats.bat.manufacture_year + "-"
@@ -177,16 +161,11 @@ SystemPage {
         }
     }
 
-    Grid {
-        id: govGrid
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
-        InfoRow { width: govGrid.cell; label: "Governor"; value: SystemStats.governor || "--" }
+        InfoRow { label: "Governor"; value: SystemStats.governor || "--" }
         InfoRow {
-            width: govGrid.cell
             visible: SystemStats.epp !== ""
             label: "Energy preference"
             value: SystemStats.epp
@@ -198,16 +177,11 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "SESSION" }
 
-    Grid {
-        id: sessGrid
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
-        InfoRow { width: sessGrid.cell; label: "Uptime"; value: Format.duration(SystemStats.uptimeSec) }
+        InfoRow { label: "Uptime"; value: Format.duration(SystemStats.uptimeSec) }
         InfoRow {
-            width: sessGrid.cell
             label: "Booted"
             value: Qt.formatDateTime(SystemStats.bootTime, Theme.hours("ddd d MMM, HH:mm"))
         }
@@ -216,15 +190,10 @@ SystemPage {
     InfoRow { label: "Boot took"; value: SystemSpecs.bootLine || "--" }
 
     // into Settings, to sleep, and the record
-    Grid {
-        id: actions
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         FlyoutRow {
-            width: actions.cell
             leadingIcon: "󰒲"
             label: "Idle and lid"
             trailing: "Settings  󰁔"
@@ -232,7 +201,6 @@ SystemPage {
         }
         // sleeping cuts whatever's running off, so it asks first
         FlyoutRow {
-            width: actions.cell
             leadingIcon: "󰤄"
             label: "Suspend"
             confirmText: "Suspend now?"
@@ -240,7 +208,6 @@ SystemPage {
             onActivated: Quickshell.execDetached(["systemctl", "suspend"])
         }
         FlyoutRow {
-            width: actions.cell
             leadingIcon: "󰄧"
             label: "Power history"
             note: "upower -d"

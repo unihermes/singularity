@@ -301,45 +301,16 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "LOGS" }
 
-    // each opens in a terminal
-    Grid {
-        id: tools
-        width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
-
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰈙"
-            label: "Shell log"
-            note: "Quickshell, since it started"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "less", "-R", "+G",
-                Quickshell.env("HOME") + "/.cache/quickshell.log"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰈙"
-            label: "Hyprland log"
-            note: "Following as it grows"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "tail -n 200 -f \"$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.log\""])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰏗"
-            label: "Pacman log"
-            note: "Installs and upgrades"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "tail -n 400 /var/log/pacman.log | less +G"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰀦"
-            label: "Boot errors"
-            note: "journalctl -b -p err"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "journalctl -b -p err -e"])
-        }
+    ToolList {
+        tools: [
+            { icon: "󰈙", label: "Shell log", note: "Quickshell, since it started",
+              run: "less -R +G ~/.cache/quickshell.log" },
+            { icon: "󰈙", label: "Hyprland log", note: "Following as it grows",
+              run: "tail -n 200 -f \"$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.log\"" },
+            { icon: "󰏗", label: "Pacman log", note: "Installs and upgrades",
+              run: "tail -n 400 /var/log/pacman.log | less +G" },
+            { icon: "󰀦", label: "Boot errors", note: "journalctl -b -p err",
+              run: "journalctl -b -p err -e" },
+        ]
     }
 }

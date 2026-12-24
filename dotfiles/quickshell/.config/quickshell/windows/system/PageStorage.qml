@@ -142,16 +142,11 @@ SystemPage {
         label: Health.scanning ? "Looking…" : "pacman isn't available"
     }
 
-    Grid {
-        id: upkeep
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         SettingsField {
             visible: page.orphans !== null
-            width: upkeep.cell
             labelWidth: width - Theme.fit(130) - Theme.spaceL
             label: "Orphaned packages"
             hint: !page.orphans ? "" : page.orphans.status === "ok" ? "None, all still used" : page.orphans.detail
@@ -174,7 +169,6 @@ SystemPage {
                 return m ? m[1] : ""
             }
             visible: page.reclaim !== null
-            width: upkeep.cell
             labelWidth: width - Theme.fit(130) - Theme.spaceL
             label: "Reclaimable space"
             hint: {
@@ -201,38 +195,15 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal or the file manager
-    Grid {
-        id: tools
-        width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
-
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰆍"
-            label: "Disk usage"
-            note: "ncdu over /"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "command -v ncdu >/dev/null && ncdu / || { echo 'ncdu is not installed'; read -r _; }"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰋊"
-            label: "Block devices"
-            note: "lsblk, every partition"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "lsblk -o NAME,SIZE,FSTYPE,FSUSE%,MOUNTPOINTS,MODEL; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰩹"
-            label: "Trash"
-            note: "In the file manager"
-            onActivated: Quickshell.execDetached([Quickshell.env("HOME")
-                + "/.config/quickshell/scripts/open-file.sh",
-                Quickshell.env("HOME") + "/.local/share/Trash/files"])
-        }
+    ToolList {
+        tools: [
+            { icon: "󰆍", label: "Disk usage", note: "ncdu over /",
+              run: "command -v ncdu >/dev/null && ncdu / || { echo 'ncdu is not installed'; read -r _; }" },
+            { icon: "󰋊", label: "Block devices", note: "lsblk, every partition",
+              run: "lsblk -o NAME,SIZE,FSTYPE,FSUSE%,MOUNTPOINTS,MODEL; read -r _" },
+            { icon: "󰩹", label: "Trash", note: "In the file manager",
+              run: () => Quickshell.execDetached([Quickshell.env("HOME") + "/.config/quickshell/scripts/open-file.sh",
+                                                  Quickshell.env("HOME") + "/.local/share/Trash/files"]) },
+        ]
     }
 }

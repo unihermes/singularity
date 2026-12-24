@@ -66,45 +66,16 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal
-    Grid {
-        id: tools
-        width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
-
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰆍"
-            label: "htop"
-            note: "Every process, sortable and searchable"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "command -v htop >/dev/null && htop || top"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰀦"
-            label: "Failed units"
-            note: "systemctl --failed, system and user"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "systemctl --failed; echo; systemctl --user --failed; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰒓"
-            label: "User services"
-            note: "What systemd runs for you"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "systemctl --user list-units --type=service; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰔟"
-            label: "Startup blame"
-            note: "What took longest at the last boot"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "systemd-analyze blame | head -40; read -r _"])
-        }
+    ToolList {
+        tools: [
+            { icon: "󰆍", label: "htop", note: "Every process, sortable and searchable",
+              run: "command -v htop >/dev/null && htop || top" },
+            { icon: "󰀦", label: "Failed units", note: "systemctl --failed, system and user",
+              run: "systemctl --failed; echo; systemctl --user --failed; read -r _" },
+            { icon: "󰒓", label: "User services", note: "What systemd runs for you",
+              run: "systemctl --user list-units --type=service; read -r _" },
+            { icon: "󰔟", label: "Startup blame", note: "What took longest at the last boot",
+              run: "systemd-analyze blame | head -40; read -r _" },
+        ]
     }
 }

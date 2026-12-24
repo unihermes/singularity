@@ -107,43 +107,32 @@ SystemPage {
     }
 
     // two across, so the breakdown reads beside the strip it explains
-    Grid {
-        id: parts
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         InfoRow {
-            width: parts.cell
             label: "Applications"
             value: Format.kib(SystemStats.memUsedKb) + "  " + Format.pct(SystemStats.mem)
         }
         InfoRow {
-            width: parts.cell
             label: "Available"
             value: Format.kib(SystemStats.memAvailKb) + "  "
                 + Format.pct(SystemStats.memTotalKb > 0 ? SystemStats.memAvailKb / SystemStats.memTotalKb : 0)
         }
-        InfoRow { width: parts.cell; label: "Page cache"; value: Format.kib(SystemStats.cachedKb) }
-        InfoRow { width: parts.cell; label: "Buffers"; value: Format.kib(SystemStats.buffersKb) }
-        InfoRow { width: parts.cell; label: "Shared (tmpfs)"; value: Format.kib(SystemStats.shmemKb) }
-        InfoRow { width: parts.cell; label: "Kernel slab"; value: Format.kib(SystemStats.slabKb) }
-        InfoRow { width: parts.cell; label: "Truly free"; value: Format.kib(SystemStats.memFreeKb) }
+        InfoRow { label: "Page cache"; value: Format.kib(SystemStats.cachedKb) }
+        InfoRow { label: "Buffers"; value: Format.kib(SystemStats.buffersKb) }
+        InfoRow { label: "Shared (tmpfs)"; value: Format.kib(SystemStats.shmemKb) }
+        InfoRow { label: "Kernel slab"; value: Format.kib(SystemStats.slabKb) }
+        InfoRow { label: "Truly free"; value: Format.kib(SystemStats.memFreeKb) }
     }
 
     // swap and writeback, in the same section
     SettingsSubhead { caption: "SWAP AND WRITEBACK" }
 
-    Grid {
-        id: more
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         InfoRow {
-            width: more.cell
             label: "Swap"
             value: SystemStats.swapTotalKb > 0
                 ? Format.kib(SystemStats.swapTotalKb - SystemStats.swapFreeKb) + " of " + Format.kib(SystemStats.swapTotalKb)
@@ -152,13 +141,12 @@ SystemPage {
             valueColor: SystemStats.swapTotalKb > 0 && SystemStats.swap >= 0.8 ? Theme.alert : undefined
         }
         InfoRow {
-            width: more.cell
             label: "Swap free"
             value: SystemStats.swapTotalKb > 0 ? Format.kib(SystemStats.swapFreeKb) : "--"
         }
         // changed in memory, not yet on disk
-        InfoRow { width: more.cell; label: "Dirty"; value: Format.kib(SystemStats.dirtyKb) }
-        InfoRow { width: more.cell; label: "Writing now"; value: Format.kib(SystemStats.writebackKb) }
+        InfoRow { label: "Dirty"; value: Format.kib(SystemStats.dirtyKb) }
+        InfoRow { label: "Writing now"; value: Format.kib(SystemStats.writebackKb) }
     }
     SettingsNote { text: "Dirty: changed in memory, not yet written to disk" }
 

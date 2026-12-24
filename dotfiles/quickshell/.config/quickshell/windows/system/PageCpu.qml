@@ -130,15 +130,10 @@ SystemPage {
 
     // how it's scheduled, then the silicon; the model is the
     // page's subtitle, and the clocks and heat are in the card
-    Grid {
-        id: details
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         InfoRow {
-            width: details.cell
             label: "Load (1, 5, 15 min)"
             // and what that is per thread, which is the figure that means
             // something: past 1.00, work is queueing
@@ -148,46 +143,40 @@ SystemPage {
                 ? Theme.alert : undefined
         }
         InfoRow {
-            width: details.cell
             label: "Load a thread"
             value: SystemStats.cores.length > 0 ? (SystemStats.load1 / SystemStats.cores.length).toFixed(2) : "--"
         }
         InfoRow {
-            width: details.cell
             label: "Runnable"
             value: SystemStats.procRunning + " of " + SystemStats.threadTotal + " threads"
         }
-        InfoRow { width: details.cell; label: "Governor"; value: SystemStats.governor || "--" }
+        InfoRow { label: "Governor"; value: SystemStats.governor || "--" }
         InfoRow {
-            width: details.cell
             label: "Energy preference"
             value: SystemStats.epp || "--"
         }
         // the one thing here that can be changed, where it's changed
         FlyoutRow {
-            width: details.cell
             label: "Power profile"
             note: PpdProfile.profile !== "" ? PpdProfile.profile : "not available"
             trailing: "Settings  󰁔"
             onActivated: Quickshell.execDetached(["qs", "ipc", "call", "settings", "open", "power"])
         }
-        InfoRow { width: details.cell; label: "Scaling driver"; value: SystemSpecs.cpuDriver || "--" }
-        InfoRow { width: details.cell; label: "Vendor"; value: SystemSpecs.cpuVendor || "--" }
+        InfoRow { label: "Scaling driver"; value: SystemSpecs.cpuDriver || "--" }
+        InfoRow { label: "Vendor"; value: SystemSpecs.cpuVendor || "--" }
         InfoRow {
-            width: details.cell
             label: "Topology"
             value: SystemSpecs.cpuCores > 0
                 ? SystemSpecs.cpuCores + " cores · " + SystemSpecs.cpuThreads + " threads"
                 : SystemStats.cores.length + " threads"
         }
         InfoRow {
-            width: details.cell
             label: "Clock range"
             value: SystemSpecs.cpuMaxMhz > 0
                 ? (SystemSpecs.cpuMinMhz / 1000).toFixed(2) + " – "
                   + (SystemSpecs.cpuMaxMhz / 1000).toFixed(2) + " GHz" : "--"
         }
-        InfoRow { width: details.cell; label: "Cache"; value: SystemSpecs.cpuCache || "--" }
+        InfoRow { label: "Cache"; value: SystemSpecs.cpuCache || "--" }
     }
 
     // --- heaviest -----------------------------------------------------------

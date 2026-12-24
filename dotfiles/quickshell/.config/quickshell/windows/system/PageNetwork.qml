@@ -69,25 +69,19 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "CONNECTION AND INTERFACES" }
 
-    Grid {
-        id: conn
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
         InfoRow {
-            width: conn.cell
             label: "Interface"
             value: SystemStats.iface !== "" ? SystemStats.iface : "offline"
             valueColor: SystemStats.iface === "" ? Theme.alert : undefined
         }
-        InfoRow { width: conn.cell; label: "Type"; value: SystemStats.connType || "--" }
-        InfoRow { width: conn.cell; label: "IPv4 address"; value: SystemStats.ipAddr || "--" }
-        InfoRow { width: conn.cell; label: "Gateway"; value: SystemStats.gateway || "--" }
-        InfoRow { width: conn.cell; label: "Resolvers"; value: SystemStats.dns || "--" }
+        InfoRow { label: "Type"; value: SystemStats.connType || "--" }
+        InfoRow { label: "IPv4 address"; value: SystemStats.ipAddr || "--" }
+        InfoRow { label: "Gateway"; value: SystemStats.gateway || "--" }
+        InfoRow { label: "Resolvers"; value: SystemStats.dns || "--" }
         InfoRow {
-            width: conn.cell
             visible: page.wifi
             label: "Signal"
             // dBm, and what it means: -50 is next to the router, -70 is the
@@ -148,45 +142,16 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal
-    Grid {
-        id: tools
-        width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
-
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰓅"
-            label: "Ping test"
-            note: "Ten pings to 1.1.1.1"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "ping -c 10 1.1.1.1; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰑪"
-            label: "Trace route"
-            note: "Hops to 1.1.1.1"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "command -v tracepath >/dev/null && tracepath 1.1.1.1 || ip route get 1.1.1.1; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰒍"
-            label: "Listening ports"
-            note: "ss -tulpn"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "ss -tulpn; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰛳"
-            label: "Routing table"
-            note: "ip route"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c",
-                "ip route; echo; ip -6 route; read -r _"])
-        }
+    ToolList {
+        tools: [
+            { icon: "󰓅", label: "Ping test", note: "Ten pings to 1.1.1.1",
+              run: "ping -c 10 1.1.1.1; read -r _" },
+            { icon: "󰑪", label: "Trace route", note: "Hops to 1.1.1.1",
+              run: "command -v tracepath >/dev/null && tracepath 1.1.1.1 || ip route get 1.1.1.1; read -r _" },
+            { icon: "󰒍", label: "Listening ports", note: "ss -tulpn",
+              run: "ss -tulpn; read -r _" },
+            { icon: "󰛳", label: "Routing table", note: "ip route",
+              run: "ip route; echo; ip -6 route; read -r _" },
+        ]
     }
 }

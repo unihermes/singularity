@@ -44,27 +44,20 @@ SystemPage {
         }
     }
 
-    Grid {
-        id: idGrid
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
-        InfoRow { width: idGrid.cell; label: "Chassis"; value: SystemSpecs.chassis || "--" }
+        InfoRow { label: "Chassis"; value: SystemSpecs.chassis || "--" }
         InfoRow {
-            width: idGrid.cell
             label: "Firmware"
             value: [SystemSpecs.biosVendor, SystemSpecs.biosVersion].filter(x => x).join(" ") || "--"
         }
         InfoRow {
-            width: idGrid.cell
             visible: SystemSpecs.biosDate !== ""
             label: "Firmware date"
             value: SystemSpecs.biosDate
         }
         InfoRow {
-            width: idGrid.cell
             label: "Buses"
             value: SystemSpecs.pciCount < 0 ? "--"
                 : SystemSpecs.pciCount + " PCI · " + SystemSpecs.usbCount + " USB"
@@ -77,15 +70,11 @@ SystemPage {
     FlyoutHeading { text: "GRAPHICS AND AUDIO" }
 
     InfoRow { label: "GPU"; value: SystemSpecs.gpuModel || "--" }
-    Grid {
-        id: gpuGrid
+    Column {
         width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
 
-        InfoRow { width: gpuGrid.cell; label: "Driver"; value: SystemSpecs.gpuDriver || "--" }
-        InfoRow { width: gpuGrid.cell; label: "Mesa"; value: SystemSpecs.mesaVersion || "--" }
+        InfoRow { label: "Driver"; value: SystemSpecs.gpuDriver || "--" }
+        InfoRow { label: "Mesa"; value: SystemSpecs.mesaVersion || "--" }
     }
 
     // each display a row, into Settings › Display
@@ -214,48 +203,18 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "TOOLS" }
 
-    // each opens in a terminal
-    Grid {
-        id: tools
-        width: parent.width
-        columns: 1
-        columnSpacing: Theme.spaceXl
-        readonly property real cell: width
-
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰘚"
-            label: "PCI devices"
-            note: "lspci -k"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c", "lspci -k; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰗮"
-            label: "USB devices"
-            note: "lsusb, as a tree"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c", "lsusb -t; lsusb; read -r _"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰏗"
-            label: "Loaded modules"
-            note: "lsmod"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c", "lsmod | less"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰈙"
-            label: "Kernel messages"
-            note: "journalctl -k"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c", "journalctl -k -b -e"])
-        }
-        FlyoutRow {
-            width: tools.cell
-            leadingIcon: "󰌌"
-            label: "Hyprland devices"
-            note: "hyprctl devices"
-            onActivated: Quickshell.execDetached([Settings.terminal, "-e", "sh", "-c", "hyprctl devices; read -r _"])
-        }
+    ToolList {
+        tools: [
+            { icon: "󰘚", label: "PCI devices", note: "lspci -k",
+              run: "lspci -k; read -r _" },
+            { icon: "󰗮", label: "USB devices", note: "lsusb, as a tree",
+              run: "lsusb -t; lsusb; read -r _" },
+            { icon: "󰏗", label: "Loaded modules", note: "lsmod",
+              run: "lsmod | less" },
+            { icon: "󰈙", label: "Kernel messages", note: "journalctl -k",
+              run: "journalctl -k -b -e" },
+            { icon: "󰌌", label: "Hyprland devices", note: "hyprctl devices",
+              run: "hyprctl devices; read -r _" },
+        ]
     }
 }
