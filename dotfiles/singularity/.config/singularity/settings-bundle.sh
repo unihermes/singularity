@@ -4,9 +4,10 @@
 #   settings-bundle export [FILE] [--calendars]
 #   settings-bundle import FILE [--no-apply]
 #
-# The bundle: the per-user state (appearance.json, app usage, notes, window
-# rules, workspace pins, wallpaper and its image if not the repo's, removed
-# looks), not the per-machine (displays, lid, Bluetooth, link.sh's copies).
+# The bundle: the per-user state (appearance.json, the styles' saved defaults,
+# app usage and pins, notes, window rules and popup switches, workspace pins,
+# wallpaper and its image if not the repo's, removed looks), not the
+# per-machine (displays, lid, Bluetooth, link.sh's copies).
 # calendars.conf (secret feeds) only with --calendars. Import backs up what
 # it replaces, then restarts the shell and reapplies the wallpaper unless
 # --no-apply.
@@ -15,7 +16,8 @@ set -euo pipefail
 state="${XDG_STATE_HOME:-$HOME/.local/state}/singularity"
 # relative to this script's real location, so the repo can live anywhere
 repo="$(realpath -m "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../../../..")"
-files=(appearance.json app-usage.json notes.json window-rules.json workspace-layouts.json wallpaper.state)
+files=(appearance.json style-defaults.json app-usage.json app-pins.json taskbar-pins.json notes.json
+  window-rules.json popups.json workspace-layouts.json wallpaper.state)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -28,8 +30,8 @@ usage() {
   exit 2
 }
 
-# a key from wallpaper.state's key=value lines
-state_value() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -n 1; }
+# a key from wallpaper.state's key=value lines; empty without the file
+state_value() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -n 1 || true; }
 
 export_bundle() {
   local out="" calendars=0 arg
