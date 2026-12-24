@@ -21,7 +21,8 @@ sudo -v || exit 1
 # Keep the credential fresh so a slow step can't outlast sudo's timeout and
 # prompt again halfway through.
 while sleep 50; do sudo -n true; kill -0 $$ 2>/dev/null || exit; done &>/dev/null &
-trap 'kill $! 2>/dev/null' EXIT
+keepalive=$!
+trap 'kill "$keepalive" 2>/dev/null' EXIT
 
 # Pacman keeps every version it ever downloaded. Keep the last two of each
 # installed package so a bad upgrade can still be rolled back, and drop all
