@@ -1,16 +1,22 @@
 #!/bin/bash
 # singularity-remove PKG...   removes packages the user installed (pacman -Qe)
 # with the dependencies only they needed (pacman -Rns), for Settings >
-# Software Update. The few the system can't run without are refused.
+# Software Update. The few the system can't run without are refused: whichever
+# packages the programs below and the kernels come from, -git builds included.
 set -euo pipefail
 [ $# -gt 0 ] || { echo "usage: singularity-remove PKG..." >&2; exit 2; }
 explicit=$(pacman -Qeq)
+# (it fails for the ones that aren't there, and still prints the rest)
+needed=$(pacman -Qqo /usr/bin/{systemctl,pacman,sudo,pkexec,ly,ly-dm,iwctl,Hyprland,quickshell} \
+  /usr/lib/modules/*/vmlinuz 2>/dev/null || true)
+needed+=$'\nbase\nbase-devel\nlinux-firmware'
 for p in "$@"; do
   case $p in
     -*|*[!a-zA-Z0-9@._+-]*) echo "not a package name: $p" >&2; exit 2 ;;
-    base|base-devel|linux|linux-cachyos|linux-lts|linux-zen|linux-hardened|linux-firmware|pacman|sudo|systemd|polkit|ly|iwd|hyprland|quickshell|quickshell-git)
-      echo "$p is needed to boot or sign in; remove it in a terminal if you mean to" >&2; exit 1 ;;
   esac
+  if grep -qxF -- "$p" <<<"$needed"; then
+    echo "$p is needed to boot or sign in; remove it in a terminal if you mean to" >&2; exit 1
+  fi
   grep -qxF -- "$p" <<<"$explicit" || { echo "$p isn't a package you installed" >&2; exit 1; }
 done
 exec pacman -Rns --noconfirm -- "$@"

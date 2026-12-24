@@ -97,6 +97,37 @@ class PlatformTests(unittest.TestCase):
                 self.assertTrue(fix.read_text().startswith('# '))
                 self.shell(f'source {fix}; declare -F applies apply')
 
+    def test_missing_tools_skip_what_was_declined_and_name_packages(self):
+        saved = self.state / 'singularity/install-choices'
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        script = ROOT / 'dotfiles/singularity/.config/singularity/missing-tools.sh'
+        for choices, cava in (('', True), ('-cava\n', False)):
+            saved.write_text(choices)
+            # every tool is missing
+            body = 'command() { return 1; }; export -f command; bash "$1"'
+            result = subprocess.run(['bash', '-c', body, '_', str(script)],
+                                    env=self.env, text=True, capture_output=True, check=True)
+            rows = result.stdout.splitlines()
+            self.assertIn('wl-copy wl-clipboard', rows)
+            self.assertEqual('cava cava' in rows, cava)
+
+    def test_needed_packages_cant_be_removed_whatever_their_name(self):
+        stub = Path(self.temp.name) / 'bin/pacman'
+        stub.parent.mkdir(exist_ok=True)
+        stub.write_text("""#!/bin/sh
+case $1 in
+  -Qeq) printf '%s\\n' base cava hyprland-git ;;
+  -Qqo) echo hyprland-git; exit 1 ;;
+  -Rns) echo "removed $4" ;;
+esac
+""")
+        stub.chmod(0o755)
+        env = dict(self.env, PATH=f'{stub.parent}:{os.environ["PATH"]}')
+        for package, removed in (('cava', True), ('hyprland-git', False), ('base', False), ('absent', False)):
+            result = subprocess.run(['bash', 'system/usr/local/lib/singularity/singularity-remove', package],
+                                    cwd=ROOT, env=env, text=True, capture_output=True)
+            self.assertEqual((result.returncode, result.stdout), (0, f'removed {package}\n') if removed else (1, ''))
+
     def test_invalid_profile_fails_closed(self):
         self.assertEqual(self.shell('select_machine toaster', check=False).returncode, 2)
         path = self.state / 'singularity/machine'
