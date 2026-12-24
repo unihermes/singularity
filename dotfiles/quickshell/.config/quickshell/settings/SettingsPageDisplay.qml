@@ -78,7 +78,7 @@ SettingsPage {
     }
 
     // A mode, scale or rotation change waits to be kept: it reverts after
-    // `revertSecs` unless Keep is pressed. { name, key, value (old), label } or null
+    // `revertSecs` unless Keep is pressed. { name, was: { key: old value }, label } or null
     property var trial: null
     property int trialLeft: 0
     readonly property int revertSecs: 15
@@ -97,7 +97,9 @@ SettingsPage {
         trialTimer.stop()
         var mon = byName(t.name)
         if (!mon) return
-        writeField(mon, HyprTables.ruleFor(rules, t.name), t.key, t.value, t.label + " put back")
+        patchLua(src => Object.keys(t.was).reduce((out, key) => out === null ? null
+            : fieldPatch(mon, HyprTables.ruleFor(HyprTables.readMonitors(out), t.name), key, t.was[key])(out), src),
+            t.label + " put back", "That hl.monitor() rule isn't plain values, edit it by hand")
     }
 
     Timer {
@@ -111,12 +113,13 @@ SettingsPage {
     function setField(mon, rule, key, value, message) {
         if (drawKeys.indexOf(key) < 0) { writeField(mon, rule, key, value, message); return }
         if (trial && trial.name !== mon.name) keepTrial()
-        // a second change during one trial still goes back to before the first
-        var before = trial ? trial.value : fieldValue(rule, key, drawDefaults[key])
-        var label = trial ? trial.label : mon.short + "'s " + (key === "mode" ? "mode" : key === "scale" ? "scale" : "rotation")
+        // more changes during one trial all go back to before the first
+        var was = Object.assign({}, trial ? trial.was : {})
+        if (!(key in was)) was[key] = fieldValue(rule, key, drawDefaults[key])
+        var label = mon.short + "'s " + Object.keys(was).map(k => k === "transform" ? "rotation" : k).join(" and ")
         writeField(mon, rule, key, value, message, ok => {
             if (!ok) return
-            trial = { name: mon.name, key: key, value: before, label: label }
+            trial = { name: mon.name, was: was, label: label }
             trialLeft = revertSecs
             trialTimer.restart()
         })

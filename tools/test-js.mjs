@@ -750,6 +750,30 @@ assert(#moves == 3 and moves[3].workspace == 4)
     assert.equal(result.status, 0, result.stderr || result.error?.message)
 })
 
+test("Display puts back every setting changed during one trial", () => {
+    const HyprTables = load("HyprTables.js")
+    let src = 'hl.monitor({\n    output = "DP-1",\n    mode = "preferred",\n    scale = 1,\n})\n'
+    const mon = { name: "DP-1", short: "Dell" }
+    const p = functions(qmlSource("../settings/SettingsPageDisplay.qml"), {
+        HyprTables, monitors: [mon], rules: HyprTables.readMonitors(src), trial: null, trialLeft: 0, revertSecs: 15,
+        trialTimer: { restart() {}, stop() {} }, say() {},
+        drawKeys: ["mode", "scale", "transform"], drawDefaults: { mode: "preferred", scale: 1, transform: 0 },
+    })
+    p.patchLua = (transform, message, refusal, then) => {
+        src = transform(src)
+        p.rules = HyprTables.readMonitors(src)
+        if (then) then(true)
+    }
+    const now = key => p.fieldValue(p.rules[0], key)
+    p.setField(mon, p.rules[0], "scale", 1.5, "")
+    p.setField(mon, p.rules[0], "transform", 1, "")
+    p.setField(mon, p.rules[0], "scale", 2, "")
+    assert.deepEqual([now("scale"), now("transform")], [2, 1])
+    p.revertTrial()
+    assert.deepEqual([now("mode"), now("scale"), now("transform")], ["preferred", 1, 0])
+    assert.equal(p.trial, null)
+})
+
 test("autostart releases holds after a tray close, native hidden startup, or timeout", () => {
     const source = fs.readFileSync(path.join(repo, "dotfiles/singularity/.config/singularity/autostart.sh"), "utf8")
         .split('case ${1:-run} in')[0]
