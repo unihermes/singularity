@@ -71,7 +71,7 @@ hl.window_rule({
 
 -- and the other way: while a browser has focus, an app asking to be
 -- activated (a download opened in it) comes to the front
-local browserNames = { "zen", "zen-browser", "floorp", "firefox" }
+local browserNames = { "zen", "zen-browser", "floorp", "firefox", "helium" }
 local BROWSER_CLASSES = {}
 for _, name in ipairs(browserNames) do BROWSER_CLASSES[name] = true end
 -- Browsers stay opaque whatever the window opacity: pages and video

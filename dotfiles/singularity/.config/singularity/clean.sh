@@ -128,7 +128,7 @@ find "$cache/hyprland" -maxdepth 1 -name 'hyprlandCrashReport*' -mtime +7 -delet
 # ~/.cache entries unread for a month; for browsers only the HTTP cache
 # (cache2), never the profile. The Chat tab's working directory is its
 # conversation identity, so it and its contents stay.
-browsers=(zen floorp mozilla firefox librewolf chromium google-chrome BraveSoftware vivaldi)
+browsers=(zen floorp mozilla firefox librewolf chromium google-chrome BraveSoftware vivaldi net.imput.helium)
 skip=()
 # -not -path rather than -prune: -delete implies -depth, which disables -prune.
 for b in "${browsers[@]}"; do skip+=(-not -path "$cache/$b" -not -path "$cache/$b/*"); done

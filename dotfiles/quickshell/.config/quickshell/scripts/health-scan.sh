@@ -238,7 +238,7 @@ add "$(sizeof "$HOME/.local/share/Trash")" "trash"
 # and the browsers, which clean.sh only sweeps the HTTP cache of.
 skip=()
 for d in yay paru pip go-build thumbnails zen floorp mozilla firefox librewolf \
-	chromium google-chrome BraveSoftware vivaldi; do
+	chromium google-chrome BraveSoftware vivaldi net.imput.helium; do
 	skip+=(-not -path "$HOME/.cache/$d/*")
 done
 add "$(find "$HOME/.cache" -type f "${skip[@]}" -atime +30 -printf '%s\n' 2>/dev/null \

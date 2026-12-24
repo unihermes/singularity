@@ -47,7 +47,7 @@ Singleton {
 
     // a browser's tab, by its desktop entry or name
     function isBrowser(p) {
-        return /floorp|firefox|zen|librewolf|chrom|brave|vivaldi/
+        return /floorp|firefox|zen|librewolf|chrom|brave|vivaldi|helium/
             .test(String(p.desktopEntry || p.identity).toLowerCase())
     }
 

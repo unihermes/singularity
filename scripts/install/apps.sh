@@ -52,7 +52,7 @@ set_default_apps() {
   # survives reruns.
   unclaimed() { [[ -z $(xdg-mime query default "$1" 2>/dev/null) ]]; }
   if unclaimed x-scheme-handler/https; then
-    browser=$(first_app floorp.desktop zen.desktop firefox.desktop librewolf.desktop \
+    browser=$(first_app floorp.desktop zen.desktop firefox.desktop librewolf.desktop helium.desktop \
       brave-browser.desktop chromium.desktop google-chrome.desktop vivaldi-stable.desktop) || browser=
     if [[ -n $browser ]]; then
       opens "$browser" x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml

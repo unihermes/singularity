@@ -17,6 +17,7 @@ chromium                    #+ Browsers: Chromium
 brave-bin                   #+ Browsers: Brave
 google-chrome               #+ Browsers: Google Chrome
 vivaldi                     #+ Browsers: Vivaldi
+helium-browser-bin          #+ Browsers: Helium
 
 obsidian                    #+ Office & notes: Obsidian
 zotero-bin                  #+ Office & notes: Zotero
