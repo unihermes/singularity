@@ -2,11 +2,15 @@
 # Singularity - wallpaper
 # ~/.config/hypr/wallpaper.sh
 #
-#   wallpaper.sh            at login: the saved wallpaper, or a random one when
-#                           shuffle is on or nothing is saved yet
+#   wallpaper.sh            at login: the saved wallpaper, or a random one from
+#                           the saved series when shuffle is on or nothing is
+#                           saved yet
 #   wallpaper.sh set PATH [MODE]  show PATH now, fitted by MODE (swaybg's
 #                           fill, fit, center or tile; the saved one if left out)
-#   wallpaper.sh list       every image in wallpapers/, one per line
+#   wallpaper.sh list       every image in wallpapers/, one per line, as
+#                           SERIES<tab>TITLE<tab>PATH. A series is a folder in
+#                           there, titled by series.tsv or its own name; an
+#                           image beside them has neither.
 #   wallpaper.sh current    the image swaybg is showing
 #
 # The choice is in wallpaper.state (key=value, no jq needed), written by
@@ -20,8 +24,24 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/singularity/wallpaper.state"
 current_link="${XDG_STATE_HOME:-$HOME/.local/state}/singularity/current-wallpaper"
 
 list() {
-  find "$wallpaper_dir" -maxdepth 1 -type f \
-    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort
+  local path key title
+  local -A titles=()
+  while IFS=$'\t' read -r key title _; do titles[$key]=$title; done \
+    < <(grep -v '^#' "$wallpaper_dir/series.tsv" 2>/dev/null || true)
+  while IFS= read -r path; do
+    key=${path#"$wallpaper_dir"/}
+    if [[ $key == */* ]]; then key=${key%%/*}; else key=''; fi
+    title=''
+    if [[ -n $key ]]; then title=${titles[$key]:-${key//[-_]/ }}; fi
+    printf '%s\t%s\t%s\n' "$key" "${title^}" "$path"
+  done < <(find "$wallpaper_dir" -maxdepth 2 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort)
+}
+
+# locate PATH -- PATH, or the image of that name in wallpapers/ when it has moved
+locate() {
+  if [[ -z $1 || -f $1 ]]; then echo "$1"; return; fi
+  list | cut -f3 | awk -v name="/${1##*/}" 'substr($0, length($0) - length(name) + 1) == name && !n++'
 }
 
 # saved KEY -- its value in wallpaper.state, empty when there is none
@@ -75,18 +95,25 @@ case "${1:-login}" in
   list) list ;;
   current)
     pid=$(pgrep -xn swaybg) || exit 0
-    tr '\0' '\n' < "/proc/$pid/cmdline" | sed -n '/^-i$/{n;p;q}'
+    image=$(tr '\0' '\n' < "/proc/$pid/cmdline" | sed -n '/^-i$/{n;p;q}')
+    found=$(locate "$image")
+    # hyprlock's link follows an image that has moved
+    if [[ -n $found && $found != "$image" ]]; then ln -sfn "$found" "$current_link"; fi
+    echo "${found:-$image}"
     ;;
   set)
     [[ -f ${2:-} ]] || { echo "no such image: ${2:-}" >&2; exit 1; }
     show "$2" "${3:-}"
     ;;
   login)
-    image=$(saved wallpaper)
+    image=$(locate "$(saved wallpaper)")
     if [[ $(saved shuffle) == 0 && -f $image ]]; then
       show "$image"
     else
-      mapfile -t images < <(list)
+      mapfile -t images < <(list | awk -F'\t' -v series="$(saved series)" '
+        BEGIN { n = split(series, keys, ","); for (i = 1; i <= n; i++) want[keys[i]] = 1 }
+        { all[++a] = $3 } $1 != "" && $1 in want { some[++s] = $3 }
+        END { if (s) for (i = 1; i <= s; i++) print some[i]; else for (i = 1; i <= a; i++) print all[i] }')
       (( ${#images[@]} > 0 )) || exit 0
       show "${images[RANDOM % ${#images[@]}]}"
     fi

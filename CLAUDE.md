@@ -40,6 +40,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `install.sh`: the menu's steps (`choice_add`, `step_on`) and the order of the run; its parts are in
   `scripts/install/`, per-app fixes in `scripts/apps/` (one file each, `applies` and `apply`). `log` shows a
   line, `note` and `quiet` only log it (`scripts/lib.sh`). New apps and steps are opt-in (`#+`, `optin`).
+- `wallpapers/<series>/`: the images; `series.tsv` titles the series for install.sh's menu
+  (`scripts/install/wallpapers.sh`) and the shell. File names are unique across series (Looks.js uses them).
 - `system/`: root-owned files that install.sh's `put` copies to the same path under `/` (`put_new`: only
   when they differ); after an update, `scripts/pending.sh` says when install.sh is due. It `backup`s a file of the system's own before editing it.
 - `qs/DESIGN.md`: UI design reference; grep its `##` headings and read only the section needed.

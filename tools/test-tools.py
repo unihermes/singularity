@@ -150,13 +150,15 @@ class HookTests(unittest.TestCase):
                 "tools/test-phone-link.py": {"test-phone-link.py", "check-syntax.py"},
                 qs + "scripts/viz-capture.py": {"test-viz-capture.py", "check-syntax.py"},
                 "tools/test-viz-capture.py": {"test-viz-capture.py", "check-syntax.py"},
+                "wallpapers/cities/a.jpg": {"test-js.mjs", "test-wallpapers.py"},
+                "dotfiles/hypr/.config/hypr/wallpaper.sh": {"test-wallpapers.py", "check-syntax.py"},
                 "README.md": set(),
                 "tools/git-hooks/pre-commit": {"check-settings-index.py", "check-unused.py",
                                                "test-js.mjs", "test-settings.mjs", "test-processes.mjs", "test-ai-host.py",
                                                "test-notification-routing.mjs", "test-state-paths.py", "check-hardware.sh",
                                                "test-tools.py", "test-platform.py", "test-ollama-claude.py",
                                                "test-ollama-status.py", "test-calendar-events.py", "test-phone-link.py",
-                                               "test-viz-capture.py", "test-update.py", "check-syntax.py"},
+                                               "test-viz-capture.py", "test-update.py", "test-wallpapers.py", "check-syntax.py"},
             }
             for staged, expected in cases.items():
                 with self.subTest(staged=staged):

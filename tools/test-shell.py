@@ -94,7 +94,9 @@ def build():
             (HOME / ".local/share" / name).symlink_to(real / ".local/share" / name)
     for name in IDLE_SCRIPTS:
         (QS / "scripts" / name).write_text("import time\ntime.sleep(1e9)\n")
-    (HOME / ".config/hypr/wallpaper.sh").write_text("#!/bin/sh\nexit 0\n")
+    # the real images, but never put up
+    (HOME / ".config/hypr/wallpaper.sh").write_text(
+        f'#!/bin/sh\ncase "$1" in list|current) exec {DOTS}/hypr/.config/hypr/wallpaper.sh "$1";; esac\n')
 
     patch("shell.qml",
           ("    AppearanceSync {}\n", ""),

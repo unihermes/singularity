@@ -125,12 +125,13 @@ _choice_count() {
 
 # _choice_total -- what is on in all sections, in words
 _choice_total() {
-  local key apps=0 steps=0
+  local key apps=0 steps=0 series=0
   for key in "${choice_keys[@]}"; do
     [[ ${choice_kind[$key]} != fixed ]] && (( choice_state[$key] )) || continue
-    if [[ $key == step:* ]]; then steps=$(( steps + 1 )); else apps=$(( apps + 1 )); fi
+    if [[ $key == step:* ]]; then steps=$(( steps + 1 ))
+    elif [[ $key == wallpapers:* ]]; then series=$(( series + 1 )); else apps=$(( apps + 1 )); fi
   done
-  echo "$apps optional packages and $steps setup steps"
+  echo "$apps optional packages, $series wallpaper series and $steps setup steps"
 }
 
 # _choice_flip SECTION -- all of a section on, or all off when it already is

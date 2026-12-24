@@ -15,10 +15,20 @@ Singleton {
 
     readonly property string script: Quickshell.env("HOME") + "/.config/hypr/wallpaper.sh"
     // where the images are: the repo's wallpapers/, beside the script's link
-    readonly property string folder: images.length > 0 ? images[0].substring(0, images[0].lastIndexOf("/")) : ""
+    property string folder: ""
     readonly property string stateDir: Settings.stateDir
 
     property var images: []
+    // the folders in there, as { key, title, images }; images beside them are
+    // in none
+    property var series: []
+    // what the arrows, shuffling and the timer draw from: the series picked in
+    // Settings, or every image when none of those is here
+    readonly property var pool: {
+        var picked = Settings.wallpaperSeries || [], out = []
+        for (var s of series) if (picked.indexOf(s.key) !== -1) out = out.concat(s.images)
+        return out.length > 0 ? out : images
+    }
     property string current: ""
     readonly property int index: images.indexOf(current)
     readonly property string name: current === "" ? "" : current.substring(current.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "")
@@ -62,8 +72,8 @@ Singleton {
 
     // one of the images by its file name
     function setNamed(file) {
-        var path = folder + "/" + file
-        if (images.indexOf(path) !== -1) set(path)
+        var path = images.find(p => p.endsWith("/" + file))
+        if (path) set(path)
     }
 
     // the fade numbered n has played: swap the real wallpaper
@@ -81,22 +91,20 @@ Singleton {
     }
 
     function step(d) {
-        if (images.length === 0) return
-        var i = index < 0 ? 0 : (index + d + images.length) % images.length
-        set(images[i])
+        if (pool.length === 0) return
+        var at = pool.indexOf(current)
+        set(pool[at < 0 ? 0 : (at + d + pool.length) % pool.length])
     }
 
     function shuffle() {
-        if (images.length < 2) return
-        var i
-        do { i = Math.floor(Math.random() * images.length) } while (images[i] === current)
-        set(images[i])
+        var others = pool.filter(p => p !== current)
+        if (others.length > 0) set(others[Math.floor(Math.random() * others.length)])
     }
 
     function saveState() {
         if (current === "") return
         stateFile.setText("shuffle=" + (Settings.wallpaperShuffle ? 1 : 0) + "\nwallpaper=" + current
-            + "\nmode=" + Settings.wallpaperFill + "\n")
+            + "\nmode=" + Settings.wallpaperFill + "\nseries=" + (Settings.wallpaperSeries || []).join(",") + "\n")
     }
 
     // Bumped whenever the mapping below changes, so a palette cached by an
@@ -181,6 +189,7 @@ Singleton {
     Connections {
         target: Settings
         function onWallpaperShuffleChanged() { root.saveState() }
+        function onWallpaperSeriesChanged() { root.saveState() }
         // the same image again, fitted the new way
         function onWallpaperFillChanged() {
             root.saveState()
@@ -211,7 +220,22 @@ Singleton {
         running: true
         command: [root.script, "list"]
         stdout: StdioCollector {
-            onStreamFinished: root.images = text.split("\n").filter(l => l !== "")
+            onStreamFinished: {
+                var images = [], series = []
+                text.split("\n").forEach(line => {
+                    var cells = line.split("\t")
+                    if (cells.length < 3) return
+                    var key = cells[0], path = cells[2]
+                    images.push(path)
+                    root.folder = path.split("/").slice(0, key === "" ? -1 : -2).join("/")
+                    if (key === "") return
+                    if (series.length === 0 || series[series.length - 1].key !== key)
+                        series.push({ key: key, title: cells[1], images: [] })
+                    series[series.length - 1].images.push(path)
+                })
+                root.series = series
+                root.images = images
+            }
         }
     }
 

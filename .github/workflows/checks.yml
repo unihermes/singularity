@@ -34,6 +34,9 @@ jobs:
       - name: Hardware package consistency
         run: tools/check-hardware.sh
 
+      - name: Wallpaper series
+        run: python3 tools/test-wallpapers.py
+
       - name: Repository tools
         run: python3 tools/test-tools.py
 

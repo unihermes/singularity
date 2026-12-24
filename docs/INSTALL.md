@@ -35,6 +35,8 @@ Picked from the start:
 - **Shell:** screenshot annotation, audio visualizer, external monitor brightness, firmware
   updates, the styles' fonts, and support for a fingerprint reader, gaming mouse or SteelSeries
   headset where there is one.
+- **Wallpapers:** every series (water lilies, sea and coast, sunsets, countryside, snow and fog,
+  cities).
 - **Steps:** quiet boot, network through iwd and systemd-networkd, greeter, default apps, app
   integration, zram, weekly package cache cleanup and SSD TRIM.
 
@@ -44,6 +46,16 @@ of the system (hibernation, hidden boot menu, boot order next to Windows, TPM se
 
 `SUPER + F`, `SUPER + Z` and `SUPER + V` open Floorp, Zen and VSCodium, and do nothing until
 those are installed; change them in Keybinds (`SUPER + K`).
+
+## Wallpapers
+
+Each folder in `wallpapers/` is a series. The README's clone command (`--filter=blob:none
+--sparse`) fetches the top folder's files only; `install.sh` then downloads the rest and the series picked. A
+series that is cleared is left out of the checkout (`git sparse-checkout`); pick it and rerun
+`./install.sh` to get it back. In a full clone, clearing one only hides its files. A look whose
+wallpaper isn't here keeps the current one.
+
+Images of your own go in `wallpapers/`, or in a folder there to make a series of them.
 
 ## App integration
 
@@ -91,4 +103,5 @@ Codex notifications in the shell: set
   picked, `#? Section: Label` on until cleared, `#= Section: Label` always installed.
 - **A fix for an app:** a file in `scripts/apps/` with `applies` (is there anything to do?) and
   `apply`.
+- **A wallpaper series:** a folder in `wallpapers/` and its line in `series.tsv`.
 - **A setup step:** a `choice_add` line in `install.sh`, and `step_on NAME` where it runs.

@@ -519,6 +519,8 @@ test("Settings defaults, looks and styles obey their choices and bounds", () => 
 
 test("Every look has a readable dark and light half, with wallpapers that exist", () => {
     const L = load("Looks.js")
+    const images = fs.readdirSync(path.join(services, "../../../../../wallpapers"), { recursive: true })
+        .map(file => path.basename(file))
     const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
         .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
         .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
@@ -537,7 +539,7 @@ test("Every look has a readable dark and light half, with wallpapers that exist"
             for (const c of [look.accent, look.good, look.alert])
                 assert.ok(contrast(c, p.panel) >= 3, `${label} ${c}: ${contrast(c, p.panel)}`)
         }
-        assert.ok(look.wallpaper && fs.existsSync(path.join(services, "../../../../../wallpapers", look.wallpaper)), label)
+        assert.ok(look.wallpaper && images.includes(look.wallpaper), label)
     }
 })
 

@@ -48,6 +48,9 @@ Singleton {
     readonly property alias wallpaperShuffle: adapter.wallpaperShuffle
     // minutes between random wallpapers while logged in; 0 never changes it
     readonly property alias wallpaperInterval: adapter.wallpaperInterval
+    // the series (folders in wallpapers/) that shuffling and the arrows draw
+    // from; none is all of them
+    readonly property alias wallpaperSeries: adapter.wallpaperSeries
     // how the wallpaper fits the screen: swaybg's fill, fit, center or tile
     readonly property alias wallpaperFill: adapter.wallpaperFill
     // The active look (Looks.js): the colours. Choosing one writes all of
@@ -1240,6 +1243,7 @@ Singleton {
 
             property bool wallpaperShuffle: Values.defaults.wallpaperShuffle
             property int wallpaperInterval: Values.defaults.wallpaperInterval
+            property var wallpaperSeries: []
             property string wallpaperFill: Values.defaults.wallpaperFill
             property bool clockIsland: Values.defaults.clockIsland
             property int nightLightKelvin: Values.defaults.nightLightKelvin

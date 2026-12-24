@@ -25,7 +25,7 @@ check 'quickshell/settings/|services/SettingsIndex\.js$|^tools/check-settings-in
     python3 tools/check-settings-index.py
 check 'quickshell/.*\.(qml|js)$|^tools/check-unused\.py$' \
     python3 tools/check-unused.py
-check 'quickshell/services/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$|hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$' \
+check 'quickshell/services/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$|hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$|^wallpapers/' \
     node --test tools/test-js.mjs
 check 'services/(Settings\.qml|SettingsValues\.js)$|tools/(test-settings|qml-harness)\.mjs$' \
     node --test tools/test-settings.mjs
@@ -54,6 +54,8 @@ check '^(update\.sh|scripts/(lib|pending)\.sh|tools/test-update\.py)$' \
     python3 tools/test-update.py
 check '^(packages/|scripts/(install|apps)/)|^(scripts/(hardware|lib|choices)\.sh|scripts/wanted\.awk|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$' \
     python3 tools/test-platform.py
+check '^(wallpapers/|install\.sh$|scripts/(choices|install/wallpapers)\.sh$|tools/test-wallpapers\.py$)|hypr/wallpaper\.sh$' \
+    python3 tools/test-wallpapers.py
 check '^tools/(context|check-syntax|check-unused|test-tools)\.py$' \
     python3 tools/test-tools.py
 check '\.(sh|py|lua)$|^system/usr/local/lib/singularity/' \

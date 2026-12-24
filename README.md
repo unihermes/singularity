@@ -22,13 +22,14 @@ or GRUB. Run it as your user, not root:
 
 ```bash
 sudo pacman -S --needed git
-git clone --recurse-submodules https://github.com/unihermes/singularity.git ~/singularity
+git clone --filter=blob:none --sparse https://github.com/unihermes/singularity.git ~/singularity
 cd ~/singularity && ./install.sh
 ```
 
 A menu opens first. The base desktop is always installed; beyond it only Floorp, a few tools
-the shell uses and its fonts are picked for you, and everything else is yours to add. When it
-is done, reboot and pick **Hyprland** in the greeter.
+the shell uses, its fonts and the wallpapers are picked for you, and everything else is yours
+to add. The wallpapers come in series, and only the ones you keep are downloaded. When it is
+done, reboot and pick **Hyprland** in the greeter.
 
 Keep the clone: the configs are links into it. To see what would happen without changing
 anything, run `./install.sh --dry-run`. [docs/INSTALL.md](docs/INSTALL.md) has every option,

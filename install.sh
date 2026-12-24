@@ -6,13 +6,21 @@ set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# A clone made with --sparse has only the top folder's files so far: the rest
+# comes now, and the wallpapers once they are picked.
+if [[ ! -d scripts ]]; then
+  echo "Downloading Singularity's files…"
+  git sparse-checkout set --no-cone '/*' '!/wallpapers/*/' ||
+    { echo "couldn't download the rest of the clone" >&2; exit 1; }
+fi
+
 # log, note, warn, die, stage, quiet, put, list
 source ./scripts/lib.sh
 # has CAP, detect_machine, machine_lists, split_repo_aur
 source ./scripts/hardware.sh
 # choice_add, choice_packages, choose, choice_save, step_on
 source ./scripts/choices.sh
-for part in packages helpers apps boot devices services greeter; do
+for part in packages wallpapers helpers apps boot devices services greeter; do
   source "./scripts/install/$part.sh"
 done
 
@@ -66,8 +74,10 @@ build_choices() {
   choice_reset
   mapfile -t lists < <(machine_lists "$machine")
   choice_order=(Browsers "Office & notes" Communication "Media & creative"
-    Development AI Gaming Utilities "Shell extras" Fonts Kernel Boot System)
+    Development AI Gaming Utilities "Shell extras" Wallpapers Fonts Kernel Boot System)
   choice_packages packages/pacman.txt packages/aur.txt "${lists[@]}"
+
+  wallpaper_choices
 
   choice_add Kernel kernel:linux "Arch's stock kernel (linux)" "already installed; it stays as a fallback boot entry" "" fixed
   if [[ $machine == desktop ]]; then
@@ -128,11 +138,13 @@ if $dry_run; then
   mapfile -t want < <(for f in "${all_lists[@]}"; do wanted "$f"; done)
   new=()
   for p in "${want[@]}"; do [[ -n ${choice_installed[$p]:-} ]] || new+=("$p"); done
-  optional=() on=() off=()
+  optional=() on=() off=() series=()
   for key in "${choice_keys[@]}"; do
     [[ ${choice_kind[$key]} != fixed ]] || continue
     if [[ $key == step:* ]]; then
       if (( choice_state[$key] )); then on+=("${key#step:}"); else off+=("${key#step:}"); fi
+    elif [[ $key == wallpapers:* ]]; then
+      if (( choice_state[$key] )); then series+=("${key#*:}"); fi
     elif (( choice_state[$key] )); then
       # shellcheck disable=SC2206  # a list of names
       optional+=(${choice_pkgs[$key]})
@@ -143,6 +155,7 @@ if $dry_run; then
   echo
   show "Packages to install" "${new[@]}"
   show "Optional packages picked" "${optional[@]}"
+  show "Wallpaper series" "${series[@]}"
   show "Setup steps on" "${on[@]}"
   show "Setup steps off" "${off[@]}"
   echo "${#want[@]} packages in all, $(( ${#want[@]} - ${#new[@]} )) of them already installed."
@@ -177,6 +190,7 @@ else
 fi
 
 stage "Dotfiles"
+setup_wallpapers || warn "couldn't download the wallpapers picked: rerun ./install.sh"
 ./link.sh
 build_helpers
 

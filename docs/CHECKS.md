@@ -16,6 +16,7 @@ most of them on every push. To run one by hand:
 | `python3 tools/test-platform.py`, `tools/check-hardware.sh` | profiles, hardware gates, package lists, the installer's defaults and app fixes |
 | `python3 tools/test-update.py` | `update.sh`: local commits and changes kept, conflicts, pushes, submodules |
 | `python3 tools/test-state-paths.py` | XDG migration, conflicts, compatibility paths |
+| `python3 tools/test-wallpapers.py` | wallpaper series: `series.tsv`, what login draws from, the installer's sparse checkout |
 | `python3 tools/test-tools.py` | the repo tools and the hook's selection |
 | `python3 tools/test-calendar-events.py` | calendar cache and refresh failures (needs `icalendar`, `recurring_ical_events`) |
 | `python3 tools/test-phone-link.py` | large clipboard changes, failed payloads |
