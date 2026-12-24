@@ -1133,7 +1133,11 @@ Settings') are laid out the same way.
   it comes to before its choice (the hex row under it on Custom), then
   Border width. WALLPAPER: the image's name and the previous, shuffle and
   next arrows on the heading, the images on one line that scrolls
-  sideways, New wallpaper, Fit and Folder.
+  sideways with each series' name where it starts, Series, New wallpaper,
+  Fit and Folder. Series (picked 2026-12-24, over chips) is picture tiles
+  (`SeriesTiles`), All first and wide enough that no row is left part full;
+  images outside the picked series are dimmed on the line, in the Control
+  Centre too. A series not downloaded isn't shown.
 - **Shape tab** (picked 2026-10-31, A "live canvas" for every section):
   the live preview of two windows on top follows every change. Numbers
   are sliders with their value at the end (`SlideControl`, via

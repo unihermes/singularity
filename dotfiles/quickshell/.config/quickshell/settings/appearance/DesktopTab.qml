@@ -1,5 +1,6 @@
 // Appearance's Desktop tab: what sits on the screen under the windows.
-// WALLPAPER: the arrows on the heading, a line of the images, New wallpaper,
+// WALLPAPER: the arrows on the heading, a line of the images, the series to
+// draw from, New wallpaper,
 // Fit and the folder. DESKTOP WIDGETS: each widget as a lit chip beside a
 // picture of them as set, the sidebar and where they stand. Nothing folds away.
 
@@ -43,7 +44,7 @@ SettingsTab {
         }
     }
 
-    WallpaperStrip { spacing: Theme.spaceM; thumbWidth: 240 }
+    WallpaperStrip { spacing: Theme.spaceM; thumbWidth: 240; names: true }
 
     Text {
         visible: Wallpaper.images.length === 0
@@ -53,6 +54,14 @@ SettingsTab {
         font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontBody
     }
+
+    SettingsField {
+        visible: seriesTiles.visible
+        label: "Series"
+        hint: Wallpaper.pool.length === Wallpaper.images.length ? "The arrows, shuffle and new wallpapers draw from all of them"
+            : "The arrows, shuffle and new wallpapers draw from these " + Wallpaper.pool.length
+    }
+    SeriesTiles { id: seriesTiles }
 
     // One choice over two settings: whether login picks a random wallpaper
     // (Settings.wallpaperShuffle, which wallpaper.sh reads) and whether one

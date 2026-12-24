@@ -51,6 +51,7 @@ Singleton {
     // the series (folders in wallpapers/) that shuffling and the arrows draw
     // from; none is all of them
     readonly property alias wallpaperSeries: adapter.wallpaperSeries
+    function setWallpaperSeries(keys) { adapter.wallpaperSeries = keys.slice().sort() }
     // how the wallpaper fits the screen: swaybg's fill, fit, center or tile
     readonly property alias wallpaperFill: adapter.wallpaperFill
     // The active look (Looks.js): the colours. Choosing one writes all of

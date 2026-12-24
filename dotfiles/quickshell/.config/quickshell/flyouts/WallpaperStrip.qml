@@ -1,6 +1,9 @@
 // The wallpapers on one line that scrolls sideways, so only the ones in view
 // are decoded; the last shows in part when there are more. A click shows one.
-// `shuffle` keeps a chip for a random one at the end of the line.
+// Those outside the picked series are dimmed. `shuffle` keeps a chip for a
+// random one at the end of the line; `names` writes each series' title over
+// its first image.
+import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../services"
@@ -10,6 +13,8 @@ Row {
     // whole thumbnails in view
     property int columns: 6
     property bool shuffle: false
+    property bool names: false
+    readonly property int nameHeight: names && Wallpaper.series.length > 0 ? nameMetrics.height + Theme.spaceXs : 0
     property int thumbWidth: 128
     readonly property int count: list.count
 
@@ -23,7 +28,7 @@ Row {
             : (width - spacing * (root.columns - 1)) / root.columns
 
         width: root.width - (root.shuffle ? shuffler.width + root.spacing : 0)
-        height: Math.round(cellWidth * 9 / 16)
+        height: Math.round(cellWidth * 9 / 16) + root.nameHeight
         orientation: ListView.Horizontal
         spacing: root.spacing
         clip: true
@@ -49,36 +54,63 @@ Row {
             }
         }
 
-        delegate: ClippingRectangle {
-            id: thumb
+        delegate: Item {
+            id: cell
             required property string modelData
-            readonly property bool current: modelData === Wallpaper.current
+            readonly property var starts: root.nameHeight > 0
+                ? Wallpaper.series.find(s => s.images[0] === modelData) || null : null
 
             width: list.cellWidth
             height: list.height
-            radius: Theme.radiusInner
-            color: Theme.base
-            border.width: current ? 2 : Theme.borderWidth
-            border.color: current ? Theme.accent
-                : thumbMouse.containsMouse ? Theme.strokeFocus : Theme.stroke
 
-            Image {
-                anchors.fill: parent
-                source: "file://" + thumb.modelData
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                // decoded at thumbnail size, not the image's own 4K
-                sourceSize.width: root.thumbWidth
+            // runs on over the series' other images
+            Text {
+                visible: cell.starts !== null
+                width: cell.starts ? cell.starts.images.length * (list.cellWidth + list.spacing) - list.spacing : 0
+                elide: Text.ElideRight
+                text: cell.starts ? cell.starts.title : ""
+                color: Theme.subtext
+                font: nameMetrics.font
             }
 
-            MouseArea {
-                id: thumbMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Wallpaper.set(thumb.modelData)
+            ClippingRectangle {
+                readonly property bool current: cell.modelData === Wallpaper.current
+
+                y: root.nameHeight
+                width: parent.width
+                height: parent.height - y
+                radius: Theme.radiusInner
+                color: Theme.base
+                border.width: current ? 2 : Theme.borderWidth
+                border.color: current ? Theme.accent
+                    : thumbMouse.containsMouse ? Theme.strokeFocus : Theme.stroke
+
+                Image {
+                    anchors.fill: parent
+                    source: "file://" + cell.modelData
+                    opacity: Wallpaper.pool.indexOf(cell.modelData) !== -1 || thumbMouse.containsMouse ? 1 : 0.3
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    // decoded at thumbnail size, not the image's own 4K
+                    sourceSize.width: root.thumbWidth
+                }
+
+                MouseArea {
+                    id: thumbMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Wallpaper.set(cell.modelData)
+                }
             }
         }
+    }
+
+    FontMetrics {
+        id: nameMetrics
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
+        font.pixelSize: Theme.fontSmall
     }
 
     FlyoutChip {

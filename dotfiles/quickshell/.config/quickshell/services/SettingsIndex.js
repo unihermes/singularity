@@ -118,6 +118,7 @@ var entries = [
     { page: "appearance", section: "Shape", label: "Focused colour", keywords: "window active border custom hex" },
     { page: "appearance", section: "Shape", label: "Unfocused colour", keywords: "window inactive border custom hex" },
     { page: "appearance", section: "Desktop", label: "New wallpaper", keywords: "current background image previous next wallpaper shuffle random login rotate slideshow interval timer" },
+    { page: "appearance", section: "Desktop", label: "Series", keywords: "wallpaper series set collection group slideshow water lilies sea sunsets countryside snow fog cities" },
     { page: "appearance", section: "Desktop", label: "Folder", keywords: "wallpaper folder directory images open add" },
     { page: "appearance", section: "Desktop", label: "Fit", keywords: "wallpaper fill fit centre center tile scale swaybg" },
 
@@ -407,7 +408,7 @@ var appearanceHeadings = {
     Panels: { "Popups": ["Notification popups", "Level popup", "Flyout width"],
               "Launcher": ["Launcher layout", "Launcher position", "Launcher details", "Rows shown"],
               "Overlays": ["Window switcher", "Switcher blur", "Switcher windows", "Workspace overview", "Power menu", "Backdrop", "Overlay dimming"] },
-    Desktop: { "Wallpaper": ["New wallpaper", "Folder", "Fit"],
+    Desktop: { "Wallpaper": ["Series", "New wallpaper", "Folder", "Fit"],
                "Desktop widgets": ["Clock", "Weather", "Now playing", "System", "System info", "Sidebar", "Sidebar style", "Placement"] },
     Motion: { "Animations": ["Window speed", "Workspace speed", "Shell speed", "Window animation"] }
 }
