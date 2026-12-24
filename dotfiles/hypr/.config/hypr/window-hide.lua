@@ -24,6 +24,25 @@ local function hiddenRect(r, mon)
     return { x = r.x, y = y, w = r.w, h = r.h }
 end
 
+-- Where a hidden or parked window goes back to: all of its monitor if it
+-- filled it, else the rect saved, brought inside when its monitor has gone or
+-- shrunk since.
+local function homeRect(win, saved, mon)
+    if not mon then return saved end
+    local r
+    if hasTag(win, "filled") then
+        r = W.fillArea(win, mon)
+    else
+        local area = W.G.area(mon)
+        local cx, cy = saved.x + saved.w / 2, saved.y + saved.h / 2
+        if saved.w <= area.w + 4 and saved.h <= area.h + 4
+                and cx >= mon.x and cx <= mon.x + mon.width / mon.scale
+                and cy >= mon.y and cy <= mon.y + mon.height / mon.scale then return saved end
+        r = W.clampInto(area, saved.x, saved.y, saved.w, saved.h)
+    end
+    return { x = math.floor(r.x), y = math.floor(r.y), w = math.floor(r.w), h = math.floor(r.h) }
+end
+
 -- Puts a SUPER+C-hidden window back, animated per the window style,
 -- re-tiles it if it was tiled, then brings it into its workspace's layout
 -- if SUPER+M switched it meanwhile. `instant`: no animation (show
@@ -37,6 +56,7 @@ function W.restoreMinimized(win, instant)
     local gen = st.hideGen
     local addr = "address:" .. win.address
     tag(addr, "-" .. minimizedTag(saved))
+    local home = homeRect(win, saved, win.monitor)
     -- hidden by show desktop: the bar's button reads the tag
     if hasTag(win, "showdesktop") then
         tag(addr, "-showdesktop")
@@ -57,6 +77,8 @@ function W.restoreMinimized(win, instant)
                 hl.dispatch(hl.dsp.window.fullscreen({
                     mode = saved.fullscreen == 1 and "maximized" or "fullscreen", action = "set", window = addr }))
             end
+        elseif saved.fullscreen == 2 and win.fullscreen_client ~= 0 then
+            hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = win.fullscreen_client, window = addr }))
         end
         local w = hl.get_window(addr)
         if w and w.workspace and not w.workspace.special and saved.monocle ~= nil
@@ -76,14 +98,14 @@ function W.restoreMinimized(win, instant)
     end)
     local function show()
         if not current() then return end
-        if windowAnim ~= "fade" then moveTo(addr, saved) end
+        if windowAnim ~= "fade" then moveTo(addr, home) end
         -- slide too: the window may have been hidden under another style
         setProp(addr, "opacity", "1")
         afterAnimation(windowSpeed, retile)
     end
 
     if instant then
-        moveTo(addr, saved)
+        moveTo(addr, home)
         setProp(addr, "opacity", "1")
         retile()
         st.settling = nil
@@ -91,7 +113,7 @@ function W.restoreMinimized(win, instant)
     elseif windowSlides then
         show()
     else
-        jumpTo(addr, windowShrink and shrunk(saved) or saved, show)
+        jumpTo(addr, windowShrink and shrunk(home) or home, show)
     end
 end
 local restoreMinimized = W.restoreMinimized
@@ -110,13 +132,6 @@ local function parkTag(r)
     return string.format("parked_%d_%d_%d_%d", r.x, r.y, r.w, r.h)
 end
 
--- where a parked window goes back to: its place, or all of its monitor
-local function parkedRect(win, mon)
-    if not hasTag(win, "filled") then return stateOf(win.address).parked end
-    local r = W.fillArea(win, mon)
-    return { x = math.floor(r.x), y = math.floor(r.y), w = math.floor(r.w), h = math.floor(r.h) }
-end
-
 local function minimizeWindow(win, instant)
     local st = stateOf(win.address)
     local mon = win.monitor or hl.get_active_monitor()
@@ -125,13 +140,20 @@ local function minimizeWindow(win, instant)
 
     local tiled = not win.floating
     if not tiled then win = W.unflagFloating(win) end
+    -- a fullscreen floater can't be moved: it drops the fullscreen on
+    -- Hyprland's side only, and gets it back when it returns
+    local fullscreen = win.fullscreen
+    if not tiled and fullscreen == 2 then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = win.fullscreen_client, window = addr }))
+        win = hl.get_window(addr) or win
+    end
     local r = { x = math.floor(win.at.x), y = math.floor(win.at.y),
                 w = math.floor(win.size.x), h = math.floor(win.size.y),
-                tiled = tiled, fullscreen = tiled and win.fullscreen or 0,
+                tiled = tiled, fullscreen = fullscreen,
                 monocle = monocleOn(win.workspace) }
     -- a parked window comes back where it was before it was parked
     if st.parked then
-        local back = parkedRect(win, mon)
+        local back = homeRect(win, st.parked, mon)
         r.x, r.y, r.w, r.h = back.x, back.y, back.w, back.h
         tag(addr, "-" .. parkTag(st.parked))
         st.parked = nil
@@ -276,7 +298,7 @@ local function unparkWin(w)
     local st = stateOf(w.address)
     if not st.parked then return end
     local mon = w.workspace and w.workspace.monitor or w.monitor
-    local back = mon and parkedRect(w, mon) or st.parked
+    local back = homeRect(w, st.parked, mon)
     local addr = "address:" .. w.address
     tag(addr, "-" .. parkTag(st.parked))
     st.parked = nil

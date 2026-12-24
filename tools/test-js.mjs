@@ -890,6 +890,52 @@ end
 `)
 })
 
+test("A fullscreen window can be hidden, and hidden ones come back on a monitor that's there", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+local w = H.window({ address = "full", tags = { "monocle" }, fullscreen = 2, fullscreen_client = 2 })
+H.active = w
+for _, press in ipairs({ toggleMinimize, singularityShowDesktop }) do
+    press()
+    H.flush()
+    assert(w.at.y > H.mon.height / H.mon.scale, "off the screen")
+    press()
+    H.flush()
+    assert(w.fullscreen == 2 and not W.stateOf("full").minimized, "back, and fullscreen again")
+end
+
+-- hidden or parked on a monitor since unplugged
+local gone = { id = 2, name = "HDMI-1", x = 1920, y = 0, width = 2560, height = 1440, scale = 1, reserved = {} }
+local function onScreen(win)
+    return win.at.x >= 0 and win.at.y >= 0 and win.at.x + win.size.x <= 1920 and win.at.y + win.size.y <= 1080
+end
+for _, tags in ipairs({ { "monocle" }, { "monocle", "filled" } }) do
+    H.windows, H.timers, W.windowState = {}, {}, {}
+    local fills = tags[2] ~= nil
+    local area = W.fillArea({}, gone)
+    local m = H.window({ address = "m", tags = tags, monitor = gone,
+        at = fills and { x = area.x, y = area.y } or { x = 2600, y = 400 },
+        size = fills and { x = area.w, y = area.h } or { x = 900, y = 700 } })
+    H.active = m
+    toggleMinimize()
+    H.flush()
+    m.monitor = H.mon
+    toggleMinimize()
+    H.flush()
+    assert(onScreen(m), "a minimized window comes back on screen")
+    assert(W.isFitted(m, W.fillArea({}, H.mon)) == fills, "filled only if it was")
+end
+H.windows, H.timers, W.windowState = {}, {}, {}
+local p = H.window({ address = "p", tags = { "monocle" }, at = { x = 2600, y = 2000 } })
+W.stateOf("p").parked = { x = 2600, y = 400, w = 600, h = 500 }
+H.active = p
+W.onFocusUnpark()
+H.flush()
+assert(onScreen(p), "a parked window comes back on screen")
+`)
+})
+
 test("An app's own maximize fills its window, and asking again restores it", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")

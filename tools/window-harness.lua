@@ -50,11 +50,14 @@ end
 
 local commands = {
     -- H.resizeShift: a resize that moves the window's origin, as Hyprland's can
+    -- (it refuses to move or resize a fullscreen window)
     resize = function(w, a)
+        if w.fullscreen == 2 then return end
         w.size = { x = a.x, y = a.y }
         w.at = { x = w.at.x + (H.resizeShift or 0), y = w.at.y }
     end,
     move = function(w, a)
+        if w.fullscreen == 2 then return end
         if a.x then w.at = a.relative and { x = w.at.x + a.x, y = w.at.y + a.y } or { x = a.x, y = a.y } end
     end,
     tag = function(w, a) retag(w, a.tag) end,
@@ -64,6 +67,7 @@ local commands = {
         elseif a.action == "set" then w.fullscreen = a.mode == "maximized" and 1 or 2
         else w.fullscreen = w.fullscreen == 0 and 1 or 0 end
     end,
+    fullscreen_state = function(w, a) w.fullscreen, w.fullscreen_client = a.internal, a.client end,
 }
 
 function H.load()
