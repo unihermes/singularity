@@ -40,6 +40,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `install.sh`: the menu's steps (`choice_add`, `step_on`) and the order of the run; its parts are in
   `scripts/install/`, per-app fixes in `scripts/apps/` (one file each, `applies` and `apply`). `log` shows a
   line, `note` and `quiet` only log it (`scripts/lib.sh`). New apps and steps are opt-in (`#+`, `optin`).
+- Tessera icons: a separate repo, `unihermes/singularity-icons`, cloned to `~/.local/share/icons/tessera` by
+  `sync_icons` (`scripts/lib.sh`); commit icon changes there. The kora additions stay in `dotfiles/singularity/`.
 - `wallpapers/<series>/`: the images; `series.tsv` titles the series for install.sh's menu
   (`scripts/install/wallpapers.sh`) and the shell. File names are unique across series (Looks.js uses them).
 - `system/`: root-owned files that install.sh's `put` copies to the same path under `/` (`put_new`: only

@@ -19,7 +19,7 @@
 #                                           (game-tiles.path runs this as Steam installs games)
 #
 # A wordmark alone reads poorly at bar size: prefer an emblem where the game has one.
-# Needs Pillow.
+# Needs Pillow, and the theme (install.sh's Tessera icon theme) unless -o is given.
 
 import argparse
 import colorsys
@@ -36,8 +36,8 @@ SIZE, T0, T1, SS = 256, 16, 240, 4
 HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".local/share/Steam/appcache/librarycache")
 HICOLOR = os.path.join(HOME, ".local/share/icons/hicolor/256x256/apps")
-OUT_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..",
-                       "dotfiles/singularity/.local/share/icons/tessera/apps/256")
+THEME = os.path.join(HOME, ".local/share/icons/tessera")
+OUT_DIR = os.path.join(THEME, "apps/256")
 TOOLS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks)", re.I)
 
 
@@ -207,6 +207,11 @@ def main():
         ap.error("give an APPID, --icon NAME with --logo or an APPID, or --all")
     if args.emblem and not args.appid:
         ap.error("--emblem takes the APPID whose emblem Steam installed")
+
+    if not os.path.exists(os.path.join(THEME, "index.theme")) and not args.output:
+        if args.all:
+            return
+        sys.exit(f"the tessera icon theme isn't installed in {THEME}")
 
     if not args.all:
         try:

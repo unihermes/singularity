@@ -78,6 +78,7 @@ build_choices() {
   choice_packages packages/pacman.txt packages/aur.txt "${lists[@]}"
 
   wallpaper_choices
+  choice_add "Shell extras" step:tessera "Tessera icon theme" "a 15 MB download; pick it in Settings > Appearance afterwards" "" optin
 
   choice_add Kernel kernel:linux "Arch's stock kernel (linux)" "already installed; it stays as a fallback boot entry" "" fixed
   if [[ $machine == desktop ]]; then

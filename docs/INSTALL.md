@@ -57,6 +57,15 @@ wallpaper isn't here keeps the current one.
 
 Images of your own go in `wallpapers/`, or in a folder there to make a series of them.
 
+## Tessera icons
+
+The shell's default icon theme is Kora. Tessera, under Shell extras, is another: rounded-square
+tiles, in [a repo of its own](https://github.com/unihermes/singularity-icons) (a 15 MB
+download).
+`link.sh` clones it to `~/.local/share/icons/tessera` when it is picked, or when it is the icon
+theme set in Settings, and pulls it from then on (so `update.sh` does too). Clearing the choice
+doesn't remove it: delete that folder.
+
 ## App integration
 
 One step in the menu's System section covers these, each only where the app is installed. They
@@ -67,7 +76,7 @@ live in `scripts/apps/`, one file per app:
 | Claude Code | uses the shell's theme and the fullscreen renderer, unless you chose others |
 | Discord with Equicord | puts Equicord back after Discord updates itself |
 | Floorp | opens new windows at full size (a config in `/usr/lib/floorp`) |
-| Steam | gives new games rounded icon tiles |
+| Steam | gives new games rounded tiles in the Tessera icon theme, where that is installed |
 | Thunar | shortens the names of places in its sidebar (English only), and cuts long file names in the middle in the list view, with a checkbox before each to select it; keeps the colours of selected icons; open windows follow the look and See-through as they change (four plugins in `/usr/lib/thunarx-3`) |
 
 ## What it changes on the system

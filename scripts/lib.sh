@@ -153,3 +153,26 @@ sync_submodules() {
     fi
   done < <(submodules)
 }
+
+# The tessera icon theme is a repo of its own, cloned to where apps look for it.
+icons_url=https://github.com/unihermes/singularity-icons.git
+icons_dir=$HOME/.local/share/icons/tessera
+# Clones it when the choices have it on or Settings has it as the icon theme,
+# and pulls it where it is already cloned (local commits and changes are kept).
+sync_icons() {
+  local settings=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/appearance.json
+  if [[ -e $icons_dir/.git ]]; then
+    if ! git -C "$icons_dir" pull --quiet --rebase --autostash; then
+      git -C "$icons_dir" rebase --abort 2>/dev/null || true
+      warn "couldn't update the tessera icons"
+    fi
+    return 0
+  fi
+  picked step:tessera || grep -qsE '"iconTheme": *"tessera"' "$settings" || return 0
+  # a link left by something else, or by a checkout that had the icons in it
+  if [[ -L $icons_dir ]]; then rm "$icons_dir"; fi
+  log "downloading the tessera icons"
+  mkdir -p "${icons_dir%/*}"
+  quiet git clone --quiet --depth 1 "$icons_url" "$icons_dir" \
+    || warn "couldn't download the tessera icons: rerun ./link.sh"
+}

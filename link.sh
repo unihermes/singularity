@@ -51,6 +51,8 @@ unfold .local/share/icons singularity
 unfold .local/share/applications singularity
 unfold .local/bin singularity
 
+sync_icons
+
 # Real files in the way (an app's self-written default) are moved to a
 # timestamped backup before stowing; the safe version of `stow --adopt`.
 backup_conflicts() {

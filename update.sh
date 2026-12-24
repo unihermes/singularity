@@ -130,6 +130,10 @@ main() {
   push_ahead
 
   ./link.sh
+  # it pulls the icons, so what is ahead there goes up after it
+  if [[ -e $icons_dir/.git && $(git config --type=bool singularity.autoPush || echo true) == true ]]; then
+    push_repo "$icons_dir"
+  fi
 
   # Relinking records or reuses the profile; all consumers use its resolver.
   source ./scripts/hardware.sh
