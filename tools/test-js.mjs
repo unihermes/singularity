@@ -1392,23 +1392,19 @@ test("fastfetch's logo is swapped in its config, and is as tall as the info", ()
     const parse = t => JSON.parse(t.replace(/^\s*\/\/.*$/gm, ""))
     const info = parse(config).modules.length
     assert.deepEqual(["blackhole", ...Object.keys(Logos.logos)], [...Values.choices.fastfetchLogo])
-    assert.equal(Logos.apply(config, "blackhole"), config)
-    assert.ok(Logos.rows(config, "blackhole").length > 0)
     const grey = v => ({ r: v, g: v, b: v })
     const shades = Logos.shades({ base: grey(0), accent: grey(0.4), text: grey(0.8), bright: grey(1) })
-    for (const key of Object.keys(Logos.logos)) {
-        const rows = Logos.logos[key], out = Logos.apply(config, key, shades)
+    for (const key of Values.choices.fastfetchLogo) {
+        const rows = Logos.rows(config, key), out = Logos.apply(config, key, shades)
         assert.equal(rows.length, info, key)
         assert.ok(rows.every(r => r.length === rows[0].length && r.length <= 64), key)
         assert.deepEqual([...Logos.rows(out, "blackhole")], [...rows], key)
         assert.deepEqual(parse(out).modules, parse(config).modules)
-    }
-    for (const key of Object.keys(Logos.tones)) {
-        const rows = Logos.logos[key], tones = Logos.tones[key]
-        // a shade for every drawn cell and only those, and no blank row
+        const tones = Logos.tones(config, key)
+        // a shade for every drawn cell and only those; contours fills every row
         assert.deepEqual(tones.map(r => r.replace(/[0-7]/g, "x")),
                          rows.map(r => [...r].map(c => c === "\u2800" ? " " : "x").join("")), key)
-        assert.ok(tones.every(r => r.trim()), key)
+        if (key === "contours") assert.ok(tones.every(r => r.trim()), key)
     }
     const drawn = spawnSync("node", [path.join(path.dirname(fileURLToPath(import.meta.url)), "contour-logo.mjs"), "js=1"], { encoding: "utf8" })
     assert.deepEqual(drawn.stdout.match(/[\u2800-\u28ff]{2,}/g), [...Logos.logos.contours])

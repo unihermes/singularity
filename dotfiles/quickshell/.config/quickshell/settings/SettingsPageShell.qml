@@ -480,7 +480,7 @@ SettingsPage {
             FastfetchLogoArt {
                 height: Theme.fs(70)
                 rows: FastfetchLogos.rows(fastfetchFile.text(), parent ? parent.value : "")
-                tones: FastfetchLogos.tones[parent ? parent.value : ""] || null
+                tones: parent ? FastfetchLogos.tones(fastfetchFile.text(), parent.value) : []
             }
         }
     }

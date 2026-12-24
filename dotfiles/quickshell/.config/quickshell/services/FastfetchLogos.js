@@ -95,9 +95,9 @@ var logos = {
     ],
 }
 
-// each cell's height, 0 to 7, for the logos coloured by it. contours is drawn
-// by tools/contour-logo.mjs, which says how
-var tones = {
+// each cell's tone, 0 to 7, where it can't be told from the dots: a contour's
+// height. tools/contour-logo.mjs draws that logo and says how
+var drawnTones = {
     contours: [
         "             554 3    345 67777   4     3 44             ",
         "             5433    33456 77666554 3 2 33  4  6         ",
@@ -122,7 +122,7 @@ var tones = {
     ],
 }
 
-// the colour of each height as [r, g, b], from the look's colour roles (QML
+// the colour of each tone as [r, g, b], from the look's colour roles (QML
 // colours): the accent, dimmed towards the ground, then up to the bright text
 function shades(c) {
     var mix = (a, b, t) => ["r", "g", "b"].map(k => Math.round((a[k] + (b[k] - a[k]) * t) * 255))
@@ -131,20 +131,66 @@ function shades(c) {
             mix(c.text, c.bright, 0.25), mix(c.text, c.bright, 1)]
 }
 
-// each row's colour, in the reference look's ramp: brightest at the middle
-var subtext = "122;122;122", text = "208;226;250", bright = "235;235;235", muted = "77;77;77"
-var ramp = [subtext, subtext, subtext, text, text, text,
-            bright, bright, bright, bright, bright, bright, bright,
-            text, text, text, subtext, subtext, muted, muted]
+// how many of a braille cell's eight dots are drawn
+function dots(cell) {
+    var n = 0
+    for (var b = cell ? cell.charCodeAt(0) - 0x2800 : 0; b > 0; b >>= 1) n += b & 1
+    return n
+}
+
+// how thickly drawn the logo is around a cell, 0 to 8
+function density(rows, x, y) {
+    var sum = 0, weight = 0
+    for (var j = -2; j <= 2; j++)
+        for (var i = -4; i <= 4; i++) {
+            var w = Math.exp(-(i * i / 8 + j * j / 2))
+            weight += w
+            sum += w * dots((rows[y + j] || "")[x + i])
+        }
+    return sum / weight
+}
+
+// how far a cell is from (cx, cy): 1 on the ellipse rx by ry columns, turned by `turn`
+function distance(x, y, cx, cy, rx, ry, turn) {
+    var dx = x - cx, dy = (y - cy) * 2, c = Math.cos(turn), s = Math.sin(turn)
+    return Math.hypot((dx * c + dy * s) / rx, (dy * c - dx * s) / ry)
+}
+
+// how light each logo's cells are, on any scale: tones() stretches it over the shades
+var light = {
+    blackhole: density,
+    pulsar: density,
+    // the core, and the thick parts of the arms
+    galaxy: (rows, x, y) => density(rows, x, y) / 8 + 0.5 * (1 - distance(x, y, 31, 10, 34, 17, -0.35)),
+    // round the centre of each wing
+    lorenz: (rows, x, y) => -Math.min(distance(x, y, 14, 7, 20, 16, 0), distance(x, y, 39, 8, 16, 14, 0)),
+}
+
+// the tone of each cell of the logo `key`, a digit each, with a space where it's blank
+function tones(config, key) {
+    if (drawnTones[key]) return drawnTones[key]
+    var drawing = rows(config, key), all = []
+    var values = drawing.map((r, y) => r.split("").map((cell, x) => {
+        if (!dots(cell)) return null
+        var v = light[key](drawing, x, y)
+        all.push(v)
+        return v
+    }))
+    all.sort((a, b) => a - b)
+    // the few darkest and lightest cells share the end tones
+    var low = all[Math.floor(all.length * 0.04)], high = all[Math.floor(all.length * 0.97)]
+    return values.map(r => r.map(v => v === null ? " "
+        : Math.round(Math.max(0, Math.min(1, (v - low) / (high - low))) * 7)).join(""))
+}
 
 var sourceLine = /("source":\s*)("(?:[^"\\]|\\.)*")/
 
 // one row of a logo with an escape wherever its colour changes
-function paint(row, heights, colours) {
+function paint(row, rowTones, colours) {
     var out = "", last = ""
     for (var i = 0; i < row.length; i++) {
-        if (heights[i] !== " " && heights[i] !== last) {
-            last = heights[i]
+        if (rowTones[i] !== " " && rowTones[i] !== last) {
+            last = rowTones[i]
             out += "\x1b[38;2;" + colours[last].join(";") + "m"
         }
         out += row[i]
@@ -152,14 +198,10 @@ function paint(row, heights, colours) {
     return out
 }
 
-// config.jsonc's text with the logo `key`, one with tones in `colours`
-// (shades()); unchanged for the config's own
+// config.jsonc's text with the logo `key` in `colours` (shades())
 function apply(config, key, colours) {
-    var rows = logos[key]
-    if (!rows) return config
-    var heights = tones[key]
-    var source = JSON.stringify(rows.map((r, i) =>
-        heights ? paint(r, heights[i], colours) : "\x1b[38;2;" + ramp[i] + "m" + r).join("\n"))
+    var cells = tones(config, key)
+    var source = JSON.stringify(rows(config, key).map((r, i) => paint(r, cells[i], colours)).join("\n"))
     return config.replace(sourceLine, (m, name) => name + source)
 }
 
