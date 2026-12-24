@@ -3,9 +3,9 @@
 - `dotfiles/singularity/.config/singularity/platform.sh` is the single detector
   (`has CAP`) and policy resolver (`feature NAME`). Its `profiles/laptop.conf`
   and `profiles/desktop.conf` select usage policies; hardware gates still apply.
-- `scripts/hardware.sh` sources that resolver and adds provisioning helpers. First
-  interactive install offers the detected choice; explicit laptop/desktop,
-  saved choice, then detection supply it elsewhere. `--plan` is read-only.
+- `scripts/hardware.sh` sources that resolver and adds provisioning helpers. The
+  profile is the one named (laptop/desktop), else the saved one, else detected;
+  install.sh's menu can switch it. `--plan` is read-only.
   Install, link and update must use `select_machine`, never duplicate detection.
 - Hardware packages go in `packages/hardware/CAP.txt`; policy packages in
   `packages/laptop.txt` or `packages/desktop.txt`. Hardware fixes use `has`;

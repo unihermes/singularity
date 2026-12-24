@@ -13,7 +13,7 @@ most of them on every push. To run one by hand:
 | `node --test tools/test-processes.mjs` | write queue, AI lifecycle order; an offscreen QML smoke test when `qs` is installed |
 | `node --test tools/test-notification-routing.mjs` | sidebar and desktop notification routing |
 | `python3 tools/test-ai-host.py` | sidebar host startup and command routing |
-| `python3 tools/test-platform.py`, `tools/check-hardware.sh` | profiles, hardware gates, package lists |
+| `python3 tools/test-platform.py`, `tools/check-hardware.sh` | profiles, hardware gates, package lists, the installer's defaults and app fixes |
 | `python3 tools/test-update.py` | `update.sh`: local commits and changes kept, conflicts, pushes, submodules |
 | `python3 tools/test-state-paths.py` | XDG migration, conflicts, compatibility paths |
 | `python3 tools/test-tools.py` | the repo tools and the hook's selection |

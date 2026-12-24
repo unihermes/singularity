@@ -37,6 +37,9 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `dotfiles/singularity/.config/singularity/*.defaults.*`: templates `link.sh` copies to the
   user's real files (Settings edits the copies). New binds in `binds.defaults.lua` reach
   existing `binds.lua` via `tools/merge-binds.mjs`.
+- `install.sh`: the menu's steps (`choice_add`, `step_on`) and the order of the run; its parts are in
+  `scripts/install/`, per-app fixes in `scripts/apps/` (one file each, `applies` and `apply`). `log` shows a
+  line, `note` and `quiet` only log it (`scripts/lib.sh`). New apps and steps are opt-in (`#+`, `optin`).
 - `system/`: root-owned files that install.sh's `put` copies to the same path under `/`.
 - `qs/DESIGN.md`: UI design reference; grep its `##` headings and read only the section needed.
 - `TODO.md`: "add to the to-do" = a new numbered item; remove done items, keep the file when empty.
@@ -44,6 +47,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 ## Reference docs (read only when relevant)
 
 - `docs/CHECKS.md`: check and test commands.
+- `docs/INSTALL.md`: installer options, defaults and what it changes; keep it in step with `install.sh`.
 - `docs/HARDWARE.md`: device profiles and `has`/`feature`/`Platform.has()` gating; before device or policy code.
 - `docs/MOCKUPS.md`: before proposing UI changes or making a mockup.
 - `docs/STATE-MIGRATION.md`: before changing `Paths.qml` or state locations.
