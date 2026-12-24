@@ -981,6 +981,43 @@ assert(onScreen(p), "a parked window comes back on screen")
 `)
 })
 
+test("A bind marks a launch only for another window of an open app", () => {
+    const source = fs.readFileSync(path.join(repo, "dotfiles/hypr/.config/hypr/hyprland.lua"), "utf8")
+    const block = source.slice(source.indexOf("-- An app bind focuses"), source.indexOf('require("binds")'))
+    const result = spawnSync("lua", ["-"], { encoding: "utf8", input: String.raw`
+local shared = { cmdOf = {}, appClasses = { ["zen-browser"] = "zen", ["~/term.sh"] = { "com.mitchellh.ghostty" } } }
+package.loaded.shared = shared
+local windows, marks, ran = {}, 0, 0
+function markLaunch() marks = marks + 1 end
+hl = {
+    dsp = { exec_cmd = function(cmd) return { cmd = cmd } end, focus = function() end,
+        window = { bring_to_top = function() end } },
+    dispatch = function(d) if d and d.cmd then ran = ran + 1 end end,
+    get_windows = function() return windows end, get_active_window = function() return nil end,
+}
+${block}
+local function marked(cmd)
+    marks, ran = 0, 0
+    hl.dsp.exec_cmd(cmd)()
+    assert(ran == 1, cmd .. " runs")
+    return marks == 1
+end
+assert(not marked("floorp --private-window"), "not open yet")
+for i, class in ipairs({ "floorp", "zen", "org.gimp.GIMP", "com.mitchellh.ghostty" }) do
+    windows[i] = { address = tostring(i), class = class, mapped = true, focus_history_id = i }
+end
+for _, cmd in ipairs({ "floorp --private-window", "/usr/bin/floorp -P x", "zen-browser --new-window",
+        "flatpak run org.gimp.GIMP", "~/term.sh -e btop" }) do
+    assert(marked(cmd), cmd)
+end
+for _, cmd in ipairs({ "playerctl next", "brightnessctl -n1 set 5%+", "grim - | wl-copy", "hyprpicker -a",
+        "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "qs ipc call media next", "~/.config/hypr/screenshot.sh area" }) do
+    assert(not marked(cmd), cmd)
+end
+` })
+    assert.equal(result.status, 0, result.stderr || result.error?.message)
+})
+
 test("An app's own maximize fills its window, and asking again restores it", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")

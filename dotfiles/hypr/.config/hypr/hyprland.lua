@@ -27,8 +27,9 @@ local syncGameKeys = require("game-keys")
 
 -- An app bind focuses the app when it's open (cycling through its windows,
 -- least recently used next), classes from shared.appClasses; otherwise it
--- marks a launch (markLaunch) and runs. Wrapped here so binds keep the plain
--- hl.dsp.exec_cmd("...") form the Keybinds window edits.
+-- runs, marked as a launch (markLaunch) if it's another window of an open
+-- app. Wrapped here so binds keep the plain hl.dsp.exec_cmd("...") form the
+-- Keybinds window edits.
 do
     local shared = require("shared")
 
@@ -60,12 +61,19 @@ do
         return onApp or target ~= nil, target
     end
 
-    -- the volume, media, lock and screenshot binds and calls to the shell open
-    -- no app: a popup that comes just after one is still its app's popup
-    local function opensNothing(cmd)
+    -- Whether cmd names an app that has a window, the only launch markLaunch
+    -- matters for: an app's first window is never taken for a popup. After any
+    -- other command (volume, media, a screenshot) a popup is still its app's.
+    -- Named by the program's appClasses, or by a word that is a window's class
+    -- or its last part (gimp for org.gimp.GIMP).
+    local function namesOpenApp(cmd)
         if type(cmd) ~= "string" then return false end
-        for _, prefix in ipairs({ "qs ipc ", "wpctl ", "loginctl ", "~/.config/hypr/" }) do
-            if cmd:sub(1, #prefix) == prefix then return true end
+        local names = {}
+        for word in cmd:gmatch("[^%s/\"'=;|&()]+") do names[word:lower()] = true end
+        for _, c in ipairs(classesOf(cmd:match("^%s*(%S+)")) or {}) do names[c:lower()] = true end
+        for _, w in ipairs(hl.get_windows()) do
+            local class = w.mapped and (w.class or ""):lower() or ""
+            if class ~= "" and (names[class] or names[class:match("[^.]*$")]) then return true end
         end
         return false
     end
@@ -84,7 +92,7 @@ do
                 end
                 return
             end
-            if markLaunch and not opensNothing(cmd) then markLaunch() end
+            if markLaunch and namesOpenApp(cmd) then markLaunch() end
             hl.dispatch(dispatcher)
         end
         -- what it runs, for game-keys.lua
