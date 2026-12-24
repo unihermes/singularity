@@ -25,6 +25,8 @@ ModuleFrame {
     // each mark already sits in a slot 2px wider on either side
     padH: Theme.modulePadH - 2
 
+    readonly property bool textual: ["numbers", "roman", "names"].includes(Theme.workspaceStyle)
+
     // 1..workspaceCount, and any workspace past those while it exists
     // (opened by hyprctl or a script, as the binds stop at the count)
     readonly property var ids: {
@@ -68,8 +70,7 @@ ModuleFrame {
             anchors.verticalCenter: parent.verticalCenter
             // a little wider than the mark so an empty
             // workspace is still a comfortable click target
-            readonly property bool textual: Theme.workspaceStyle === "numbers" || Theme.workspaceStyle === "roman"
-                || Theme.workspaceStyle === "names"
+            readonly property bool textual: wsFrame.textual
             // the apps style: an app open there, or null when it's empty
             readonly property var app: Theme.workspaceStyle === "apps" ? host.bar.workspaceApp(wsId) : null
             readonly property bool appMark: Theme.workspaceStyle === "apps" && app !== null
@@ -78,13 +79,21 @@ ModuleFrame {
             implicitWidth: (appMark ? appBox.width : textual ? num.width : pip.width) + (Theme.textBar ? Theme.modulePadH * 2 : 4)
             implicitHeight: Theme.textBar ? Theme.moduleHeight : Theme.moduleHeight - 8
 
-            // Terminal: the current one on an accent block
+            // Terminal: the current one on an accent block, neighbouring
+            // blocks (the scratchpad's too) running together as one
             Rectangle {
+                readonly property bool runsOn: parent.joinsNext || (parent.current && scratchMark.lit
+                    && parent.wsId === wsFrame.ids[wsFrame.ids.length - 1])
                 visible: Theme.textBar && parent.textual && (parent.current || wsMouse.containsMouse)
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
+                // overlapping the next block, so no seam shows between them
+                width: parent.width + (runsOn ? 1 : 0)
                 height: Theme.blockHeight
                 radius: Theme.radius
+                topLeftRadius: parent.joinsPrevious ? 0 : radius
+                bottomLeftRadius: topLeftRadius
+                topRightRadius: runsOn ? 0 : radius
+                bottomRightRadius: topRightRadius
                 color: parent.current ? Theme.accent : Theme.overlay
             }
 
@@ -215,6 +224,10 @@ ModuleFrame {
         anchors.verticalCenter: parent.verticalCenter
         implicitWidth: scratchRow.implicitWidth + (Theme.textBar ? Theme.modulePadH * 2 : 4)
         implicitHeight: Theme.textBar ? Theme.moduleHeight : Theme.moduleHeight - 8
+        readonly property bool lit: visible && shown
+        // its block continues the last workspace's
+        readonly property bool joinsPrevious: lit && wsFrame.textual
+            && wsFrame.visibleIds.includes(wsFrame.ids[wsFrame.ids.length - 1])
         readonly property color shownMark: Theme.textBar ? Theme.textOnAccent : Theme.accent
 
         // Terminal: on an accent block while shown, as the current workspace
@@ -224,6 +237,8 @@ ModuleFrame {
             width: parent.width
             height: Theme.blockHeight
             radius: Theme.radius
+            topLeftRadius: scratchMark.joinsPrevious ? 0 : radius
+            bottomLeftRadius: topLeftRadius
             color: scratchMark.shown ? Theme.accent : Theme.overlay
         }
 
