@@ -34,10 +34,7 @@ local function homeRect(win, saved, mon)
         r = W.fillArea(win, mon)
     else
         local area = W.G.area(mon)
-        local cx, cy = saved.x + saved.w / 2, saved.y + saved.h / 2
-        if saved.w <= area.w + 4 and saved.h <= area.h + 4
-                and cx >= mon.x and cx <= mon.x + mon.width / mon.scale
-                and cy >= mon.y and cy <= mon.y + mon.height / mon.scale then return saved end
+        if not W.G.stranded(saved, area, mon) then return saved end
         r = W.clampInto(area, saved.x, saved.y, saved.w, saved.h)
     end
     return { x = math.floor(r.x), y = math.floor(r.y), w = math.floor(r.w), h = math.floor(r.h) }

@@ -22,6 +22,15 @@ function G.fitted(rect, target)
         and math.abs(rect.w - target.w) <= 4 and math.abs(rect.h - target.h) <= 4
 end
 
+-- A rect that no longer belongs on mon: bigger than its usable area, or its
+-- centre off the monitor.
+function G.stranded(rect, area, mon)
+    local cx, cy = rect.x + rect.w / 2, rect.y + rect.h / 2
+    return rect.w > area.w + 4 or rect.h > area.h + 4
+        or cx < mon.x or cx > mon.x + mon.width / mon.scale
+        or cy < mon.y or cy > mon.y + mon.height / mon.scale
+end
+
 function G.shape(rect, area)
     local fw = clamp(rect.w / area.w, 1 / area.w, 1)
     local fh = clamp(rect.h / area.h, 1 / area.h, 1)

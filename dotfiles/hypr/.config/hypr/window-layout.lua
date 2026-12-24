@@ -340,14 +340,9 @@ local function refit(astray)
 end
 
 -- A floater whose monitor is smaller than the one it was sized for (a
--- workspace follows a monitor plugged in live): bigger than the usable area,
--- or its centre off the monitor.
+-- workspace follows a monitor plugged in live).
 local function strandedOn(w, area)
-    local mon = w.monitor
-    local cx, cy = w.at.x + w.size.x / 2, w.at.y + w.size.y / 2
-    return w.size.x > area.w + 4 or w.size.y > area.h + 4
-        or cx < mon.x or cx > mon.x + mon.width / mon.scale
-        or cy < mon.y or cy > mon.y + mon.height / mon.scale
+    return W.G.stranded(W.windowRect(w), area, w.monitor)
 end
 
 -- A floater sent to a smaller monitor comes inside it; refitMoved has the
