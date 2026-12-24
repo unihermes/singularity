@@ -1,11 +1,11 @@
-# Singularity - make Rounded tiles for untiled Steam games (started by
+# Singularity - make icon tiles for untiled Steam games and apps (started by
 # game-tiles.path)
 #
 # Steam writes in bursts as it installs, each a trigger: the pause lets a
 # burst land as one run, and runs are never rate-limited, since hitting the
 # limit would fail the path unit and stop the watch.
 [Unit]
-Description=Make Rounded icon tiles for new Steam games
+Description=Make icon tiles for new Steam games and apps
 StartLimitIntervalSec=0
 
 [Service]

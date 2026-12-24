@@ -552,8 +552,8 @@ Singleton {
     readonly property int windowIconSize: Math.min(moduleHeight - 8, barFs(Settings.windowIconSize))
     readonly property int windowIconPadding: sp(Settings.windowIconPadding)
     // how much the taskbar enlarges an app icon so its tile fills the slot:
-    // MacTahoe and Rounded draw their tiles inside a 6% empty margin
-    readonly property real appIconFill: /^(MacTahoe|Rounded)/.test(Settings.iconTheme) ? 1.13 : 1
+    // MacTahoe, Rounded and Reversal draw their tiles inside a 6% empty margin
+    readonly property real appIconFill: /^(MacTahoe|Rounded|Reversal)/.test(Settings.iconTheme) ? 1.13 : 1
     readonly property int iconSlotW:    windowIconSize + windowIconPadding * 2
     readonly property int iconHoverHeight: moduleStyle === "grouped" ? groupHeight - channelWidth * 2
         : textBar ? blockHeight : moduleTaskbar ? moduleHeight : moduleHeight - 2
