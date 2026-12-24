@@ -168,7 +168,7 @@ var choices = {
         wallpaperFill: ["fill", "fit", "center", "tile"],
         density:      ["compact", "normal", "roomy", "custom"],
         terminalApp:  ["alacritty", "ghostty"],
-        fastfetchLogo: ["blackhole", "galaxy", "pulsar", "lorenz"],
+        fastfetchLogo: ["blackhole", "galaxy", "pulsar", "lorenz", "contours"],
         windowAnim:   ["popin", "zoom", "fade", "fold", "slide", "rise", "drop", "none"],
         barStyle:     ["full", "floating", "islands"],
         workspaceStyle: ["pills", "dots", "lines", "blocks", "numbers", "roman", "names", "apps"],

@@ -1198,7 +1198,8 @@ Settings') are laid out the same way.
   windows, Clock, Control Centre icon, Visualizer, Launcher layout, Power
   menu, Window animation; `ModuleArt` draws the pictures) is a grid of tiles
   (`SettingsTiles`), four across, or three when each tile is a small
-  screen. Each tile draws what its value does; the current one has the lit
+  screen; `across` moves to the nearest number that fills every row, so no
+  tile is left alone on the last one. Each tile draws what its value does; the current one has the lit
   groove. Numbers stay steppers, and on/off stays a switch.
 - **Spot pickers:** a place on the screen (where notification popups
   appear) is a small screen with a spot per choice, drawing the thing

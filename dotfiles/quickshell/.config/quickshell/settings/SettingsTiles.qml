@@ -4,7 +4,8 @@
 //
 // `model` is [{ value, text }]. `art` is a Component drawn near the top of
 // each tile; it reads `parent.value`. `inline` draws it two fifths size with the
-// name beside it, for short tiles.
+// name beside it, for short tiles. `across` is how many to a row, moved to the
+// nearest number that fills every row.
 
 import QtQuick
 import Quickshell
@@ -16,12 +17,20 @@ Grid {
     property var model: []
     property var current
     property Component art: null
+    property int across: 4
     property int tileHeight: Theme.fs(70)
     property bool inline: false
     signal picked(var value)
 
     width: parent ? parent.width : 0
-    columns: 4
+    columns: {
+        var n = model.length
+        for (var d = 0; d < n; d++) {
+            if (across - d > 0 && n % (across - d) === 0) return across - d
+            if (n % (across + d) === 0) return across + d
+        }
+        return across
+    }
     spacing: Theme.spaceS
     bottomPadding: Theme.spaceXs
 

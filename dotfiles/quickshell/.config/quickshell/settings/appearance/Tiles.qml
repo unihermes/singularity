@@ -33,7 +33,7 @@ Column {
     }
 
     SettingsTiles {
-        columns: tl.columns
+        across: tl.columns
         tileHeight: tl.tileHeight
         inline: tl.inline
         model: (Settings.choices[tl.key] || []).map(v => ({ value: v, text: page.label(v, tl.key) }))
