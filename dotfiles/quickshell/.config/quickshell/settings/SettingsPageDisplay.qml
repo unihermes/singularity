@@ -71,6 +71,8 @@ SettingsPage {
     }
 
     Component.onCompleted: reread()
+    // the page goes when another opens: a write still waiting goes now
+    Component.onDestruction: if (vibranceWrite.running) vibranceWrite.triggered()
 
     function fieldValue(rule, key, fallback) {
         var f = rule && rule.fields[key]

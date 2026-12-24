@@ -69,5 +69,7 @@ Item {
     }
 
     Component.onCompleted: rereadLid()
+    // the page goes when another opens: a write still waiting goes now
+    Component.onDestruction: if (delayDebounce.running) delayDebounce.triggered()
     FileView { id: lidFile; path: lid.hasLid ? lid.lidPath : ""; blockLoading: true; printErrors: false }
 }

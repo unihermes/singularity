@@ -299,6 +299,14 @@ SettingsPage {
         return stepTimes.reduce((a, b) => Math.abs(b - sec) < Math.abs(a - sec) ? b : a)
     }
 
+    // the page goes when another opens: a write still waiting goes now, the
+    // charge limits' apart from the page's own process
+    Component.onDestruction: {
+        if (idleDebounce.running) writeIdle()
+        if (chargeDebounce.running) Quickshell.execDetached(["pkexec", chargeHelper, "Custom",
+            String(chargeStart), String(chargeStop)])
+    }
+
     Component.onCompleted: {
         reread()
         ladder = listeners.map((l, i) => i).sort((a, b) => listeners[a].timeout - listeners[b].timeout)
