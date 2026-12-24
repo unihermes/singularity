@@ -495,6 +495,7 @@ test("Settings defaults, looks and styles obey their choices and bounds", () => 
     }
     validate(V.defaults, 'defaults')
     for (const [name, look] of Object.entries(L.looks)) validate(look.settings, `look ${name}`)
+    for (const [name, look] of Object.entries(L.looks)) validate(look.light.settings, `light look ${name}`)
     for (const name of S.order) validate(S.stockOf(name), `style ${name}`)
     for (const key of Object.keys(V.limits)) assert.equal(typeof V.defaults[key], 'number', key)
     for (const key of Object.keys(V.choices)) {
@@ -514,6 +515,30 @@ test("Settings defaults, looks and styles obey their choices and bounds", () => 
     assert.ok(L.order.includes(V.defaults.look))
     assert.ok(S.order.includes(V.defaults.style))
     assert.ok(L.fonts.includes(V.defaults.systemFontFamily))
+})
+
+test("Every look has a readable dark and light half, with wallpapers that exist", () => {
+    const L = load("Looks.js")
+    const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+    const contrast = (a, b) => {
+        const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+    }
+    for (const name of L.order) for (const variant of ["dark", "light"]) {
+        const look = L.shade(name, variant), p = look.palette, label = `${name} ${variant}`
+        assert.equal(lum(p.base) > lum(p.text), variant === "light", label)
+        assert.equal(look.settings.accent, look.accent, label)
+        assert.deepEqual(Object.keys(p), Object.keys(L.looks[name].palette), label)
+        if (variant === "light") {
+            for (const [role, least] of [["text", 5.5], ["bright", 7], ["subtext", 4]])
+                assert.ok(contrast(p[role], p.bar) >= least, `${label} ${role}: ${contrast(p[role], p.bar)}`)
+            for (const c of [look.accent, look.good, look.alert])
+                assert.ok(contrast(c, p.panel) >= 3, `${label} ${c}: ${contrast(c, p.panel)}`)
+        }
+        if (look.wallpaper) assert.ok(fs.existsSync(path.join(services, "../../../../../wallpapers", look.wallpaper)), label)
+    }
 })
 
 test("Every installed font is listed once, by its own name", () => {

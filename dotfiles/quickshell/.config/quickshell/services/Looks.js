@@ -15,6 +15,9 @@
 //     scrim        how dark full-screen overlays dim
 //     motion       a factor on every animation (0: never moves)
 //     wallpaper    optional image in wallpapers/, put up when the look is picked
+//     light        the same look on light grounds: its own description,
+//                  palette, accent, good, alert and wallpaper; the rest is
+//                  shared (shade())
 //     layout       optional bar arrangement as Bar Widgets stores it
 //                  ({ left, centre, right, hidden, anchor }); replaces the
 //                  user's while the look is on
@@ -23,8 +26,8 @@
 //
 // The palette's roles are semantic: base the most recessed ground (meter
 // tracks), panel the flyouts' ground, overlay a hover fill, border a
-// stroke, text/bright the foreground. A light look makes the grounds light
-// and the foreground dark. Wallpaper colour mode swaps these ten for the
+// stroke, text/bright the foreground. A look's light half makes the grounds
+// light and the foreground dark. Wallpaper colour mode swaps these ten for the
 // image's tones (Wallpaper.qml).
 
 .pragma library
@@ -52,6 +55,14 @@ var looks = {
         good: "#7d9b7d", alert: "#a87676",
         wallpaper: "pissarro_boulevard_montmartre_at_night.jpg",
         settings: {},
+        light: {
+            palette: {
+                base: "#dcdcdc", bar: "#f2f2f2", panel: "#f8f8f8", surface: "#ebebeb", overlay: "#dfdfdf",
+                border: "#c6c6c6", muted: "#8e8e8e", subtext: "#5c5c5c", text: "#25324a", bright: "#141414",
+            },
+            accent: "#5555c8",
+            good: "#4f7a4f", alert: "#9a4f4f",
+        },
     },
     // Ports of well-known editor themes: their grounds and foregrounds laid
     // along the ramp, their signature hue as the accent (light, so accent
@@ -65,7 +76,18 @@ var looks = {
         },
         accent: "#1793d1",
         good: "#57a773", alert: "#d9534f",
+        wallpaper: "jansson_dawn_over_riddarfjarden.jpg",
         settings: { accentText: "white" },
+        light: {
+            description: "Cool near-white greys and the Arch logo's blue, deepened",
+            palette: {
+                base: "#d5dce3", bar: "#eff3f6", panel: "#f7f9fb", surface: "#e6ebf0", overlay: "#d9e0e7",
+                border: "#bec8d2", muted: "#8592a0", subtext: "#51606e", text: "#212b35", bright: "#0d1014",
+            },
+            accent: "#1179ac",
+            good: "#2f7d4c", alert: "#c23b36",
+            wallpaper: "kuindzhi_sea_crimea.jpg",
+        },
     },
     yaru: {
         name: "Yaru",
@@ -77,6 +99,15 @@ var looks = {
         accent: "#e95420",
         good: "#3eb34f", alert: "#c7162b",
         settings: { accentText: "white" },
+        light: {
+            description: "Ubuntu's light greys and its orange",
+            palette: {
+                base: "#dedede", bar: "#f2f2f2", panel: "#fafafa", surface: "#ebebeb", overlay: "#dfdfdf",
+                border: "#c8c8c8", muted: "#929292", subtext: "#5e5e5e", text: "#2b2b2b", bright: "#111111",
+            },
+            accent: "#e95420",
+            good: "#0e8420", alert: "#c7162b",
+        },
     },
     nord: {
         name: "Nord",
@@ -88,6 +119,15 @@ var looks = {
         accent: "#81a1c1",
         good: "#a3be8c", alert: "#bf616a",
         settings: { accentText: "white" },
+        light: {
+            description: "Snow Storm grounds, Polar Night text, a Frost blue accent",
+            palette: {
+                base: "#d8dee9", bar: "#eceff4", panel: "#f4f6f9", surface: "#e5e9f0", overlay: "#dbe1ea",
+                border: "#c2cad8", muted: "#8a94a8", subtext: "#4c566a", text: "#2e3440", bright: "#242933",
+            },
+            accent: "#5e81ac",
+            good: "#5f7f4a", alert: "#b04a55",
+        },
     },
     dracula: {
         name: "Dracula",
@@ -99,6 +139,15 @@ var looks = {
         accent: "#bd93f9",
         good: "#50fa7b", alert: "#ff5555",
         settings: { accentText: "white" },
+        light: {
+            description: "Alucard, Dracula's cream daylight theme, and its purple",
+            palette: {
+                base: "#e8e3d0", bar: "#f7f2e0", panel: "#fffbeb", surface: "#efead8", overlay: "#e2ddca",
+                border: "#cec8b2", muted: "#9a9478", subtext: "#6c664b", text: "#2a2a2a", bright: "#111111",
+            },
+            accent: "#644ac9",
+            good: "#14710a", alert: "#cb3a2a",
+        },
     },
     tokyonight: {
         name: "Tokyo",
@@ -110,6 +159,15 @@ var looks = {
         accent: "#7aa2f7",
         good: "#9ece6a", alert: "#f7768e",
         settings: { accentText: "white" },
+        light: {
+            description: "Tokyo Night Day's pale blue-greys and its blue",
+            palette: {
+                base: "#d0d5e3", bar: "#e1e2e7", panel: "#ebecf1", surface: "#d8dbe6", overlay: "#c8cddd",
+                border: "#b4b9cd", muted: "#848cb5", subtext: "#5a638f", text: "#343b58", bright: "#1f2540",
+            },
+            accent: "#2e7de9",
+            good: "#587539", alert: "#c64343",
+        },
     },
     catppuccin: {
         name: "Catppuccin",
@@ -121,6 +179,15 @@ var looks = {
         accent: "#cba6f7",
         good: "#a6e3a1", alert: "#f38ba8",
         settings: { accentText: "white" },
+        light: {
+            description: "Latte's soft lights and Mauve",
+            palette: {
+                base: "#dce0e8", bar: "#e6e9ef", panel: "#eff1f5", surface: "#e0e3eb", overlay: "#ccd0da",
+                border: "#bcc0cc", muted: "#9ca0b0", subtext: "#5c5f77", text: "#4c4f69", bright: "#2c2e44",
+            },
+            accent: "#8839ef",
+            good: "#358a23", alert: "#d20f39",
+        },
     },
     onedark: {
         name: "OneDark",
@@ -132,6 +199,15 @@ var looks = {
         accent: "#61afef",
         good: "#98c379", alert: "#e06c75",
         settings: { accentText: "white" },
+        light: {
+            description: "Atom's One Light greys and its blue",
+            palette: {
+                base: "#dfe0e2", bar: "#f0f0f1", panel: "#fafafa", surface: "#eaeaeb", overlay: "#dcdddf",
+                border: "#c9cace", muted: "#93949b", subtext: "#686b77", text: "#383a42", bright: "#202227",
+            },
+            accent: "#4078f2",
+            good: "#3f8a3e", alert: "#ca4238",
+        },
     },
     kanagawa: {
         name: "Kanagawa",
@@ -143,6 +219,15 @@ var looks = {
         accent: "#7e9cd8",
         good: "#98bb6c", alert: "#c34043",
         settings: { accentText: "white" },
+        light: {
+            description: "Lotus paper and ink, a blue accent",
+            palette: {
+                base: "#d5cea3", bar: "#ece5b6", panel: "#f2ecbc", surface: "#e5ddb0", overlay: "#dcd5ac",
+                border: "#c7be8f", muted: "#8a8980", subtext: "#6a6858", text: "#545464", bright: "#2f2f45",
+            },
+            accent: "#4d699b",
+            good: "#5d7540", alert: "#c84053",
+        },
     },
 }
 var order = Object.keys(looks)
@@ -191,7 +276,17 @@ function complete(look) {
         if (look.settings[k] === undefined) look.settings[k] = a[k]
     return look
 }
-for (var n in looks) complete(looks[n])
+for (var n in looks) {
+    var own = looks[n]
+    own.light = complete(Object.assign({}, own, { settings: Object.assign({}, own.settings), wallpaper: "" }, own.light))
+    complete(own)
+}
+
+// a look as it is on dark or light grounds (Settings.colourVariant)
+function shade(name, variant) {
+    var l = looks[name]
+    return l && variant === "light" ? l.light : l
+}
 
 // The accents the Appearance page offers besides the look's own: one per
 // hue around the wheel, at a lightness that reads on dark and light grounds.

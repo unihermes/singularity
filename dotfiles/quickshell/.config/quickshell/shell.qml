@@ -184,6 +184,7 @@ ShellRoot {
         function cycle(): void { Settings.cycle("look") }
         function set(name: string): void { Settings.set("look", name) }
         function get(): string { return Settings.look }
+        function shade(name: string): void { Settings.set("colourVariant", name) }
         // the appearance's saved default (Settings.saveAsDefault)
         function saveDefault(): void { Settings.saveAsDefault() }
         function resetToDefault(): void { Settings.reset() }

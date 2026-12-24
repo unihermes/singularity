@@ -63,7 +63,7 @@ SettingsTab {
 
     SettingsField {
         label: "Look"
-        hint: (Looks.looks[Settings.look] ? Looks.looks[Settings.look].description : "")
+        hint: Theme.look.description
             + (Settings.colourMode === "wallpaper" ? "; its greys rest while the wallpaper's are on" : "")
 
         // each look by name, with its ten greys and its accent
@@ -75,7 +75,7 @@ SettingsTab {
             current: Settings.look
             labelFor: v => Looks.looks[v] ? Looks.looks[v].name : v
             swatchesFor: v => {
-                var l = Looks.looks[v]
+                var l = Looks.shade(v, Settings.colourVariant)
                 return l ? colourTab.greys.map(g => l.palette[g]).concat([l.accent || l.palette.bright]) : []
             }
             onPicked: v => Settings.set("look", v)
@@ -84,9 +84,8 @@ SettingsTab {
 
     SettingsField {
         label: "Shade"
-        visible: Settings.colourMode === "wallpaper"
         hint: "Dark or light grounds; apps follow"
-        Choices { key: "colourVariant"; live: Settings.colourMode === "wallpaper" }
+        Choices { key: "colourVariant" }
     }
 
     SettingsField {

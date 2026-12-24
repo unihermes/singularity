@@ -41,7 +41,7 @@ Singleton {
     readonly property alias colourMode:  adapter.colourMode
     // "muted" (Wallpaper.mutedColors) or a matugen scheme type; only read in wallpaper mode
     readonly property alias colourScheme: adapter.colourScheme
-    // "dark" or "light", likewise
+    // "dark" or "light": which half of the look, or of the wallpaper palette, is on (setShade)
     readonly property alias colourVariant: adapter.colourVariant
     // a random wallpaper at login; mirrored to the wallpaper state file for
     // the login script
@@ -213,7 +213,7 @@ Singleton {
     // What the accent picker offers: the look's own accent first, then the
     // presets in Looks.js, then the accent in use if it's a custom one.
     readonly property string lookAccent: {
-        var l = Looks.looks[adapter.look]
+        var l = Looks.shade(adapter.look, adapter.colourVariant)
         return l && l.accent ? l.accent : ""
     }
     readonly property var accents: {
@@ -825,7 +825,7 @@ Singleton {
     // style's default with the current look's colours as designed.
     readonly property var defaults: {
         var d = styleDefaultOf(adapter.style)
-        var l = Looks.looks[adapter.look] || Looks.looks[Looks.fallback]
+        var l = Looks.shade(Looks.looks[adapter.look] ? adapter.look : Looks.fallback, adapter.colourVariant)
         for (var k in l.settings) d[k] = l.settings[k]
         d.look = Looks.looks[adapter.look] ? adapter.look : Looks.fallback
         return d
@@ -872,12 +872,24 @@ Singleton {
 
     // The look's colours and wallpaper, leaving the style and everything it holds.
     function applyLook(name) {
-        var l = Looks.looks[name]
+        var l = Looks.shade(name, adapter.colourVariant)
         if (!l) return
         root.applyLayout(adapter.look, name)
         adapter.look = name
         applyValues(l.settings)
         if (l.wallpaper) Wallpaper.setNamed(l.wallpaper)
+    }
+
+    // The look's other half: its colours and wallpaper on dark or light
+    // grounds. An accent or border of the user's own stays; a grey picked for
+    // the other grounds can't. The wallpaper palette keeps its image.
+    function setShade(v) {
+        if (choices.colourVariant.indexOf(v) === -1 || v === adapter.colourVariant) return
+        var from = Looks.shade(adapter.look, adapter.colourVariant), to = Looks.shade(adapter.look, v)
+        adapter.colourVariant = v
+        for (var k in to.settings)
+            if (k.startsWith("palette") || adapter[k] === from.settings[k]) adapter[k] = to.settings[k]
+        if (to.wallpaper && adapter.colourMode !== "wallpaper") Wallpaper.setNamed(to.wallpaper)
     }
 
     // a look's own module layout replaces Bar Widgets', which is set aside
@@ -924,6 +936,7 @@ Singleton {
         if (key === "barPosition") adapter.barPosition = (v === "bottom") ? "bottom" : "top"
         else if (key === "colourMode") setColourMode(v)
         else if (key === "look") applyLook(v)
+        else if (key === "colourVariant") setShade(v)
         else if (key === "accent" || hexKeys.indexOf(key) !== -1) adapter[key] = /^#[0-9a-fA-F]{6}$/.test(v) ? v : ""
         else if (key === "style") setStyle(v)
         else if (key === "density") setDensity(v)

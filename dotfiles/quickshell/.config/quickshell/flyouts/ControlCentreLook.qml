@@ -11,7 +11,7 @@ GlassPage {
 
     // a look's palette, dark to light, then its accent if it has one
     function swatches(name) {
-        var l = Looks.looks[name]
+        var l = Looks.shade(name, Settings.colourVariant)
         if (!l) return []
         var p = l.palette
         return [p.base, p.border, p.subtext, p.text].concat(l.accent ? [l.accent] : [])
@@ -124,6 +124,13 @@ GlassPage {
                 label: "Colours"
                 displayValue: Settings.colourMode === "wallpaper" ? "Wallpaper" + (Wallpaper.generating ? " …" : "") : "Look"
                 onStepped: Settings.set("colourMode", Settings.colourMode === "wallpaper" ? "grayscale" : "wallpaper")
+            }
+            FlyoutStepper {
+                wrap: true
+                controlWidth: list.controlWidth
+                label: "Shade"
+                displayValue: Settings.choiceLabel(Settings.colourVariant)
+                onStepped: Settings.set("colourVariant", Settings.colourVariant === "dark" ? "light" : "dark")
             }
             // only means anything once the colours come from the image
             FlyoutStepper {

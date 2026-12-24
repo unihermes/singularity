@@ -17,7 +17,7 @@ Singleton {
     // --- the look ------------------------------------------------------------
 
     readonly property string lookName: Looks.looks[Settings.look] ? Settings.look : Looks.fallback
-    readonly property var look: Looks.looks[lookName]
+    readonly property var look: Looks.shade(lookName, Settings.colourVariant)
 
     // what the style and its dials decide (Styles.resolve)
     readonly property var resolved: Styles.resolve({
