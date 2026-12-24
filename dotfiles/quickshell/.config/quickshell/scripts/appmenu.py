@@ -287,15 +287,26 @@ def main():
     else:
         follow_other(bus, registry)
 
+    # read from the fd itself: sys.stdin would keep a second line that came
+    # with the first in its own buffer, where this watch can't see it
+    rest = b""
+
     def on_stdin(fd, cond):
-        line = sys.stdin.readline()
-        if not line:
+        nonlocal rest
+        data = os.read(fd, 65536)
+        if not data:
             loop.quit()
             return False
+        *lines, rest = (rest + data).split(b"\n")
+        for line in lines:
+            command(line)
+        return True
+
+    def command(line):
         try:
             msg = json.loads(line)
         except ValueError:
-            return True
+            return
         cmd = msg.get("cmd")
         try:
             if cmd == "watch":
@@ -306,7 +317,6 @@ def main():
                 watcher.event(int(msg["id"]), {"open": "opened", "close": "closed", "click": "clicked"}[cmd])
         except (dbus.DBusException, KeyError, ValueError) as e:
             emit({"event": "error", "text": str(e)})
-        return True
 
     loop = GLib.MainLoop()
     GLib.io_add_watch(sys.stdin.fileno(), GLib.IO_IN | GLib.IO_HUP, on_stdin)
