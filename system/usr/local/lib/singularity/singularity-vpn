@@ -72,7 +72,7 @@ up() {
   keep=
   if [ "${3:-}" = killswitch ] && [ -e "$run/killswitch" ]; then keep=keep; fi
   # anything failing from here on leaves neither half a tunnel nor a block
-  trap 'rc=$?; trap - EXIT; [ "$rc" = 0 ] || down; exit "$rc"' EXIT
+  trap '[ $? = 0 ] || down' EXIT
   down $keep
   mkdir -m 755 "$run"
   # Only the keys a tunnel needs, so no PostUp or the like runs as root.
