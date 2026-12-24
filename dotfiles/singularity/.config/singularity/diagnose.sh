@@ -140,8 +140,11 @@ fi
 # --- tools -------------------------------------------------------------------
 sect "Required tools"
 missing=()
+# the visualizer's, unless install.sh's choices left it out
+optional=(cava)
+grep -qsxF -- -cava "${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices" && optional=()
 for t in hyprctl quickshell grim slurp wl-copy iwctl wpctl brightnessctl \
-         notify-send stow cava iw; do
+         notify-send stow iw "${optional[@]}"; do
   have "$t" || missing+=("$t")
 done
 if (( ${#missing[@]} == 0 )); then

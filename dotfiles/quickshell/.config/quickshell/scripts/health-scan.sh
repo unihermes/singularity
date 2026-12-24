@@ -70,15 +70,20 @@ done
 
 # --- the tools the shell shells out to ---------------------------------------
 # (Wi-Fi's and the backlight's only where there is one, as install.sh does)
-tools=(hyprctl quickshell grim slurp wl-copy wpctl notify-send stow cava matugen fd)
+tools=(hyprctl quickshell grim slurp wl-copy wpctl notify-send stow matugen fd)
+# the visualizer's, unless install.sh's choices left it out
+grep -qsxF -- -cava "${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices" || tools+=(cava)
 compgen -G '/sys/class/ieee80211/*' >/dev/null && tools+=(iwctl iw)
 compgen -G '/sys/class/backlight/*' >/dev/null && tools+=(brightnessctl)
-missing=()
+# the packages of the tools not named after theirs
+declare -A package=([hyprctl]=hyprland [quickshell]=aur/quickshell-git [wl-copy]=wl-clipboard
+	[wpctl]=wireplumber [notify-send]=libnotify [iwctl]=iwd)
+missing=() packages=()
 for tool in "${tools[@]}"; do
-	command -v "$tool" &>/dev/null || missing+=("$tool")
+	command -v "$tool" &>/dev/null || { missing+=("$tool"); packages+=("${package[$tool]:-$tool}"); }
 done
 if (( ${#missing[@]} )); then
-	emit bad tools "Missing tools" "${missing[*]}" "install:${missing[*]}" Install
+	emit bad tools "Missing tools" "${missing[*]}" "install:${packages[*]}" Install
 else
 	emit ok tools "Required tools" "All present"
 fi
