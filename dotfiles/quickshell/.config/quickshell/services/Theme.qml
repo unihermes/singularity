@@ -151,12 +151,10 @@ Singleton {
     readonly property color textOnMeter: 0.299 * meterFill.r + 0.587 * meterFill.g + 0.114 * meterFill.b > 0.65 ? "#111111" : "#ffffff"
     // the dimming behind full-screen overlays
     readonly property color scrim:         Qt.rgba(0, 0, 0, Settings.scrim / 100)
-    // the ground of flyouts, windows, cards and the bar (See-through)
+    // the ground of flyouts, windows, cards, the bar and the terminal (See-through)
     // Glass lifts dark palette colours into a neutral frost, leaving enough
     // opacity for text while letting the blurred background colour through.
     readonly property real panelOpacity: Math.min(1, resolved.opacity / 100 + (resolved.opacity < 100 ? (glass ? 0.18 : 0.06) : 0))
-    // the terminal's background, handed over by AppearanceSync
-    readonly property real terminalOpacity: resolved.terminalOpacity / 100
     function glassTone(c) {
         var frost = isLight ? c : Qt.tint(c, Qt.rgba(1, 1, 1, 0.14))
         return opt("tint") ? Qt.tint(frost, alpha(accent, 0.14)) : frost

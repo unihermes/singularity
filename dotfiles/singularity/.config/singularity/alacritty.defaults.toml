@@ -43,7 +43,7 @@ history = 10000
 # open windows live. The 16 ANSI slots are a lightness ramp in the look's own
 # tones rather than hues, so everything that colours its output -- ls, git diff,
 # compiler errors -- stays legible but monochrome. The background's opacity
-# comes from there too (Theme.terminalOpacity), so looks and styles can set
+# comes from there too (Theme.panelOpacity), so looks and styles can set
 # it. Anything set in this file overrides the import, which is why there is no
 # [colors] block or window.opacity here. Until the shell has run once the file
 # doesn't exist and alacritty uses its defaults.

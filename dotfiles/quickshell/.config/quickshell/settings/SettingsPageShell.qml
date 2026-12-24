@@ -341,7 +341,7 @@ SettingsPage {
             Rectangle {
                 anchors.fill: parent
                 color: Theme.base
-                opacity: Theme.terminalOpacity
+                opacity: Theme.panelOpacity
             }
 
             // points to pixels, as both terminals size their font

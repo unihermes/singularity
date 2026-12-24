@@ -31,8 +31,6 @@
 //            never shows. Modules only such an arrangement names
 //            (Settings.styleOnlyWidgets) appear only under it
 //   windows  optional { focusedOpacity, unfocusedOpacity }
-//   terminalOpacity  optional: the terminal's background opacity in percent
-//            (90 without it), which See-through lowers with the panels
 //   settings optional stock values over `stock` below
 // Controls draw per style too (Switch, Slider, FlyoutSegmented, FlyoutChip).
 //
@@ -54,9 +52,8 @@ var styles = {
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "//", clockIsland: true },
         // the bar, panels and motion as `stock`
         options: [],
-        // solid windows; the terminal a touch see-through, as it always was
+        // solid windows
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 90,
     },
     // an instrument panel: narrow Iosevka, the readouts (workspaces, the
     // clock to the second, weather) at the left, the open windows centred
@@ -86,7 +83,6 @@ var styles = {
             { key: "headingMark", value: "//", off: "", label: "// before headings", hint: "An accent // ahead of each heading", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 90,
     },
     glass: {
         name: "macOS", hint: "A frosted menu bar and a floating Dock",
@@ -120,7 +116,6 @@ var styles = {
             { id: "glow", label: "Glow on accents", hint: "Lit switches, thumbs and chips glow", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 80,
     },
     pane: {
         name: "Windows", hint: "A taskbar along the bottom: Start menu, search box, square flat tiles",
@@ -148,7 +143,6 @@ var styles = {
             { key: "shadows", label: "Shadows", hint: "Soft shadows under flyouts", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 90,
     },
     ubuntu: {
         name: "Ubuntu", hint: "A top bar with the clock in the middle and a dock down the side",
@@ -182,7 +176,6 @@ var styles = {
             { key: "shadows", label: "Shadows", hint: "Soft shadows under menus and the dock", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 95,
     },
     // a stock status bar: Terminus, plain modules with no frames round them
     // and the levels in words (VOL 21%), the workspaces and windows at the
@@ -213,7 +206,6 @@ var styles = {
             { key: "heavyLines", label: "Heavy lines", hint: "Every stroke 2px, windows' borders too", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 100,
     },
     // chunky and roomy: Geist Mono on a tall bar, each workspace showing its
     // app, the time alone in the middle
@@ -242,7 +234,6 @@ var styles = {
             { key: "gradient", label: "Shaded grounds", hint: "A faint shade down the bar and panels", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 100,
     },
     // soft and airy: Cascadia Code on three islands, music and weather at
     // the left, the workspaces and windows in the middle, the clock with the
@@ -300,7 +291,6 @@ var styles = {
             { key: "heavyLines", label: "Heavy lines", hint: "Hairlines 2px and heavy rules 4px", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
-        terminalOpacity: 95,
     },
     // a workstation's front panel: IBM Plex Mono, the open windows as task
     // buttons by the menu, the workspaces centred, the clock in the status
@@ -476,7 +466,6 @@ function resolve(s) {
         // Glass's square chips sit flush
         moduleGap: modules === "taskbar" || st.glass ? 0 : Math.max(1, Math.round(2 * s.spacing / 100)),
         opacity: Math.round(s.seeThrough * see),
-        terminalOpacity: Math.round((st.terminalOpacity || 90) * s.seeThrough / 100),
         glass: !!st.glass,
         textBar: !!st.textBar,
         evenCorners: !!st.evenCorners,

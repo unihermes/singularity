@@ -218,7 +218,7 @@ What each style is (Styles.js) and its stock:
 | Current row | tick | tick | tinted ground | tick | tinted ground |
 | Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER | Sentence case | Sentence case |
 | Clock island | on | on | on | off | off |
-| Windows' opacity (focused / unfocused / terminal) | 100 / 100 / 90 | 100 / 100 / 90 | 100 / 100 / 100 | 100 / 100 / 80 | 100 / 100 / 95 |
+| Windows' opacity (focused / unfocused) | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
 | Own options (stock) | none | Inner stroke always lit (off), Heavy lines (off), `//` before headings (on) | Shadows (on), Accent-tinted chips (off), Shaded grounds (off) | Heavy blur (on), Accent-tinted glass (off), Glow on accents (on) | Top bar layout (on), Dock (on), Panel mode (on), Auto-hide dock (off), Shadows (on) |
 
 Each style also starts the Bar, Panels and Motion tabs its own way (its
@@ -257,8 +257,8 @@ How each setting meets the style:
   under Channel and Double (they have none); under Solid, Pane and Ubuntu it's
   one of the style's own options. Heavy lines does nothing under Solid and
   Glass; under Double it's an option. Shaded grounds works everywhere and is
-  Solid's option. See-through works everywhere, and lowers the terminal's opacity
-  (Styles.js `terminalOpacity`) with it; Glass multiplies it by 0.7,
+  Solid's option. See-through works everywhere, the terminal
+  included (it takes the panels' opacity and blur); Glass multiplies it by 0.7,
   0.6 with Heavy blur. Window shadow "Style" follows the style's shadow and
   Shadows. Density, Spacing and Row height work everywhere; Spacing is the
   gap between bar chips except in taskbar slots, which touch.
@@ -1341,7 +1341,7 @@ Settings') are laid out the same way.
   left (the wallpaper through the background at the opacity, the prompt
   with the path pill then ❯ in the look's colours at the font size, the
   cursor's shape and blink) with Font size and Cursor beside it. The
-  opacity is the style's, lowered by See-through, with no row here; Cursor
+  opacity is the panels' (`Theme.panelOpacity`), with no row here; Cursor
   is Block · Beam · Underline with the blink switch beside it. Font size
   and cursor are written to both terminals. BASH ALIASES: each alias is a
   row, its command lined up in a column after the name

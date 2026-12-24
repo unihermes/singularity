@@ -195,9 +195,6 @@ test("Styles resolve every style, and Pane is square", () => {
     assert.equal(S.resolve(Object.assign({ style: "double" }, base)).flyoutAttach, "flush")
     assert.equal(S.resolve(Object.assign({ style: "double" }, base, { barStyle: "floating" })).flyoutAttach, "floating")
     assert.equal(S.resolve(Object.assign({ style: "glass" }, base)).opacity, 70)
-    assert.equal(S.resolve(Object.assign({ style: "glass" }, base)).terminalOpacity, 80)
-    assert.equal(S.resolve(Object.assign({ style: "capsule" }, base)).terminalOpacity, 90)
-    assert.equal(S.resolve(Object.assign({ style: "terminal" }, base, { seeThrough: 85 })).terminalOpacity, 85)
 })
 
 test("Ubuntu's dock goes down the left, the rest keep it at the bottom", () => {
