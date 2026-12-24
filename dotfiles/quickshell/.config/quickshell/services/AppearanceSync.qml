@@ -621,8 +621,10 @@ Scope {
         var solid = Theme.panelOpacity >= 1
         var thunar = "window.thunar {\n  background-color: "
             + (solid ? o.window_bg_color : rgba(Theme.panelFill, Theme.panelOpacity.toFixed(2))) + ";\n}\n"
-            + "window.thunar .view:not(:selected):not(:hover), window.thunar .view header button {\n"
+            + "window.thunar .view:not(:selected):not(:hover):not(.rubberband), window.thunar .view header button {\n"
             + "  background-color: " + (solid ? o.view_bg_color : "transparent") + ";\n}\n"
+            // the box dragged round files, over them
+            + "window.thunar .view.rubberband {\n  background-color: " + rgba(Theme.accent, 0.2) + ";\n}\n"
             + "window.thunar toolbar, window.thunar menubar, window.thunar statusbar,\n"
             + "window.thunar notebook > stack, window.thunar scrolledwindow {\n  background-color: transparent;\n}\n"
         // GTK4 without libadwaita still reads the named colours
