@@ -174,11 +174,21 @@ AiSession {
         if (sessionId !== "") c.push("--resume", sessionId)
         proc.command = c.concat(extraArgs)
         proc.ready = false
+        restartDue = false
         proc.running = true
     }
 
     onModelPickChanged: if (proc.running) control({ subtype: "set_model", model: modelPick || "default" })
-    onReasoningPickChanged: if (proc.running && !busy) { killing = true; proc.signal(15) }
+    // the effort is fixed at the start: a new one takes a restart, after the
+    // turn when one is running
+    property bool restartDue: false
+    onReasoningPickChanged: if (proc.running && !killing) { restartDue = true; restartIfDue() }
+    function restartIfDue() {
+        if (!restartDue || busy) return
+        restartDue = false
+        killing = true
+        proc.signal(15)
+    }
     onModeChanged: if (proc.running && mode !== cliMode) control({ subtype: "set_permission_mode", mode: mode })
 
     Process {
@@ -367,6 +377,7 @@ AiSession {
         activity = ""
         asks = []
         unseen = true
+        if (proc.running) restartIfDue()
         if (!wasStopped) turnEnded()
     }
 

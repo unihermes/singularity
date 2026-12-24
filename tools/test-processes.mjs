@@ -211,7 +211,7 @@ function session(engine) {
         modelName: '', slashCommands: [], contextUsed: 0, contextWindow: 0, unseen: false,
         tools: null, appendPrompt: '', extraArgs: [], nextId: 0, nextRequest: 0, cliMode: '',
         commandRunning: false, commandRow: -1, commandOutput: '', commandStopped: false, shellContext: '', generation: 0,
-        commandProc: { running: false },
+        commandProc: { running: false }, restartDue: false,
         label: engine, envelope: engine === 'Hermes' ? { jsonrpc: '2.0' } : {}, initParams: {},
         readyNotice: engine === 'Codex' ? 'initialized' : '',
         hermesMode: 'default', replaying: false, skipping: false, callRows: {}, textRow: -1, textKind: '', turnStart: 0,
@@ -318,6 +318,17 @@ test('Codex accepts file edits itself under Accept edits, and still asks for com
     assert.deepEqual(c.s.asks.map(a => a.id), [8, 9])
     // "on-request" never asks once the sandbox is off
     assert.match(source('CodexSession.qml'), /"acceptEdits" \? "untrusted"/)
+})
+test('Claude restarts for a new effort once the running turn is over', () => {
+    const c = session('Claude')
+    c.proc.running = true
+    c.s.busy = true
+    c.s.restartDue = true
+    c.s.restartIfDue()
+    assert.equal(c.signals.length, 0)
+    c.read({ type: 'result', subtype: 'success' })
+    assert.equal(c.signals.length, 1)
+    assert.equal(c.s.restartDue, false)
 })
 test('Codex reset/resume drops old responses, clears canceled resume state and waits for history before send', () => {
     const c = session('Codex')
