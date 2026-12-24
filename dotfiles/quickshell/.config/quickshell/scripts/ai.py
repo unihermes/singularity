@@ -24,6 +24,7 @@
 # base64), text as { kind: "text", label, text }; null when there's nothing.
 
 import base64
+import codecs
 import json
 import os
 import re
@@ -157,7 +158,8 @@ def file(path):
     with open(path, "rb") as f:
         raw = f.read(TEXT_MAX + 1)
     try:
-        text = raw.decode("utf-8")
+        # the read can stop inside a character, which is cut rather than an error
+        text = codecs.getincrementaldecoder("utf-8")().decode(raw, final=len(raw) <= TEXT_MAX)
     except UnicodeDecodeError:
         text = "\0"
     if "\0" in text:
