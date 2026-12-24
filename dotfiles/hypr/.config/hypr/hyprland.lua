@@ -60,6 +60,16 @@ do
         return onApp or target ~= nil, target
     end
 
+    -- the volume, media, lock and screenshot binds and calls to the shell open
+    -- no app: a popup that comes just after one is still its app's popup
+    local function opensNothing(cmd)
+        if type(cmd) ~= "string" then return false end
+        for _, prefix in ipairs({ "qs ipc ", "wpctl ", "loginctl ", "~/.config/hypr/" }) do
+            if cmd:sub(1, #prefix) == prefix then return true end
+        end
+        return false
+    end
+
     local execCmd = hl.dsp.exec_cmd
     hl.dsp.exec_cmd = function(cmd, ...)
         local dispatcher = execCmd(cmd, ...)
@@ -74,7 +84,7 @@ do
                 end
                 return
             end
-            if markLaunch then markLaunch() end
+            if markLaunch and not opensNothing(cmd) then markLaunch() end
             hl.dispatch(dispatcher)
         end
         -- what it runs, for game-keys.lua
