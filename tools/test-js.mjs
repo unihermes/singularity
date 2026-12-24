@@ -967,7 +967,7 @@ test("An app's key brings back its hidden window, and one launched over the scra
 local H = dofile("tools/window-harness.lua")
 H.load()
 hl.dsp.exec_cmd = function(cmd) return { kind = "exec", name = "exec", args = {}, cmd = cmd } end
-for _, name in ipairs({ "platform", "displays", "env", "autostart", "looks", "input", "overrides", "binds", "windows" }) do
+for _, name in ipairs({ "platform", "displays", "env", "autostart", "looks", "input", "overrides", "binds", "lid-input", "windows" }) do
     package.loaded[name] = {}
 end
 package.loaded["game-keys"] = function() end
@@ -1068,6 +1068,33 @@ W.onFocusUnpark()
 H.flush()
 assert(onScreen(p), "a parked window comes back on screen")
 `)
+})
+
+test("A shut lid turns off the built-in input devices and no others", () => {
+    const result = spawnSync("lua", ["-"], { cwd: repo, encoding: "utf8", input: String.raw`
+package.loaded.shared = { allows = function() return true end }
+local lid, enabled, binds = "open", {}, {}
+io.popen = function() return { read = function() return "state: " .. lid end, close = function() end } end
+io.open = function()
+    local lines = { "I: Bus=0011 Vendor=0001", 'N: Name="AT Translated Set 2 keyboard"',
+        "I: Bus=0018 Vendor=0488", 'N: Name="VEN_0488:00 0488:102D Touchpad"',
+        "I: Bus=0019 Vendor=0000", 'N: Name="Power Button"',
+        "I: Bus=0003 Vendor=046d", 'N: Name="USB Mouse"' }
+    local i = 0
+    return { lines = function() return function() i = i + 1; return lines[i] end end, close = function() end }
+end
+hl = { device = function(d) enabled[d.name] = d.enabled end, bind = function(key, run) binds[key] = run end }
+local function check(want)
+    assert(enabled["at-translated-set-2-keyboard"] == want and enabled["ven_0488:00-0488:102d-touchpad"] == want)
+    assert(enabled["power-button"] == nil and enabled["usb-mouse"] == nil)
+end
+local load = function() dofile("dotfiles/hypr/.config/hypr/lid-input.lua") end
+load(); check(nil)
+binds["switch:on:Lid Switch"](); check(false)
+binds["switch:off:Lid Switch"](); check(true)
+lid = "closed"; load(); check(false)
+` })
+    assert.equal(result.status, 0, result.stderr)
 })
 
 test("A bind marks a launch only for another window of an open app", () => {

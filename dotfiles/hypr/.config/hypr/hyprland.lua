@@ -10,6 +10,7 @@
 --   overrides  this machine's hyprland.json, then Game Mode
 --   game-keys  SUPER binds and CTRL+SPACE off while a game has focus
 --   binds      every keybind; the Keybinds window rewrites this one
+--   lid-input  the built-in input devices off while the lid is shut
 --   windows    monocle, popouts, scratchpad, tabs (with window-rules and
 --              window-keys)
 --
@@ -103,6 +104,7 @@ do
 end
 
 require("binds")
+require("lid-input")
 require("windows")
 syncGameKeys()
 

@@ -25,6 +25,8 @@
 #   past the hour hibernates at once. Plain suspend without hibernation.
 #   With /etc/singularity/hibernate.conf (hibernate-window.sh) suspends are
 #   plain and only hibernate inside its hours, via the sleep hook's alarm.
+# - While shut, the built-in input devices are off (lid-input.lua does it at
+#   once; repeated here from what the lid reads once settled, and on resume).
 # - While shut, key/mouse DPMS wake is off (the lid presses on them); back
 #   on at open.
 # - blank()/unblank() assert DPMS for a couple of seconds, since Hyprland's
@@ -123,6 +125,13 @@ dpms() {  # dpms on|off [monitor]
 input_wakes() {  # input_wakes true|false
     hyprctl eval "hl.config({ misc = { key_press_enables_dpms = $1,
         mouse_move_enables_dpms = $1 } })" >/dev/null 2>&1
+}
+
+# the built-in keyboard, touchpad and touchscreen follow the lid (lid-input.lua)
+sync_input() {
+    local closed=false
+    lid_closed && closed=true
+    hyprctl eval "singularityLidInput($closed)" >/dev/null 2>&1
 }
 
 panel_on() {  # anything eDP-1 reports off
@@ -286,6 +295,7 @@ settled() {  # settled MARKER SECONDS
 case "${1:-event}" in
 event)
     settled "$run-lid-marker" 1.5 || exit 0
+    sync_input
 
     if lid_closed; then
         if docked; then
@@ -330,6 +340,7 @@ sleep)
     fi
     ;;
 resume)
+    sync_input
     if lid_closed && ! docked; then
         rm -f "$slept_dark"
         arm "$rewake_delay"
