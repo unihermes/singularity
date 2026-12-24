@@ -4,11 +4,14 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 staged=$(git diff --cached --name-only)
-changed() { grep -Eq "^tools/git-hooks/pre-commit$|$1" <<< "$staged"; }
 log=$(mktemp "${TMPDIR:-/tmp}/singularity-check.XXXXXX")
 trap 'rm -f -- "$log"' EXIT
 
-run() {
+# check PATHS COMMAND... -- runs COMMAND when a staged path matches PATHS (every
+# check when it is this hook that changed)
+check() {
+    grep -Eq "^tools/git-hooks/pre-commit$|$1" <<< "$staged" || return 0
+    shift
     if "$@" >"$log" 2>&1; then
         echo "PASS $*"
     else
@@ -18,71 +21,40 @@ run() {
     fi
 }
 
-if changed 'quickshell/settings/|services/SettingsIndex\.js$|^tools/check-settings-index\.py$'; then
-    run python3 tools/check-settings-index.py
-fi
-
-if changed 'quickshell/.*\.(qml|js)$|^tools/check-unused\.py$'; then
-    run python3 tools/check-unused.py
-fi
-
-if changed 'quickshell/services/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$|hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$'; then
-    run node --test tools/test-js.mjs
-fi
-
-if changed 'services/(Settings\.qml|SettingsValues\.js)$|tools/(test-settings|qml-harness)\.mjs$'; then
-    run node --test tools/test-settings.mjs
-fi
-
-if changed 'quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$|services/(AtomicFileWrite|Files|Ai|AiSession|RpcSession|ClaudeSession|CodexSession|HermesSession)\.qml$|tools/(test-processes|qml-harness)\.mjs$'; then
-    run node --test tools/test-processes.mjs
-fi
-
-if changed 'quickshell/(scripts/ai_host\.py|AiHost\.qml|services/(Ai|Notifications)\.qml)$|^tools/test-(ai-host\.py|notification-routing\.mjs)$'; then
-    run python3 tools/test-ai-host.py
-    run node --test tools/test-notification-routing.mjs
-fi
-
-if changed 'quickshell/scripts/ollama-claude\.py$|^tools/test-ollama-claude\.py$'; then
-    run python3 tools/test-ollama-claude.py
-fi
-
-if changed 'quickshell/scripts/calendar-events\.py$|^tools/test-calendar-events\.py$'; then
-    run python3 tools/test-calendar-events.py
-fi
-
-if changed 'quickshell/scripts/phone-link\.py$|^tools/test-phone-link\.py$'; then
-    run python3 tools/test-phone-link.py
-fi
-
-if changed 'quickshell/scripts/viz-capture\.py$|^tools/test-viz-capture\.py$'; then
-    run python3 tools/test-viz-capture.py
-fi
-
-if changed '^tools/(ollama-status|test-ollama-status)\.py$'; then
-    run python3 tools/test-ollama-status.py
-fi
-
-if changed 'state-paths\.py$|^link\.sh$|hypr/autostart\.lua$|quickshell/services/Paths\.qml$'; then
-    run python3 tools/test-state-paths.py
-fi
-
-if changed '^(packages/|scripts/(hardware|lib)\.sh$|install\.sh$|update\.sh$|tools/check-hardware\.sh$)|singularity/(platform\.sh|profiles/)'; then
-    run tools/check-hardware.sh
-fi
-
-if changed '^(update\.sh|scripts/lib\.sh|tools/test-update\.py)$'; then
-    run python3 tools/test-update.py
-fi
-
-if changed '^(packages/|scripts/(install|apps)/)|^(scripts/(hardware|lib|choices)\.sh|scripts/wanted\.awk|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$'; then
-    run python3 tools/test-platform.py
-fi
-
-if changed '^tools/(context|check-syntax|check-unused|test-tools)\.py$'; then
-    run python3 tools/test-tools.py
-fi
-
-if changed '\.(sh|py|lua)$|^system/usr/local/lib/singularity/'; then
-    run python3 tools/check-syntax.py
-fi
+check 'quickshell/settings/|services/SettingsIndex\.js$|^tools/check-settings-index\.py$' \
+    python3 tools/check-settings-index.py
+check 'quickshell/.*\.(qml|js)$|^tools/check-unused\.py$' \
+    python3 tools/check-unused.py
+check 'quickshell/services/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$|hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$' \
+    node --test tools/test-js.mjs
+check 'services/(Settings\.qml|SettingsValues\.js)$|tools/(test-settings|qml-harness)\.mjs$' \
+    node --test tools/test-settings.mjs
+check 'quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$|services/(AtomicFileWrite|Files|Ai|AiSession|RpcSession|ClaudeSession|CodexSession|HermesSession)\.qml$|tools/(test-processes|qml-harness)\.mjs$' \
+    node --test tools/test-processes.mjs
+host='quickshell/(scripts/ai_host\.py|AiHost\.qml|services/(Ai|Notifications)\.qml)$|^tools/test-(ai-host\.py|notification-routing\.mjs)$'
+check "$host" \
+    python3 tools/test-ai-host.py
+check "$host" \
+    node --test tools/test-notification-routing.mjs
+check 'quickshell/scripts/ollama-claude\.py$|^tools/test-ollama-claude\.py$' \
+    python3 tools/test-ollama-claude.py
+check 'quickshell/scripts/calendar-events\.py$|^tools/test-calendar-events\.py$' \
+    python3 tools/test-calendar-events.py
+check 'quickshell/scripts/phone-link\.py$|^tools/test-phone-link\.py$' \
+    python3 tools/test-phone-link.py
+check 'quickshell/scripts/viz-capture\.py$|^tools/test-viz-capture\.py$' \
+    python3 tools/test-viz-capture.py
+check '^tools/(ollama-status|test-ollama-status)\.py$' \
+    python3 tools/test-ollama-status.py
+check 'state-paths\.py$|^link\.sh$|hypr/autostart\.lua$|quickshell/services/Paths\.qml$' \
+    python3 tools/test-state-paths.py
+check '^(packages/|scripts/(hardware|lib)\.sh$|install\.sh$|update\.sh$|tools/check-hardware\.sh$)|singularity/(platform\.sh|profiles/)' \
+    tools/check-hardware.sh
+check '^(update\.sh|scripts/lib\.sh|tools/test-update\.py)$' \
+    python3 tools/test-update.py
+check '^(packages/|scripts/(install|apps)/)|^(scripts/(hardware|lib|choices)\.sh|scripts/wanted\.awk|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$' \
+    python3 tools/test-platform.py
+check '^tools/(context|check-syntax|check-unused|test-tools)\.py$' \
+    python3 tools/test-tools.py
+check '\.(sh|py|lua)$|^system/usr/local/lib/singularity/' \
+    python3 tools/check-syntax.py
