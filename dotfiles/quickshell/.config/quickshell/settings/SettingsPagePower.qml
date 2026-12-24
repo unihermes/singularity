@@ -1,9 +1,9 @@
 // One POWER section (the battery card and its charge, the power profile,
 // remembered by PPD, and charging), then the idle ladder: a timeline whose
 // dots drag to set each step's time, and a row per step with its time or
-// Never; suspend on battery and plugged in share one row. Charging is the BIOS's charge mode and Custom stop/resume,
-// read from sysfs and written by singularity-charge via pkexec once a drag
-// or stepper settles (each is a firmware write). The ladder is
+// Never; suspend on battery and plugged in share one row. Charging is the
+// BIOS's charge mode and Custom stop/resume (ChargeLimits), written once a
+// drag settles (each is a firmware write). The ladder is
 // hypridle.conf's listener blocks, edited in place: the `timeout = N`
 // number, or a step turned off commented out with `#~ `; the rest of the
 // file is untouched, and hypridle restarts once per burst. Then the LID
@@ -72,13 +72,15 @@ SettingsPage {
 
     // --- charging ------------------------------------------------------------
 
-    readonly property string chargeHelper: "/usr/local/lib/singularity/singularity-charge"
-    // the kernel's charge_types name, "" until read or on a battery without one
-    property string chargeMode: ""
-    property int chargeStart: 0
-    property int chargeStop: 0
-    property bool chargeHelperFound: false
-    property bool chargeBusy: false
+    Connections {
+        target: ChargeLimits
+        function onWriteFinished(ok, error) {
+            if (!ok) page.say("The BIOS refused the change" + (error ? ": " + error : ""), true)
+            else page.say(ChargeLimits.mode === "Custom"
+                ? "Charging stops at " + ChargeLimits.stop + "%, resumes below " + ChargeLimits.start + "%"
+                : "Charge mode saved", false)
+        }
+    }
 
     // Express is the kernel's Fast. Trickle is the BIOS's "Primarily AC
     // use": it can be set there, but has no segment here, so it lights none.
@@ -97,38 +99,9 @@ SettingsPage {
     })
 
     function chargeHint() {
-        if (chargeMode === "") return "This battery has no charge modes"
-        if (!chargeHelperFound) return "Run install.sh to change this from here"
-        return chargeHints[chargeMode] || chargeMode
-    }
-
-    Connections {
-        target: Platform
-        function onInventoryChanged() { page.chargeRead() }
-    }
-
-    function chargeRead() { if (Platform.has("charge-modes")) chargeReader.running = true }
-
-    function chargeCommand(mode) {
-        return ["pkexec", chargeHelper, mode].concat(mode === "Custom" ? [String(chargeStart), String(chargeStop)] : [])
-    }
-
-    function chargeWrite(mode) {
-        chargeBusy = true
-        chargeWriter.command = chargeCommand(mode)
-        chargeWriter.running = true
-    }
-
-    // steps of 5, kept 5 apart (Dell: stop 55-100, start 50-95); written on release
-    function chargeSet(which, pct) {
-        pct = Math.round(pct / 5) * 5
-        if (which === "stop") {
-            chargeStop = Math.max(55, Math.min(100, pct))
-            chargeStart = Math.min(chargeStart, chargeStop - 5)
-        } else {
-            chargeStart = Math.max(50, Math.min(95, pct))
-            chargeStop = Math.max(chargeStop, chargeStart + 5)
-        }
+        if (ChargeLimits.mode === "") return "This battery has no charge modes"
+        if (!ChargeLimits.helperFound) return "Run install.sh to change this from here"
+        return chargeHints[ChargeLimits.mode] || ChargeLimits.mode
     }
 
     // the card's second line: what it's doing, how long, the band, health
@@ -141,53 +114,15 @@ SettingsPage {
             : "Not charging"]
         if (st === UPowerDeviceState.Discharging && d.timeToEmpty > 0) parts.push(Format.duration(d.timeToEmpty) + " left")
         if (st === UPowerDeviceState.Charging && d.timeToFull > 0) parts.push(Format.duration(d.timeToFull) + " to full")
-        if (chargeMode === "Custom") parts.push("kept " + chargeStart + "–" + chargeStop + "%")
+        if (ChargeLimits.mode === "Custom") parts.push("kept " + ChargeLimits.start + "–" + ChargeLimits.stop + "%")
         if (d.healthSupported) parts.push("Health " + Math.round(d.healthPercentage) + "%")
         return parts.join("  ·  ")
     }
 
-    Process {
-        id: chargeReader
-        command: ["sh", "-c",
-            "[ -x " + page.chargeHelper + " ] && echo helper; "
-            + "for b in /sys/class/power_supply/BAT*; do [ -e \"$b/charge_types\" ] || continue; "
-            + "cat \"$b/charge_types\" \"$b/charge_control_start_threshold\" \"$b/charge_control_end_threshold\"; break; done"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var lines = text.split("\n").filter(l => l !== "")
-                page.chargeHelperFound = lines[0] === "helper"
-                if (page.chargeHelperFound) lines.shift()
-                var m = lines.length >= 3 ? /\[(\w+)\]/.exec(lines[0]) : null
-                page.chargeMode = m ? m[1] : ""
-                if (m) {
-                    page.chargeStart = Number(lines[1])
-                    page.chargeStop = Number(lines[2])
-                }
-            }
-        }
-    }
-
-    Process {
-        id: chargeWriter
-        stderr: StdioCollector { id: chargeErr }
-        onExited: code => {
-            page.chargeBusy = false
-            var e = chargeErr.text.trim()
-            if (code === 0) page.say(page.chargeMode === "Custom"
-                ? "Charging stops at " + page.chargeStop + "%, resumes below " + page.chargeStart + "%"
-                : "Charge mode saved", false)
-            // 126/127: pkexec was dismissed or refused
-            else page.say("The BIOS refused the change" + (e ? ": " + e : ""), true)
-            page.chargeRead()
-        }
-    }
-
-    Timer {
+    PendingWrite {
         id: chargeDebounce
         interval: 700
-        onTriggered: page.chargeWrite("Custom")
-        // not a PendingWrite: chargeWriter goes with the page
-        Component.onDestruction: if (running) Quickshell.execDetached(page.chargeCommand("Custom"))
+        onTriggered: ChargeLimits.write("Custom")
     }
 
     // --- idle ladder ---------------------------------------------------------
@@ -308,7 +243,7 @@ SettingsPage {
         ladder = listeners.map((l, i) => i).sort((a, b) => listeners[a].timeout - listeners[b].timeout)
         idleCheck.running = true
         PpdProfile.refresh()
-        chargeRead()
+        ChargeLimits.refresh()
     }
 
     FileView {
@@ -355,8 +290,8 @@ SettingsPage {
     Item {
         id: band
         visible: Battery.present
-        readonly property bool custom: page.chargeMode === "Custom"
-        readonly property bool draggable: custom && page.chargeHelperFound && !page.chargeBusy
+        readonly property bool custom: ChargeLimits.mode === "Custom"
+        readonly property bool draggable: custom && ChargeLimits.helperFound && !ChargeLimits.busy
         width: parent.width
         implicitHeight: level.height + Theme.spaceM * 2 + (custom ? bandScale.height : 0)
 
@@ -373,8 +308,8 @@ SettingsPage {
 
         Rectangle {
             visible: band.custom
-            x: level.width * page.chargeStart / 100
-            width: level.width * (page.chargeStop - page.chargeStart) / 100
+            x: level.width * ChargeLimits.start / 100
+            width: level.width * (ChargeLimits.stop - ChargeLimits.start) / 100
             y: level.y - Theme.spaceS
             height: level.height + Theme.spaceS * 2
             color: Qt.alpha(Theme.accent, 0.18)
@@ -388,7 +323,7 @@ SettingsPage {
 
             MouseArea {
                 required property string modelData
-                readonly property int at: modelData === "stop" ? page.chargeStop : page.chargeStart
+                readonly property int at: modelData === "stop" ? ChargeLimits.stop : ChargeLimits.start
                 x: level.width * at / 100 - width / 2
                 y: level.y - Theme.spaceS
                 width: Theme.spaceL * 2
@@ -407,7 +342,7 @@ SettingsPage {
                 }
 
                 onPositionChanged: mouse => {
-                    if (pressed) page.chargeSet(modelData, band.pctAt(mapToItem(level, mouse.x, 0).x))
+                    if (pressed) ChargeLimits.setPoint(modelData, band.pctAt(mapToItem(level, mouse.x, 0).x))
                 }
                 onReleased: chargeDebounce.restart()
             }
@@ -423,7 +358,7 @@ SettingsPage {
             height: Theme.fontCaption + Theme.spaceS
 
             Repeater {
-                model: [page.chargeStart, page.chargeStop]
+                model: [ChargeLimits.start, ChargeLimits.stop]
                 Text {
                     required property int modelData
                     required property int index
@@ -475,18 +410,18 @@ SettingsPage {
     SettingsField {
         visible: Platform.has("charge-modes")
         label: "Charging"
-        hint: page.chargeMode === "Custom" && page.chargeHelperFound
+        hint: ChargeLimits.mode === "Custom" && ChargeLimits.helperFound
             ? "Drag the band's ends to set it" : page.chargeHint()
 
         FlyoutSegmented {
             anchors.right: parent.right
             fill: false
             model: page.chargeModes
-            current: page.chargeMode
-            enabled: page.chargeMode !== "" && page.chargeHelperFound && !page.chargeBusy
+            current: ChargeLimits.mode
+            enabled: ChargeLimits.mode !== "" && ChargeLimits.helperFound && !ChargeLimits.busy
             onPicked: v => {
-                page.chargeMode = v
-                page.chargeWrite(v)
+                chargeDebounce.stop()
+                ChargeLimits.write(v)
             }
         }
     }
