@@ -92,7 +92,9 @@ SettingsTab {
     SettingsField {
         label: "Intensity"
         visible: Settings.colourMode === "wallpaper"
-        hint: Wallpaper.generating ? "Generating palette…" : "How much wallpaper colour comes through"
+        hint: Wallpaper.generating ? "Generating palette…"
+            : Settings.colourScheme === "muted" ? "Neutral, with the wallpaper's main colour as accent"
+            : "How much wallpaper colour comes through"
         Choices { key: "colourScheme"; live: Settings.colourMode === "wallpaper" }
     }
 

@@ -103,7 +103,7 @@ var entries = [
     { page: "appearance", section: "Colour", label: "Look", keywords: "theme colours colors palette preset arch nord dracula tokyo night catppuccin mocha one dark kanagawa singularity" },
     { page: "appearance", section: "Colour", label: "Palette", keywords: "colour color grayscale wallpaper ramp roles base surface border text custom hex" },
     { page: "appearance", section: "Colour", label: "Shade", keywords: "light dark mode theme variant" },
-    { page: "appearance", section: "Colour", label: "Intensity", keywords: "colour color saturation" },
+    { page: "appearance", section: "Colour", label: "Intensity", keywords: "colour color saturation muted neutral subtle balanced vivid expressive" },
     { page: "appearance", section: "Colour", label: "Palette roles", keywords: "colour color ramp roles base bar panel surface overlay border muted subtext text bright custom hex" },
     { page: "appearance", section: "Colour", label: "Accent", keywords: "colour color highlight hue" },
     { page: "appearance", section: "Colour", label: "Hue", keywords: "accent colour color picker wheel" },

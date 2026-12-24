@@ -39,7 +39,7 @@ Singleton {
     readonly property alias animShell:   adapter.animShell
     // "grayscale" or "wallpaper"
     readonly property alias colourMode:  adapter.colourMode
-    // a matugen scheme type; only read in wallpaper mode
+    // "muted" (Wallpaper.mutedColors) or a matugen scheme type; only read in wallpaper mode
     readonly property alias colourScheme: adapter.colourScheme
     // "dark" or "light", likewise
     readonly property alias colourVariant: adapter.colourVariant

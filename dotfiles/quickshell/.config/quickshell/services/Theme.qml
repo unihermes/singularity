@@ -77,10 +77,11 @@ Singleton {
     readonly property color good:    Settings.colourGood || look.good
     readonly property color alert:   Settings.colourAlert || look.alert
 
-    // the look's one hue, for marks (ticks, focus, current item); the
-    // wallpaper's bright in wallpaper mode
-    readonly property bool hasAccent: Settings.accent !== "" && Settings.colourMode !== "wallpaper"
-    readonly property color accent: hasAccent ? Settings.accent : bright
+    // the look's one hue, for marks (ticks, focus, current item); in
+    // wallpaper mode the palette's accent (Muted), or its bright without one
+    readonly property string accentHex: Settings.colourMode === "wallpaper" ? roles.accent || "" : Settings.accent
+    readonly property bool hasAccent: accentHex !== ""
+    readonly property color accent: hasAccent ? accentHex : bright
 
     // a colour at an opacity
     function alpha(c: color, a: real): color { return Qt.rgba(c.r, c.g, c.b, a) }

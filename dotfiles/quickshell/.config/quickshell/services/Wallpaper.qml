@@ -28,7 +28,8 @@ Singleton {
         return s === "" ? s : s[0].toUpperCase() + s.slice(1)
     }
 
-    // role -> "#rrggbb", or null while there's no palette for the current
+    // role -> "#rrggbb" (Muted has an accent of its own beside the ramp's
+    // roles), or null while there's no palette for the current
     // image and scheme (Theme then stays grayscale)
     property var palette: null
     property bool generating: false
@@ -107,14 +108,45 @@ Singleton {
         "scheme-expressive": 0.8,
     })
 
+    function hexOf(c) {
+        function h2(v) { return ("0" + Math.round(v * 255).toString(16)).slice(-2) }
+        return "#" + h2(c.r) + h2(c.g) + h2(c.b)
+    }
+
     // a role keeps its lightness and takes the source's hue at `amount` of
     // its saturation (never less than it had)
     function tint(hex, source, amount) {
         var c = Qt.color(hex), src = Qt.color(source)
         var sat = Math.min(1, Math.max(c.hslSaturation, src.hslSaturation * amount))
-        var out = Qt.hsla(src.hslHue, sat, c.hslLightness, 1)
-        function h2(v) { return ("0" + Math.round(v * 255).toString(16)).slice(-2) }
-        return "#" + h2(out.r) + h2(out.g) + h2(out.b)
+        return hexOf(Qt.hsla(src.hslHue, sat, c.hslLightness, 1))
+    }
+
+    // Muted: every role at its lightness in a near-grey of the source's hue
+    // (brown for a warm one), and the source itself, at a strength that
+    // stands out, as the accent. A grey image gives a grey accent.
+    function mutedColors(pick, variant) {
+        var src = Qt.color(pick("source_color"))
+        var hue = Math.max(0, src.hslHue), grey = src.hslSaturation < 0.04
+        var warm = hue > 0.03 && hue < 0.15
+        var sat = grey ? 0 : warm ? 0.12 : 0.06
+        function neutral(k) { return hexOf(Qt.hsla(hue, sat, Qt.color(pick(k)).hslLightness, 1)) }
+        var light = variant === "light"
+        var from = light ? {
+            base: "surface_dim", bar: "surface_container_low", panel: "surface",
+            surface: "surface_container", overlay: "surface_container_highest",
+            border: "outline_variant", muted: "outline", subtext: "on_surface_variant",
+            text: "inverse_surface", bright: "on_surface",
+        } : {
+            base: "surface_container_lowest", bar: "surface", panel: "surface_container_low",
+            surface: "surface_container", overlay: "surface_container_high",
+            border: "surface_container_highest", muted: "outline_variant", subtext: "outline",
+            text: "on_surface_variant", bright: "on_surface",
+        }
+        var out = {}
+        for (var role in from) out[role] = neutral(from[role])
+        out.accent = hexOf(Qt.hsla(hue, grey ? 0 : Math.min(0.65, Math.max(0.45, src.hslSaturation)),
+                                   light ? 0.42 : 0.56, 1))
+        return out
     }
 
     function refresh() {
@@ -126,8 +158,11 @@ Singleton {
         // a run already in flight is for a stale image or scheme; restarting
         // it drops that result instead of letting it land over this one
         matugen.running = false
-        matugen.command = ["matugen", "image", current, "--mode", variant, "--type", scheme,
-                           "--prefer", "saturation", "--json", "hex", "--dry-run", "--quiet"]
+        // Muted takes the image's most common colour, the rest its most saturated
+        var source = scheme === "muted" ? ["--source-color-index", "0"] : ["--prefer", "saturation"]
+        matugen.command = ["matugen", "image", current, "--mode", variant,
+                           "--type", scheme === "muted" ? "scheme-neutral" : scheme]
+            .concat(source, ["--json", "hex", "--dry-run", "--quiet"])
         generating = true
         matugen.running = true
     }
@@ -198,7 +233,7 @@ Singleton {
                 if (Qt.color(ground).hslSaturation < 0.15) ground = accent = pick("source_color")
                 var k = root.tintStrength[root.scheme] || 0.55
                 // dark climbs the surface containers; light runs the other way
-                var colors = v === "light" ? {
+                var colors = root.scheme === "muted" ? root.mutedColors(pick, v) : v === "light" ? {
                     base:    root.tint(pick("surface_dim"),               ground, k),
                     bar:     root.tint(pick("surface_container_low"),     ground, k),
                     panel:   root.tint(pick("surface"),                   ground, k),

@@ -153,7 +153,7 @@ var defaults = {
 
 var choices = {
         colourMode:   ["grayscale", "wallpaper"],
-        colourScheme: ["scheme-neutral", "scheme-tonal-spot", "scheme-vibrant", "scheme-expressive"],
+        colourScheme: ["muted", "scheme-neutral", "scheme-tonal-spot", "scheme-vibrant", "scheme-expressive"],
         colourVariant: ["dark", "light"],
         accentText:   ["auto", "white", "dark"],
         headingMarkColour: ["accent", "text", "muted"],
