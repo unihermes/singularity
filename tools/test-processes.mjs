@@ -305,6 +305,20 @@ test('Only the last assistant message of a completed prompt is final', () => {
     }
 })
 
+test('Codex accepts file edits itself under Accept edits, and still asks for commands', () => {
+    const c = session('Codex')
+    c.proc.running = true
+    c.s.mode = 'acceptEdits'
+    c.read({ id: 7, method: 'item/fileChange/requestApproval', params: {} })
+    assert.deepEqual(c.writes.at(-1), { id: 7, result: { decision: 'accept' } })
+    c.read({ id: 8, method: 'item/commandExecution/requestApproval', params: { command: 'rm x' } })
+    assert.deepEqual(c.s.asks.map(a => a.id), [8])
+    c.s.mode = 'default'
+    c.read({ id: 9, method: 'item/fileChange/requestApproval', params: {} })
+    assert.deepEqual(c.s.asks.map(a => a.id), [8, 9])
+    // "on-request" never asks once the sandbox is off
+    assert.match(source('CodexSession.qml'), /"acceptEdits" \? "untrusted"/)
+})
 test('Codex reset/resume drops old responses, clears canceled resume state and waits for history before send', () => {
     const c = session('Codex')
     c.proc.running = true

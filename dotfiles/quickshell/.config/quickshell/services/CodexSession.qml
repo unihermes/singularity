@@ -11,7 +11,9 @@
 //
 // mode, as the Code tab's chip sets it, picks the approval policy and the
 // sandbox: default (and plan, which Codex lacks) asks before any write or
-// command outside read-only, acceptEdits allows writes and asks for commands,
+// command outside read-only, acceptEdits allows edits and asks for commands
+// (all but the read-only ones Codex trusts: with full access "on-request"
+// would never ask, so it's "untrusted", and its edits are accepted here),
 // and auto allows both without asking. Write modes can access any folder and
 // the network, including a project's git directory for commits and pushes.
 
@@ -31,7 +33,7 @@ RpcSession {
     property var itemRows: ({})
     property var reasoningSource: ({})
 
-    readonly property string approval: mode === "auto" ? "never" : "on-request"
+    readonly property string approval: mode === "auto" ? "never" : mode === "acceptEdits" ? "untrusted" : "on-request"
     readonly property bool writes: mode === "acceptEdits" || mode === "auto"
     readonly property string sandbox: writes ? "danger-full-access" : "read-only"
     readonly property var sandboxPolicy: sandbox === "read-only" ? { type: "readOnly" }
@@ -220,6 +222,10 @@ RpcSession {
             return
         }
         var command = m.method.indexOf("commandExecution") !== -1
+        if (!command && mode === "acceptEdits") {
+            reply(m.id, { decision: "accept" })
+            return
+        }
         var r = itemRows[q.itemId]
         var row = r !== undefined ? rows.get(r) : null
         var title = command ? "Run " + oneLine(shortCommand(q.command || "", q.commandActions))
