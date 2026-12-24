@@ -234,6 +234,8 @@ function toggleStashed()
             hl.dispatch(hl.dsp.workspace.toggle_special("scratchpad"))
         end
         hl.dispatch(hl.dsp.focus({ window = target }))
+        -- the scratchpad closing focused, and raised, a window already there
+        hl.dispatch(hl.dsp.window.bring_to_top())
     else
         hl.dispatch(hl.dsp.window.move({ workspace = "special:scratchpad", window = target, follow = false }))
     end

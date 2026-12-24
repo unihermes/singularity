@@ -41,7 +41,8 @@ do
     end
 
     -- whether the app is open, and the window to focus (none when its only
-    -- window already has focus)
+    -- window already has focus). A window SUPER+C hid keeps the focus when
+    -- nothing else is showing: it counts as not focused, so it comes back.
     local function openWindow(cmd)
         local classes = classesOf(cmd)
         if not classes then return false end
@@ -49,7 +50,7 @@ do
         for _, c in ipairs(classes) do want[c:lower()] = true end
         local function isApp(w) return w and w.mapped and want[(w.class or ""):lower()] end
         local active = hl.get_active_window()
-        local onApp = isApp(active)
+        local onApp = isApp(active) and not require("window-core").stateOf(active.address).minimized
         local target
         for _, w in ipairs(hl.get_windows()) do
             if isApp(w) and not (onApp and w.address == active.address) and (not target

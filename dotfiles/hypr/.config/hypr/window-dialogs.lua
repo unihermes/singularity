@@ -41,6 +41,8 @@ function W.launchOutOfScratchpad(win)
     if mon.active_special_workspace then hl.dispatch(hl.dsp.workspace.toggle_special("scratchpad")) end
     hl.dispatch(hl.dsp.window.move({ workspace = ws.id, window = target }))
     hl.dispatch(hl.dsp.focus({ window = target }))
+    -- the scratchpad closing focused, and raised, a window already there
+    hl.dispatch(hl.dsp.window.bring_to_top())
     return hl.get_window(target) or win
 end
 

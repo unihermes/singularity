@@ -962,6 +962,42 @@ end
 `)
 })
 
+test("An app's key brings back its hidden window, and one launched over the scratchpad opens on top", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+H.load()
+hl.dsp.exec_cmd = function(cmd) return { kind = "exec", name = "exec", args = {}, cmd = cmd } end
+for _, name in ipairs({ "platform", "displays", "env", "autostart", "looks", "input", "overrides", "binds", "windows" }) do
+    package.loaded[name] = {}
+end
+package.loaded["game-keys"] = function() end
+package.loaded["shared"].cmdOf = {}
+dofile("dotfiles/hypr/.config/hypr/hyprland.lua")
+local W = require("window-core")
+local press = hl.dsp.exec_cmd("thunar")
+
+local w = H.window({ address = "files", class = "thunar" })
+H.active = w
+press()
+assert(H.count("exec") == 0 and H.count("focus") == 0, "already in front: nothing to do")
+toggleMinimize()
+H.flush()
+assert(W.stateOf("files").minimized, "hidden, still focused")
+press()
+H.flush()
+assert(not W.stateOf("files").minimized and w.at.y == 100, "back in place")
+assert(H.count("exec") == 0, "not run again")
+
+local scratch = { id = -98, name = "special:scratchpad", special = true, monitor = H.mon }
+H.mon.active_special_workspace = scratch
+local new = H.window({ address = "new", class = "thunar", pid = 2, workspace = scratch })
+H.active, H.dispatched = new, {}
+W.launchOutOfScratchpad(new)
+local last = H.dispatched[#H.dispatched]
+assert(H.count("toggle_special") == 1 and last.name == "bring_to_top", "raised after the scratchpad closes")
+`)
+})
+
 test("A filled window made fullscreen is still filled after another window had focus", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")
