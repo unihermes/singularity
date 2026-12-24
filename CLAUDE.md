@@ -41,7 +41,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   `scripts/install/`, per-app fixes in `scripts/apps/` (one file each, `applies` and `apply`). `log` shows a
   line, `note` and `quiet` only log it (`scripts/lib.sh`). New apps and steps are opt-in (`#+`, `optin`).
 - `system/`: root-owned files that install.sh's `put` copies to the same path under `/` (`put_new`: only
-  when they differ); after an update, `scripts/pending.sh` says when that is due. It `backup`s a file of the system's own before editing it.
+  when they differ); after an update, `scripts/pending.sh` says when install.sh is due. It `backup`s a file of the system's own before editing it.
 - `qs/DESIGN.md`: UI design reference; grep its `##` headings and read only the section needed.
 - `TODO.md`: "add to the to-do" = a new numbered item; remove done items, keep the file when empty.
 

@@ -16,9 +16,11 @@
 All of them are safe to rerun. An install is logged in `~/.local/state/singularity/install.log`,
 with the files it copied to `/`.
 
-`update.sh` never writes to `/`. When an update changes a file in `system/`, it ends by asking for
-`./setup.sh`, and so do System › Health and Settings › Software Update until that has run. They
-also say when the chat sidebar needs a new login to pick up its changes.
+`update.sh` doesn't run the installer's steps. When an update changes one, or a file it copies to
+`/`, it ends by asking for `./install.sh --setup` (or `./install.sh`, when the package step
+changed), and so do System › Health and Settings › Software Update until that has run. They also
+say when the chat sidebar needs a new login to pick up its changes. What each run finished with is
+in `~/.local/state/singularity/installed`.
 
 ## The menu
 

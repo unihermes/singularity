@@ -86,22 +86,36 @@ class UpdatePull(unittest.TestCase):
         self.assertTrue((self.clone / "untracked").exists())
         self.assert_settled()
 
-    def test_says_when_setup_has_system_files_to_install(self):
+    def test_says_when_the_installer_has_to_run(self):
+        def record(*mode):
+            subprocess.run(["scripts/pending.sh", "--record", *mode], cwd=self.clone, env=self.env, check=True)
+
+        def after(name, text):
+            (self.other / name).parent.mkdir(parents=True, exist_ok=True)
+            self.commit(self.other, name, text)
+            result = self.update()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return [line for line in result.stderr.splitlines() if "install.sh" in line]
+
         # not in / on any machine, so only the record tells what's new
-        file = self.other / "system/etc/singularity-test/a.conf"
-        file.parent.mkdir(parents=True)
-        self.commit(self.other, "system/etc/singularity-test/a.conf", "1\n")
-        self.assertNotIn("setup.sh", self.update().stderr)       # no record, not installed
-        subprocess.run(["scripts/pending.sh", "--record"], cwd=self.clone, env=self.env, check=True)
-        self.assertNotIn("setup.sh", self.update().stderr)
-        self.commit(self.other, "system/etc/singularity-test/a.conf", "2\n")
-        self.assertNotIn("setup.sh", self.update().stderr)       # not for this machine before
-        self.commit(self.other, "system/etc/singularity-test/b.conf", "1\n")
-        result = self.update()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("./setup.sh to install changed system files (b.conf)", result.stderr)
-        subprocess.run(["scripts/pending.sh", "--record"], cwd=self.clone, env=self.env, check=True)
-        self.assertNotIn("setup.sh", self.update().stderr)
+        conf = "system/etc/singularity-test/a.conf"
+        packages, services = "scripts/install/packages.sh", "scripts/install/services.sh"
+        self.assertIn("run ./install.sh --setup once", after(conf, "1\n")[0])
+        after(packages, "one\n")
+        after(services, "one\n")
+        record()
+        self.assertEqual(after("other", "1\n"), [])
+        self.assertEqual(after(conf, "2\n"), [])           # one this machine does without
+        self.assertEqual(after(services, "# why\n\none\n"), [])
+        self.assertIn("run ./install.sh --setup: the update changed services.sh", after(services, "two\n")[0])
+        record("setup")
+        self.assertEqual(after("other", "2\n"), [])
+        self.assertIn("--setup: the update changed b.conf", after(conf.replace("a.", "b."), "1\n")[0])
+        self.assertIn("run ./install.sh: the update changed b.conf, packages.sh", after(packages, "two\n")[0])
+        record("setup")                                     # setup doesn't do packages
+        self.assertIn("run ./install.sh: the update changed packages.sh", after("other", "3\n")[0])
+        record()
+        self.assertEqual(after("other", "4\n"), [])
 
     def test_pushes_commits_that_are_ahead(self):
         self.git(self.other, "config", "receive.denyCurrentBranch", "updateInstead")

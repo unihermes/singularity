@@ -79,9 +79,9 @@ Singleton {
             terminal(check.id, "cd '" + repoPath + "' && ./link.sh")
             return
         }
-        if (kind === "setup") {
+        if (kind === "setup" || kind === "installer") {
             if (repoPath === "") return
-            terminal(check.id, "cd '" + repoPath + "' && ./setup.sh")
+            terminal(check.id, "cd '" + repoPath + "' && ./install.sh" + (kind === "setup" ? " --setup" : ""))
             return
         }
         if (kind === "pacdiff") {

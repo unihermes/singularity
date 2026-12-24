@@ -13,7 +13,7 @@
 #   clean                    clean.sh, in a terminal
 #   orphans                  pacman -Rns on the orphans alone, in a terminal
 #   relink                   the repo's link.sh, in a terminal
-#   setup                    the repo's setup.sh, in a terminal
+#   setup, installer         the repo's install.sh, with --setup or without, in a terminal
 #   pacdiff                  pacdiff, in a terminal
 #   firmware                 fwupdmgr refresh + update, in a terminal
 #   log:<path>               page through the shell log's issues, in a terminal
@@ -93,6 +93,7 @@ if [[ $repo == */dotfiles/* && -x ${repo%%/dotfiles/*}/scripts/pending.sh ]]; th
 		while IFS=$'\t' read -r kind text; do
 			case $kind in
 				setup) emit warn setup "Singularity setup" "${text^}" setup "Run setup" ;;
+				install) emit warn setup "Singularity setup" "${text^}" installer "Run install" ;;
 				*) emit warn "pending:$kind" "Singularity update" "${text^}" ;;
 			esac
 		done <<<"$pending"

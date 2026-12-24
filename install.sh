@@ -206,7 +206,7 @@ enable_services
 stage "Greeter"
 setup_greeter
 
-./scripts/pending.sh --record
+if $setup_only; then ./scripts/pending.sh --record setup; else ./scripts/pending.sh --record; fi
 
 # --- summary -------------------------------------------------------------
 [[ -n $(fc-list "UbuntuMono Nerd Font") ]] || warn "the shell's font is missing: install ttf-ubuntu-mono-nerd"
