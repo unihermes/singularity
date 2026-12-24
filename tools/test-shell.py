@@ -84,8 +84,9 @@ def build():
     (HOME / ".local/share").mkdir()
     real = Path.home()
     for name in ("quickshell", "hypr", "singularity"):
-        # followed one level: the links inside are the user's own files
-        shutil.copytree(real / ".config" / name, HOME / ".config" / name, ignore_dangling_symlinks=True)
+        # followed one level: the links inside are the user's own files; the
+        # shell is this checkout's, which may be a worktree
+        shutil.copytree(DOTS / "quickshell/.config/quickshell" if name == "quickshell" else real / ".config" / name, HOME / ".config" / name, ignore_dangling_symlinks=True)
     state = real / ".local/state/singularity"
     if state.exists():
         shutil.copytree(state, HOME / ".local/state/singularity", symlinks=True)
