@@ -785,6 +785,16 @@ test("Display puts back every setting changed during one trial", () => {
     assert.equal(p.trial, null)
 })
 
+test("turning a startup entry on also turns GNOME's own key on", () => {
+    const a = functions(qmlSource("Autostart.qml"), {})
+    a.root = a
+    const off = "[Desktop Entry]\nName=X\nX-GNOME-Autostart-enabled=false\n"
+    assert.match(a.withEnabled(off, true), /^Hidden=false$/m)
+    assert.match(a.withEnabled(off, true), /^X-GNOME-Autostart-enabled=true$/m)
+    assert.doesNotMatch(a.withEnabled("[Desktop Entry]\nName=X\n", false), /GNOME/)
+    assert.equal(a.withEnabled("Name=X\n", true), null)
+})
+
 test("autostart releases holds after a tray close, native hidden startup, or timeout", () => {
     const source = fs.readFileSync(path.join(repo, "dotfiles/singularity/.config/singularity/autostart.sh"), "utf8")
         .split('case ${1:-run} in')[0]

@@ -100,6 +100,16 @@ Singleton {
         return lines.join("\n")
     }
 
+    // on or off: Hidden, and GNOME's own key where the entry has it, as
+    // autostart.sh reads either as off
+    function withEnabled(text, on) {
+        if (/^X-GNOME-Autostart-enabled=/m.test(text)) {
+            text = withKey(text, "X-GNOME-Autostart-enabled", on ? "true" : "false")
+            if (text === null) return null
+        }
+        return withKey(text, "Hidden", on ? "false" : "true")
+    }
+
     // a user entry on or off, as Hidden=true (what apps read back), never
     // deleting a hand-written file
     function setEnabled(entry, on) {
@@ -109,7 +119,7 @@ Singleton {
         }
         AtomicFileWrite.write({
             path: userDir + "/" + entry.file,
-            transform: text => root.withKey(text, "Hidden", on ? "false" : "true"),
+            transform: text => root.withEnabled(text, on),
             refusal: entry.file + " isn't a desktop entry",
             done: (status, detail) => root.report(status, detail,
                 entry.name + (on ? " starts at login" : " won't start at login")),
@@ -127,7 +137,7 @@ Singleton {
             wrote("Couldn't read " + entry.file, true)
             return
         }
-        var next = withKey(text, "Hidden", "false")
+        var next = withEnabled(text, true)
         if (next === null) {
             wrote(entry.file + " isn't a desktop entry", true)
             return
