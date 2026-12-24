@@ -888,7 +888,8 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   mute, output and input selection and microphone mute. Display controls this
   monitor's DDC brightness or the backlight, with Night Light and Warmth.
   Unsupported hardware has an empty state or disabled control. Device pages
-  finish with a link to their Settings page. Focus has Quiet, Keep Awake and
+  finish with a full-width row on to their Settings page (`CcSettingsLink`, 2026-12-24),
+  and their other buttons fill the line (`FlyoutChipLine`). Focus has Quiet, Keep Awake and
   Game Mode. Screen tools lists capture tools and the standalone windows.
 - **Taskbar search** (Pane, `BarSearchFlyout`): the taskbar's box opens its
   app and Settings results. Arrows walk it, Enter opens, Escape clears then

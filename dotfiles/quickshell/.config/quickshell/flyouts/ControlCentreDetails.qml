@@ -9,6 +9,8 @@ import "../services"
 CcDevicePages {
     id: root
     passInput: pass
+    // anything besides Wi-Fi to list on Network
+    readonly property bool hasLinks: Network.wired || Vpn.servers.length > 0
 
     width: parent.width
     spacing: Theme.flyoutSpacing
@@ -44,11 +46,10 @@ CcDevicePages {
             onAccepted: root.connectTo(root.pendingSsid, text)
             onEscapePressed: root.clearPassphrase()
         }
-        Row {
+        FlyoutChipLine {
             visible: root.pendingSsid !== ""
-            spacing: Theme.spaceS
-            FlyoutChip { text: "Connect"; onClicked: root.connectTo(root.pendingSsid, pass.text) }
-            FlyoutChip { text: "Cancel"; onClicked: root.clearPassphrase() }
+            chips: [{ icon: "", text: "Cancel", act: "cancel" }, { icon: "", text: "Connect", act: "connect" }]
+            onPicked: act => act === "connect" ? root.connectTo(root.pendingSsid, pass.text) : root.clearPassphrase()
         }
         FlyoutHeading { visible: !root.cc.tabbed && root.pendingSsid === "" && Network.device !== ""; text: "NETWORKS" }
         FlyoutDivider { visible: root.cc.tabbed && root.pendingSsid === "" && Network.device !== "" }
@@ -79,11 +80,11 @@ CcDevicePages {
             label: !Network.powered ? "Wi-Fi is off" : Network.listError || (Network.scanning ? "Looking for networks…" : "No networks found")
             enabled: false
         }
-        Row {
+        FlyoutChipLine {
             visible: Network.device !== "" && root.pendingSsid === ""
-            spacing: Theme.spaceS
-            FlyoutChip { text: "Rescan"; enabled: Network.powered && !Network.scanning; onClicked: Network.scan() }
-            FlyoutChip { visible: Network.ssid !== ""; text: "Disconnect"; onClicked: Network.disconnect() }
+            chips: [{ icon: "󰑐", text: "Rescan", act: "scan", spinning: Network.scanning, enabled: Network.powered && !Network.scanning }]
+                .concat(Network.ssid !== "" ? [{ icon: "󰖪", text: "Disconnect", act: "disconnect" }] : [])
+            onPicked: act => act === "scan" ? Network.scan() : Network.disconnect()
         }
             }
         }
@@ -91,8 +92,8 @@ CcDevicePages {
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { visible: !root.cc.tabbed; text: "CONNECTIONS" }
-        FlyoutDivider { visible: root.cc.tabbed }
+        FlyoutHeading { visible: !root.cc.tabbed && root.hasLinks; text: "CONNECTIONS" }
+        FlyoutDivider { visible: root.cc.tabbed && root.hasLinks }
         FlyoutRow {
             visible: Network.wired
             label: "Ethernet"
@@ -117,7 +118,7 @@ CcDevicePages {
                 onActivated: if (!(Vpn.up && Vpn.upServer === modelData.id)) Vpn.connect(modelData.id)
             }
         }
-        FlyoutChip { text: "Network settings  󰁔"; onClicked: root.cc.scope.openSettings("network") }
+        CcSettingsLink { cc: root.cc; target: "network"; label: "Network settings"; rule: !Theme.glass || root.hasLinks }
             }
         }
     }
@@ -154,6 +155,8 @@ CcDevicePages {
             enabled: false
         }
         FlyoutChip {
+            width: parent.width
+            icon: root.scanning ? "󰓛" : "󰐕"
             text: root.scanning ? "Stop scanning" : "Pair a device"
             enabled: root.btOn
             onClicked: {
@@ -171,7 +174,7 @@ CcDevicePages {
             visible: root.scanning && root.nearby.length === 0
             label: "Looking for devices…"; enabled: false
         }
-        FlyoutChip { text: "Bluetooth settings  󰁔"; onClicked: root.cc.scope.openSettings("bluetooth") }
+        CcSettingsLink { cc: root.cc; target: "bluetooth"; label: "Bluetooth settings" }
             }
         }
     }
@@ -237,7 +240,7 @@ CcDevicePages {
             checked: root.sourceReady && root.source.audio.muted
             onClicked: if (root.sourceReady) root.source.audio.muted = !root.source.audio.muted
         }
-        FlyoutChip { text: "Sound settings  󰁔"; onClicked: root.cc.scope.openSettings("audio") }
+        CcSettingsLink { cc: root.cc; target: "audio"; label: "Sound settings" }
             }
         }
     }
@@ -288,7 +291,7 @@ CcDevicePages {
             minimum: Settings.limits.nightLightKelvin.min; maximum: Settings.limits.nightLightKelvin.max
             onMoved: v => Settings.set("nightLightKelvin", v)
         }
-        FlyoutChip { text: "Display settings  󰁔"; onClicked: root.cc.scope.openSettings("display") }
+        CcSettingsLink { cc: root.cc; target: "display"; label: "Display settings" }
             }
         }
     }

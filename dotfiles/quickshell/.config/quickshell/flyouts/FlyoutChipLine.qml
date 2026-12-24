@@ -1,6 +1,7 @@
 // Chips sharing one line in equal widths: a flyout's tools, its windows,
 // its way out. Each entry is { icon, text, act }, with spinning: true to
-// turn the icon (a refresh running); a click emits picked(act).
+// turn the icon (a refresh running) and enabled: false to dim it; a click
+// emits picked(act).
 // Alone in a section of a sectioned flyout it is a region instead: the
 // section's frame hugs it (SectionRuns) and its parts fill the frame,
 // split by the frame's line.
@@ -53,6 +54,7 @@ Item {
                 icon: modelData.icon
                 spinning: modelData.spinning === true
                 text: modelData.text
+                enabled: modelData.enabled !== false
                 onClicked: root.picked(modelData.act)
             }
         }
@@ -125,7 +127,7 @@ Item {
                         id: partLabel
                         anchors.verticalCenter: parent.verticalCenter
                         text: part.modelData.text
-                        color: partMouse.containsMouse ? Theme.textStrong : Theme.text
+                        color: !partMouse.enabled ? Theme.textDisabled : partMouse.containsMouse ? Theme.textStrong : Theme.text
                         font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontBody
                     }
@@ -134,6 +136,7 @@ Item {
                 MouseArea {
                     id: partMouse
                     anchors.fill: parent
+                    enabled: part.modelData.enabled !== false
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.picked(part.modelData.act)
