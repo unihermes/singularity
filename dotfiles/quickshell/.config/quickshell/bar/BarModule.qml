@@ -11,8 +11,8 @@ Item {
     // a level's name, which Terminal's bar writes in the icon's place (VOL)
     property string word: ""
     readonly property bool worded: Theme.textBar && word !== ""
-    // open on Terminal's accent block
-    readonly property bool onBlock: Theme.textBar && active
+    // open on Terminal's accent block, which a level's fill takes the place of
+    readonly property bool onBlock: Theme.textBar && active && !(worded && !fillHidden)
     property string label: ""
     // highlights the module while its flyout is open
     property bool active: false
@@ -27,6 +27,10 @@ Item {
     // the exact number moves into the flyout (Plain bar, or Level numbers: the number as text)
     property real fillValue: -1
     readonly property bool levelText: (Theme.barPlain || Theme.textBar && word !== "" || Settings.levelNumbers) && isLevel && fillValue >= 0
+    // the number stands without its fill; Terminal's has both unless Level numbers is on
+    readonly property bool fillHidden: levelText && (!worded || Settings.levelNumbers)
+    // a level's warning colour (a low battery) carries into its text when there is no fill
+    readonly property bool textTinted: fillHidden && !Qt.colorEqual(fillColor, Theme.gaugeFill)
     // false for a fill that is a warning, not a level (privacy): never a percent
     property bool isLevel: true
     property color fillColor: Theme.gaugeFill
@@ -90,10 +94,10 @@ Item {
         active: root.active
         tabbable: root.tabbable
         padH: root.padH
-        fillValue: root.levelText && !root.worded ? -1 : root.fillValue
+        fillValue: root.fillHidden ? -1 : root.fillValue
         fillColor: root.worded ? Theme.underText(root.fillColor) : root.fillColor
         // room for 100%, so the fill's track never changes width
-        fixedWidth: root.worded ? Math.ceil(wordMetrics.advanceWidth) + root.chrome
+        fixedWidth: root.worded && !root.fillHidden ? Math.ceil(wordMetrics.advanceWidth) + root.chrome
             : root.levelText ? 0 : root.fixedWidth
 
         Text {
@@ -102,7 +106,8 @@ Item {
             anchors.verticalCenterOffset: root.worded ? labelText.anchors.verticalCenterOffset : 0
             visible: root.icon !== ""
             text: root.worded ? root.word : root.icon
-            color: root.worded ? Theme.textStrong : root.onBlock ? Theme.textOnAccent
+            color: root.onBlock ? Theme.textOnAccent
+                : root.worded ? (root.textTinted ? root.fillColor : Theme.textStrong)
                 : root.iconColor.a > 0 ? root.iconColor : root.fg
             font.family: Theme.fontIcon
             font.pixelSize: root.worded ? Theme.barLabelSize : root.iconSize
@@ -165,9 +170,8 @@ Item {
             text: root.levelText || root.glassLevel ? Math.round(root.fillValue * 100) + "%" : root.label
             width: root.labelMaxWidth > 0 ? Math.min(implicitWidth, root.labelMaxWidth) : implicitWidth
             elide: Text.ElideRight
-            // a level's warning colour (a low battery) carries into its text
-            color: root.worded ? Theme.textStrong : root.onBlock ? Theme.textOnAccent
-                : root.levelText && !Qt.colorEqual(root.fillColor, Theme.gaugeFill) ? root.fillColor : root.fg
+            color: root.onBlock ? Theme.textOnAccent : root.textTinted ? root.fillColor
+                : root.worded ? Theme.textStrong : root.fg
             font.family: Theme.fontText
             font.pixelSize: root.stacked ? Theme.stackLabelSize : Theme.barLabelSize
             font.weight: root.labelBold || root.glassLevel ? Theme.weightStrong : Theme.weightBody

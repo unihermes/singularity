@@ -79,6 +79,7 @@ SettingsTab {
     SettingsField {
         label: "Level numbers"
         hint: Settings.levelNumbers ? "Volume, brightness and battery show their percent"
+            : Theme.textBar ? "Volume, brightness and battery show their percent over a fill"
             : "Volume, brightness and battery show a fill"
         OnChip { on: Settings.levelNumbers; onClicked: Settings.set("levelNumbers", !Settings.levelNumbers) }
     }

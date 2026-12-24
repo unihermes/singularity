@@ -178,8 +178,11 @@ ClippingRectangle {
                 id: mf
                 active: (lp.kind === "bar" && lp.picked === pm.pid) || (lp.kind === "flyout" && pm.key === "volume")
                 readonly property bool level: pm.key === "volume" || pm.key === "battery"
-                fixedWidth: level && !Theme.textBar ? Theme.moduleWidth : 0
-                fillValue: !level ? -1 : pm.key === "volume" ? 0.45 : 0.8
+                // as BarModule: the level's number, and whether its fill gives way to it
+                readonly property bool numbered: level && (Theme.textBar || Theme.barPlain || Settings.levelNumbers)
+                readonly property bool fillHidden: numbered && (!Theme.textBar || Settings.levelNumbers)
+                fixedWidth: level && !numbered ? Theme.moduleWidth : 0
+                fillValue: !level || fillHidden ? -1 : pm.key === "volume" ? 0.45 : 0.8
                 fillColor: pm.key !== "battery" ? Theme.gaugeFill : Theme.textBar ? Theme.underText(Theme.good) : Theme.good
                 Item {
                     visible: pm.art !== ""
@@ -191,10 +194,11 @@ ClippingRectangle {
                 }
                 PreviewGlyph { visible: pm.glyph !== "" && !(mf.level && Theme.textBar); text: pm.glyph }
                 Text {
-                    visible: mf.level && Theme.textBar
+                    visible: mf.numbered
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-                    text: pm.key === "volume" ? "VOL 45%" : "BAT 80%"
-                    color: Theme.textStrong
+                    text: (!Theme.textBar ? "" : pm.key === "volume" ? "VOL " : "BAT ") + (pm.key === "volume" ? "45%" : "80%")
+                    color: mf.fillHidden && mf.active && Theme.textBar ? Theme.textOnAccent
+                        : mf.fillHidden && pm.key === "battery" ? Theme.good : Theme.textStrong
                     font.family: Theme.fontText
                     font.pixelSize: Theme.barLabelSize
                     font.weight: Theme.weightBody
