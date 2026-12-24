@@ -42,17 +42,15 @@ SettingsField {
         anchors.right: parent.right
         height: Theme.controlSize
 
-        Rectangle {
+        ControlBox {
             id: lane
+            sunken: true
             anchors.left: parent.left
             anchors.right: end.left
             anchors.rightMargin: Theme.spaceL
             anchors.verticalCenter: parent.verticalCenter
             height: Theme.controlSize
-            radius: Theme.radiusInner
-            color: Theme.glass ? Theme.meterTrack : Theme.base
-            border.width: Theme.borderWidth
-            border.color: Theme.stroke
+            ground: Theme.meterTrack
             opacity: tr.off ? 0.4 : 1
 
             // a tick every 100 ms

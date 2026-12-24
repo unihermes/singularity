@@ -112,7 +112,7 @@ Item {
         Repeater {
             model: view.tiles
 
-            Rectangle {
+            ControlBox {
                 id: tile
                 required property var modelData
                 required property int index
@@ -124,10 +124,9 @@ Item {
                 y: r.y * (flick.cellH + flick.gap)
                 width: r.w * (flick.cellW + flick.gap) - flick.gap
                 height: r.h * (flick.cellH + flick.gap) - flick.gap
-                radius: Theme.radiusInner
-                color: Theme.panelFill
-                border.width: tile.current ? Theme.borderWidth * 2 : Theme.borderWidth
-                border.color: tile.current ? Theme.accent : mouse.containsMouse && modelData.on ? Theme.strokeHover : Theme.stroke
+                ground: Theme.panelFill
+                border.width: Theme.controlBorder(edge) * (tile.current ? 2 : 1)
+                edge: tile.current ? Theme.strokeFocus : mouse.containsMouse && modelData.on ? Theme.strokeHover : Theme.stroke
                 opacity: modelData.on ? 1 : 0.15
                 Behavior on opacity { NumberAnimation { duration: Theme.durFast } }
 
@@ -135,7 +134,7 @@ Item {
                 ClippingRectangle {
                     visible: tile.picture
                     anchors.fill: parent
-                    anchors.margins: tile.border.width
+                    anchors.margins: Math.max(tile.border.width, Theme.borderWidth)
                     radius: Math.max(0, tile.radius - tile.border.width)
                     color: "transparent"
                     Image {

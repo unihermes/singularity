@@ -63,7 +63,7 @@ SystemPage {
 
         InfoRow {
             label: "State"
-            value: page.present ? String(SystemStats.bat.status || "--") : "--"
+            value: page.present ? String(SystemStats.bat.status || "—") : "—"
         }
         InfoRow {
             label: "Mains"
@@ -71,17 +71,17 @@ SystemPage {
         }
         InfoRow {
             label: "Draw"
-            value: SystemStats.batWatts > 0 ? SystemStats.batWatts.toFixed(1) + " W" : "--"
+            value: SystemStats.batWatts > 0 ? SystemStats.batWatts.toFixed(1) + " W" : "—"
         }
         InfoRow {
             label: "Charge held"
             value: SystemStats.batNowWh > 0
-                ? SystemStats.batNowWh.toFixed(1) + " of " + SystemStats.batFullWh.toFixed(1) + " Wh" : "--"
+                ? SystemStats.batNowWh.toFixed(1) + " of " + SystemStats.batFullWh.toFixed(1) + " Wh" : "—"
         }
         InfoRow {
             label: "Voltage"
             value: Number(SystemStats.bat.voltage_now) > 0
-                ? (Number(SystemStats.bat.voltage_now) / 1e6).toFixed(2) + " V" : "--"
+                ? (Number(SystemStats.bat.voltage_now) / 1e6).toFixed(2) + " V" : "—"
         }
         InfoRow {
             visible: Number(SystemStats.bat.temp) > 0
@@ -115,10 +115,10 @@ SystemPage {
             // "never charged"
             value: Number(SystemStats.bat.cycle_count) > 0 ? String(SystemStats.bat.cycle_count) : "not reported"
         }
-        InfoRow { label: "Reported health"; value: String(SystemStats.bat.health || "--") }
-        InfoRow { label: "Manufacturer"; value: String(SystemStats.bat.manufacturer || "--") }
-        InfoRow { label: "Model"; value: String(SystemStats.bat.model_name || "--") }
-        InfoRow { label: "Chemistry"; value: String(SystemStats.bat.technology || "--") }
+        InfoRow { label: "Reported health"; value: String(SystemStats.bat.health || "—") }
+        InfoRow { label: "Manufacturer"; value: String(SystemStats.bat.manufacturer || "—") }
+        InfoRow { label: "Model"; value: String(SystemStats.bat.model_name || "—") }
+        InfoRow { label: "Chemistry"; value: String(SystemStats.bat.technology || "—") }
         InfoRow {
             visible: SystemStats.bat.manufacture_year !== undefined
             label: "Made"
@@ -164,7 +164,7 @@ SystemPage {
     Column {
         width: parent.width
 
-        InfoRow { label: "Governor"; value: SystemStats.governor || "--" }
+        InfoRow { label: "Governor"; value: SystemStats.governor || "—" }
         InfoRow {
             visible: SystemStats.epp !== ""
             label: "Energy preference"
@@ -187,7 +187,7 @@ SystemPage {
         }
     }
     // systemd-analyze's line is too long for half the width
-    InfoRow { label: "Boot took"; value: SystemSpecs.bootLine || "--" }
+    InfoRow { label: "Boot took"; value: SystemSpecs.bootLine || "—" }
 
     // into Settings, to sleep, and the record
     Column {

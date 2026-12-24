@@ -47,10 +47,10 @@ SystemPage {
     Column {
         width: parent.width
 
-        InfoRow { label: "Chassis"; value: SystemSpecs.chassis || "--" }
+        InfoRow { label: "Chassis"; value: SystemSpecs.chassis || "—" }
         InfoRow {
             label: "Firmware"
-            value: [SystemSpecs.biosVendor, SystemSpecs.biosVersion].filter(x => x).join(" ") || "--"
+            value: [SystemSpecs.biosVendor, SystemSpecs.biosVersion].filter(x => x).join(" ") || "—"
         }
         InfoRow {
             visible: SystemSpecs.biosDate !== ""
@@ -59,7 +59,7 @@ SystemPage {
         }
         InfoRow {
             label: "Buses"
-            value: SystemSpecs.pciCount < 0 ? "--"
+            value: SystemSpecs.pciCount < 0 ? "—"
                 : SystemSpecs.pciCount + " PCI · " + SystemSpecs.usbCount + " USB"
         }
     }
@@ -69,12 +69,12 @@ SystemPage {
     Item { width: 1; height: Theme.spaceS }
     FlyoutHeading { text: "GRAPHICS AND AUDIO" }
 
-    InfoRow { label: "GPU"; value: SystemSpecs.gpuModel || "--" }
+    InfoRow { label: "GPU"; value: SystemSpecs.gpuModel || "—" }
     Column {
         width: parent.width
 
-        InfoRow { label: "Driver"; value: SystemSpecs.gpuDriver || "--" }
-        InfoRow { label: "Mesa"; value: SystemSpecs.mesaVersion || "--" }
+        InfoRow { label: "Driver"; value: SystemSpecs.gpuDriver || "—" }
+        InfoRow { label: "Mesa"; value: SystemSpecs.mesaVersion || "—" }
     }
 
     // each display a row, into Settings › Display

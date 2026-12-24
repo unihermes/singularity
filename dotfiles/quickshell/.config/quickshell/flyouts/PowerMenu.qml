@@ -111,7 +111,7 @@ OverlayWindow {
                 Repeater {
                     model: root.actions
 
-                    Rectangle {
+                    ControlBox {
                         id: tile
                         required property var modelData
                         required property int index
@@ -119,10 +119,8 @@ OverlayWindow {
 
                         width: root.list ? Theme.fs(460) : root.full ? Theme.fs(160) : Theme.fs(104)
                         height: root.list ? Theme.fs(54) : width
-                        radius: Theme.radiusInner
-                        color: selected ? Theme.selectedFill : Theme.surface
-                        border.width: Theme.borderWidth
-                        border.color: selected ? Theme.selectedStroke : Theme.border
+                        on: selected
+                        ground: selected ? Theme.selectedFill : Theme.fieldFill
 
                         // a list row: a large icon, the label over what it
                         // does, and the key at the far end in a keycap
@@ -166,7 +164,7 @@ OverlayWindow {
                                 font.pixelSize: Theme.fontCaption
                             }
                         }
-                        Rectangle {
+                        ControlBox {
                             id: keycap
                             visible: root.list
                             anchors.right: parent.right
@@ -175,9 +173,7 @@ OverlayWindow {
                             width: Math.max(height, keyText.implicitWidth + Theme.spaceM * 2)
                             height: keyText.implicitHeight + Theme.spaceXs
                             radius: Theme.radiusSmall
-                            color: "transparent"
-                            border.width: Theme.borderWidth
-                            border.color: Theme.stroke
+                            ground: "transparent"
 
                             Text {
                                 id: keyText

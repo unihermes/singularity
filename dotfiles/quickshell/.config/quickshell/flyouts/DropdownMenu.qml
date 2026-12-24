@@ -109,16 +109,8 @@ Item {
                 radius: Theme.inside(menuBox.radius, Theme.spaceXs)
                 color: itemMouse.containsMouse ? Theme.hoverFill : "transparent"
 
-                // the current choice's tick, as in every flyout list
-                Rectangle {
-                    visible: item.isCurrent
-                    x: Theme.spaceXs
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.indicatorWidth
-                    height: parent.height - 6
-                    radius: Theme.pill(width)
-                    color: Theme.accent
-                }
+                // the current choice, as in every flyout list
+                RowMark { on: item.isCurrent; inset: Theme.spaceXs; radius: item.radius }
 
                 Image {
                     id: itemIcon

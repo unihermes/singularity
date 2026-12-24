@@ -6,6 +6,7 @@
 import Quickshell
 import QtQuick
 import "../services"
+import "../flyouts"
 
 Rectangle {
     id: root
@@ -32,6 +33,8 @@ Rectangle {
     border.color: Theme.controlStroke(edge)
     readonly property color edge: searched ? Theme.accent : hot ? Theme.strokeHover : Theme.stroke
 
+    ControlEdge { stroke: root.edge; radius: root.radius }
+
     Column {
         id: col
         x: Theme.spaceL
@@ -40,12 +43,12 @@ Rectangle {
 
         Text {
             id: name
-            text: root.label.toUpperCase()
+            text: Theme.heading(root.label)
             color: Theme.subtext
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontEyebrow
-            font.letterSpacing: 1
+            font.letterSpacing: Theme.headingSpacing
         }
         Text {
             id: val

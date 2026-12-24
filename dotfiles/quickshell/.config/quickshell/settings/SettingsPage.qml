@@ -234,7 +234,7 @@ Item {
                 }
                 return out
             }
-            readonly property real cell: (tabStrip.width - Theme.borderWidth * 2) / Math.max(1, root.tabs.length)
+            readonly property real cell: (tabStrip.width - tabStrip.edge * 2) / Math.max(1, root.tabs.length)
             visible: root.sectioned && runs.length > 0
             width: parent.width
             height: visible ? Theme.fontCaption + Theme.spaceM : 0
@@ -245,7 +245,7 @@ Item {
                 Item {
                     id: run
                     required property var modelData
-                    x: Theme.borderWidth + modelData.start * tabGroups.cell
+                    x: tabStrip.edge + modelData.start * tabGroups.cell
                     width: modelData.count * tabGroups.cell - Theme.spaceM
                     height: parent.height
 
@@ -283,16 +283,20 @@ Item {
             // choices, as FlyoutSegmented
             readonly property bool track: Theme.controlStyle === "solid"
             readonly property bool loose: Theme.controlStyle === "rail" || Theme.controlStyle === "pane"
-            color: track ? Theme.meterTrack : loose ? "transparent" : Theme.controlFill("transparent")
+            // one stroked strip, its tabs split by hairlines
+            readonly property bool joined: !track && !loose && !Theme.glass
+            readonly property int edge: loose ? 0 : joined ? Theme.borderWidth : Theme.spaceXs
+            color: track ? Theme.meterTrack : loose ? "transparent"
+                : Theme.glass ? Theme.ink(0.05, 0.06) : Theme.controlFill("transparent")
             border.width: track || loose ? 0 : Theme.controlBorder(Theme.stroke)
             border.color: Theme.controlStroke(Theme.stroke)
 
-            ControlEdge { visible: !tabStrip.track && !tabStrip.loose; sunken: true; radius: tabStrip.radius }
+            ControlEdge { visible: tabStrip.joined; sunken: true; radius: tabStrip.radius }
 
             Row {
-                x: Theme.borderWidth
-                y: Theme.borderWidth
-                height: parent.height - Theme.borderWidth * 2
+                x: tabStrip.edge
+                y: tabStrip.edge
+                height: parent.height - tabStrip.edge * 2
 
                 Repeater {
                     id: tabRep
@@ -303,20 +307,22 @@ Item {
                         required property var modelData
                         required property int index
                         readonly property bool current: root.tab === modelData.id
-                        width: (tabStrip.width - Theme.borderWidth * 2) / tabRep.count
+                        width: (tabStrip.width - tabStrip.edge * 2) / tabRep.count
                         height: parent.height
 
                         ChoiceFace {
                             id: segFace
                             anchors.fill: parent
-                            anchors.margins: 1
-                            radius: Theme.inside(tabStrip.radius, Theme.borderWidth + anchors.margins)
+                            anchors.margins: tabStrip.joined ? 1 : 0
+                            anchors.rightMargin: tabStrip.loose && seg.index < tabRep.count - 1 ? Theme.spaceXs : anchors.margins
+                            radius: tabStrip.loose ? Theme.radiusSmall : Theme.inside(tabStrip.radius, tabStrip.edge + anchors.margins)
+                            edged: true
                             on: seg.current
                             hot: segMouse.containsMouse
                         }
 
                         Rectangle {
-                            visible: seg.index > 0 && !tabStrip.track && !tabStrip.loose
+                            visible: seg.index > 0 && tabStrip.joined
                             width: Theme.borderWidth
                             height: parent.height - Theme.spaceS * 2
                             anchors.verticalCenter: parent.verticalCenter
@@ -360,14 +366,11 @@ Item {
         }
 
         // cards: what the page is set to now, and its main control
-        Rectangle {
+        ControlBox {
             visible: root.status !== ""
             width: parent.width
             height: visible ? Math.max(statusText.implicitHeight, statusCtl.height) + Theme.spaceL * 2 : 0
             radius: Theme.sectionRadius
-            color: Theme.controlFill("transparent")
-            border.width: Theme.controlBorder(Theme.stroke)
-            border.color: Theme.controlStroke(Theme.stroke)
 
             Column {
                 id: statusText
@@ -532,7 +535,7 @@ Item {
     }
 
     // the page's last result
-    Rectangle {
+    ControlBox {
         id: toast
 
         property bool shown: false
@@ -548,10 +551,8 @@ Item {
         anchors.bottomMargin: (shown ? Theme.spaceL : 0) + root.footerHeight
         width: Math.min(toastRow.implicitWidth + Theme.spaceXl * 2, parent.width - Theme.spaceXl * 2)
         height: toastRow.implicitHeight + Theme.spaceL * 2
-        radius: Theme.radiusInner
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: root.noticeIsError ? Theme.alert : Theme.strokeHover
+        ground: Theme.surface
+        edge: root.noticeIsError ? Theme.alert : Theme.strokeHover
         opacity: shown ? 1 : 0
         visible: opacity > 0
 

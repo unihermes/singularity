@@ -14,7 +14,7 @@ import "../system"
 SystemPage {
     id: page
 
-    subtitle: SystemSpecs.cpuModel || "--"
+    subtitle: SystemSpecs.cpuModel || "—"
 
     // the window, for the rows that open another page
     readonly property var win: QsWindow.window
@@ -27,7 +27,7 @@ SystemPage {
     HeadCard {
         glyph: "󰻠"
         glyphColor: SystemStats.cpu >= 0.9 ? Theme.alert : Theme.textStrong
-        title: SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) + " busy" : "--"
+        title: SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) + " busy" : "—"
         lines: [
             SystemStats.cpuMhz > 0 ? (SystemStats.cpuMhz / 1000).toFixed(2) + " GHz average, "
                 + (SystemStats.cpuMhzPeak / 1000).toFixed(2) + " GHz peak" : "",
@@ -41,7 +41,7 @@ SystemPage {
             series: [{ values: SystemStats.cpuHistory, color: Theme.accent, fill: true }]
             ceiling: 1
             caption: "60s · peak " + (SystemStats.cpuHistory.length > 0
-                ? Format.pct(Math.max.apply(null, SystemStats.cpuHistory)) : "--")
+                ? Format.pct(Math.max.apply(null, SystemStats.cpuHistory)) : "—")
         }
     }
 
@@ -144,26 +144,26 @@ SystemPage {
         }
         InfoRow {
             label: "Load a thread"
-            value: SystemStats.cores.length > 0 ? (SystemStats.load1 / SystemStats.cores.length).toFixed(2) : "--"
+            value: SystemStats.cores.length > 0 ? (SystemStats.load1 / SystemStats.cores.length).toFixed(2) : "—"
         }
         InfoRow {
             label: "Runnable"
             value: SystemStats.procRunning + " of " + SystemStats.threadTotal + " threads"
         }
-        InfoRow { label: "Governor"; value: SystemStats.governor || "--" }
+        InfoRow { label: "Governor"; value: SystemStats.governor || "—" }
         InfoRow {
             label: "Energy preference"
-            value: SystemStats.epp || "--"
+            value: SystemStats.epp || "—"
         }
         // the one thing here that can be changed, where it's changed
-        FlyoutRow {
+        InfoRow {
             label: "Power profile"
-            note: PpdProfile.profile !== "" ? PpdProfile.profile : "not available"
-            trailing: "Settings  󰁔"
+            value: PpdProfile.profile !== "" ? PpdProfile.profile : "not available"
+            goes: true
             onActivated: Quickshell.execDetached(["qs", "ipc", "call", "settings", "open", "power"])
         }
-        InfoRow { label: "Scaling driver"; value: SystemSpecs.cpuDriver || "--" }
-        InfoRow { label: "Vendor"; value: SystemSpecs.cpuVendor || "--" }
+        InfoRow { label: "Scaling driver"; value: SystemSpecs.cpuDriver || "—" }
+        InfoRow { label: "Vendor"; value: SystemSpecs.cpuVendor || "—" }
         InfoRow {
             label: "Topology"
             value: SystemSpecs.cpuCores > 0
@@ -174,9 +174,9 @@ SystemPage {
             label: "Clock range"
             value: SystemSpecs.cpuMaxMhz > 0
                 ? (SystemSpecs.cpuMinMhz / 1000).toFixed(2) + " – "
-                  + (SystemSpecs.cpuMaxMhz / 1000).toFixed(2) + " GHz" : "--"
+                  + (SystemSpecs.cpuMaxMhz / 1000).toFixed(2) + " GHz" : "—"
         }
-        InfoRow { label: "Cache"; value: SystemSpecs.cpuCache || "--" }
+        InfoRow { label: "Cache"; value: SystemSpecs.cpuCache || "—" }
     }
 
     // --- heaviest -----------------------------------------------------------

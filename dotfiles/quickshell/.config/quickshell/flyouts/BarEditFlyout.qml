@@ -42,7 +42,7 @@ FlyoutPanel {
         font.pixelSize: Theme.fontCaption
     }
 
-    component Chip: Rectangle {
+    component Chip: ControlBox {
         id: chip
         required property string key
         readonly property var info: Settings.widgetMeta[key] || { label: key, icon: "" }
@@ -50,10 +50,8 @@ FlyoutPanel {
         readonly property bool held: !ghost && shelf.dragging && shelf.editor.dragKey === key
         width: chipRow.implicitWidth + Theme.spaceM * 2
         height: Theme.chipHeight + Theme.spaceXs
-        radius: Theme.radiusInner
-        color: ghost ? Theme.overlay : chipMouse.containsMouse ? Theme.hoverFillSoft : Theme.surface
-        border.width: Theme.borderWidth
-        border.color: ghost ? Theme.accent : Theme.stroke
+        ground: ghost || chipMouse.containsMouse ? Theme.overlay : Theme.surface
+        edge: ghost ? Theme.accent : Theme.stroke
         opacity: held ? 0.35 : 1
 
         Row {

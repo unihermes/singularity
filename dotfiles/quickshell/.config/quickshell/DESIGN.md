@@ -56,7 +56,7 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 | Additional style | Frame / sections | Bar | Headings | Motion | Stock differences |
 |---|---|---|---|---|---|
 | Rail | typeset rules, no sides: heavy above and below a panel and under the bar, a hairline above each section; flyouts flush under a full bar | underlined chips; masthead order (date and weather left, workspaces centred, windows right) | title case, `§`, rule | fade | square corners; Space Mono 17, menu button, Roman workspaces, Glide windows, long clock, Drawer launcher, number level popup, fade windows |
-| Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 40px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 24px task icons |
+| Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 44px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 28px task icons |
 | Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall, short of the bar's edges (`Theme.textBar`, `Theme.blockHeight`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | Roundness 4, the same corner on every part (`evenCorners`); Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, icon windows, dots visualizer, One-line launcher, number level popup, no window animation |
 | Capsule | rounded grounds, soft shadow | independent islands, chips bare on them, 36px; music and weather left, workspaces and windows centred, clock right | title case, no mark or rule | scale | Roundness 14, roomy spacing; Cascadia Code 17, Dots, Liquid windows, day clock, Mosaic launcher, banner notifications |
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 32px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 17, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
@@ -207,18 +207,18 @@ What each style is (Styles.js) and its stock:
 | | Channel | Double | Solid | Glass | Ubuntu |
 |---|---|---|---|---|---|
 | Frame | channel (line, groove, line) | double stroke | none, grounds mark edges | one light hairline | single hairline |
-| Bar chips | one strip per group | outlined | filled | filled, frosted | bare, a light pill when open |
+| Bar chips | one strip per group | outlined | filled | bare, a frosted wash when open | bare, a light pill when open |
 | Focused window | pill | pill | ground | ground | ground |
 | Shadow | none | none | soft | soft | soft |
 | Strokes (Heavy lines) | yes | yes | no | no | no |
 | Flyouts sit | grown from the group | flush on a full bar, else floating | floating | floating | floating |
-| Flyouts open | fade | drop | scale | fade | scale |
-| Corners | Roundness (stock 6) | Roundness (6) | Roundness (10) | Roundness (10) | Roundness (12) |
+| Flyouts open | fade | drop | scale | scale | scale |
+| Corners | Roundness (stock 6) | Roundness (6) | Roundness (10) | Roundness (12) | Roundness (12) |
 | Row frames in panels | yes | yes | yes | yes | no |
 | Current row | tick | tick | tinted ground | tick | tinted ground |
-| Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER | UPPER | Sentence case |
-| Clock island | on | on | on | on | off |
-| Windows' opacity (focused / unfocused / terminal) | 100 / 100 / 90 | 100 / 100 / 90 | 100 / 100 / 100 | 95 / 85 / 75 | 100 / 100 / 95 |
+| Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER | Sentence case | Sentence case |
+| Clock island | on | on | on | off | off |
+| Windows' opacity (focused / unfocused / terminal) | 100 / 100 / 90 | 100 / 100 / 90 | 100 / 100 / 100 | 100 / 100 / 80 | 100 / 100 / 95 |
 | Own options (stock) | none | Inner stroke always lit (off), Heavy lines (off), `//` before headings (on) | Shadows (on), Accent-tinted chips (off), Shaded grounds (off) | Heavy blur (on), Accent-tinted glass (off), Glow on accents (on) | Top bar layout (on), Dock (on), Panel mode (on), Auto-hide dock (off), Shadows (on) |
 
 Each style also starts the Bar, Panels and Motion tabs its own way (its
@@ -1601,6 +1601,11 @@ These are carried over from the 2026-09-27 consistency sweep:
   `FlyoutInput`, `PanelFrame`, `Channel`) before drawing your own.
 - **No hand-picked colours or sizes:** take every colour, size and duration from
   `Theme`. A control frames itself through `Theme.controlBorder()`,
-  `Theme.controlStroke()` and `ControlEdge`, so it follows the frame style.
+  `Theme.controlStroke()` and `ControlEdge`, so it follows the frame style. For a
+  box that's drawn by hand (a tile, card, keycap or well) use `ControlBox`, which
+  does all three; mark a list's current row with `RowMark` (tick or tint).
+  Never `border.width: Theme.borderWidth` on one: that boxes it under Rail and
+  Bevel and strokes it under Solid and Islands (2026-12-24).
+- **Key hints** beside a heading or in a field follow the headings' case.
 - **Mock first:** before building UI, make HTML mockups in the real look and let
   the user pick. When a choice is made, record it here.

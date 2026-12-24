@@ -526,12 +526,11 @@ Column {
 
     // The presets' heading: the name, the rule, a note, and one chip.
     // a field's stand-in while keys are recorded: the held modifiers, or the prompt
-    component CaptureBox: Rectangle {
+    component CaptureBox: ControlBox {
         property string prompt
-        radius: Theme.radiusInner
-        color: Theme.base
-        border.width: Theme.borderWidth
-        border.color: Theme.strokeFocus
+        sunken: true
+        ground: Theme.base
+        edge: Theme.strokeFocus
 
         Label {
             anchors.fill: parent
@@ -580,26 +579,12 @@ Column {
         width: parent ? parent.width : 0
         height: Theme.rowHeightTall
 
-        Label {
-            id: headingLabel
+        FlyoutHeading {
             anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: Theme.heading(head.text)
-            color: Theme.headingColor
-            font.pixelSize: Theme.fontSmall
-            font.weight: Theme.headingBold ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
-            font.letterSpacing: Theme.headingSpacing
-        }
-
-        Rectangle {
-            visible: Theme.headingRule
-            anchors.left: headingLabel.right
-            anchors.leftMargin: Theme.spaceL
             anchors.right: noteLabel.left
             anchors.rightMargin: Theme.spaceL
             anchors.verticalCenter: parent.verticalCenter
-            height: Theme.borderWidth
-            color: Theme.stroke
+            text: head.text
         }
 
         Label {
@@ -1128,17 +1113,8 @@ Column {
                                         anchors.rightMargin: -Theme.spaceS
                                         radius: Theme.radiusInner
                                         color: rowMouse.containsMouse ? Theme.hoverFill : "transparent"
-                                    }
-                                    // the open one's tick, as in every list that opens in place
-                                    Rectangle {
-                                        visible: row.open
-                                        anchors.left: parent.left
-                                        anchors.leftMargin: -Theme.spaceS
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: Theme.indicatorWidth
-                                        height: parent.height - 6
-                                        radius: Theme.pill(width)
-                                        color: Theme.accent
+                                        // the open one, as in every list that opens in place
+                                        RowMark { on: row.open; radius: parent.radius }
                                     }
 
                                     Item {
@@ -1303,7 +1279,7 @@ Column {
                                     radius: Theme.radiusInner
                                     color: pRow.ticked ? Theme.selectedFill
                                         : pMouse.containsMouse ? Theme.hoverFill : "transparent"
-                                    border.width: pRow.ticked ? Theme.borderWidth : 0
+                                    border.width: pRow.ticked ? Theme.controlBorder(Theme.selectedStroke) : 0
                                     border.color: Theme.selectedStroke
                                 }
 
@@ -1454,15 +1430,13 @@ Column {
     }
 
     // ---- what's ticked, and the one button that writes it ----
-    Rectangle {
+    ControlBox {
         id: selectionBar
         visible: root.selectionCount > 0
         width: parent.width
         height: visible ? Theme.rowHeightTall + Theme.panelPad * 2 : 0
-        radius: Theme.radiusInner
-        color: Theme.fieldFill
-        border.width: Theme.borderWidth
-        border.color: root.selectedTaken > 0 ? Theme.alert : Theme.stroke
+        ground: Theme.fieldFill
+        edge: root.selectedTaken > 0 ? Theme.alert : Theme.stroke
 
         Label {
             anchors.left: parent.left

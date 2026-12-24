@@ -11,6 +11,7 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../services"
+import "../flyouts"
 
 Item {
     id: row
@@ -52,17 +53,9 @@ Item {
         anchors.fill: parent
         radius: row.apple ? Theme.cardRadius(row) : Theme.radiusInner
         color: row.current ? (row.apple ? Theme.accent : Theme.selectedFill) : "transparent"
-        border.width: row.apple ? 0 : Theme.borderWidth
-        border.color: row.current ? Theme.strokeHover : "transparent"
-    }
-
-    Rectangle {
-        visible: row.current && !row.apple
-        anchors.verticalCenter: parent.verticalCenter
-        width: Theme.indicatorWidth
-        height: parent.height - 6
-        radius: Theme.pill(width)
-        color: Theme.accent
+        border.width: row.current && !row.apple && Theme.frameStroked ? Theme.controlBorder(Theme.strokeHover) : 0
+        border.color: Theme.strokeHover
+        RowMark { on: row.current && !row.apple; radius: parent.radius }
     }
 
     Text {
@@ -70,7 +63,7 @@ Item {
         visible: row.number !== ""
         x: Theme.spaceL
         anchors.verticalCenter: parent.verticalCenter
-        width: visible ? Theme.fs(34) : 0
+        width: visible ? Math.max(Theme.fs(34), implicitWidth + Theme.spaceM) : 0
         text: row.number
         color: row.current ? Theme.text : Theme.textDisabled
         font.family: Theme.fontText

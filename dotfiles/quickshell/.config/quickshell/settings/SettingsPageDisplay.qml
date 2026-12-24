@@ -387,13 +387,12 @@ SettingsPage {
 
     // the change on trial, in a bar over the foot of the rows so it's in
     // reach wherever the page is scrolled; the line drains as the seconds go
-    footer: Rectangle {
+    footer: ControlBox {
         width: parent ? parent.width : 0
         height: trialRow.height + Theme.spaceS * 2
         radius: Theme.sectionRadius
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.accent
+        ground: Theme.surface
+        edge: Theme.strokeFocus
         clip: true
 
         SettingsField {

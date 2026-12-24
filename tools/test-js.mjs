@@ -125,7 +125,7 @@ test("Format picks units from the number", () => {
     assert.equal(F.bytes(250 * 1048576), "250M")
     assert.equal(F.bytes(1.5 * 1073741824), "1.5G")
     assert.equal(F.bytes(512 * 1073741824), "512G")
-    assert.equal(F.bytes(-1), "--")
+    assert.equal(F.bytes(-1), "—")
     assert.equal(F.rate(2048), "2 KB/s")
     assert.equal(F.duration(90061), "1d 1h")
     assert.equal(F.duration(3700), "1h 1m")

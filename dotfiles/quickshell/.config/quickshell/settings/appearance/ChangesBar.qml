@@ -27,14 +27,13 @@ Column {
     spacing: Theme.spaceS
 
     // the changes, scrolling on their own past a handful
-    Rectangle {
+    ControlBox {
         visible: cb.open
         width: parent.width
         height: Math.min(changes.implicitHeight, Theme.fit(230)) + Theme.spaceS * 2
         radius: Theme.sectionRadius
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.strokeHover
+        ground: Theme.surface
+        edge: Theme.strokeHover
 
         Flickable {
             id: flick
@@ -125,13 +124,12 @@ Column {
         }
     }
 
-    Rectangle {
+    ControlBox {
         width: parent.width
         height: Theme.rowHeightTall + Theme.spaceL
         radius: Theme.sectionRadius
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.accent
+        ground: Theme.surface
+        edge: Theme.strokeFocus
 
         Row {
             anchors.left: parent.left

@@ -5,6 +5,7 @@
 import QtQuick
 import Quickshell
 import "../services"
+import "../flyouts"
 
 Row {
     id: root
@@ -45,15 +46,13 @@ Row {
     Repeater {
         model: root.keys.split("+").map(k => k.trim()).filter(k => k !== "")
 
-        Rectangle {
+        ControlBox {
             required property string modelData
 
             width: cap.implicitWidth + Theme.spaceM * 2
             height: cap.implicitHeight + Theme.spaceXs * 2
-            radius: Theme.radiusInner
-            color: Theme.fieldFill
-            border.width: Theme.borderWidth
-            border.color: root.alert ? Theme.alert : Theme.stroke
+            ground: Theme.fieldFill
+            edge: root.alert ? Theme.alert : Theme.stroke
 
             Text {
                 id: cap

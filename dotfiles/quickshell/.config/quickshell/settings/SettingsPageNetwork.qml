@@ -136,15 +136,7 @@ SettingsPage {
             anchors.rightMargin: -Theme.spaceS
             radius: Theme.radiusInner
             color: link.lit ? Theme.hoverFill : "transparent"
-        }
-        Rectangle {
-            visible: link.picked
-            x: -Theme.spaceS
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.indicatorWidth
-            height: parent.height - Theme.spaceM
-            radius: Theme.pill(width)
-            color: Theme.accent
+            RowMark { on: link.picked; radius: parent.radius }
         }
         MouseArea {
             anchors.fill: parent

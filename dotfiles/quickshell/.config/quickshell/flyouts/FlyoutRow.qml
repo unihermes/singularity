@@ -264,7 +264,7 @@ Item {
         }
     }
 
-    Rectangle {
+    ControlBox {
         id: quietTag
         visible: root.tag !== "" && !root.showAction
         anchors.right: iconCells.visible ? iconCells.left : trailingText.left
@@ -273,9 +273,7 @@ Item {
         width: tagText.implicitWidth + Theme.spaceM * 2
         height: tagText.implicitHeight + Theme.spaceXs
         radius: Theme.radiusSmall
-        color: "transparent"
-        border.width: Theme.borderWidth
-        border.color: Theme.stroke
+        ground: "transparent"
 
         Text {
             id: tagText
@@ -342,8 +340,8 @@ Item {
             : root.busy ? Theme.text
             : root.enabled && !Theme.textBar ? Theme.muted : Theme.textDisabled
         // icon glyphs turn up here (the check/ban marks on toggle rows),
-        // and this is the one font that has them
-        font.family: Theme.fontIcon
+        // and only the icon font has them; plain words take the row's own
+        font.family: /[\ue000-\uf8ff\udb80-\udbbf]/.test(root.trailing) ? Theme.fontIcon : Theme.textFont(root.fontWindow)
         font.pixelSize: Theme.fontBody
         font.weight: Theme.bodyWeight(root.fontWindow)
         opacity: root.pulse

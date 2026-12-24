@@ -93,14 +93,7 @@ Item {
         radius: Theme.radiusInner
         color: lit ? Theme.selectedFill : railMouse.containsMouse ? Theme.hoverFillSoft : "transparent"
 
-        Rectangle {
-            visible: ri.lit
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.indicatorWidth
-            height: parent.height - 6
-            radius: Theme.pill(width)
-            color: Theme.accent
-        }
+        RowMark { on: ri.lit; radius: ri.radius }
         Text {
             x: Theme.spaceM
             anchors.verticalCenter: parent.verticalCenter

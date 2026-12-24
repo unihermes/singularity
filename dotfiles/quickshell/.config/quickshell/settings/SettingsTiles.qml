@@ -1,5 +1,5 @@
 // A visual picker: one tile per value, each drawing what it does, the
-// current one lit with the accent groove (DESIGN.md, Visual pickers). Goes
+// current one lit as the style lights a control (DESIGN.md, Visual pickers). Goes
 // under a SettingsField that names the choice.
 //
 // `model` is [{ value, text }]. `art` is a Component drawn near the top of
@@ -10,6 +10,7 @@
 import QtQuick
 import Quickshell
 import "../services"
+import "../flyouts"
 
 Grid {
     id: root
@@ -37,28 +38,14 @@ Grid {
     Repeater {
         model: root.model
 
-        Rectangle {
+        ControlBox {
             id: tile
             required property var modelData
-            readonly property bool on: root.current === modelData.value
+            on: root.current === modelData.value
             width: (root.width - root.spacing * (root.columns - 1)) / root.columns
             height: root.tileHeight
-            radius: Theme.radius > 0 ? Theme.radius + 3 : 0
-            color: Theme.glass ? (on ? Theme.washActive : tileMouse.containsMouse ? Theme.washHover : Theme.sectionFill)
-                : on ? Theme.overlay : tileMouse.containsMouse ? Theme.surface : Theme.panel
-            border.width: Theme.borderWidth
-            border.color: on ? Theme.channelOuter : tileMouse.containsMouse ? Theme.subtext : Theme.border
-
-            // lit: the groove inside the line, in the accent
-            Rectangle {
-                visible: tile.on
-                anchors.fill: parent
-                anchors.margins: Theme.borderWidth
-                radius: Math.max(0, parent.radius - Theme.borderWidth)
-                color: "transparent"
-                border.width: Theme.channelGrooveWidth
-                border.color: Theme.accent
-            }
+            radius: Theme.sectionRadius
+            hot: tileMouse.containsMouse
 
             Loader {
                 id: artLoader

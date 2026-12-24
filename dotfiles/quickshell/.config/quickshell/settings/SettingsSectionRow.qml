@@ -48,15 +48,8 @@ Item {
             color: Theme.hoverFill
         }
 
-        // the arrow keys' row: a tick on the left edge, as a selected row
-        Rectangle {
-            visible: root.current && !root.oneLine
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.indicatorWidth
-            height: parent.height - 6
-            radius: Theme.pill(width)
-            color: Theme.accent
-        }
+        // the arrow keys' row: marked as a selected row
+        RowMark { on: root.current && !root.oneLine; radius: Theme.radiusInner }
 
         Item {
             id: iconCell

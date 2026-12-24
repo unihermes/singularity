@@ -12,6 +12,9 @@ Item {
     // overrides the value text's default color, for a line that needs
     // to stand out (e.g. a non-empty failed-units list)
     property var valueColor: undefined
+    // the row opens where its value is set (󰁔)
+    property bool goes: false
+    signal activated()
 
     width: parent ? parent.width : 0
     // a window's rows are the height of a Settings row, with a hairline
@@ -39,6 +42,34 @@ Item {
         color: Theme.stroke
     }
 
+    Rectangle {
+        visible: goMouse.containsMouse
+        anchors.fill: parent
+        anchors.leftMargin: -Theme.spaceS
+        anchors.rightMargin: -Theme.spaceS
+        radius: Theme.radiusInner
+        color: Theme.hoverFill
+    }
+    Text {
+        id: goGlyph
+        visible: info.goes
+        width: info.goes ? implicitWidth : 0
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: "󰁔"
+        color: goMouse.containsMouse ? Theme.textStrong : Theme.subtext
+        font.family: Theme.fontIcon
+        font.pixelSize: Theme.fontBody
+    }
+    MouseArea {
+        id: goMouse
+        anchors.fill: parent
+        enabled: info.goes
+        hoverEnabled: info.goes
+        cursorShape: info.goes ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: info.activated()
+    }
+
     Text {
         id: infoLabel
         anchors.left: parent.left
@@ -53,7 +84,8 @@ Item {
     Text {
         anchors.left: infoLabel.right
         anchors.leftMargin: Theme.spaceL
-        anchors.right: parent.right
+        anchors.right: goGlyph.left
+        anchors.rightMargin: info.goes ? Theme.spaceS : 0
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight

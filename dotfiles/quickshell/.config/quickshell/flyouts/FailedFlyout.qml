@@ -74,13 +74,12 @@ FlyoutPanel {
                 spacing: Theme.spaceS
                 bottomPadding: Theme.spaceS
 
-                Rectangle {
+                ControlBox {
                     width: parent.width
                     height: logCol.implicitHeight + Theme.spaceS * 2
                     radius: Theme.radiusSmall
-                    color: Theme.base
-                    border.width: Theme.borderWidth
-                    border.color: Theme.stroke
+                    sunken: true
+                    ground: Theme.meterTrack
 
                     Column {
                         id: logCol

@@ -27,7 +27,7 @@ SystemPage {
         title: SystemStats.threadTotal + " threads"
         lines: [
             SystemStats.procRunning + " runnable · running as " + SystemStats.me,
-            "CPU " + (SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) : "--")
+            "CPU " + (SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) : "—")
                 + " · memory " + Format.kib(SystemStats.memUsedKb) + " of " + Format.kib(SystemStats.memTotalKb)
                 + " · load " + SystemStats.load1.toFixed(2),
         ]

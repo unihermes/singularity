@@ -4,8 +4,9 @@
 
 import QtQuick
 import "../services"
+import "../flyouts"
 
-Rectangle {
+ControlBox {
     id: root
 
     default property alias picture: stage.data
@@ -13,10 +14,8 @@ Rectangle {
 
     width: parent ? parent.width : 0
     height: Theme.fit(230)
-    radius: Theme.radius
-    color: Theme.controlFill(Theme.surface)
-    border.width: Theme.borderWidth
-    border.color: Theme.stroke
+    radius: Theme.sectionRadius
+    ground: Theme.fieldFill
 
     Item {
         id: stage

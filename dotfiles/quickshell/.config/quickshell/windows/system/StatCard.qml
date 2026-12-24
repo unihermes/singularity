@@ -11,7 +11,7 @@ Item {
     id: root
 
     property string caption: ""
-    property string value: "--"
+    property string value: "—"
     property string detail: ""
     // 0..1, or -1 for no meter
     property real fraction: -1

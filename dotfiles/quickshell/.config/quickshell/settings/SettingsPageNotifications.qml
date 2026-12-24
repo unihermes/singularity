@@ -129,15 +129,14 @@ SettingsPage {
         readonly property int to: Settings.notifQuietTo
         readonly property var bands: from <= to ? [[from, to]] : [[from, 1440], [0, to]]
 
-        Rectangle {
+        ControlBox {
             id: track
+            sunken: true
             y: Theme.spaceS
             width: parent.width
             height: Theme.fit(16)
             radius: Theme.radiusSmall
-            color: Theme.channelGroove
-            border.width: Theme.borderWidth
-            border.color: Theme.frameStroke
+            ground: Theme.meterTrack
 
             Item {
                 id: inner

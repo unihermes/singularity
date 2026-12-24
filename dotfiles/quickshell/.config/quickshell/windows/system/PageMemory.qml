@@ -142,7 +142,7 @@ SystemPage {
         }
         InfoRow {
             label: "Swap free"
-            value: SystemStats.swapTotalKb > 0 ? Format.kib(SystemStats.swapFreeKb) : "--"
+            value: SystemStats.swapTotalKb > 0 ? Format.kib(SystemStats.swapFreeKb) : "—"
         }
         // changed in memory, not yet on disk
         InfoRow { label: "Dirty"; value: Format.kib(SystemStats.dirtyKb) }

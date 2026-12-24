@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../services"
+import "../flyouts"
 
 Item {
     id: tile
@@ -18,13 +19,12 @@ Item {
     signal hovered()
     signal clicked()
 
-    Rectangle {
+    ControlBox {
+        visible: tile.current
         anchors.fill: parent
         anchors.margins: Theme.spaceXs
-        radius: Theme.radiusInner
-        color: tile.current ? Theme.selectedFill : "transparent"
-        border.width: Theme.borderWidth
-        border.color: tile.current ? Theme.strokeHover : "transparent"
+        ground: Theme.selectedFill
+        edge: Theme.strokeHover
     }
 
     IconImage {

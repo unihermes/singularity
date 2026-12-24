@@ -9,7 +9,8 @@ import "../services"
 import "../flyouts"
 
 PanelFrame {
-    color: Theme.panelTint
+    ground: Theme.panelTint
+    section: true
     radius: Theme.sectionRadius
     // see-through, and inside a window that has its own
     shadowed: false

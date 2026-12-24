@@ -53,7 +53,7 @@ SystemPage {
     HeadCard {
         glyph: "󰋊"
         glyphColor: page.root_ && page.root_.used / page.root_.size >= 0.9 ? Theme.alert : Theme.textStrong
-        title: page.root_ ? Format.bytes(page.root_.size - page.root_.used) + " free on /" : "--"
+        title: page.root_ ? Format.bytes(page.root_.size - page.root_.used) + " free on /" : "—"
         lines: [
             page.root_ ? Format.pct(page.root_.used / page.root_.size) + " of " + Format.bytes(page.root_.size) + " used" : "",
             "Reading " + Format.rate(Math.max(0, SystemStats.diskRead)) + " · writing " + Format.rate(Math.max(0, SystemStats.diskWrite)),

@@ -61,12 +61,12 @@ SettingsPage {
         return bus === "bluetooth" ? "Bluetooth" : bus === "usb" ? "USB" : bus === "pci" ? "Built in" : ""
     }
     function levelText(n) {
-        if (!n || !n.ready || !n.audio) return "--"
+        if (!n || !n.ready || !n.audio) return "—"
         return n.audio.muted ? "Muted" : Math.round(n.audio.volume * 100) + "%"
     }
     function groupLevelText(nodes) {
         var ready = nodes.filter(n => n && n.ready && n.audio)
-        if (ready.length === 0) return "--"
+        if (ready.length === 0) return "—"
         if (ready.every(n => n.audio.muted)) return "Muted"
         return Math.round(Math.max(...ready.map(n => n.audio.volume)) * 100) + "%"
     }

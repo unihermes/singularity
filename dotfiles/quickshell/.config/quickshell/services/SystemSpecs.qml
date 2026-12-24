@@ -125,7 +125,7 @@ Singleton {
             // 7: architecture, then the counts of attached buses
             + "uname -m\n"
             // -1, not 0, when the tool isn't installed: "0 USB devices" is
-            // a claim about the machine, "--" is a claim about the probe
+            // a claim about the machine, "—" is a claim about the probe
             + "command -v lsusb >/dev/null && lsusb | wc -l || echo -1\n"
             + "command -v lspci >/dev/null && lspci | wc -l || echo -1\n"
             + "echo ---\n"
@@ -173,7 +173,7 @@ Singleton {
                     var name = f.shift(), size = Number(f.shift())
                     // real disks with a bus only (not empty card slots or zram)
                     if (type !== "disk" || !(size > 0) || tran === "") continue
-                    disks.push({ name: name, size: size, model: f.join(" ") || "--",
+                    disks.push({ name: name, size: size, model: f.join(" ") || "—",
                                  tran: tran, rota: rota === "1" })
                 }
                 root.storage = disks
@@ -287,22 +287,22 @@ Singleton {
         var s = SystemStats
         var lines = [
             "Host: " + hostname + (chassis ? " (" + chassis + ")" : ""),
-            "OS: " + (distro || "--") + (arch ? " " + arch : ""),
+            "OS: " + (distro || "—") + (arch ? " " + arch : ""),
             "Kernel: " + kernel,
             "Uptime: " + Format.duration(s.uptimeSec),
-            "CPU: " + (cpuModel || "--")
+            "CPU: " + (cpuModel || "—")
                 + (cpuThreads ? "  " + cpuCores + "c/" + cpuThreads + "t" : "")
                 + (cpuMaxMhz ? " @ " + (cpuMaxMhz / 1000).toFixed(2) + "GHz" : ""),
-            "GPU: " + (gpuModel || "--") + (gpuDriver ? " (" + gpuDriver + ")" : ""),
-            "Mesa: " + (mesaVersion || "--"),
+            "GPU: " + (gpuModel || "—") + (gpuDriver ? " (" + gpuDriver + ")" : ""),
+            "Mesa: " + (mesaVersion || "—"),
             "RAM: " + Format.kib(s.memTotalKb),
-            "Board: " + (board || "--"),
+            "Board: " + (board || "—"),
             "Firmware: " + [biosVendor, biosVersion, biosDate].filter(x => x).join(" "),
-            "Storage: " + (storage.length ? storage.map(d => d.model + " " + d.size).join(", ") : "--"),
+            "Storage: " + (storage.length ? storage.map(d => d.model + " " + d.size).join(", ") : "—"),
             "Monitors: " + (monitors.length
-                ? monitors.map(m => m.name + " " + m.width + "x" + m.height + "@" + m.hz + "Hz").join(", ") : "--"),
-            "Packages: " + (pkgCount < 0 ? "--" : pkgCount + " (" + aurCount + " AUR)"),
-            "Shell: Quickshell " + (qsVersion || "--") + " on Hyprland " + (hyprVersion || "--"),
+                ? monitors.map(m => m.name + " " + m.width + "x" + m.height + "@" + m.hz + "Hz").join(", ") : "—"),
+            "Packages: " + (pkgCount < 0 ? "—" : pkgCount + " (" + aurCount + " AUR)"),
+            "Shell: Quickshell " + (qsVersion || "—") + " on Hyprland " + (hyprVersion || "—"),
         ]
         // the text goes in argv, not down stdin -- Process exposes no way to
         // close stdin's write end, and wl-copy blocks reading until EOF

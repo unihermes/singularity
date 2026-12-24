@@ -14,7 +14,7 @@ function kib(kb) {
 // Any size, picking the unit from the number rather than fixing it at GiB,
 // which reads "0.0G" for a 250MB boot partition and looks like a bug.
 function bytes(b) {
-    if (b < 0) return "--"
+    if (b < 0) return "—"
     if (b >= 1099511627776) return (b / 1099511627776).toFixed(1) + "T"
     if (b >= 1073741824) {
         var g = b / 1073741824
@@ -26,7 +26,7 @@ function bytes(b) {
 }
 
 function rate(bps) {
-    if (bps < 0) return "--"
+    if (bps < 0) return "—"
     if (bps >= 1048576) return (bps / 1048576).toFixed(1) + " MB/s"
     if (bps >= 1024) return Math.round(bps / 1024) + " KB/s"
     return Math.round(bps) + " B/s"

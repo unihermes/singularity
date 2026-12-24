@@ -90,7 +90,7 @@ FloatingWindow {
             return { status: "All clear · " + Health.checks.length + " checks", color: Theme.good }
         case "cpu":
             return {
-                status: [SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) : "--",
+                status: [SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) : "—",
                          SystemStats.cpuMhz > 0 ? (SystemStats.cpuMhz / 1000).toFixed(1) + " GHz" : "",
                          SystemStats.tempC >= 0 ? Math.round(SystemStats.tempC) + "°C" : ""].filter(t => t).join(" · "),
                 color: SystemStats.cpu >= 0.9 ? Theme.alert : undefined,
@@ -166,7 +166,7 @@ FloatingWindow {
         id: header
         window: root
         title: "System"
-        subtitle: (SystemSpecs.hostname || "--") + " · " + (SystemSpecs.distro || "Linux")
+        subtitle: (SystemSpecs.hostname || "—") + " · " + (SystemSpecs.distro || "Linux")
         linked: root.openPage !== null
         onBack: root.select("")
     }

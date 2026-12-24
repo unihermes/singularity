@@ -387,12 +387,12 @@ Item {
 
             Text {
                 required property string modelData
-                text: modelData.toUpperCase()
+                text: Theme.headingUpper ? modelData.toUpperCase() : modelData
                 color: Theme.subtext
                 font.family: Theme.textFont(root.fontWindow)
                 font.weight: Theme.bodyWeight(root.fontWindow)
                 font.pixelSize: Theme.fontEyebrow
-                font.letterSpacing: 1
+                font.letterSpacing: Theme.headingUpper ? 1 : 0
             }
         }
     }

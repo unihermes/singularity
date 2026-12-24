@@ -77,16 +77,16 @@ SystemPage {
             value: SystemStats.iface !== "" ? SystemStats.iface : "offline"
             valueColor: SystemStats.iface === "" ? Theme.alert : undefined
         }
-        InfoRow { label: "Type"; value: SystemStats.connType || "--" }
-        InfoRow { label: "IPv4 address"; value: SystemStats.ipAddr || "--" }
-        InfoRow { label: "Gateway"; value: SystemStats.gateway || "--" }
-        InfoRow { label: "Resolvers"; value: SystemStats.dns || "--" }
+        InfoRow { label: "Type"; value: SystemStats.connType || "—" }
+        InfoRow { label: "IPv4 address"; value: SystemStats.ipAddr || "—" }
+        InfoRow { label: "Gateway"; value: SystemStats.gateway || "—" }
+        InfoRow { label: "Resolvers"; value: SystemStats.dns || "—" }
         InfoRow {
             visible: page.wifi
             label: "Signal"
             // dBm, and what it means: -50 is next to the router, -70 is the
             // far side of the flat, below -80 is where throughput collapses
-            value: SystemStats.signalDbm < 1000 ? SystemStats.signalDbm + " dBm" : "--"
+            value: SystemStats.signalDbm < 1000 ? SystemStats.signalDbm + " dBm" : "—"
             valueColor: SystemStats.signalDbm < 1000 && SystemStats.signalDbm <= -80 ? Theme.alert : undefined
         }
     }
@@ -123,10 +123,10 @@ SystemPage {
             SettingsIndent {
                 visible: ifc.open
 
-                InfoRow { label: "IPv4"; value: ifc.modelData.ipv4 || "--" }
+                InfoRow { label: "IPv4"; value: ifc.modelData.ipv4 || "—" }
                 InfoRow { visible: ifc.modelData.ipv6 !== ""; label: "IPv6"; value: ifc.modelData.ipv6 }
                 InfoRow { visible: ifc.modelData.mac !== ""; label: "MAC"; value: ifc.modelData.mac }
-                InfoRow { label: "MTU"; value: ifc.modelData.mtu > 0 ? String(ifc.modelData.mtu) : "--" }
+                InfoRow { label: "MTU"; value: ifc.modelData.mtu > 0 ? String(ifc.modelData.mtu) : "—" }
             }
         }
     }

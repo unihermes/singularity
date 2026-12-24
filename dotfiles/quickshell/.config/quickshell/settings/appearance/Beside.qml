@@ -18,8 +18,8 @@ Grid {
         width: bs.side ? Math.round(bs.width * 0.4) : bs.width
         height: bs.side ? Math.round(width * 0.72) : Theme.fit(230)
         pad: bs.side ? 0 : Theme.spaceL
-        color: bs.side ? "transparent" : Theme.controlFill(Theme.surface)
-        border.width: bs.side ? 0 : Theme.borderWidth
+        edged: !bs.side
+        ground: bs.side ? "transparent" : Theme.fieldFill
         PanelArt {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top

@@ -159,16 +159,14 @@ Column {
         Repeater {
             model: root.session.queued
 
-            Rectangle {
+            ControlBox {
                 id: queuedRow
                 required property var modelData
                 required property int index
                 width: parent.width
                 height: queuedText.implicitHeight + Theme.spaceS * 2
-                radius: Theme.radiusInner
-                color: queuedMouse.containsMouse ? Theme.hoverFill : Theme.fieldFill
-                border.width: Theme.controlBorder(queuedMouse.containsMouse ? Theme.strokeHover : Theme.stroke)
-                border.color: Theme.controlStroke(queuedMouse.containsMouse ? Theme.strokeHover : Theme.stroke)
+                hot: queuedMouse.containsMouse
+                ground: hot ? Theme.hoverFill : Theme.fieldFill
 
                 Text {
                     id: queuedText
@@ -217,7 +215,7 @@ Column {
         Repeater {
             model: root.session.attachments
 
-            Rectangle {
+            ControlBox {
                 id: att
                 required property var modelData
                 required property int index
@@ -225,10 +223,8 @@ Column {
                     + (preview.visible ? preview.width : attachmentGlyph.implicitWidth)
                     + attRow.spacing + Theme.spaceM * 2)
                 height: Theme.fit(36)
-                radius: Theme.radiusInner
-                color: attMouse.containsMouse ? Theme.hoverFill : Theme.fieldFill
-                border.width: Theme.controlBorder(attMouse.containsMouse ? Theme.strokeHover : Theme.stroke)
-                border.color: Theme.controlStroke(attMouse.containsMouse ? Theme.strokeHover : Theme.stroke)
+                hot: attMouse.containsMouse
+                ground: hot ? Theme.hoverFill : Theme.fieldFill
 
                 Row {
                     id: attRow

@@ -213,7 +213,7 @@ OverlayWindow {
                 Repeater {
                     model: root.windows
 
-                    Rectangle {
+                    ControlBox {
                         id: card
                         required property var modelData
                         required property int index
@@ -223,10 +223,8 @@ OverlayWindow {
 
                         width: root.cardW
                         height: root.cardH
-                        radius: Theme.radiusInner
-                        color: active ? Theme.selectedFill : Theme.surface
-                        border.width: Theme.borderWidth
-                        border.color: active ? Theme.selectedStroke : Theme.stroke
+                        on: active
+                        ground: active ? Theme.selectedFill : Theme.surface
 
                         // No Behavior on colour here: the highlight has to keep up
                         // with held-Tab autorepeat, and a fade would smear it.

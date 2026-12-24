@@ -85,15 +85,13 @@ Item {
     // a reply's fenced code: its language and Copy over it, in a box of its own
     Component {
         id: codePart
-        Rectangle {
+        ControlBox {
             id: block
             readonly property var part: parent.part
             property bool copied: false
             height: codeHead.height + codeText.implicitHeight + Theme.spaceS + Theme.spaceM
-            radius: Theme.radiusInner
-            color: Theme.base
-            border.width: Theme.borderWidth
-            border.color: Theme.stroke
+            sunken: true
+            ground: Theme.meterTrack
 
             Item {
                 id: codeHead
@@ -167,7 +165,7 @@ Item {
     // in the browser, or copies its source; "Writing" until its fence closes
     Component {
         id: artifactPart
-        Rectangle {
+        ControlBox {
             id: card
             readonly property var part: parent.part
             readonly property var kinds: ({
@@ -177,10 +175,8 @@ Item {
             readonly property var kind: kinds[part.type] || ["󰈔", part.type]
             property bool copied: false
             height: Theme.spaceM * 2 + Theme.rowHeightDense * 2 + Theme.spaceS
-            radius: Theme.radiusInner
-            color: Theme.base
-            border.width: Theme.borderWidth
-            border.color: Theme.stroke
+            sunken: true
+            ground: Theme.meterTrack
 
             Text {
                 id: kindGlyph
@@ -376,13 +372,10 @@ Item {
 
             Component {
                 id: userRow
-                Rectangle {
+                ControlBox {
                     width: loader.width
                     height: userCol.implicitHeight + Theme.spaceM * 2
-                    radius: Theme.radiusInner
-                    color: Theme.fieldFill
-                    border.width: Theme.controlBorder(Theme.stroke)
-                    border.color: Theme.controlStroke(Theme.stroke)
+                    ground: Theme.fieldFill
 
                     Column {
                         id: userCol

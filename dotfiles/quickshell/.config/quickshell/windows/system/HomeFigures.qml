@@ -25,7 +25,7 @@ Item {
         StatCard {
             width: parent.cellWidth
             caption: "CPU"
-            value: SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) : "--"
+            value: SystemStats.cpuHistory.length > 0 ? Format.pct(SystemStats.cpu) : "—"
             fraction: SystemStats.cpu
             critical: SystemStats.cpu >= 0.9
             history: SystemStats.cpuHistory
@@ -50,7 +50,7 @@ Item {
             width: parent.cellWidth
             caption: "Temp"
             available: SystemStats.tempC >= 0
-            value: SystemStats.tempC >= 0 ? Math.round(SystemStats.tempC) + "°C" : "--"
+            value: SystemStats.tempC >= 0 ? Math.round(SystemStats.tempC) + "°C" : "—"
             // 100C spans the bar: Intel mobile chips throttle in the high
             // 90s, so a full bar means what it looks like it means
             fraction: SystemStats.tempC / 100
@@ -71,7 +71,7 @@ Item {
             available: SystemStats.batNowWh > 0 || SystemStats.diskSize > 0
             value: SystemStats.batNowWh > 0
                 ? (Number(SystemStats.bat.capacity) || 0) + "%"
-                : SystemStats.diskSize > 0 ? Format.pct(SystemStats.diskUsed / SystemStats.diskSize) : "--"
+                : SystemStats.diskSize > 0 ? Format.pct(SystemStats.diskUsed / SystemStats.diskSize) : "—"
             fraction: SystemStats.batNowWh > 0
                 ? (Number(SystemStats.bat.capacity) || 0) / 100
                 : SystemStats.diskSize > 0 ? SystemStats.diskUsed / SystemStats.diskSize : 0
@@ -87,7 +87,7 @@ Item {
                     : SystemStats.batCharging ? "charging" : "on battery")
                   + (SystemStats.batWatts > 0 ? " · " + SystemStats.batWatts.toFixed(1) + " W" : "")
                 : SystemStats.diskSize > 0
-                    ? Format.bytes(SystemStats.diskSize - SystemStats.diskUsed) + " free" : "--"
+                    ? Format.bytes(SystemStats.diskSize - SystemStats.diskUsed) + " free" : "—"
             onActivated: root.activated(SystemStats.batNowWh > 0 ? "power" : "storage")
         }
     }
