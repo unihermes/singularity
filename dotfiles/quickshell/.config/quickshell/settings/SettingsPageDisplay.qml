@@ -71,8 +71,6 @@ SettingsPage {
     }
 
     Component.onCompleted: reread()
-    // the page goes when another opens: a write still waiting goes now
-    Component.onDestruction: if (vibranceWrite.running) vibranceWrite.triggered()
 
     function fieldValue(rule, key, fallback) {
         var f = rule && rule.fields[key]
@@ -99,9 +97,14 @@ SettingsPage {
         trialTimer.stop()
         var mon = byName(t.name)
         if (!mon) return
-        patchLua(src => Object.keys(t.was).reduce((out, key) => out === null ? null
-            : fieldPatch(mon, HyprTables.ruleFor(HyprTables.readMonitors(out), t.name), key, t.was[key])(out), src),
-            t.label + " put back", "That hl.monitor() rule isn't plain values, edit it by hand")
+        patchLua(src => {
+            for (var key in t.was) {
+                if (src === null) break
+                // read again each time: an added rule moves the lines
+                src = fieldPatch(mon, HyprTables.ruleFor(HyprTables.readMonitors(src), t.name), key, t.was[key])(src)
+            }
+            return src
+        }, t.label + " put back", "That hl.monitor() rule isn't plain values, edit it by hand")
     }
 
     Timer {
@@ -535,7 +538,7 @@ SettingsPage {
         { at: 0, label: "Greyscale" }, { at: 50, label: "Normal" }, { at: 100, label: "Vivid" },
     ]
 
-    Timer {
+    PendingWrite {
         id: vibranceWrite
         interval: 150
         onTriggered: {

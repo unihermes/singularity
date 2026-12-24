@@ -61,7 +61,7 @@ Item {
         pendingDelay = minutes * 60
         delayDebounce.restart()
     }
-    Timer {
+    PendingWrite {
         id: delayDebounce
         interval: 500
         onTriggered: lid.setLid("close_delay", lid.pendingDelay,
@@ -69,7 +69,5 @@ Item {
     }
 
     Component.onCompleted: rereadLid()
-    // the page goes when another opens: a write still waiting goes now
-    Component.onDestruction: if (delayDebounce.running) delayDebounce.triggered()
     FileView { id: lidFile; path: lid.hasLid ? lid.lidPath : ""; blockLoading: true; printErrors: false }
 }

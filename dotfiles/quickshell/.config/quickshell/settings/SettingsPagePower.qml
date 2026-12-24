@@ -109,11 +109,13 @@ SettingsPage {
 
     function chargeRead() { if (Platform.has("charge-modes")) chargeReader.running = true }
 
+    function chargeCommand(mode) {
+        return ["pkexec", chargeHelper, mode].concat(mode === "Custom" ? [String(chargeStart), String(chargeStop)] : [])
+    }
+
     function chargeWrite(mode) {
         chargeBusy = true
-        chargeWriter.command = mode === "Custom"
-            ? ["pkexec", chargeHelper, mode, String(chargeStart), String(chargeStop)]
-            : ["pkexec", chargeHelper, mode]
+        chargeWriter.command = chargeCommand(mode)
         chargeWriter.running = true
     }
 
@@ -184,6 +186,8 @@ SettingsPage {
         id: chargeDebounce
         interval: 700
         onTriggered: page.chargeWrite("Custom")
+        // not a PendingWrite: chargeWriter goes with the page
+        Component.onDestruction: if (running) Quickshell.execDetached(page.chargeCommand("Custom"))
     }
 
     // --- idle ladder ---------------------------------------------------------
@@ -299,14 +303,6 @@ SettingsPage {
         return stepTimes.reduce((a, b) => Math.abs(b - sec) < Math.abs(a - sec) ? b : a)
     }
 
-    // the page goes when another opens: a write still waiting goes now, the
-    // charge limits' apart from the page's own process
-    Component.onDestruction: {
-        if (idleDebounce.running) writeIdle()
-        if (chargeDebounce.running) Quickshell.execDetached(["pkexec", chargeHelper, "Custom",
-            String(chargeStart), String(chargeStop)])
-    }
-
     Component.onCompleted: {
         reread()
         ladder = listeners.map((l, i) => i).sort((a, b) => listeners[a].timeout - listeners[b].timeout)
@@ -322,7 +318,7 @@ SettingsPage {
         printErrors: false
     }
 
-    Timer {
+    PendingWrite {
         id: idleDebounce
         interval: 700
         onTriggered: page.writeIdle()
