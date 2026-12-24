@@ -182,9 +182,9 @@ AiSession {
     // the effort is fixed at the start: a new one takes a restart, after the
     // turn when one is running
     property bool restartDue: false
-    onReasoningPickChanged: if (proc.running && !killing) { restartDue = true; restartIfDue() }
+    onReasoningPickChanged: { restartDue = true; restartIfDue() }
     function restartIfDue() {
-        if (!restartDue || busy) return
+        if (!restartDue || busy || killing || !proc.running) return
         restartDue = false
         killing = true
         proc.signal(15)
@@ -377,7 +377,7 @@ AiSession {
         activity = ""
         asks = []
         unseen = true
-        if (proc.running) restartIfDue()
+        restartIfDue()
         if (!wasStopped) turnEnded()
     }
 
