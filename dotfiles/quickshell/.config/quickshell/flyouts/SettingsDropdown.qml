@@ -80,7 +80,7 @@ Item {
         readonly property color edge: root.open ? Theme.strokeFocus
             : boxMouse.containsMouse ? Theme.strokeHover : Theme.stroke
         radius: Theme.radiusInner
-        color: Theme.fieldFill
+        color: Theme.frameNone ? Theme.overlay : Theme.fieldFill
         border.width: Theme.controlBorder(edge)
         border.color: Theme.controlStroke(edge)
 

@@ -43,9 +43,9 @@ part of its default (see Styles and settings).
 | Solid | fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
 | Glass | frosted track, knob glows | thin line, glowing round thumb | frosted strip | glass chip | tick |
 | Ubuntu | Solid's (`controls`): fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
-| Rail | underlined, the rule accent when on | slim track, upright marker | separate underlined choices | underlined action | tick |
-| Terminal | Pane's (`controls`): box with a check, its corners rounded | segmented bar, each cell rounded | separate ruled choices | ruled action | tick |
-| Pane | square box with a check | segmented bar | separate ruled choices | ruled action | tick |
+| Rail | a rule with an upright marker, accent when on | slim track, upright marker | choices on one rule | underlined action | tick |
+| Terminal | Pane's (`controls`): box with a check, its corners rounded | segmented bar, each cell rounded | ruled strip | ruled action | tick |
+| Pane | square box with a check | segmented bar | ruled strip | ruled action | tick |
 | Capsule | pill with a white knob | rounded thick bar, round thumb | pill track and chosen pill | rounded filled action | accent-tinted ground |
 | Bevel | recessed well, accent when on | recessed filled track | recessed strip, pressed choice | raised, pressed when selected | tick |
 
@@ -1154,7 +1154,7 @@ Settings') are laid out the same way.
   are sliders with their value at the end (`SlideControl`, via
   `NumberSlider`, `HyprInt`, `HyprPercent`), written when the
   drag ends. STYLE: the style tiles, Roundness, then
-  Finish as a line of toggle chips under its label (`StyleChips`: the
+  Finish as toggle chips at the row's end (`StyleChips`: the
   style's own options that change how it draws, the shared Shadows, Shaded
   grounds and Heavy lines it can use, Plain last).
   SPACE: Density as four tiles drawing a list at each preset (moving a

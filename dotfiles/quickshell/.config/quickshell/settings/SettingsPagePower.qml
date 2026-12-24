@@ -648,7 +648,7 @@ SettingsPage {
             FlyoutStepper {
                 visible: lid.closeAction === "suspend"
                 anchors.verticalCenter: parent.verticalCenter
-                width: Theme.fit(170)
+                width: implicitWidth
                 value: Math.round(lid.closeDelay / 60)
                 minimum: 1
                 maximum: 60

@@ -30,10 +30,10 @@ SettingsTab {
     SettingsField {
         label: "Finish"
         aliases: ["Shadows", "Shaded grounds", "Heavy lines", "Plain"]
-        hint: Settings.plain ? "Plain: bare chips, flush flyouts, no shadows"
-            : "The style's own touches; Plain strips any style"
+        hint: finishChips.only ? "Plain: bare chips, no shadows" : "The style's touches"
+        labelWidth: Theme.fit(200)
+        StyleChips { id: finishChips }
     }
-    StyleChips {}
 
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "SPACE" }
@@ -194,17 +194,17 @@ SettingsTab {
     Component {
         id: densityArt
         Column {
-            readonly property var d: ({ compact: [2, 5], normal: [4, 6], roomy: [7, 7], custom: [4, 6] })[parent ? parent.value : "normal"] || [4, 6]
+            readonly property var d: ({ compact: [2, 5], normal: [4, 6], roomy: [6, 7], custom: [4, 6] })[parent ? parent.value : "normal"] || [4, 6]
             width: Theme.fs(56)
             spacing: Theme.fs(d[0])
             Repeater {
-                model: 4
+                model: 3
                 Rectangle {
                     required property int index
-                    width: parent.width * (index === 3 && parent.parent && parent.parent.value === "custom" ? 0.6 : 1)
+                    width: parent.width * (index === 2 && parent.parent && parent.parent.value === "custom" ? 0.6 : 1)
                     height: Theme.fs(parent.d[1])
                     radius: Theme.pill(height)
-                    color: index === 0 ? Theme.accent : Theme.overlay
+                    color: index === 0 ? Theme.accent : Theme.alpha(Theme.text, 0.25)
                 }
             }
         }

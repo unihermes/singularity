@@ -2,8 +2,8 @@
 // current one lit as the style lights a control (DESIGN.md, Visual pickers). Goes
 // under a SettingsField that names the choice.
 //
-// `model` is [{ value, text }]. `art` is a Component drawn near the top of
-// each tile; it reads `parent.value`. `inline` draws it two fifths size with the
+// `model` is [{ value, text }]. `art` is a Component drawn midway above
+// the name; it reads `parent.value`. `inline` draws it two fifths size with the
 // name beside it, for short tiles. `across` is how many to a row, moved to a
 // near number that fills every row if there is one.
 
@@ -53,13 +53,15 @@ Grid {
                 // for art that moves while its tile is under the pointer
                 property bool hovered: tileMouse.containsMouse
                 x: root.inline ? Theme.spaceM : (tile.width - width) / 2
-                y: root.inline ? (tile.height - height * scale) / 2 : Theme.spaceL
+                y: root.inline ? (tile.height - height * scale) / 2
+                    : Math.max(Theme.spaceS, Math.round((name.y - height) / 2))
                 scale: root.inline ? 0.4 : 1
                 transformOrigin: Item.TopLeft
                 sourceComponent: root.art
             }
 
             Text {
+                id: name
                 x: root.inline ? Theme.spaceM * 2 + artLoader.width * artLoader.scale : (tile.width - width) / 2
                 y: root.inline ? (tile.height - height) / 2 : tile.height - height - Theme.spaceS
                 text: tile.modelData.text

@@ -199,7 +199,7 @@ SettingsTab {
             }
 
             FlyoutStepper {
-                width: Theme.fit(130)
+                width: implicitWidth
                 value: Settings.cursorSize
                 minimum: Settings.limits.cursorSize.min
                 maximum: Settings.limits.cursorSize.max

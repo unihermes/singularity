@@ -16,6 +16,8 @@ Column {
         return null
     }
 
+    // the next row draws its hairline, as after another row
+    readonly property bool isTilesField: true
     property string key: ""
     visible: !Settings.unused[key]
     property string label: ""

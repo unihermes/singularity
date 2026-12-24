@@ -279,10 +279,10 @@ Item {
             // as round as the sections, the lit tab one step in, so their
             // corners nest
             radius: Theme.sectionRadius
-            // Solid's and Islands' sunken track, Rail's and Pane's loose
+            // Solid's and Islands' sunken track, Ruled's underlined
             // choices, as FlyoutSegmented
             readonly property bool track: Theme.controlStyle === "solid"
-            readonly property bool loose: Theme.controlStyle === "rail" || Theme.controlStyle === "pane"
+            readonly property bool loose: Theme.controlStyle === "rail"
             // one stroked strip, its tabs split by hairlines
             readonly property bool joined: !track && !loose && !Theme.glass
             readonly property int edge: loose ? 0 : joined ? Theme.borderWidth : Theme.spaceXs
@@ -314,7 +314,7 @@ Item {
                             id: segFace
                             anchors.fill: parent
                             anchors.margins: tabStrip.joined ? 1 : 0
-                            anchors.rightMargin: tabStrip.loose && seg.index < tabRep.count - 1 ? Theme.spaceXs : anchors.margins
+                            anchors.rightMargin: anchors.margins
                             radius: tabStrip.loose ? Theme.radiusSmall : Theme.inside(tabStrip.radius, tabStrip.edge + anchors.margins)
                             edged: true
                             on: seg.current

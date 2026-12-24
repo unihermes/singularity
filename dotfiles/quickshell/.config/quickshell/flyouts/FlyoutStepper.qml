@@ -33,6 +33,8 @@ Item {
 
     signal stepped(int delta)
 
+    // without a label it can hug its buttons (`width: implicitWidth`)
+    implicitWidth: controls.width
     width: parent ? parent.width : 0
     implicitHeight: Theme.rowHeight
 

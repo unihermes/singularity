@@ -78,11 +78,12 @@ SettingsTab {
 
     // how the style arranges the bar, and its Dock
     SettingsField {
-        visible: layoutChips.visible
+        visible: layoutChips.options.length > 0
         label: "Layout"
-        hint: "How the style arranges the bar"
+        hint: layoutChips.only ? layoutChips.only.label : "The style's own"
+        labelWidth: Theme.fit(200)
+        StyleChips { id: layoutChips; bar: true }
     }
-    StyleChips { id: layoutChips; bar: true }
 
     NumberSlider { label: "Height"; hint: "Its chips grow with it"; key: "barHeight"; step: 2; suffix: " px" }
     NumberSlider { label: "Icon size"; hint: "The bar's glyphs, at the base font size"; key: "barIconSize"; suffix: " px" }

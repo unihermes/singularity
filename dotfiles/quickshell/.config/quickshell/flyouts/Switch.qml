@@ -6,6 +6,7 @@
 //   double     a stroked box with a square knob that turns accent
 //   solid      a fat pill with a white knob
 //   glass      a frosted track, the knob glowing when on
+//   rail       a rule with an upright marker, accent when on
 //   flat       a pill outlined in the text colour, round knob; on, the
 //              accent with a white knob
 //
@@ -39,11 +40,30 @@ Item {
     // --- tracks with a knob: every style but channel
     readonly property bool knobbed: ["channel", "rail", "pane", "bevel"].indexOf(kind) === -1
 
+    // rail: its slider's rule and upright marker
+    Item {
+        visible: root.kind === "rail"
+        anchors.fill: parent
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: 2
+            color: root.checked ? root.onFill : root.hovered ? Theme.strokeHover : Theme.muted
+        }
+        Rectangle {
+            x: root.checked ? parent.width - width : 0
+            width: 3
+            height: parent.height
+            color: root.checked ? Theme.textStrong : Theme.subtext
+            Behavior on x { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
+        }
+    }
+
     Rectangle {
-        visible: !root.knobbed && root.kind !== "channel"
+        visible: root.kind === "pane" || root.kind === "bevel"
         anchors.fill: parent
         radius: root.kind === "pane" ? Theme.radiusSmall : 0
-        color: root.kind === "rail" ? "transparent" : root.checked ? root.onFill : Theme.meterTrack
+        color: root.checked ? root.onFill : Theme.meterTrack
         border.width: root.kind === "pane" ? Theme.borderWidth : 0
         border.color: root.hovered ? Theme.strokeHover : Theme.stroke
 

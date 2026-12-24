@@ -63,10 +63,10 @@ Item {
     //   double     a stroked strip; the chosen one ringed in accent
     //   solid      a sunken track with a raised accent pill
     //   glass      a frosted strip
+    //   pane       a ruled box (Windows, Terminal)
     readonly property string kind: Theme.controlStyle
-    // drawn as a row of separate choices rather than one strip
-    readonly property bool loose: kind === "rail" || kind === "pane"
-    readonly property int gap: loose ? Theme.spaceXs : 0
+    // no frame round them: Ruled underlines each, the rules meeting as one
+    readonly property bool loose: kind === "rail"
     readonly property int edge: loose ? 0
         : kind === "solid" || kind === "glass" ? Theme.spaceXs : Theme.borderWidth
 
@@ -109,7 +109,6 @@ Item {
             x: root.edge
             y: root.edge
             height: parent.height - root.edge * 2
-            spacing: root.gap
 
             Repeater {
                 id: rep
@@ -126,7 +125,7 @@ Item {
                     implicitWidth: segFace.implicitWidth + Theme.spaceL * 2
                     // shared out evenly when the strip is stretched
                     width: root.fill
-                        ? (strip.width - root.edge * 2 - root.gap * (rep.count - 1)) / rep.count : implicitWidth
+                        ? (strip.width - root.edge * 2) / rep.count : implicitWidth
 
                     ChoiceFace {
                         id: face

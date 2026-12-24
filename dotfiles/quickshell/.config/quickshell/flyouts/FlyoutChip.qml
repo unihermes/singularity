@@ -43,7 +43,7 @@ Item {
         readonly property color faceFill: root.transparent ? (root.hot ? Qt.rgba(1, 1, 1, 0.1) : "transparent")
             : root.armed ? Theme.alert
             : root.selected ? Theme.accent
-            : root.kind === "solid" ? (root.hot ? Theme.overlay : Theme.surface)
+            : root.kind === "solid" ? (root.hot ? Theme.strokeHover : Theme.overlay)
             : root.kind === "glass" ? (root.hot ? Theme.stroke : frost)
             : Theme.controlFill(root.hot ? Theme.hoverFillSoft : "transparent")
         color: faceFill
