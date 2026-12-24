@@ -154,6 +154,9 @@ main() {
   fi
 
   log "done"
+  # what only you can do: setup needs sudo and a while, and a login ends sessions
+  local text
+  while IFS=$'\t' read -r _ text; do warn "still to do: $text"; done < <(./scripts/pending.sh)
 }
 
 main "$@"; exit

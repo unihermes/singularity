@@ -154,5 +154,8 @@ if [[ -d .git ]]; then
   git config fetch.prune true
 fi
 
+# systemd rereads the user units linked above
+systemctl --user daemon-reload 2>/dev/null || true
+
 # install.sh, which has a log open, goes on from here
 [[ -n $run_log ]] || log "done"

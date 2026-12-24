@@ -206,6 +206,8 @@ enable_services
 stage "Greeter"
 setup_greeter
 
+./scripts/pending.sh --record
+
 # --- summary -------------------------------------------------------------
 [[ -n $(fc-list "UbuntuMono Nerd Font") ]] || warn "the shell's font is missing: install ttf-ubuntu-mono-nerd"
 [[ -d /usr/share/icons/kora ]] || warn "the kora icon theme is missing: install kora-icon-theme"

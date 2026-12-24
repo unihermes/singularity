@@ -11,10 +11,14 @@
 | `./install.sh --verbose` | shows every detail instead of only logging it |
 | `./setup.sh` | everything but installing packages, with the saved choices |
 | `./link.sh` | links the dotfiles only (no packages, services or `sudo`) |
-| `./update.sh` | pulls, relinks and installs newly listed packages |
+| `./update.sh` | pulls, relinks and installs newly listed packages, then says what is left to do |
 
 All of them are safe to rerun. An install is logged in `~/.local/state/singularity/install.log`,
 with the files it copied to `/`.
+
+`update.sh` never writes to `/`. When an update changes a file in `system/`, it ends by asking for
+`./setup.sh`, and so do System › Health and Settings › Software Update until that has run. They
+also say when the chat sidebar needs a new login to pick up its changes.
 
 ## The menu
 

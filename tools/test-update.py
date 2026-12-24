@@ -30,7 +30,8 @@ class UpdatePull(unittest.TestCase):
         self.git(self.tmp, "init", "-q", "-b", "main", str(self.other))
         (self.other / "scripts").mkdir()
         shutil.copy(ROOT / "update.sh", self.other)
-        shutil.copy(ROOT / "scripts/lib.sh", self.other / "scripts")
+        for name in ("lib.sh", "pending.sh"):
+            shutil.copy(ROOT / "scripts" / name, self.other / "scripts")
         self.script("other/link.sh", "#!/bin/sh\n")
         (self.other / "scripts/hardware.sh").write_text(
             "select_machine() { machine=test; }\nenable_repos() { :; }\ncollect_packages() { repo_pkgs=(); aur_pkgs=(); }\n")
@@ -84,6 +85,23 @@ class UpdatePull(unittest.TestCase):
         self.assertEqual(self.git(self.clone, "rev-list", "--count", "HEAD..@{u}"), "0\n")
         self.assertTrue((self.clone / "untracked").exists())
         self.assert_settled()
+
+    def test_says_when_setup_has_system_files_to_install(self):
+        # not in / on any machine, so only the record tells what's new
+        file = self.other / "system/etc/singularity-test/a.conf"
+        file.parent.mkdir(parents=True)
+        self.commit(self.other, "system/etc/singularity-test/a.conf", "1\n")
+        self.assertNotIn("setup.sh", self.update().stderr)       # no record, not installed
+        subprocess.run(["scripts/pending.sh", "--record"], cwd=self.clone, env=self.env, check=True)
+        self.assertNotIn("setup.sh", self.update().stderr)
+        self.commit(self.other, "system/etc/singularity-test/a.conf", "2\n")
+        self.assertNotIn("setup.sh", self.update().stderr)       # not for this machine before
+        self.commit(self.other, "system/etc/singularity-test/b.conf", "1\n")
+        result = self.update()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("./setup.sh to install changed system files (b.conf)", result.stderr)
+        subprocess.run(["scripts/pending.sh", "--record"], cwd=self.clone, env=self.env, check=True)
+        self.assertNotIn("setup.sh", self.update().stderr)
 
     def test_pushes_commits_that_are_ahead(self):
         self.git(self.other, "config", "receive.denyCurrentBranch", "updateInstead")

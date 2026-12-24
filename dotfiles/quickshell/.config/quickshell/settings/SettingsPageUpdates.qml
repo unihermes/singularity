@@ -77,6 +77,9 @@ SettingsPage {
     }
 
     readonly property var orphans: Health.checks.find(c => c.id === "orphans") || null
+    // what the last update left to do (health-scan.sh)
+    readonly property var pending: Health.checks.filter(c => c.status !== "ok"
+        && (c.id === "setup" || c.id.startsWith("pending:")))
     readonly property var reclaim: Health.checks.find(c => c.id === "reclaim") || null
 
     function ignore(name) {
@@ -280,6 +283,25 @@ SettingsPage {
             icon: "󰚰"
             enabled: Updates.repoBehind > 0 && !Updates.repoUpdating
             onClicked: Updates.updateRepo()
+        }
+    }
+
+    Repeater {
+        model: page.pending
+
+        SettingsField {
+            required property var modelData
+            label: "Finish updating"
+            hint: modelData.detail
+
+            FlyoutChip {
+                anchors.right: parent.right
+                visible: modelData.repairId !== ""
+                text: modelData.repairLabel
+                icon: "󰒓"
+                enabled: Health.busyRepair === ""
+                onClicked: Health.repair(modelData)
+            }
         }
     }
 

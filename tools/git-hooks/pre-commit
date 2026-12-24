@@ -50,7 +50,7 @@ check 'state-paths\.py$|^link\.sh$|hypr/autostart\.lua$|quickshell/services/Path
     python3 tools/test-state-paths.py
 check '^(packages/|scripts/(hardware|lib)\.sh$|install\.sh$|update\.sh$|tools/check-hardware\.sh$)|singularity/(platform\.sh|profiles/)' \
     tools/check-hardware.sh
-check '^(update\.sh|scripts/lib\.sh|tools/test-update\.py)$' \
+check '^(update\.sh|scripts/(lib|pending)\.sh|tools/test-update\.py)$' \
     python3 tools/test-update.py
 check '^(packages/|scripts/(install|apps)/)|^(scripts/(hardware|lib|choices)\.sh|scripts/wanted\.awk|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$' \
     python3 tools/test-platform.py

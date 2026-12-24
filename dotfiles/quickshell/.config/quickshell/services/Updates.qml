@@ -64,7 +64,8 @@ Singleton {
         repoUpdating = true
         Quickshell.execDetached([Settings.terminal, "--class", "singularity.update", "-e", "bash", "-c",
             "trap 'qs ipc call updates finished >/dev/null 2>&1' EXIT; trap exit HUP TERM; cd \"$1\" && ./update.sh; "
-            + "if [ $? -eq 0 ]; then notify-send -a Updates 'Singularity updated' 'Pulled, relinked and installed'; "
+            + "if [ $? -eq 0 ]; then todo=$(./scripts/pending.sh | cut -f2- | sed 's/^./\\U&/'); "
+            + "notify-send -a Updates 'Singularity updated' \"${todo:-Pulled, relinked and installed}\"; "
             + "else echo; echo 'Update failed -- see above.'; read -rsn1 -p 'press any key to close'; fi",
             "bash", repoPath])
     }
@@ -238,6 +239,7 @@ Singleton {
         function finished(): void {
             root.repoUpdating = false
             root.refresh()
+            Health.scan()
         }
     }
 

@@ -54,7 +54,7 @@ The logo on the bar opens the Control Centre, and each part of the bar opens its
 ## Update
 
 `./update.sh`, or Settings › Software Update, pulls the latest version, relinks the configs and
-installs packages that were added. Your settings and local changes are kept. In a clone with
+installs packages that were added. It says when `./setup.sh` should run too. Your settings and local changes are kept. In a clone with
 changes of its own it also commits them and pushes what is ahead; `git config
 singularity.autoCommit false` and `git config singularity.autoPush false` turn that off.
 

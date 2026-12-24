@@ -79,6 +79,11 @@ Singleton {
             terminal(check.id, "cd '" + repoPath + "' && ./link.sh")
             return
         }
+        if (kind === "setup") {
+            if (repoPath === "") return
+            terminal(check.id, "cd '" + repoPath + "' && ./setup.sh")
+            return
+        }
         if (kind === "pacdiff") {
             // DIFFPROG follows $EDITOR; -f matches the scan, which finds
             // .pacsave files the pacman database doesn't list

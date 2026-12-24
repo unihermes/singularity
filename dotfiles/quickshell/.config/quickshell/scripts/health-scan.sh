@@ -13,6 +13,7 @@
 #   clean                    clean.sh, in a terminal
 #   orphans                  pacman -Rns on the orphans alone, in a terminal
 #   relink                   the repo's link.sh, in a terminal
+#   setup                    the repo's setup.sh, in a terminal
 #   pacdiff                  pacdiff, in a terminal
 #   firmware                 fwupdmgr refresh + update, in a terminal
 #   log:<path>               page through the shell log's issues, in a terminal
@@ -79,6 +80,23 @@ elif [[ -n $list ]]; then
 	emit bad tools "Missing tools" "${missing[*]}" "install:${packages[*]}" Install
 else
 	emit ok tools "Required tools" "All present"
+fi
+
+# --- what the last update left to do (scripts/pending.sh in the repo) ---------
+repo=$(readlink -f "$HOME/.config/quickshell/shell.qml")
+if [[ $repo == */dotfiles/* && -x ${repo%%/dotfiles/*}/scripts/pending.sh ]]; then
+	if ! pending=$("${repo%%/dotfiles/*}/scripts/pending.sh"); then
+		emit warn setup "Singularity setup" "Couldn't check it"
+	elif [[ -z $pending ]]; then
+		emit ok setup "Singularity setup" "Up to date"
+	else
+		while IFS=$'\t' read -r kind text; do
+			case $kind in
+				setup) emit warn setup "Singularity setup" "${text^}" setup "Run setup" ;;
+				*) emit warn "pending:$kind" "Singularity update" "${text^}" ;;
+			esac
+		done <<<"$pending"
+	fi
 fi
 
 # --- disk --------------------------------------------------------------------
