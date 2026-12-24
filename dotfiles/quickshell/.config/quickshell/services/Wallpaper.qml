@@ -22,7 +22,7 @@ Singleton {
     property string current: ""
     readonly property int index: images.indexOf(current)
     readonly property string name: current === "" ? "" : current.substring(current.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "")
-    // the name in words: monet_pale_lillies -> Monet pale lillies
+    // the name in words: monet_water_lilies_blue -> Monet water lilies blue
     readonly property string title: {
         var s = name.replace(/[_-]+/g, " ").trim()
         return s === "" ? s : s[0].toUpperCase() + s.slice(1)
