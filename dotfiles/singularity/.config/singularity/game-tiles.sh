@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Singularity - quasar icon tiles for newly installed Steam games
+# Singularity - tessera icon tiles for newly installed Steam games
 # ~/.config/singularity/game-tiles.sh, run by game-tiles.path
 #
 # Runs tools/game-tile.py --all from the repo this file lives in.
