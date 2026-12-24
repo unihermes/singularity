@@ -296,6 +296,7 @@ var entries = [
     { page: "shell", section: "Terminal", label: "Opacity",    keywords: "terminal alacritty ghostty transparency background" },
     { page: "shell", section: "Terminal", label: "Cursor",     keywords: "terminal alacritty ghostty block beam underline shape" },
     { page: "shell", section: "Terminal", label: "Blink",      keywords: "terminal cursor blinking steady" },
+    { page: "shell", section: "Fastfetch", label: "Logo", keywords: "fastfetch neofetch ascii art picture banner black hole galaxy pulsar lorenz terminal" },
     { page: "shell", section: "Bash aliases", label: "Bash aliases", keywords: "bashrc bash_aliases shortcut command" },
     { page: "shell", section: "Bash aliases", label: "Add an alias…", keywords: "bashrc bash_aliases new shortcut command" },
 

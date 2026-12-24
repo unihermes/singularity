@@ -8,7 +8,8 @@
 //   gtk3.css, gtk4.css   libadwaita colours
 //   qt6ct-colors.conf, qt6ct.qss   QPalette colours + AppStyle.js's flat sheet
 //   term-colors.sh   "r;g;b" triples for starship-path.sh and fastfetch
-//   starship.toml, fastfetch.jsonc   the repo's configs, recoloured
+//   starship.toml, fastfetch.jsonc   the repo's configs, recoloured,
+//                    the second with the picked logo
 //   zathura          zathura's colours
 // Discord an Equicord theme (renderDiscord) and yazi a flavor in
 // ~/.config/yazi (renderYazi).
@@ -27,6 +28,7 @@ import QtQuick
 import "Looks.js" as Looks
 import "Styles.js" as Styles
 import "AppStyle.js" as AppStyle
+import "FastfetchLogos.js" as FastfetchLogos
 
 Scope {
     id: root
@@ -963,6 +965,8 @@ Scope {
     // one regenerates its copy.
     component Template: FileView {
         property string out
+        // the text to write, before it is recoloured
+        property var edit: t => t
         preload: true
         watchChanges: true
         printErrors: false
@@ -970,11 +974,16 @@ Scope {
         onLoaded: debounce.restart()
         function render() {
             var t = text()
-            if (t) AtomicFileWrite.write({ path: root.dir + "/" + out, transform: () => root.recolour(t) })
+            if (t) AtomicFileWrite.write({ path: root.dir + "/" + out, transform: () => root.recolour(edit(t)) })
         }
     }
     Template { id: starshipTemplate;  path: Quickshell.env("HOME") + "/.config/starship.toml"; out: "starship.toml" }
-    Template { id: fastfetchTemplate; path: Quickshell.env("HOME") + "/.config/fastfetch/config.jsonc"; out: "fastfetch.jsonc" }
+    Template { id: fastfetchTemplate; path: Quickshell.env("HOME") + "/.config/fastfetch/config.jsonc"; out: "fastfetch.jsonc"
+               edit: t => FastfetchLogos.apply(t, Settings.fastfetchLogo) }
+    Connections {
+        target: Settings
+        function onFastfetchLogoChanged() { fastfetchTemplate.render() }
+    }
 
     // Each browser's profile lists, re-read when it adds or switches profile.
     readonly property var browsers: [

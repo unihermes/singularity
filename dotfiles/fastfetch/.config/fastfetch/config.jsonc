@@ -4,7 +4,8 @@
 // Written in Singularity's ramp: Quickshell (AppearanceSync.qml) renders a
 // copy with each 38;2;r;g;b in the current look's colours to
 // ~/.local/state/singularity/fastfetch.jsonc, which .bashrc runs fastfetch
-// with. The logo is shaded down the ramp, brightest at its middle row.
+// with, swapping in the logo picked in Settings, Terminal (FastfetchLogos.js;
+// the one here is the black hole). The logo is shaded down the ramp, brightest at its middle row.
 //   #4d4d4d muted  #7a7a7a subtext  #d0e2fa text  #ebebeb bright
 //
 // Every info line is a "command" module running row.sh, which draws the

@@ -1,5 +1,5 @@
 // The terminal (Alacritty or Ghostty), its look with a preview, and
-// ~/.bash_aliases; this machine's own copies (link.sh). Font size and cursor
+// the fastfetch logo and ~/.bash_aliases; this machine's own copies (link.sh). Font size and cursor
 // go to both terminals' configs. Terminal changes show at once (Alacritty
 // watches, Ghostty is told to reload); aliases apply to new shells. All are
 // line edits; the rest of each file is untouched.
@@ -9,6 +9,7 @@ import Quickshell.Io
 import Quickshell.Widgets
 import QtQuick
 import "../services"
+import "../services/FastfetchLogos.js" as FastfetchLogos
 import "../flyouts"
 
 SettingsPage {
@@ -17,7 +18,7 @@ SettingsPage {
     sectioned: true
 
     title: "Terminal"
-    description: "Which terminal opens, how it looks, and your shell aliases."
+    description: "Which terminal opens, how it looks, the fastfetch logo, and your shell aliases."
 
     readonly property string home: Quickshell.env("HOME")
     readonly property string alacrittyPath:
@@ -484,6 +485,37 @@ SettingsPage {
             anchors.right: parent.right
             checked: page.blinking
             onToggled: page.setCursor(page.cursorShape, page.blinking ? "Off" : "On")
+        }
+    }
+
+    // --- fastfetch -------------------------------------------------------------
+
+    // has the black hole; the other logos are in FastfetchLogos
+    FileView {
+        id: fastfetchFile
+        path: page.home + "/.config/fastfetch/config.jsonc"
+        blockLoading: true
+        printErrors: false
+    }
+
+    Item { width: 1; height: Theme.spaceM }
+    FlyoutHeading { text: "FASTFETCH" }
+
+    SettingsField {
+        label: "Logo"
+        hint: "Beside the system info in new terminals"
+        defaultKey: "fastfetchLogo"
+    }
+    SettingsTiles {
+        tileHeight: Theme.fs(112)
+        model: Settings.choices.fastfetchLogo.map(v => ({ value: v, text: Settings.choiceLabel(v) }))
+        current: Settings.fastfetchLogo
+        onPicked: v => Settings.set("fastfetchLogo", v)
+        art: Component {
+            FastfetchLogoArt {
+                height: Theme.fs(70)
+                rows: FastfetchLogos.rows(fastfetchFile.text(), parent ? parent.value : "")
+            }
         }
     }
 

@@ -1157,3 +1157,21 @@ test('Media caches release departed streams and players while preserving recent/
     assert.equal(Object.keys(s.startedAt).length, 0)
     assert.equal(Object.keys(s.trackPos).length, 20)
 })
+
+test("fastfetch's logo is swapped in its config, and is as tall as the info", () => {
+    const Logos = load("FastfetchLogos.js"), Values = load("SettingsValues.js")
+    const config = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
+        "../dotfiles/fastfetch/.config/fastfetch/config.jsonc"), "utf8")
+    const parse = t => JSON.parse(t.replace(/^\s*\/\/.*$/gm, ""))
+    const info = parse(config).modules.length
+    assert.deepEqual(["blackhole", ...Object.keys(Logos.logos)], [...Values.choices.fastfetchLogo])
+    assert.equal(Logos.apply(config, "blackhole"), config)
+    assert.ok(Logos.rows(config, "blackhole").length > 0)
+    for (const key of Object.keys(Logos.logos)) {
+        const rows = Logos.logos[key], out = Logos.apply(config, key)
+        assert.equal(rows.length, info, key)
+        assert.ok(rows.every(r => r.length === rows[0].length && r.length <= 64), key)
+        assert.deepEqual([...Logos.rows(out, "blackhole")], [...rows], key)
+        assert.deepEqual(parse(out).modules, parse(config).modules)
+    }
+})

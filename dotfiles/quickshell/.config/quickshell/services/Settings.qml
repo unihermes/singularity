@@ -130,6 +130,8 @@ Singleton {
     readonly property alias terminalOpacity:  adapter.terminalOpacity
     // "alacritty" or "ghostty"; a system preference, read by `terminal`
     readonly property alias terminalApp: adapter.terminalApp
+    // the picture fastfetch shows: "blackhole" (its config's own) or a FastfetchLogos key
+    readonly property alias fastfetchLogo: adapter.fastfetchLogo
     readonly property string terminal: Quickshell.env("HOME") + "/.config/singularity/terminal.sh"
     // "pills", "dots", "lines", "blocks", "numbers" or "roman" -- the workspace indicator
     readonly property alias workspaceStyle: adapter.workspaceStyle
@@ -254,7 +256,7 @@ Singleton {
         "number": "Number", "row": "Row", "list": "List", "grid": "Grid", "strip": "Strip",
         "dim": "Dimmed", "clear": "Clear", "solid": "Solid", "banner": "Banner", "centre": "Centre",
         "arch": "Arch", "menu": "Menu", "dashboard": "Dashboard", "cog": "Cog", "home": "Home",
-        "star": "Star", "blackhole": "Black hole", "vortex": "Vortex", "horizon": "Event horizon",
+        "star": "Star", "blackhole": "Black hole", "vortex": "Vortex", "galaxy": "Galaxy", "pulsar": "Pulsar", "lorenz": "Lorenz", "horizon": "Event horizon",
         "radar": "Radar", "moon": "Moon", "atom": "Atom", "apple": "Apple", "windows": "Windows", "ubuntu": "Ubuntu", "terminal": "Terminal",
         "rocket": "Rocket", "ghost": "Ghost", "planet": "Planet", "sparkle": "Sparkle",
         "infinity": "Infinity", "white": "White", "smaller": "Smaller", "same": "Same",
@@ -1157,6 +1159,7 @@ Singleton {
             property int unfocusedOpacity: Values.defaults.unfocusedOpacity
             property int terminalOpacity: Values.defaults.terminalOpacity
             property string terminalApp: Values.defaults.terminalApp
+            property string fastfetchLogo: Values.defaults.fastfetchLogo
             property string workspaceStyle: Values.defaults.workspaceStyle
             property string controlIcon: Values.defaults.controlIcon
             property string clockStyle: Values.defaults.clockStyle
