@@ -50,6 +50,7 @@ ModuleFrame {
     }
 
     Repeater {
+        id: marks
         // a ScriptModel, so a workspace appearing doesn't rebuild the
         // others mid-animation
         model: ScriptModel { values: wsFrame.ids }
@@ -72,6 +73,8 @@ ModuleFrame {
             // the apps style: an app open there, or null when it's empty
             readonly property var app: Theme.workspaceStyle === "apps" ? host.bar.workspaceApp(wsId) : null
             readonly property bool appMark: Theme.workspaceStyle === "apps" && app !== null
+            // the room a number's slot leaves on either side of it
+            readonly property real slack: textual ? Math.max(0, num.width - num.contentWidth) / 2 : 0
             implicitWidth: (appMark ? appBox.width : textual ? num.width : pip.width) + (Theme.textBar ? Theme.modulePadH * 2 : 4)
             implicitHeight: Theme.textBar ? Theme.moduleHeight : Theme.moduleHeight - 8
 
@@ -210,8 +213,19 @@ ModuleFrame {
 
         visible: count > 0
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: Theme.textBar ? Math.max(Theme.iconSlotW, scratchRow.implicitWidth + 4) : scratchRow.implicitWidth + 4
-        implicitHeight: Theme.moduleHeight - 8
+        implicitWidth: scratchRow.implicitWidth + (Theme.textBar ? Theme.modulePadH * 2 : 4)
+        implicitHeight: Theme.textBar ? Theme.moduleHeight : Theme.moduleHeight - 8
+        readonly property color shownMark: Theme.textBar ? Theme.textOnAccent : Theme.accent
+
+        // Terminal: on an accent block while shown, as the current workspace
+        Rectangle {
+            visible: Theme.textBar && (scratchMark.shown || scratchMouse.containsMouse)
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            height: Theme.blockHeight
+            radius: Theme.radius
+            color: scratchMark.shown ? Theme.accent : Theme.overlay
+        }
 
         Row {
             id: scratchRow
@@ -221,7 +235,7 @@ ModuleFrame {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰆍"
-                color: scratchMark.shown ? Theme.accent
+                color: scratchMark.shown ? scratchMark.shownMark
                     : scratchMouse.containsMouse ? Theme.text : Theme.subtext
                 font.family: Theme.fontIcon
                 font.pixelSize: Theme.barFs(15)
@@ -232,7 +246,7 @@ ModuleFrame {
                 visible: scratchMark.count > 1
                 anchors.verticalCenter: parent.verticalCenter
                 text: scratchMark.count
-                color: scratchMark.shown ? Theme.accent : Theme.subtext
+                color: scratchMark.shown ? scratchMark.shownMark : Theme.subtext
                 font.family: Theme.fontText
                 font.weight: Theme.weightBody
                 font.pixelSize: Theme.barFs(11)
@@ -265,12 +279,18 @@ ModuleFrame {
         visible: !Theme.moduleTaskbar && !Theme.glass
         readonly property bool open: host.screenScope.openFlyout === "workspaces"
         anchors.verticalCenter: parent.verticalCenter
-        implicitWidth: Theme.textBar ? Theme.iconSlotW : overviewGlyph.implicitWidth + 4
+        // Terminal: as far from the scratchpad as the last number is
+        readonly property int lead: {
+            const last = Theme.textBar && scratchMark.visible ? marks.itemAt(marks.count - 1) : null
+            return last ? Math.round(last.slack) : 0
+        }
+        implicitWidth: lead + overviewGlyph.implicitWidth + (Theme.textBar ? Theme.modulePadH * 2 : 4)
         implicitHeight: Theme.moduleHeight - 8
 
         Text {
             id: overviewGlyph
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: wsOverviewBtn.lead / 2
             text: "󰕰"
             color: wsOverviewBtn.open ? Theme.accent
                 : overviewMouse.containsMouse ? Theme.text : Theme.subtext
