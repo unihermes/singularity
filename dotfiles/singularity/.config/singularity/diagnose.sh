@@ -139,17 +139,12 @@ fi
 
 # --- tools -------------------------------------------------------------------
 sect "Required tools"
-missing=()
-tools=(hyprctl quickshell grim slurp wl-copy iwctl wpctl brightnessctl notify-send stow iw)
-# the visualizer's, unless install.sh's choices left it out
-grep -qsxF -- -cava "${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices" || tools+=(cava)
-for t in "${tools[@]}"; do
-  have "$t" || missing+=("$t")
-done
-if (( ${#missing[@]} == 0 )); then
+if ! missing=$("$(dirname "$(readlink -f "$0")")/missing-tools.sh"); then
+  warn "Unknown" "missing-tools.sh failed"
+elif [[ -z $missing ]]; then
   ok "All present" "${off}nothing missing"
 else
-  bad "Missing" "${missing[*]}"
+  bad "Missing" "$(awk '{printf "%s%s", sep, $1; sep = " "}' <<<"$missing")"
 fi
 
 # --- logs --------------------------------------------------------------------

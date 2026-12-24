@@ -9,7 +9,7 @@
 # repairId, parsed by Health.qml:
 #   restart:<scope>:<unit>   systemctl [--user] restart
 #   disable:<scope>:<unit>   systemctl [--user] disable
-#   install:<tools>          yay -S, in a terminal
+#   install:<packages>       yay -S, in a terminal
 #   clean                    clean.sh, in a terminal
 #   orphans                  pacman -Rns on the orphans alone, in a terminal
 #   relink                   the repo's link.sh, in a terminal
@@ -69,20 +69,13 @@ for scope in system user; do
 done
 
 # --- the tools the shell shells out to ---------------------------------------
-# (Wi-Fi's and the backlight's only where there is one, as install.sh does)
-tools=(hyprctl quickshell grim slurp wl-copy wpctl notify-send stow matugen fd)
-# the visualizer's, unless install.sh's choices left it out
-grep -qsxF -- -cava "${XDG_STATE_HOME:-$HOME/.local/state}/singularity/install-choices" || tools+=(cava)
-compgen -G '/sys/class/ieee80211/*' >/dev/null && tools+=(iwctl iw)
-compgen -G '/sys/class/backlight/*' >/dev/null && tools+=(brightnessctl)
-# the packages of the tools not named after theirs
-declare -A package=([hyprctl]=hyprland [quickshell]=aur/quickshell-git [wl-copy]=wl-clipboard
-	[wpctl]=wireplumber [notify-send]=libnotify [iwctl]=iwd)
-missing=() packages=()
-for tool in "${tools[@]}"; do
-	command -v "$tool" &>/dev/null || { missing+=("$tool"); packages+=("${package[$tool]:-$tool}"); }
-done
-if (( ${#missing[@]} )); then
+if ! list=$("$HOME/.config/singularity/missing-tools.sh"); then
+	emit warn tools "Required tools" "Couldn't check them"
+elif [[ -n $list ]]; then
+	missing=() packages=()
+	while read -r tool package; do
+		missing+=("$tool"); packages+=("$package")
+	done <<<"$list"
 	emit bad tools "Missing tools" "${missing[*]}" "install:${packages[*]}" Install
 else
 	emit ok tools "Required tools" "All present"
