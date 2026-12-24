@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# A Steam game's tile for the Rounded icon theme: the game's logo on a plain
+# A Steam game's tile for the quasar icon theme: the game's logo on a plain
 # rounded-square tile (the theme's 224px squircle inside 256, with its drop
-# shadow), saved as Rounded/apps/256/steam_icon_APPID.png.
+# shadow), saved as quasar/apps/256/steam_icon_APPID.png.
 #
 #   game-tile.py APPID                      wordmark from Steam's cache (else its CDN),
 #                                           tile tinted from the game's hero art
@@ -37,7 +37,7 @@ HOME = os.path.expanduser("~")
 CACHE = os.path.join(HOME, ".local/share/Steam/appcache/librarycache")
 HICOLOR = os.path.join(HOME, ".local/share/icons/hicolor/256x256/apps")
 OUT_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..",
-                       "dotfiles/singularity/.local/share/icons/Rounded/apps/256")
+                       "dotfiles/singularity/.local/share/icons/quasar/apps/256")
 TOOLS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks)", re.I)
 
 
@@ -189,7 +189,7 @@ def make(appid, logo_path=None, emblem=False, stack=False, colors=None, fit=None
 
 
 def main():
-    ap = argparse.ArgumentParser(description="A Steam game's logo tile for the Rounded icon theme.")
+    ap = argparse.ArgumentParser(description="A Steam game's logo tile for the quasar icon theme.")
     ap.add_argument("appid", nargs="?")
     ap.add_argument("--all", action="store_true", help="tile every Steam game that has no tile yet")
     ap.add_argument("--logo", help="logo or emblem image to use")
