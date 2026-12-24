@@ -417,6 +417,9 @@ class Daemon:
             return
         old = self.links.get(did)
         if old:
+            # another key under the same id: a pairing under way was the old one's
+            if old.cert != cert:
+                self.pairing.pop(did, None)
             old.close()
         link = Link(ident, cert, addr, reader, writer)
         carried = self.carried.pop(did, None)

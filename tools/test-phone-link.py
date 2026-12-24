@@ -42,6 +42,28 @@ class ClipboardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sent, ['x' * (1 << 20), 'after'])
 
 
+class PairingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_another_key_under_the_same_id_takes_over_no_pairing(self):
+        ident = {'deviceId': 'a' * 32, 'deviceName': 'Phone', 'protocolVersion': 7}
+        for cert, kept in ((b'mine', True), (b'theirs', False)):
+            daemon = phone.Daemon.__new__(phone.Daemon)
+            daemon.me = SimpleNamespace(id='b' * 32, client_tls=lambda: None)
+            daemon.paired, daemon.carried, daemon.kept = {}, {}, {}
+            daemon.pairing = {ident['deviceId']: 'requested'}
+            daemon.links = {ident['deviceId']: SimpleNamespace(cert=b'mine', close=Mock())}
+            daemon.clip_proc = None
+            seen = []
+            daemon.emit = lambda: seen.append(dict(daemon.pairing))
+            hello = phone.encode(phone.packet('kdeconnect.identity', ident))
+            reader = SimpleNamespace(readline=AsyncMock(side_effect=[hello, b'']))
+            info = {'socket': Mock(), 'peername': ('10.0.0.9', 1),
+                    'ssl_object': SimpleNamespace(getpeercert=lambda binary_form: cert)}
+            writer = Mock(get_extra_info=info.get)
+            with patch.object(phone, 'start_tls', AsyncMock()):
+                await daemon.connected(reader, writer)
+            self.assertEqual(ident['deviceId'] in seen[0], kept)
+
+
 class PayloadTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_payload_closes_connection_and_keeps_existing_file(self):
         daemon = phone.Daemon.__new__(phone.Daemon)
