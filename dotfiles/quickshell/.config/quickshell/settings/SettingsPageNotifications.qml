@@ -225,10 +225,10 @@ SettingsPage {
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "POPUPS" }
 
-    // how a popup is drawn: a card in the corner or a banner across the top
+    // how a popup is drawn: a card or a one-line banner
     SettingsField {
         label: "Notification popups"
-        hint: Settings.notifStyle === "banner" ? "A banner across the top" : "A card at the spot below"
+        hint: Settings.notifStyle === "banner" ? "One line each, at the spot below" : "A card at the spot below"
 
         FlyoutSegmented {
             anchors.right: parent.right
@@ -242,8 +242,7 @@ SettingsPage {
 
     SettingsField {
         label: "Popup width"
-        enabled: Settings.notifStyle !== "banner"
-        hint: enabled ? "Each notification popup" : "Banners span the top"
+        hint: "Each notification popup"
 
         SlideControl {
             anchors.left: parent.left

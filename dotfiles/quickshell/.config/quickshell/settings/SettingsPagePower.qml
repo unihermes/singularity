@@ -677,17 +677,14 @@ SettingsPage {
 
     // lid.sh's suspend-then-hibernate; the power menu's Hibernate stays
     SettingsField {
-        visible: lid.hasLid
+        visible: lid.hasLid && Session.canHibernate && lid.closeAction === "suspend"
         label: "Hibernate when shut"
-        hint: !Session.canHibernate ? "Needs hibernation (install.sh)"
-            : lid.closeAction !== "suspend" ? "Only when the lid suspends"
-            : lid.hibernate ? "After an hour shut"
+        hint: lid.hibernate ? "After an hour shut"
             : "Stays asleep"
 
         Switch {
             anchors.right: parent.right
-            checked: lid.hibernate && Session.canHibernate
-            enabled: Session.canHibernate && lid.closeAction === "suspend"
+            checked: lid.hibernate
             onToggled: lid.setLid("hibernate", lid.hibernate ? 0 : 1,
                 lid.hibernate ? "A shut lid only suspends" : "A lid shut an hour hibernates")
         }

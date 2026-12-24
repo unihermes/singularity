@@ -3,9 +3,9 @@
 // dim and blur), WINDOW BORDERS (the focused and other windows' colours,
 // each with the colour it comes to, and the width) and WINDOWS (corners,
 // shadow, the rules a click away).
-// Numbers are sliders, written when the drag ends; a slider that doesn't
-// apply (Dim strength with Dim off) rests rather than hiding. The finish
-// is a line of toggle chips. Nothing folds away.
+// Numbers are sliders, written when the drag ends, on/off a switch, and
+// the finish a line of chips (StyleChips). A row that does nothing as
+// things are set hides (Settings.unused).
 
 import Quickshell
 import QtQuick
@@ -22,89 +22,18 @@ SettingsTab {
 
     Tiles { key: "style"; label: "Style"; hint: Styles.get(Settings.style).hint; art: styleArt; columns: 5 }
 
-    Stepper {
-        slider: true
+    NumberSlider {
         label: "Roundness"; key: "radius"; suffix: " px"
-        enabled: !Styles.get(Settings.style).square
-        hint: !enabled ? Styles.get(Settings.style).name + " keeps every corner square"
-            : "Chips, panels, the bar and every window"
+        hint: "Chips, panels, the bar and every window"
     }
 
-    // the shared switches its options don't already stand for
-    readonly property var optionKeys: Styles.get(Settings.style).options.map(o => o.key || "")
-
-    // the finish as a line of toggle chips under its label, lit while on:
-    // the style's own options, then the shared ones it doesn't already
-    // offer, then Plain over any style; a chip the style gives nothing to
-    // do rests
     SettingsField {
         label: "Finish"
-        hint: Settings.plain ? "Plain: bare chips, flyouts flush under the bar, no shadows"
-            : Styles.get(Settings.style).name + "'s own touches, then Plain over any style"
+        aliases: ["Shadows", "Shaded grounds", "Heavy lines", "Plain"]
+        hint: Settings.plain ? "Plain: bare chips, flush flyouts, no shadows"
+            : "The style's own touches; Plain strips any style"
     }
-
-    Flow {
-        width: parent.width
-        spacing: Theme.spaceS
-
-        Repeater {
-            model: Styles.get(Settings.style).options
-
-            FlyoutChip {
-                id: opt
-                required property var modelData
-                readonly property string key: modelData.key || ""
-                readonly property bool on: key === "" ? Theme.opt(modelData.id)
-                    : modelData.value !== undefined ? Settings[key] === modelData.value : !!Settings[key]
-                text: modelData.label
-                icon: on ? "󰄬" : ""
-                selected: on
-                onClicked: {
-                    if (opt.key === "") Settings.setStyleOption(opt.modelData.id, !opt.on)
-                    else if (opt.modelData.value !== undefined) Settings.set(opt.key, opt.on ? Styles.offValue(opt.modelData) : opt.modelData.value)
-                    else Settings.set(opt.key, !opt.on)
-                }
-            }
-        }
-        FlyoutChip {
-            readonly property bool live: Styles.get(Settings.style).shadow !== "none" && !Settings.plain
-            visible: shapeTab.optionKeys.indexOf("shadows") === -1
-            enabled: live
-            text: "Shadows"
-            icon: Settings.shadows && live ? "󰄬" : ""
-            selected: Settings.shadows && live
-            onClicked: Settings.set("shadows", !Settings.shadows)
-        }
-        FlyoutChip {
-            visible: shapeTab.optionKeys.indexOf("gradient") === -1 && !Theme.glass
-            text: "Shaded grounds"
-            icon: Settings.gradient ? "󰄬" : ""
-            selected: Settings.gradient
-            onClicked: Settings.set("gradient", !Settings.gradient)
-        }
-        FlyoutChip {
-            readonly property bool live: Styles.get(Settings.style).lines && !Settings.plain
-            visible: shapeTab.optionKeys.indexOf("heavyLines") === -1
-            enabled: live
-            text: "Heavy lines"
-            icon: Settings.heavyLines && live ? "󰄬" : ""
-            selected: Settings.heavyLines && live
-            onClicked: Settings.set("heavyLines", !Settings.heavyLines)
-        }
-        FlyoutChip {
-            text: "Plain"
-            icon: Settings.plain ? "󰄬" : ""
-            selected: Settings.plain
-            onClicked: Settings.set("plain", !Settings.plain)
-        }
-    }
-
-    SettingsField {
-        label: "Bar chips"
-        hint: Settings.barChips !== "auto" ? "Bare, outlined or one strip per group, whatever the style"
-            : Settings.plain ? "Bare, as Plain draws them" : "Framed as the style draws them"
-        Choice { key: "barChips" }
-    }
+    StyleChips {}
 
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "SPACE" }
@@ -118,54 +47,53 @@ SettingsTab {
                  roomy: "Wider gaps and taller rows", custom: "Your own, from the dials below" })[Settings.density] || ""
     }
 
-    Stepper { slider: true; label: "Spacing"; hint: "Every gap and padding"; key: "spacing"; step: 5; suffix: "%" }
-    Stepper { slider: true; label: "Row height"; hint: "Lists, fields and chips"; key: "rowScale"; step: 5; suffix: "%" }
-    HyprInt { slider: true; label: "Window gaps"; note: "Between windows"; path: ["general"]; key: "gaps_in"; max: 20 }
-    Stepper {
-        slider: true; label: "Edge gaps"; key: "edgeGap"; suffix: " px"
+    NumberSlider { label: "Spacing"; hint: "Every gap and padding"; key: "spacing"; step: 5; suffix: "%" }
+    NumberSlider { label: "Row height"; hint: "Lists, fields and chips"; key: "rowScale"; step: 5; suffix: "%" }
+    HyprInt { label: "Window gaps"; note: "Between windows"; path: ["general"]; key: "gaps_in"; max: 20 }
+    NumberSlider {
+        label: "Edge gaps"; key: "edgeGap"; suffix: " px"
         hint: Theme.barFull ? "Windows to the screen edges" : "The bar and windows to the screen edges"
     }
 
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "GLASS" }
 
-    Stepper { slider: true; label: "See-through"; hint: Theme.glass ? "The bar, panels, terminal and Thunar; macOS adds more" : "The bar, every panel, the terminal and Thunar"; key: "seeThrough"; step: 5; suffix: "%" }
-    Stepper { slider: true; label: "Focused opacity"; hint: "The window with focus"; key: "focusedOpacity"; step: 5; suffix: "%" }
-    Stepper { slider: true; label: "Unfocused opacity"; hint: "Every other window"; key: "unfocusedOpacity"; step: 5; suffix: "%" }
+    NumberSlider { label: "See-through"; hint: Theme.glass ? "The bar, panels, terminal and Thunar; macOS adds more" : "The bar, every panel, the terminal and Thunar"; key: "seeThrough"; step: 5; suffix: "%" }
+    NumberSlider { label: "Focused opacity"; hint: "The window with focus"; key: "focusedOpacity"; step: 5; suffix: "%" }
+    NumberSlider { label: "Unfocused opacity"; hint: "Every other window"; key: "unfocusedOpacity"; step: 5; suffix: "%" }
 
-    // on/off as a lit chip, a level beside it resting while it's off
-    component HyprChip: FlyoutChip {
+    // a looks.lua on/off
+    component HyprSwitch: Switch {
         property var path: []
         property string key: ""
         property string what: ""
         readonly property var field: shapeTab.page.hyprField(path, key)
+        anchors.right: parent ? parent.right : undefined
         enabled: field.editable
-        text: field.value === true ? "On" : "Off"
-        icon: field.value === true ? "󰄬" : ""
-        selected: field.value === true
-        onClicked: shapeTab.page.setHypr(path, key, field.value !== true, what + (field.value === true ? " off" : " on"))
+        checked: field.value === true
+        onToggled: shapeTab.page.setHypr(path, key, field.value !== true, what + (field.value === true ? " off" : " on"))
     }
 
     SettingsField {
         label: "Dim unfocused"
         previewKey: "windows"
         hint: "Darken the windows you're not in"
-        HyprChip { anchors.right: parent.right; path: ["decoration"]; key: "dim_inactive"; what: "Dim unfocused" }
+        HyprSwitch { path: ["decoration"]; key: "dim_inactive"; what: "Dim unfocused" }
     }
     HyprPercent {
-        slider: true; label: "Dim strength"; path: ["decoration"]; key: "dim_strength"; min: 0
-        enabled: page.hyprField(["decoration"], "dim_inactive").value === true
-        hint: !live ? "Not a plain value in looks.lua" : enabled ? "How dark" : "With Dim unfocused"
+        label: "Dim strength"; path: ["decoration"]; key: "dim_strength"; min: 0
+        visible: page.hyprField(["decoration"], "dim_inactive").value === true
+        hint: live ? "How dark" : "Not a plain value in looks.lua"
     }
 
     SettingsField {
         label: "Blur"
         previewKey: "windows"
         hint: "Behind translucent windows and the shell"
-        HyprChip { anchors.right: parent.right; path: ["decoration", "blur"]; key: "enabled"; what: "Blur" }
+        HyprSwitch { path: ["decoration", "blur"]; key: "enabled"; what: "Blur" }
     }
-    HyprInt { slider: true; enabled: page.blurOn; label: "Blur size"; note: page.blurOn ? "Each pass's spread" : "With Blur"; path: ["decoration", "blur"]; key: "size"; min: 1; max: 20; suffix: "" }
-    HyprInt { slider: true; enabled: page.blurOn; label: "Blur passes"; note: page.blurOn ? "More is smoother" : "With Blur"; path: ["decoration", "blur"]; key: "passes"; min: 1; max: 4; suffix: "" }
+    HyprInt { visible: page.blurOn; label: "Blur size"; note: "Each pass's spread"; path: ["decoration", "blur"]; key: "size"; min: 1; max: 30; suffix: "" }
+    HyprInt { visible: page.blurOn; label: "Blur passes"; note: "More is smoother"; path: ["decoration", "blur"]; key: "passes"; min: 1; max: 4; suffix: "" }
 
     // --- window borders: the colours and width beside the corners ------
 
@@ -196,11 +124,9 @@ SettingsTab {
     }
 
     HexColour {
-        visible: Settings.windowBorderFocused === "custom"
         label: "Focused colour"
         key: "windowBorderFocusedHex"
         fallback: Theme.strokeFocus
-        grayscaleOnly: false
     }
 
     SettingsField {
@@ -218,11 +144,9 @@ SettingsTab {
     }
 
     HexColour {
-        visible: Settings.windowBorderUnfocused === "custom"
         label: "Unfocused colour"
         key: "windowBorderUnfocusedHex"
         fallback: Theme.border
-        grayscaleOnly: false
     }
 
     SettingsField {
@@ -236,14 +160,13 @@ SettingsTab {
 
     SettingsField {
         label: "Window corners"
-        hint: Settings.windowRounding === "shell" ? "Rounded like the shell's panels" : "A rounding of their own"
+        hint: Settings.windowRounding === "shell" ? (Settings.unused.radius ? "Square like the shell's panels" : "Rounded like the shell's panels") : "A rounding of their own"
         Choices { key: "windowRounding" }
     }
 
-    Stepper {
-        slider: true; label: "Window rounding"; key: "windowRadius"; suffix: " px"
-        enabled: Settings.windowRounding === "own"
-        hint: enabled ? "Corner radius" : "With a rounding of their own"
+    NumberSlider {
+        label: "Window rounding"; key: "windowRadius"; suffix: " px"
+        hint: "Corner radius"
     }
 
     SettingsField {

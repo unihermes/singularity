@@ -2,7 +2,7 @@
 // WALLPAPER: the arrows on the heading, a line of the images, the series to
 // draw from, New wallpaper,
 // Fit and the folder. DESKTOP WIDGETS: each widget as a lit chip beside a
-// picture of them as set, the sidebar and where they stand. Nothing folds away.
+// picture of them as set, the sidebar and where they stand.
 
 import Quickshell
 import QtQuick

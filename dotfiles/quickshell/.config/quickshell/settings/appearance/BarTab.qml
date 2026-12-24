@@ -3,12 +3,11 @@
 // picks it (page.barModule). BAR is the bar's own settings; under it, the
 // picked module's: the Control Centre's icon, the workspaces, the open
 // windows, the clock, the music or the tray. Numbers are sliders, on/off
-// lit chips, and a setting another choice leaves idle rests dimmed. The
-// layout of the modules is the bar's own edit mode, not a section here.
+// switches, and a setting that does nothing as things are set hides
+// (Settings.unused). The modules are arranged in the bar's own edit mode.
 
 import Quickshell
 import QtQuick
-import "../../services/Styles.js" as Styles
 import "../../services"
 import "../../flyouts"
 import ".."
@@ -17,14 +16,14 @@ SettingsTab {
     id: barTab
     tabId: "bar"
 
-    readonly property string picked: page.barModule
+    readonly property string picked: page.pickedModule
     readonly property var moduleNames: ({ controlcentre: "CONTROL CENTRE", workspaces: "WORKSPACES",
         windows: "OPEN WINDOWS", clock: "CLOCK", music: "MUSIC", tray: "TRAY" })
     // the module a searched field sits under, so a search opens it
     readonly property var fieldModule: ({
         "Control Centre icon": "controlcentre", "Workspaces": "workspaces", "Workspace names": "workspaces",
         "Open windows": "windows", "Window icon size": "windows", "Window icon padding": "windows",
-        "Windows shown": "windows", "App icons": "windows", "Clock": "clock", "Clock format": "clock",
+        "Windows shown": "windows", "Clock": "clock", "Clock format": "clock",
         "Clock island": "clock", "Music visualizer": "music", "Music title": "music", "Visualizer": "music",
         "Visualizer bars": "music", "Hide when silent": "music", "Tray drawer": "tray", "Hidden tray icons": "tray",
     })
@@ -53,7 +52,6 @@ SettingsTab {
 
     // the Dock (Glass, Ubuntu) runs along its own edge
     SettingsField {
-        visible: Settings.dockOn
         label: "Dock position"
         defaultKey: "dockPosition"
 
@@ -68,40 +66,61 @@ SettingsTab {
 
     SettingsField {
         label: "Bar shape"
-        hint: Theme.barPlain ? "Plain (Shape) is always full width" : ""
-        Choices { key: "barStyle"; live: !Theme.barPlain }
+        Choices { key: "barStyle" }
     }
 
-    Stepper { slider: true; label: "Height"; hint: "Its chips grow with it"; key: "barHeight"; step: 2; suffix: " px" }
-    Stepper { slider: true; label: "Icon size"; hint: "The bar's glyphs, at the base font size"; key: "barIconSize"; suffix: " px" }
-    Stepper { slider: true; label: "Module padding"; hint: "Room either side of each module"; key: "modulePad"; suffix: " px" }
+    SettingsField {
+        label: "Bar chips"
+        hint: Settings.barChips !== "auto" ? "The same under any style"
+            : Settings.plain ? "Bare, as Plain draws them" : "Framed as the style draws them"
+        Choice { key: "barChips" }
+    }
+
+    // how the style arranges the bar, and its Dock
+    SettingsField {
+        visible: layoutChips.visible
+        label: "Layout"
+        hint: "How the style arranges the bar"
+    }
+    StyleChips { id: layoutChips; bar: true }
+
+    NumberSlider { label: "Height"; hint: "Its chips grow with it"; key: "barHeight"; step: 2; suffix: " px" }
+    NumberSlider { label: "Icon size"; hint: "The bar's glyphs, at the base font size"; key: "barIconSize"; suffix: " px" }
+    NumberSlider { label: "Module padding"; hint: "Room either side of each module"; key: "modulePad"; suffix: " px" }
 
     SettingsField {
         label: "Level numbers"
-        hint: Settings.levelNumbers ? "Volume, brightness and battery show their percent"
-            : Theme.textBar ? "Volume, brightness and battery show their percent over a fill"
-            : "Volume, brightness and battery show a fill"
+        useKey: "levelNumbers"
+        hint: Settings.levelNumbers ? "Volume, brightness, battery as a percent"
+            : Theme.textBar ? "Volume, brightness, battery over a fill"
+            : "Volume, brightness, battery as a fill"
         OnChip { on: Settings.levelNumbers; onClicked: Settings.set("levelNumbers", !Settings.levelNumbers) }
     }
 
     SettingsField {
-        id: separators
-        readonly property bool styleOwns: !Styles.get(Settings.style).options.every(o => o.key !== "barSeparator")
+        label: "App icons"
+        hint: !Settings.widgetVisible("windows") ? "The tray's"
+            : Settings.widgetVisible("tray") ? "The open windows' and the tray's" : "The open windows'"
+        Choices { key: "iconTint" }
+    }
+
+    SettingsField {
         label: "Separators"
-        dimmed: styleOwns
-        hint: styleOwns ? Styles.get(Settings.style).name + " sets them itself" : "Between modules"
-        Choice { key: "barSeparator"; enabled: !separators.styleOwns }
+        hint: "Between modules"
+        Choice { key: "barSeparator" }
     }
 
     // The centre module pinned to the bar's exact middle, the rest of the
     // centre stacking outward from it; none centres the whole group
     SettingsField {
         label: "Centre anchor"
+        useKey: "centreAnchor"
         hint: "The module that stays dead centre"
         SettingsDropdown {
             anchors.right: parent.right
             model: [""].concat(Settings.widgetOrder("centre").filter(k => Settings.widgetVisible(k)))
-            current: Settings.centreAnchor
+            // one that isn't in the centre holds nothing
+            current: model.indexOf(Settings.centreAnchor) !== -1 ? Settings.centreAnchor : ""
             labelFor: v => v === "" ? "None" : (Settings.widgetMeta[v] || { label: v }).label
             onPicked: v => Settings.setCentreAnchor(v)
         }
@@ -132,9 +151,8 @@ SettingsTab {
         // workspace order; a blank one falls back to the number
         SettingsField {
             label: "Workspace names"
-            dimmed: Theme.workspaceStyle !== "names"
-            hint: Theme.workspaceStyle === "names" ? "Comma-separated, Enter to apply"
-                : "For the Names workspace style"
+            useKey: "workspaceNames"
+            hint: "Comma-separated, Enter to apply"
 
             FlyoutInput {
                 anchors.right: parent.right
@@ -159,31 +177,13 @@ SettingsTab {
         spacing: Theme.spaceM
 
         Tiles { key: "windowStyle"; label: "Open windows"; art: winArt; columns: 5 }
-        Stepper { slider: true; label: "Window icon size"; hint: "App icons, capped to fit the bar's height"; key: "windowIconSize"; suffix: " px" }
-        Stepper { slider: true; label: "Window icon padding"; hint: "Room on each side of an app icon"; key: "windowIconPadding"; suffix: " px" }
+        NumberSlider { label: "Window icon size"; hint: "App icons, capped to fit the bar's height"; key: "windowIconSize"; suffix: " px" }
+        NumberSlider { label: "Window icon padding"; hint: "Room on each side of an app icon"; key: "windowIconPadding"; suffix: " px" }
         SettingsField {
-            id: windowsShown
             label: "Windows shown"
-            // held at every workspace while ALT+Tab offers them all
-            // (Theme.windowScope)
-            readonly property bool forced: Settings.altTabScope === "all"
-            dimmed: forced
-            hint: forced ? "All workspaces, as the window switcher is set to"
-                : "All workspaces, grouped with a rule"
-            Choices {
-                key: "windowScope"
-                live: !windowsShown.forced
-                value: windowsShown.forced ? "all" : Settings.windowScope
-                opacity: live ? 1 : 0.4
-            }
+            hint: Settings.windowScope === "all" ? "Every workspace's, grouped with a rule" : "This workspace's"
+            Choices { key: "windowScope" }
         }
-
-        SettingsField {
-            label: "App icons"
-            hint: "The open windows' and the tray's"
-            Choices { key: "iconTint" }
-        }
-
     }
 
     // --- clock -------------------------------------------------------------
@@ -197,9 +197,8 @@ SettingsTab {
         // the Custom clock style's pattern, in Qt's date format
         SettingsField {
             label: "Clock format"
-            dimmed: Theme.clockStyle !== "custom"
-            hint: Theme.clockStyle !== "custom" ? "For the Custom clock style"
-                : "Now: " + Qt.formatDateTime(new Date(), Theme.hours(clockFmt.text || "HH:mm"))
+            useKey: "clockFormat"
+            hint: "Now: " + Qt.formatDateTime(new Date(), Theme.hours(clockFmt.text || "HH:mm"))
                   + ", Enter to apply"
 
             FlyoutInput {
@@ -217,12 +216,10 @@ SettingsTab {
             }
         }
 
-
         SettingsField {
             label: "Clock island"
             defaultKey: "clockIsland"
-            hint: !Settings.widgetVisible("clock") ? "Needs the clock on the bar"
-                : Settings.clockIsland ? "Volume and layout show in the clock"
+            hint: Settings.clockIsland ? "Volume and layout show in the clock"
                 : "Separate toasts under the bar"
             OnChip { on: Settings.clockIsland; onClicked: Settings.setClockIsland(!Settings.clockIsland) }
         }
@@ -246,7 +243,7 @@ SettingsTab {
             OnChip { on: Settings.musicTitle; onClicked: Settings.set("musicTitle", !Settings.musicTitle) }
         }
         Tiles { key: "vizStyle"; label: "Visualizer"; hint: "The audio spectrum while sound plays"; art: vizArt }
-        Stepper { slider: true; label: "Visualizer bars"; hint: "How many bands"; key: "vizBars" }
+        NumberSlider { label: "Visualizer bars"; hint: "How many bands"; key: "vizBars" }
         SettingsField {
             label: "Hide when silent"
             hint: Settings.vizHideSilent ? "The Music module shows only while sound plays"
@@ -271,8 +268,8 @@ SettingsTab {
         // bring one back
         SettingsField {
             label: "Hidden tray icons"
-            hint: Settings.trayHidden.length > 0 ? "Click one to show it again"
-                : "Hide an app from its tray menu"
+            useKey: "trayHidden"
+            hint: "Click one to show it again"
 
             Flow {
                 anchors.right: parent.right

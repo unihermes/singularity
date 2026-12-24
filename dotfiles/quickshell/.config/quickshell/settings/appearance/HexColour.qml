@@ -16,12 +16,9 @@ SettingsField {
 
     property string key: ""
     property color fallback: "transparent"
-    // grayscale only, like the accent: the wallpaper palette brings its own
-    property bool grayscaleOnly: true
-    readonly property bool live: !grayscaleOnly || Settings.colourMode !== "wallpaper"
     readonly property string value: Settings[key] || ""
     defaultKey: key
-    hint: !live ? "Grayscale palette only" : "Type a hex colour and press Enter"
+    hint: "Type a hex colour and press Enter"
 
     function parse(t) {
         var h = String(t).trim().replace(/^#/, "")
@@ -35,8 +32,6 @@ SettingsField {
         id: hexRow
         anchors.right: parent.right
         spacing: Theme.spaceL
-        enabled: hex.live
-        opacity: enabled ? 1 : 0.4
         readonly property string typed: hex.parse(hexInput.text)
 
         Rectangle {

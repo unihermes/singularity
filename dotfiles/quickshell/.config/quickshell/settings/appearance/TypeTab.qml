@@ -49,7 +49,7 @@ SettingsTab {
         }
     }
 
-    Stepper { label: "Font size"; hint: "Everything else scales with it"; key: "fontSize"; suffix: "px" }
+    NumberSlider { label: "Font size"; hint: "Everything else scales with it"; key: "fontSize"; suffix: " px" }
 
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "HEADINGS" }
@@ -57,7 +57,7 @@ SettingsTab {
     // The mark before every heading: a preset, a shape or none; a mark of
     // its own set before stays on the list
     readonly property var markNames: ({
-        "//": "Slashes", "::": "Colons", "»": "Guillemet", "❯": "Prompt",
+        "//": "Slashes", "::": "Colons", "§": "Section sign", "»": "Guillemet", "❯": "Prompt",
         ">_": "Terminal", "├─": "Branch", "▸": "Arrow", "•": "Dot",
         "shape-bar": "Accent bar", "shape-brackets": "Brackets", "shape-tab": "Rule tab",
         "shape-tag": "Filled tag", "": "None"
@@ -85,7 +85,7 @@ SettingsTab {
                 onPicked: v => Settings.set("headingMark", v)
             }
             // the mark's colour
-            Choices { key: "headingMarkColour"; anchors.right: undefined }
+            Choices { key: "headingMarkColour"; visible: !Settings.unused[key]; anchors.right: undefined }
         }
     }
 
@@ -102,7 +102,12 @@ SettingsTab {
         }
     }
 
-    FinishSwitch { label: "Heading rule"; key: "headingRule"; hint: "A line out to the panel's edge" }
+    SettingsField {
+        label: "Heading rule"
+        defaultKey: "headingRule"
+        hint: "A line out to the panel's edge"
+        OnChip { on: Settings.headingRule; onClicked: Settings.set("headingRule", !Settings.headingRule) }
+    }
 
     SettingsField {
         label: "Heading size"

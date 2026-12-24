@@ -195,7 +195,7 @@ FloatingWindow {
     readonly property var index: SettingsIndex.build(pages, { lid: Session.hasLid,
         touchpad: Platform.has("touchpad"), fingerprint: Platform.has("fingerprint"),
         charging: Platform.has("charge-modes"), backlight: Platform.has("backlight"),
-        battery: Platform.has("battery") })
+        battery: Platform.has("battery") }, Settings.unused)
     // what the arrow keys walk: the pages, or what matched
     readonly property var rows: query === ""
         ? pages.map(p => ({ page: p.id, label: p.label, blurb: p.blurb, icon: p.icon, isPage: true }))

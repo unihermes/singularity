@@ -10,6 +10,7 @@ import Quickshell.Io
 import QtQuick
 import "Looks.js" as Looks
 import "Styles.js" as Styles
+import "SettingsUse.js" as SettingsUse
 import "SettingsValues.js" as Values
 
 Singleton {
@@ -847,6 +848,10 @@ Singleton {
     readonly property bool isDefault: diffs.length === 0
     // whether Save as default would change anything: a style key differs
     readonly property bool styleChanged: diffs.some(k => !isColourKey(k))
+
+    // the settings that do nothing as things are set, { key: true }: their
+    // fields hide and search skips them (SettingsUse.js)
+    readonly property var unused: SettingsUse.unused(root)
 
     // the current style's settings become its default
     function saveAsDefault() {

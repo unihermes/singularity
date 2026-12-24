@@ -17,6 +17,7 @@ Column {
     }
 
     property string key: ""
+    visible: !Settings.unused[key]
     property string label: ""
     property string hint: ""
     property Component art: null

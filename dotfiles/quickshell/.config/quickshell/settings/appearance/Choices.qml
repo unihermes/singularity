@@ -15,17 +15,13 @@ FlyoutSegmented {
     }
 
     property string key: ""
-    property bool live: true
-    // the value shown as picked, when it isn't the setting's own
-    property var value: Settings[key]
     Component.onCompleted: page.markField(this, key)
 
     anchors.right: parent.right
     fill: false
-    enabled: live
     model: Settings.choices[key] || []
     labelFor: v => page.label(v, key)
-    current: value
+    current: Settings[key]
     onPicked: v => {
         page.holdInPlace(ch)
         Settings.set(key, v)

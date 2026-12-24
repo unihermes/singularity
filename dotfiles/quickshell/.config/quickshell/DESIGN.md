@@ -27,7 +27,9 @@ status colours, the headings, the bar's height, icons and padding, and the
 windows' borders, corners and shadow.
 
 **Each style has options of its own** (`options` in Styles.js), shown
-first under Finish in Shape › Style. An option either stands for one of the
+first under Finish in Shape › Style, or as Layout on the Bar tab when it
+arranges the bar (`bar: true`). An option never repeats a row that is
+elsewhere on the pages (a heading mark, the bar's position). It either stands for one of the
 shared Finish settings (`key`), or is an id in `Settings.styleOptions`, read
 with `Theme.opt(id)`. Picking a style sets them all (`Styles.finish`) as
 part of its default (see Styles and settings).
@@ -265,12 +267,12 @@ How each setting meets the style:
 - **Type tab.** Font, size, heading size and mark colour are style-free.
   Case, rule and mark start at the style's (the Headings row above) and can
   be changed under any style.
-- **Plain and Bar chips (Shape tab).** Bar chips other than Style's own
+- **Plain (Shape tab) and Bar chips (Bar tab).** Bar chips other than Style's own
   replace the bar chips under any style; hover, open and level chips still
   draw the style's way, and a Strip's frame is the style's. Channel's
   flyouts only grow from the group while the chips are a Strip. Plain
   overrides the style's shadow, Heavy lines, Shaded grounds, glow, row
-  frames, where flyouts sit and Bar shape (its rows grey out).
+  frames, where flyouts sit and Bar shape (its rows hide).
 - **Bar tab.** Bar shape decides where Double's and Pane's flyouts sit, and
   is fixed at full width under Plain. Height
   sizes the chips (taskbar slots take the bar's full height and 4px more
@@ -1046,8 +1048,13 @@ Settings') are laid out the same way.
   by the style, as in the flyouts (2026-12-23); more than four choices is a dropdown
   (`FlyoutSegmented.asDropdown`). A choice of modes that each want saying
   is radio rows (`SettingsRadio`). Pictures sit on a full-width stage
-  above their rows (`SettingsPicture`). Nothing hides: a setting that
-  doesn't apply rests dimmed, its hint saying why. No status cards: a
+  above their rows (`SettingsPicture`). A setting that does nothing as
+  things are set hides, here and in search (2026-12-24): `Settings.unused`
+  (`services/SettingsUse.js`) is the one list of them, by style and by the
+  choices that idle them, and a field asks it by its key
+  (`SettingsField.useKey`). Each setting has one row in one place, and a
+  number is a slider (`SlideControl`); steppers are for times and a number
+  beside another control. No status cards: a
   page's on/off is its first row, and buttons for the page as a whole sit
   on the title line (`SettingsPage.actions`).
 - **Header:** no description under the page's name.
@@ -1145,13 +1152,11 @@ Settings') are laid out the same way.
 - **Shape tab** (picked 2026-10-31, A "live canvas" for every section):
   the live preview of two windows on top follows every change. Numbers
   are sliders with their value at the end (`SlideControl`, via
-  `slider: true` on `Stepper`, `HyprInt`, `HyprPercent`), written when the
-  drag ends; one that doesn't apply rests dimmed rather than hiding (Dim
-  strength without Dim, Blur size and passes without Blur, Window rounding
-  while windows match the shell). STYLE: the style tiles, Roundness, then
-  Finish as a line of toggle chips under its label (the style's own
-  options, the shared Shadows, Shaded grounds and Heavy lines it doesn't
-  already offer, Plain last; one the style can't use rests), Bar chips.
+  `NumberSlider`, `HyprInt`, `HyprPercent`), written when the
+  drag ends. STYLE: the style tiles, Roundness, then
+  Finish as a line of toggle chips under its label (`StyleChips`: the
+  style's own options that change how it draws, the shared Shadows, Shaded
+  grounds and Heavy lines it can use, Plain last).
   SPACE: Density as four tiles drawing a list at each preset (moving a
   dial off every preset reads Custom), Spacing, Row height, Window gaps,
   Edge gaps. GLASS: See-through, both opacities, Dim unfocused and Blur
@@ -1160,11 +1165,11 @@ Settings') are laid out the same way.
 - **Panels tab** (picked 2026-10-31, C "preview beside"; the picture
   moved above on 2026-12-10): no pinned preview; each section is its own
   picture (`PanelArt`: the wallpaper, a strip of bar, the section's panels
-  drawn small as set) on a stage over its settings (`Beside`). POPUPS: Notification popups, Popup width (rests for Banner),
-  Level popup, Flyout width. LAUNCHER: Launcher layout as ten small-screen
-  tiles (`LauncherArt`, three across) over the picture, then position (rests
-  for the layouts with their own place), Launcher details, Rows shown. OVERLAYS: Window switcher, Switcher windows, Workspace
-  overview, Power menu, Backdrop, Overlay dimming (rests unless Dim).
+  drawn small as set) on a stage over its settings (`Beside`). POPUPS: Notification popups, Level popup
+  (not while the clock's island shows levels), Flyout width. LAUNCHER: Launcher layout as ten small-screen
+  tiles (`LauncherArt`, three across) over the picture, then position (for
+  the layouts without their own place), Launcher details, Rows shown. OVERLAYS: Window switcher, Switcher windows, Workspace
+  overview, Power menu, Backdrop, Overlay dimming (with Dim).
   DESKTOP WIDGETS: each widget as a switch, Sidebar, Placement.
 - **Motion tab** (picked 2026-10-31, B "timeline" for both sections):
   SPEED is the Animations dial (Off, Fast, Normal marks). ANIMATIONS is a
@@ -1172,9 +1177,9 @@ Settings') are laid out the same way.
   Workspace speed and Shell speed, each a lane whose accent bar is as long
   as that part's animations take now (its base ms, times Animations, times
   its own percent), its end dragged to set the percent in 25s, written on
-  release; the window animation and how flyouts open are dropdowns at the
-  end of their tracks. The window animation tiles follow, playing while
-  hovered. With Animations off the lanes rest and read Off.
+  release; how flyouts open is a dropdown at the end of its track. The window
+  animation tiles follow, playing while hovered. With Animations off only
+  the dial shows.
 - **Live preview (Appearance):** pinned above the rows on every tab, showing
   what that tab changes (`LivePreview.kind`), except Panels, which draws
   its own beside each section: the bar and a flyout
@@ -1189,11 +1194,11 @@ Settings') are laid out the same way.
   (`LivePreview.Pick`, `ModuleArt`), and a click on the Control Centre,
   workspaces, open windows, tray, clock or music picks it
   (`page.barModule`), its chip showing open. BAR: Position, Bar shape,
-  Height, Icon size and Module padding as sliders, Separators (dimmed when
-  the style sets them), Centre anchor. Under it a section named after the
+  Bar chips, Layout (`StyleChips`: the style's options tagged `bar`, such
+  as its own module order or a Dock), Height, Icon size and Module padding
+  as sliders, Level numbers, App icons, Separators, Centre anchor. Under it a section named after the
   picked module holds all of that module's settings: its style tiles,
-  sliders, on/off as switches, and a setting another choice leaves idle
-  (Workspace names, Clock format) dimmed in place. A search for one of a
+  sliders and on/off as switches. A search for one of a
   module's settings picks that module.
 - **Lock Screen:** four sections (picked 2026-10-18), Lock now on the
   title line. BACKGROUND has a live preview of the lock screen on a stage
@@ -1211,7 +1216,7 @@ Settings') are laid out the same way.
   (`SettingsTiles`), four across, or three when each tile is a small
   screen; `across` moves to the nearest number that fills every row, so no
   tile is left alone on the last one. Each tile draws what its value does; the current one has the lit
-  groove. Numbers stay steppers, and on/off stays a switch.
+  groove. Numbers are sliders, and on/off is a switch.
 - **Spot pickers:** a place on the screen (where notification popups
   appear) is a small screen with a spot per choice, drawing the thing
   where it is (`PopupSpot`), on a stage over its rows.
@@ -1269,7 +1274,7 @@ Settings') are laid out the same way.
   copyable).
 - **Bluetooth:** the Bluetooth row (Off, or how many are connected) first;
   ADAPTER, last, holds Discoverable (counting down to BlueZ's timeout,
-  Visible for 2:59) and Pairable, dimmed while off. YOUR DEVICES: a row
+  Visible for 2:59) and Pairable, shown while Bluetooth is on. YOUR DEVICES: a row
   per paired device (type icon, name, kind and state, the battery as a
   level at the end) that opens in place: Connect / Disconnect, the battery
   bars (L, R and Case for earbuds), Name, Reconnect by itself, the address
@@ -1279,7 +1284,7 @@ Settings') are laid out the same way.
   the unnamed behind a last "Show N unnamed" row.
 - **VPN:** the VPN row (connected to which server and for how long, or
   Off and the server it would use) first. WHAT GOES THROUGH IT: Route
-  (qBittorrent only · Everything), Kill switch (dimmed without
+  (qBittorrent only · Everything), Kill switch (with
   Everything), Connect at login. SERVERS, Import on the heading: a row per
   server (name, country, 󰓢 when it forwards a port, Remove on hover; a
   click connects). QBITTORRENT: Forwarded port with Copy, then Only over

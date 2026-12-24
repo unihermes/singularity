@@ -72,13 +72,13 @@ SettingsPage {
 
     SettingsField {
         label: "Kill switch"
-        hint: !Settings.vpnFull ? "With Everything only" : "No internet if it drops"
-        dimmed: !Settings.vpnFull
+        useKey: "vpnKillSwitch"
+        hint: "No internet if it drops"
 
         Switch {
             anchors.right: parent.right
-            checked: Settings.vpnFull && Settings.vpnKillSwitch
-            enabled: Settings.vpnFull && !Vpn.busy
+            checked: Settings.vpnKillSwitch
+            enabled: !Vpn.busy
             onToggled: Vpn.setKillSwitch(!Settings.vpnKillSwitch)
         }
     }
@@ -145,9 +145,10 @@ SettingsPage {
 
     // --- qBittorrent --------------------------------------------------------
 
-    FlyoutHeading { text: "QBITTORRENT" }
+    FlyoutHeading { visible: Vpn.hasQbit; text: "QBITTORRENT" }
 
     SettingsField {
+        visible: Vpn.hasQbit
         label: "Forwarded port"
         hint: Vpn.port > 0 ? "qBittorrent's listening port"
             : !Vpn.hasNatpmp ? "libnatpmp isn't installed"
@@ -179,23 +180,22 @@ SettingsPage {
 
     SettingsField {
         label: "Only over the VPN"
-        hint: !Vpn.hasQbit ? "qBittorrent isn't installed"
-            : !Settings.vpnQbit ? "Off; it uses any connection"
+        visible: Vpn.hasQbit
+        hint: !Settings.vpnQbit ? "Off; it uses any connection"
             : Vpn.qbitState === "restart" ? "Quit it once to apply"
             : Vpn.qbitState === "saved" ? "Downloads only while it's on"
             : Vpn.qbitState === "set" ? (Vpn.up ? "On the VPN" : "Waiting for the VPN")
             : "Checking…"
-        dimmed: !Vpn.hasQbit
 
         Switch {
             anchors.right: parent.right
-            checked: Settings.vpnQbit && Vpn.hasQbit
-            enabled: Vpn.hasQbit
+            checked: Settings.vpnQbit
             onToggled: Settings.setVpnQbit(!Settings.vpnQbit)
         }
     }
 
     SettingsNote {
+        visible: Vpn.hasQbit
         text: "Its Web UI listens on 127.0.0.1:" + Vpn.qbitWebPort + " so the shell can set the port"
     }
 }

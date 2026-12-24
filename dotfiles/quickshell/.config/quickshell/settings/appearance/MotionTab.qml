@@ -1,9 +1,9 @@
 // Appearance's Motion tab, as a timeline. SPEED is the one dial for
 // everything. ANIMATIONS is a track per part (windows, workspaces, the
 // shell) over a ruler in ms, each bar as long as that part's animations
-// take now; dragging a bar's end sets its speed, and a track's own choice
-// sits at its end (the window animation, how flyouts open). The window
-// animations follow as tiles that play while hovered. Nothing folds away.
+// take now; dragging a bar's end sets its speed, and how flyouts open sits
+// at the end of the shell's. The window animations follow as tiles that
+// play while hovered. With Animations off, SPEED is all there is.
 
 import Quickshell
 import QtQuick
@@ -32,13 +32,16 @@ SettingsTab {
         }
     }
 
-    Item { width: 1; height: Theme.spaceM }
-    FlyoutHeading { text: "ANIMATIONS" }
+    Item { visible: tracks.moving; width: 1; height: Theme.spaceM }
+    FlyoutHeading { visible: tracks.moving; text: "ANIMATIONS" }
 
-    SettingsNote { text: "A track per part, as long as its animations take; drag a bar's end to set its speed" }
+    SettingsNote { visible: tracks.moving; text: "A track per part, as long as its animations take; drag a bar's end to set its speed" }
 
     // the ruler over the lanes, lined up with them
     Item {
+        id: tracks
+        readonly property bool moving: Settings.animTime > 0
+        visible: moving
         width: parent.width
         height: Theme.fontCaption + Theme.spaceXs
 
@@ -68,34 +71,27 @@ SettingsTab {
         hint: "Open, close, move"
         key: "animWindows"
         base: 200
-
-        SettingsDropdown {
-            anchors.right: parent.right
-            width: parent.width
-            model: Settings.choices.windowAnim
-            current: Settings.windowAnim
-            labelFor: v => Settings.choiceLabel(v, "windowAnim")
-            onPicked: v => Settings.set("windowAnim", v)
-        }
     }
 
     SpeedTrack {
         label: "Workspace speed"
-        hint: "Switching, and the scratchpad"
+        hint: "And the scratchpad"
         key: "animWorkspaces"
         base: 200
     }
 
     SpeedTrack {
         label: "Shell speed"
-        hint: Theme.flyoutGrown ? "Flyouts, hovers; grown flyouts fade" : "Flyouts, hovers and meters"
+        hint: "Flyouts and hovers"
         key: "animShell"
         base: 150
 
         SettingsDropdown {
             anchors.right: parent.right
             width: parent.width
-            model: Settings.choices.flyoutAnim
+            // one joined to the bar only fades (FlyoutPanel)
+            readonly property bool joined: Theme.flyoutGrown || (Theme.glass && !Theme.plain)
+            model: Settings.choices.flyoutAnim.filter(v => !joined || (v !== "drop" && v !== "scale"))
             current: Settings.flyoutAnim
             labelFor: v => Settings.choiceLabel(v, "flyoutAnim")
             onPicked: v => Settings.set("flyoutAnim", v)

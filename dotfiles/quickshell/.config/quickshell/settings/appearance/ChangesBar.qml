@@ -71,6 +71,8 @@ Column {
                         required property string modelData
                         // shares its label with the field it stands for
                         searchable: false
+                        // listed even while its own row hides
+                        visible: true
                         label: cb.page.keyLabels[modelData] || modelData
                         hint: cb.page.valueText(modelData, Settings.defaults[modelData])
                             + "  →  " + cb.page.valueText(modelData, Settings[modelData])
@@ -79,6 +81,7 @@ Column {
                             anchors.right: parent.right
                             spacing: Theme.spaceS
                             FlyoutChip {
+                                visible: !Settings.unused[change.modelData]
                                 text: "Show"
                                 onClicked: cb.page.showSetting(change.label)
                             }

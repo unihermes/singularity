@@ -64,7 +64,7 @@ SettingsTab {
     SettingsField {
         label: "Look"
         hint: Theme.look.description
-            + (Settings.colourMode === "wallpaper" ? "; its greys rest while the wallpaper's are on" : "")
+            + (Settings.colourMode === "wallpaper" ? "; the wallpaper sets the greys" : "")
 
         // each look by name, with its ten greys and its accent
         SettingsDropdown {
@@ -90,11 +90,10 @@ SettingsTab {
 
     SettingsField {
         label: "Intensity"
-        visible: Settings.colourMode === "wallpaper"
         hint: Wallpaper.generating ? "Generating palette…"
             : Settings.colourScheme === "muted" ? "Neutral, with the wallpaper's main colour as accent"
             : "How much wallpaper colour comes through"
-        Choices { key: "colourScheme"; live: Settings.colourMode === "wallpaper" }
+        Choices { key: "colourScheme" }
     }
 
     // The palette in use, darkest to brightest, then the accent and the
@@ -115,7 +114,9 @@ SettingsTab {
                 id: sw
                 required property string modelData
                 required property int index
-                readonly property bool picked: colourTab.role === modelData
+                // the wallpaper's own tones are only shown
+                readonly property bool settable: !Settings.unused[colourTab.roleKey(modelData)]
+                readonly property bool picked: settable && colourTab.role === modelData
                 readonly property color shade: Theme[modelData]
                 width: ramp.cell + (index === colourTab.greys.length ? ramp.gapAfterGreys : 0)
                 spacing: 2
@@ -130,7 +131,7 @@ SettingsTab {
                     border.color: sw.picked ? Theme.textStrong : swMouse.containsMouse ? Theme.strokeHover : Theme.stroke
 
                     Rectangle {
-                        visible: colourTab.changed(sw.modelData)
+                        visible: sw.settable && colourTab.changed(sw.modelData)
                         anchors.right: parent.right
                         anchors.top: parent.top
                         anchors.margins: Theme.spaceXs + 1
@@ -144,6 +145,7 @@ SettingsTab {
                     MouseArea {
                         id: swMouse
                         anchors.fill: parent
+                        enabled: sw.settable
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
@@ -177,16 +179,14 @@ SettingsTab {
     }
 
     // a grey or status hue opened on the ramp, by hex; "" is the look's own.
-    // A grey rests while the wallpaper palette is on
     HexColour {
-        visible: colourTab.role !== "accent"
+        visible: used && colourTab.role !== "accent"
         label: colourTab.roleName(colourTab.role)
         key: colourTab.roleKey(colourTab.role)
         fallback: colourTab.role === "good" ? Theme.look.good
             : colourTab.role === "alert" ? Theme.look.alert
             : Theme.look.palette[colourTab.role] || Theme.accent
-        grayscaleOnly: colourTab.role !== "good" && colourTab.role !== "alert"
-        hint: !live ? "The wallpaper palette sets it" : colourTab.roleHints[colourTab.role] || ""
+        hint: colourTab.roleHints[colourTab.role] || ""
     }
 
     // the accent: the look's own first, a gap, the presets, your own, None;
@@ -198,8 +198,8 @@ SettingsTab {
     SettingsField {
         id: accentField
         label: "Accent"
-        hint: Settings.colourMode === "wallpaper" ? "The wallpaper's own tone is used"
-            : colourTab.customAccent ? "Your own colour"
+        useKey: "accent"
+        hint: colourTab.customAccent ? "Your own colour"
             : Settings.accent === "" ? "None: the text colour marks the current item"
             : Settings.lookAccent !== "" && Settings.accent === Settings.lookAccent ? page.label(Settings.look) + "'s own"
             : "A preset"
@@ -210,8 +210,6 @@ SettingsTab {
         Row {
             anchors.right: parent.right
             spacing: Theme.spaceS
-            enabled: Settings.colourMode !== "wallpaper"
-            opacity: enabled ? 1 : 0.4
 
             Repeater {
                 model: Settings.accents
@@ -290,7 +288,7 @@ SettingsTab {
     // kept (with a floor, so a grey accent still has a hue to move through)
     SettingsIndent {
         id: customRows
-        visible: colourTab.customOpen && Settings.colourMode !== "wallpaper"
+        visible: colourTab.customOpen && !Settings.unused.accent
         readonly property color base: Settings.accent !== "" ? Settings.accent : "#5555c8"
         function setHsl(h, l) {
             Settings.set("accent", String(Qt.hsla(h, Math.max(0.3, base.hslSaturation), l, 1)))
@@ -300,7 +298,6 @@ SettingsTab {
             label: "Custom accent"
             key: "accent"
             fallback: Theme.accent
-            grayscaleOnly: false
             hint: colourTab.roleHints.accent
         }
 

@@ -304,33 +304,30 @@ SettingsPage {
 
     // --- adapter ------------------------------------------------------------
 
-    FlyoutHeading { text: "ADAPTER" + (page.adapter ? "  " + page.adapter.adapterId : "") }
+    FlyoutHeading { visible: page.poweredOn; text: "ADAPTER" + (page.adapter ? "  " + page.adapter.adapterId : "") }
 
     SettingsField {
+        visible: page.poweredOn
         label: "Discoverable"
-        hint: !page.poweredOn ? "While Bluetooth is on"
-            : !page.discoverable ? "Others can find this PC" + (page.adapter ? " as " + page.adapter.name : "")
+        hint: !page.discoverable ? "Others can find this PC" + (page.adapter ? " as " + page.adapter.name : "")
             : page.discTimeout > 0 ? "Visible for " + page.clock((page.discUntil - page.now) / 1000)
             : "Visible" + (page.adapter ? " as " + page.adapter.name : "")
-        dimmed: !page.poweredOn
 
         Switch {
             anchors.right: parent.right
             checked: page.discoverable
-            enabled: page.poweredOn
             onToggled: page.adapter.discoverable = !page.discoverable
         }
     }
 
     SettingsField {
+        visible: page.poweredOn
         label: "Pairable"
-        hint: page.poweredOn ? "New devices can pair" : "While Bluetooth is on"
-        dimmed: !page.poweredOn
+        hint: "New devices can pair"
 
         Switch {
             anchors.right: parent.right
             checked: !!page.adapter && page.adapter.pairable
-            enabled: page.poweredOn
             onToggled: page.adapter.pairable = !page.adapter.pairable
         }
     }

@@ -25,6 +25,11 @@ Item {
     // a setting's key, or a part of the picture by name (bar, windows,
     // flyout, launcher, all)
     property string previewKey: defaultKey
+    // the setting whose use decides whether the row shows (Settings.unused);
+    // a row with a `visible` of its own adds `used` to it
+    property string useKey: defaultKey
+    readonly property bool used: !Settings.unused[useKey]
+    visible: used
     readonly property bool modified: defaultKey !== "" && Settings.diffs.indexOf(defaultKey) !== -1
     // width of the label column; controls get the rest. A redesigned page
     // (SettingsPage.sectioned) widens it and keeps hints to one line.
@@ -49,6 +54,9 @@ Item {
     }
     readonly property bool oneLineHint: !!hostPage && hostPage.sectioned
     readonly property bool isSettingsField: true
+    // other names a search finds the row by (the chips under it)
+    property var aliases: []
+    function answersTo(name) { return name !== "" && (label === name || aliases.indexOf(name) !== -1) }
     // false for a row that only repeats another field's label (the
     // Appearance page's list of changes), so a search lands on the field
     property bool searchable: true
@@ -63,8 +71,7 @@ Item {
         }
         return null
     }
-    readonly property bool lit: hostPage !== null && root.label !== ""
-        && hostPage.highlight === root.label
+    readonly property bool lit: hostPage !== null && root.answersTo(hostPage.highlight)
 
     HoverHandler {
         enabled: root.previewKey !== "" && root.hostPage !== null

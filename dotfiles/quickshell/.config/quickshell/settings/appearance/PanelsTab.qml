@@ -3,7 +3,7 @@
 // (the switcher, the overview, the power menu, the backdrop behind them).
 // Each section is a picture of its panels as they're set (PanelArt) beside
 // its settings: choices as segments, sizes as sliders, on/off as switches.
-// A size that doesn't apply rests dimmed. Nothing folds away.
+// One that does nothing as things are set hides (Settings.unused).
 
 import Quickshell
 import QtQuick
@@ -31,10 +31,10 @@ SettingsTab {
         }
         SettingsField {
             label: "Level popup"
-            hint: Settings.islandActive ? "In the clock island instead" : "Volume and brightness"
-            Choices { key: "levelStyle"; live: !Settings.islandActive }
+            hint: "Volume and brightness"
+            Choices { key: "levelStyle" }
         }
-        Stepper { slider: true; label: "Flyout width"; hint: "For long names"; key: "flyoutWidth"; step: 10; suffix: "%" }
+        NumberSlider { label: "Flyout width"; hint: "For long names"; key: "flyoutWidth"; step: 10; suffix: "%" }
     }
 
     Item { width: 1; height: Theme.spaceM }
@@ -56,8 +56,7 @@ SettingsTab {
 
         SettingsField {
             label: "Launcher position"
-            hint: Theme.launcherPlaced ? "" : "Set by the layout"
-            Choices { key: "launcherPosition"; live: Theme.launcherPlaced }
+            Choices { key: "launcherPosition" }
         }
         SettingsField {
             label: "Launcher details"
@@ -65,8 +64,7 @@ SettingsTab {
             hint: Settings.launcherDetails ? "Descriptions and key hints" : "Names only"
             OnChip { on: Settings.launcherDetails; onClicked: Settings.set("launcherDetails", !Settings.launcherDetails) }
         }
-        Stepper {
-            slider: true
+        NumberSlider {
             label: "Rows shown"; key: "launcherRows"
             hint: "Before it scrolls"
         }
@@ -101,7 +99,7 @@ SettingsTab {
         }
         SettingsField {
             label: "Switcher windows"
-            hint: "And the bar's window list"
+            hint: Settings.widgetVisible("windows") ? "And the bar's window list" : "ALT+Tab"
             Choices { key: "altTabScope" }
         }
         SettingsField {
@@ -124,11 +122,9 @@ SettingsTab {
             hint: "Behind the overlays"
             Choices { key: "overviewBackdrop" }
         }
-        Stepper {
-            slider: true
+        NumberSlider {
             label: "Overlay dimming"; key: "scrim"; step: 5; suffix: "%"
-            enabled: Settings.overviewBackdrop === "dim"
-            hint: enabled ? "How dark Dim is" : "With the Dim backdrop"
+            hint: Settings.overviewBackdrop === "dim" ? "How dark Dim is" : "Behind the blurred switcher"
         }
     }
 

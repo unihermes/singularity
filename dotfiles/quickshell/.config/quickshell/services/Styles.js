@@ -18,8 +18,9 @@
 //   textBar  a plain bar whose levels are words (Theme.textBar)
 //   finish   the Finish switches picking it sets
 //   options  its own switches { id, label, hint, on }; one with `key` stands
-//            for a shared Finish setting (with `value`/`off`), the rest are
-//            Settings.styleOptions ids read with Theme.opt(id)
+//            for a shared Finish setting, the rest are Settings.styleOptions
+//            ids read with Theme.opt(id). `bar` ones arrange the bar and Dock
+//            and show on the Bar tab, the rest with the Finish on Shape
 //   layout   optional bar arrangement the style's option of that id turns on:
 //            "taskbar" (centre moved right, clock last), "menubar" (the same,
 //            with the open windows left to the Dock), "topbar" (its own
@@ -75,12 +76,11 @@ var styles = {
         },
         frame: "double", modules: "outline", mark: "pill",
         shadow: "none", lines: true, attach: "auto", anim: "drop",
-        finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, clockIsland: true },
+        finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "//", clockIsland: true },
         options: [
-            { id: "order", label: "Double's module order", hint: "Readouts at the left, the open windows centred", on: true },
+            { id: "order", bar: true, label: "Its own module order", hint: "Readouts at the left, the open windows centred", on: true },
             { id: "lit", label: "Inner stroke always lit", hint: "Not only on the open chip", on: false },
             { key: "heavyLines", label: "Heavy lines", hint: "Every stroke 2px, windows' borders too", on: false },
-            { key: "headingMark", value: "//", off: "", label: "// before headings", hint: "An accent // ahead of each heading", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
     },
@@ -108,9 +108,9 @@ var styles = {
         },
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
         options: [
-            { id: "menubar", label: "Menu bar layout", hint: "Status and the clock packed at the right, apps in the Dock", on: true },
-            { id: "dock", label: "Dock", hint: "A floating Dock of pinned and open apps along the bottom", on: true },
-            { id: "autohide", label: "Auto-hide Dock", hint: "Slides away over the windows; point at the bottom edge to bring it back", on: true },
+            { id: "menubar", bar: true, label: "Menu bar layout", hint: "Status and the clock packed at the right, apps in the Dock", on: true },
+            { id: "dock", bar: true, label: "Dock", hint: "A floating Dock of pinned and open apps along the bottom", on: true },
+            { id: "autohide", bar: true, label: "Auto-hide Dock", hint: "Slides away over the windows; point at the bottom edge to bring it back", on: true },
             { id: "blur", label: "Heavy blur", hint: "Grounds a further step see-through", on: true },
             { id: "tint", label: "Accent-tinted glass", hint: "The frost takes a little of the accent", on: false },
             { id: "glow", label: "Glow on accents", hint: "Lit switches, thumbs and chips glow", on: true },
@@ -122,7 +122,7 @@ var styles = {
         // quicker, as a desktop OS's taskbar is
         settings: {
             fontFamily: "Noto Sans", fontSize: 16, barHeight: 44, barIconSize: 22, windowIconSize: 28, windowIconPadding: 8, modulePad: 1, controlIcon: "windows",
-            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line", altTabStyle: "previews",
+            barPosition: "bottom", workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "stack", vizStyle: "line", altTabStyle: "previews",
             powerStyle: "list", levelStyle: "edge", windowAnim: "rise", launcherLayout: "start", animShell: 75, animWindows: 75,
         },
         frame: "single", modules: "taskbar", mark: "pill",
@@ -138,8 +138,7 @@ var styles = {
         },
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
         options: [
-            { id: "taskbar", label: "Taskbar layout", hint: "Start, search and Task View at the left; the clock at the right", on: true },
-            { key: "barPosition", value: "bottom", off: "top", label: "Bar at the bottom", hint: "Along the screen's bottom edge", on: true },
+            { id: "taskbar", bar: true, label: "Taskbar layout", hint: "Start, search and Task View at the left; the clock at the right", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under flyouts", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
@@ -166,13 +165,13 @@ var styles = {
         shadow: "soft", lines: false, attach: "floating", anim: "scale", layout: "topbar",
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: false },
         options: [
-            { id: "topbar", label: "Top bar layout", hint: "The clock in the middle, the status at the right, apps in the dock", on: true },
-            { id: "dock", label: "Dock", hint: "Pinned and open apps down the side, Show Apps at the end", on: true },
-            { id: "panel", label: "Panel mode", hint: "The dock runs the whole edge; off, it floats in the middle", on: true },
-            { id: "autohide", label: "Auto-hide dock", hint: "Slides away over the windows; point at its edge to bring it back", on: false },
-            { id: "statuspill", label: "Status pill", hint: "The network, sound and battery icons share one rounded pill", on: true },
-            { id: "clockpill", label: "Clock pill", hint: "The clock rests in a rounded pill", on: true },
-            { id: "corners", label: "Rounded corners", hint: "The screen's top corners curve in under the bar", on: true },
+            { id: "topbar", bar: true, label: "Top bar layout", hint: "The clock in the middle, the status at the right, apps in the dock", on: true },
+            { id: "dock", bar: true, label: "Dock", hint: "Pinned and open apps down the side, Show Apps at the end", on: true },
+            { id: "panel", bar: true, label: "Panel mode", hint: "The dock runs the whole edge; off, it floats in the middle", on: true },
+            { id: "autohide", bar: true, label: "Auto-hide dock", hint: "Slides away over the windows; point at its edge to bring it back", on: false },
+            { id: "statuspill", bar: true, label: "Status pill", hint: "The network, sound and battery icons share one rounded pill", on: true },
+            { id: "clockpill", bar: true, label: "Clock pill", hint: "The clock rests in a rounded pill", on: true },
+            { id: "corners", bar: true, label: "Rounded corners", hint: "The screen's top corners curve in under the bar", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under menus and the dock", on: true },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
@@ -181,7 +180,7 @@ var styles = {
     // and the levels in words (VOL 21%), the workspaces and windows at the
     // left and the status running to the date and time at the far right
     terminal: {
-        name: "Terminal", hint: "Text mode: Terminus, a plain bar with its levels in words, [bracketed] headings, block meters, nothing animated",
+        name: "Terminal", hint: "Text mode: a plain bar, its levels in words",
         layout: "order",
         bar: {
             left: ["controlcentre", "workspaces", "windows"],
@@ -201,8 +200,7 @@ var styles = {
         shadow: "none", lines: true, attach: "auto", anim: "none", evenCorners: true, textBar: true,
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "shape-brackets", clockIsland: false },
         options: [
-            { id: "order", label: "Terminal's module order", hint: "A status line: the session at the left, the date and time last", on: true },
-            { key: "headingMark", value: "shape-brackets", off: "", label: "[Bracketed] headings", hint: "Each heading's label in brackets", on: true },
+            { id: "order", bar: true, label: "Its own module order", hint: "A status line: the session at the left, the date and time last", on: true },
             { key: "heavyLines", label: "Heavy lines", hint: "Every stroke 2px, windows' borders too", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
@@ -228,7 +226,7 @@ var styles = {
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
         finish: { barSeparator: "none", headingUpper: true, headingRule: false, headingMark: "", clockIsland: true },
         options: [
-            { id: "order", label: "Solid's module order", hint: "The time alone in the middle, music and weather at the right", on: true },
+            { id: "order", bar: true, label: "Its own module order", hint: "The time alone in the middle, music and weather at the right", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under chips and panels", on: true },
             { id: "tint", label: "Accent-tinted chips", hint: "The bar's chips take a little of the accent", on: false },
             { key: "gradient", label: "Shaded grounds", hint: "A faint shade down the bar and panels", on: false },
@@ -257,7 +255,7 @@ var styles = {
         },
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: false, headingMark: "", clockIsland: true },
         options: [
-            { id: "order", label: "Islands' module order", hint: "Music and weather left, the workspaces in the middle, the clock right", on: true },
+            { id: "order", bar: true, label: "Its own module order", hint: "Music and weather left, the workspaces in the middle, the clock right", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under islands and panels", on: true },
         ],
     },
@@ -285,9 +283,7 @@ var styles = {
         },
         finish: { barSeparator: "none", gradient: false, headingUpper: false, headingRule: true, headingMark: "§", clockIsland: false },
         options: [
-            { id: "order", label: "Ruled's module order", hint: "A masthead: the date at the left, the workspaces centred", on: true },
-            { key: "headingMark", value: "§", off: "", label: "§ before headings", hint: "A section sign ahead of each heading", on: true },
-            { key: "barSeparator", value: "dot", off: "none", label: "Points between modules", hint: "A centred point between the bar's modules", on: false },
+            { id: "order", bar: true, label: "Its own module order", hint: "A masthead: the date at the left, the workspaces centred", on: true },
             { key: "heavyLines", label: "Heavy lines", hint: "Hairlines 2px and heavy rules 4px", on: false },
         ],
         windows: { focusedOpacity: 100, unfocusedOpacity: 100 },
@@ -314,7 +310,7 @@ var styles = {
         },
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "::", clockIsland: true },
         options: [
-            { id: "order", label: "Bevel's module order", hint: "Task buttons by the menu, the workspaces centred, the clock at the right", on: true },
+            { id: "order", bar: true, label: "Its own module order", hint: "Task buttons by the menu, the workspaces centred, the clock at the right", on: true },
             { key: "shadows", label: "Shadows", hint: "Crisp offset shadows under panels and chips", on: true },
         ],
     },
@@ -410,8 +406,7 @@ var deferred = { barChips: "auto", flyoutAnim: "auto", windowBorderWidth: "style
 // what picking the style sets: Finish switches and styleOptions (ids on),
 // and every part drawn its own way handed back to the style (`deferred`).
 // A setting another style's option stands for is put back too, so leaving
-// that style undoes it: a valued one (Pane's bar at the bottom) to its off
-// value, a switch to its default.
+// that style undoes it.
 function finish(name) {
     var st = get(name), out = {}
     for (var d in deferred) out[d] = deferred[d]
@@ -419,22 +414,19 @@ function finish(name) {
         var others = styles[n].options
         for (var j = 0; j < others.length; j++) {
             var p = others[j]
-            if (p.key && !(p.key in out)) out[p.key] = p.value !== undefined ? offValue(p) : p.on
+            if (p.key && !(p.key in out)) out[p.key] = p.on
         }
     }
     for (var k in st.finish) out[k] = st.finish[k]
     var ids = []
     for (var i = 0; i < st.options.length; i++) {
         var o = st.options[i]
-        if (o.key) out[o.key] = o.value !== undefined ? (o.on ? o.value : offValue(o)) : o.on
+        if (o.key) out[o.key] = o.on
         else if (o.on) ids.push(o.id)
     }
     out.styleOptions = ids.join(",")
     return out
 }
-
-// what an option with a `value` sets when it's off
-function offValue(o) { return o.off !== undefined ? o.off : "none" }
 
 function has(opts, id) { return (opts || "").split(",").indexOf(id) !== -1 }
 

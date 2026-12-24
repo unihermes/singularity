@@ -2,7 +2,8 @@
 // and heading. Kept by hand (pages load lazily, so there's nothing to walk):
 // a new SettingsField wants a line, `label` matching the field's exactly.
 // `keywords` holds words the label lacks. An entry with no matching field
-// just opens the page.
+// just opens the page. `key` is the setting behind a field that hides while
+// it does nothing (Settings.unused); search leaves it out then.
 
 .pragma library
 
@@ -43,7 +44,7 @@ var entries = [
     // --- VPN ---------------------------------------------------------------
     { page: "vpn", section: "", label: "VPN", keywords: "proton wireguard tunnel privacy connect" },
     { page: "vpn", section: "What goes through it", label: "Route", keywords: "qbittorrent only everything split full tunnel torrent all traffic dns" },
-    { page: "vpn", section: "What goes through it", label: "Kill switch", keywords: "block leak drop firewall nftables" },
+    { page: "vpn", section: "What goes through it", label: "Kill switch", keywords: "block leak drop firewall nftables", key: "vpnKillSwitch" },
     { page: "vpn", section: "What goes through it", label: "Connect at login", keywords: "auto reconnect startup" },
     { page: "vpn", section: "Servers", label: "Servers", keywords: "import from downloads proton wireguard conf file server add country p2p" },
     { page: "vpn", section: "qBittorrent", label: "Only over the VPN", keywords: "qbittorrent torrent bind interface leak" },
@@ -71,7 +72,7 @@ var entries = [
 
     // --- Recording ---------------------------------------------------------
     { page: "recording", section: "Instant replay", label: "Instant replay", keywords: "clip shadowplay game save last minute buffer gpu-screen-recorder" },
-    { page: "recording", section: "Instant replay", label: "Replay length",  keywords: "seconds minutes buffer memory ram clip" },
+    { page: "recording", section: "Instant replay", label: "Replay length",  keywords: "seconds minutes buffer memory ram clip", key: "replaySeconds" },
     { page: "recording", section: "Files", label: "Format",     keywords: "codec av1 h264 h.264 avc size quality compatibility nvenc" },
     { page: "recording", section: "Files", label: "Recordings", keywords: "screen record video folder videos mp4 save location change output" },
     { page: "recording", section: "Files", label: "Replays",    keywords: "clips folder videos game mp4 save location change output" },
@@ -103,33 +104,33 @@ var entries = [
     { page: "appearance", section: "Colour", label: "Look", keywords: "theme colours colors palette preset arch nord dracula tokyo night catppuccin mocha one dark kanagawa singularity" },
     { page: "appearance", section: "Colour", label: "Palette", keywords: "colour color grayscale wallpaper ramp roles base surface border text custom hex" },
     { page: "appearance", section: "Colour", label: "Shade", keywords: "light dark mode theme variant" },
-    { page: "appearance", section: "Colour", label: "Intensity", keywords: "colour color saturation muted neutral subtle balanced vivid expressive" },
-    { page: "appearance", section: "Colour", label: "Palette roles", keywords: "colour color ramp roles base bar panel surface overlay border muted subtext text bright custom hex" },
-    { page: "appearance", section: "Colour", label: "Accent", keywords: "colour color highlight hue" },
-    { page: "appearance", section: "Colour", label: "Hue", keywords: "accent colour color picker wheel" },
-    { page: "appearance", section: "Colour", label: "Lightness", keywords: "accent colour color picker light dark" },
-    { page: "appearance", section: "Colour", label: "Custom accent", keywords: "colour color hex rgb highlight" },
+    { page: "appearance", section: "Colour", label: "Intensity", keywords: "colour color saturation muted neutral subtle balanced vivid expressive", key: "colourScheme" },
+    { page: "appearance", section: "Colour", label: "Palette roles", keywords: "colour color ramp roles base bar panel surface overlay border muted subtext text bright custom hex", key: "paletteBase" },
+    { page: "appearance", section: "Colour", label: "Accent", keywords: "colour color highlight hue", key: "accent" },
+    { page: "appearance", section: "Colour", label: "Hue", keywords: "accent colour color picker wheel", key: "accent" },
+    { page: "appearance", section: "Colour", label: "Lightness", keywords: "accent colour color picker light dark", key: "accent" },
+    { page: "appearance", section: "Colour", label: "Custom accent", keywords: "colour color hex rgb highlight", key: "accent" },
     { page: "appearance", section: "Colour", label: "Level colour", keywords: "meters levels volume brightness battery fill green second accent" },
     { page: "appearance", section: "Colour", label: "Good", keywords: "status good alert green charging success colour color" },
     { page: "appearance", section: "Colour", label: "Alert", keywords: "status red critical error warning colour color" },
     { page: "appearance", section: "Shape", label: "Border width", keywords: "window border thickness hyprland px" },
-    { page: "appearance", section: "Shape", label: "Focused border", keywords: "window active border colour color accent" },
-    { page: "appearance", section: "Shape", label: "Unfocused border", keywords: "window inactive border colour color none" },
-    { page: "appearance", section: "Shape", label: "Focused colour", keywords: "window active border custom hex" },
-    { page: "appearance", section: "Shape", label: "Unfocused colour", keywords: "window inactive border custom hex" },
+    { page: "appearance", section: "Shape", label: "Focused border", keywords: "window active border colour color accent", key: "windowBorderFocused" },
+    { page: "appearance", section: "Shape", label: "Unfocused border", keywords: "window inactive border colour color none", key: "windowBorderUnfocused" },
+    { page: "appearance", section: "Shape", label: "Focused colour", keywords: "window active border custom hex", key: "windowBorderFocusedHex" },
+    { page: "appearance", section: "Shape", label: "Unfocused colour", keywords: "window inactive border custom hex", key: "windowBorderUnfocusedHex" },
     { page: "appearance", section: "Desktop", label: "New wallpaper", keywords: "current background image previous next wallpaper shuffle random login rotate slideshow interval timer" },
     { page: "appearance", section: "Desktop", label: "Series", keywords: "wallpaper series set collection group slideshow water lilies sea sunsets countryside snow fog cities" },
     { page: "appearance", section: "Desktop", label: "Folder", keywords: "wallpaper folder directory images open add" },
     { page: "appearance", section: "Desktop", label: "Fit", keywords: "wallpaper fill fit centre center tile scale swaybg" },
 
     { page: "appearance", section: "Shape", label: "Style", keywords: "theme frames macos mac apple dock menu bar windows 10 win10 taskbar start menu channel double line solid blocks glass ubuntu gnome yaru dock side left right terminal tui text mode monospace console ruled rail typeset booktabs islands capsule bevel lined modules square raised recessed order" },
-    { page: "appearance", section: "Shape", label: "Roundness", keywords: "rounding corners radius panels windows hyprland bar chips" },
-    { page: "appearance", section: "Shape", label: "Bar chips", keywords: "modules frame outline outlined bare strip grouped border chip" },
+    { page: "appearance", section: "Shape", label: "Roundness", keywords: "rounding corners radius panels windows hyprland bar chips", key: "radius" },
+    { page: "appearance", section: "Bar", label: "Bar chips", keywords: "modules frame outline outlined bare strip grouped border chip" },
     { page: "appearance", section: "Shape", label: "Finish", keywords: "style options touches tint glow lit inner stroke taskbar heavy blur" },
     { page: "appearance", section: "Shape", label: "Plain", keywords: "flat classic bare text bar no frames shadows simple" },
-    { page: "appearance", section: "Shape", label: "Shadows", keywords: "drop shadow depth hard soft finish windows" },
-    { page: "appearance", section: "Shape", label: "Shaded grounds", keywords: "gradient shading bar panels finish" },
-    { page: "appearance", section: "Shape", label: "Heavy lines", keywords: "stroke width border thickness outline finish" },
+    { page: "appearance", section: "Shape", label: "Shadows", keywords: "drop shadow depth hard soft finish windows", key: "shadows" },
+    { page: "appearance", section: "Shape", label: "Shaded grounds", keywords: "gradient shading bar panels finish", key: "gradient" },
+    { page: "appearance", section: "Shape", label: "Heavy lines", keywords: "stroke width border thickness outline finish", key: "heavyLines" },
     { page: "appearance", section: "Shape", label: "Density", keywords: "spacing padding compact roomy normal custom preset" },
     { page: "appearance", section: "Shape", label: "Spacing", keywords: "density gaps padding compact roomy percent" },
     { page: "appearance", section: "Shape", label: "Row height", keywords: "density rows lists fields compact roomy" },
@@ -144,7 +145,7 @@ var entries = [
     { page: "appearance", section: "Shape", label: "Blur size", keywords: "hyprland blur radius" },
     { page: "appearance", section: "Shape", label: "Blur passes", keywords: "hyprland blur quality" },
     { page: "appearance", section: "Shape", label: "Window corners", keywords: "rounding radius windows hyprland match" },
-    { page: "appearance", section: "Shape", label: "Window rounding", keywords: "radius corners px own" },
+    { page: "appearance", section: "Shape", label: "Window rounding", keywords: "radius corners px own", key: "windowRadius" },
     { page: "appearance", section: "Shape", label: "Window shadow", keywords: "drop shadow windows hyprland size small large" },
     { page: "appearance", section: "Shape", label: "Tab bar", keywords: "grouped windows tabs groupbar accent" },
 
@@ -152,7 +153,7 @@ var entries = [
     { page: "appearance", section: "Type", label: "Font size", keywords: "text scale px" },
     { page: "appearance", section: "Type", label: "Mark", keywords: "heading prefix slash // colons guillemet prompt terminal branch arrow bullet symbol accent bar brackets rule tab filled tag pill colour color accent grey" },
     { page: "appearance", section: "Type", label: "Case", keywords: "headings titles caps capital uppercase title case" },
-    { page: "appearance", section: "Type", label: "Heading rule", keywords: "titles line divider" },
+    { page: "appearance", section: "Type", label: "Heading rule", keywords: "titles line divider", key: "headingRule" },
     { page: "appearance", section: "Type", label: "Heading size", keywords: "headings titles larger smaller font" },
     { page: "appearance", section: "Type", label: "System font", keywords: "typeface family gtk qt apps interface ui" },
     { page: "appearance", section: "Type", label: "Icons", keywords: "icon theme kora apps gtk qt" },
@@ -160,41 +161,42 @@ var entries = [
     { page: "appearance", section: "Type", label: "Cursor", keywords: "pointer mouse theme bibata size px big" },
 
     { page: "appearance", section: "Bar", label: "Position", keywords: "bar top bottom edge" },
-    { page: "appearance", section: "Bar", label: "Dock position", keywords: "dock side left right bottom edge ubuntu glass move" },
-    { page: "appearance", section: "Bar", label: "Bar shape", keywords: "bar layout full width floating islands" },
+    { page: "appearance", section: "Bar", label: "Dock position", keywords: "dock side left right bottom edge ubuntu glass move", key: "dockPosition" },
+    { page: "appearance", section: "Bar", label: "Bar shape", keywords: "bar layout full width floating islands", key: "barStyle" },
+    { page: "appearance", section: "Bar", label: "Layout", keywords: "style module order arrangement dock auto-hide menu bar taskbar top bar panel mode status clock pill rounded corners" },
     { page: "appearance", section: "Bar", label: "Height", keywords: "bar height size tall thin px" },
     { page: "appearance", section: "Bar", label: "Separators", keywords: "divider between modules dots lines double stacked capped" },
     { page: "appearance", section: "Bar", label: "Icon size", keywords: "bar glyphs icons size px" },
     { page: "appearance", section: "Bar", label: "Module padding", keywords: "bar chips modules padding room px" },
-    { page: "appearance", section: "Bar", label: "Centre anchor", keywords: "pin middle centre clock bar widgets" },
-    { page: "appearance", section: "Bar", label: "Workspaces", keywords: "indicator dots" },
-    { page: "appearance", section: "Bar", label: "Workspace names", keywords: "label rename workspaces web code chat" },
-    { page: "appearance", section: "Bar", label: "Open windows", keywords: "taskbar tasks apps icons glide lift inset segmented rings fade viewfinder corners tint liquid blob" },
-    { page: "appearance", section: "Bar", label: "Window icon size", keywords: "taskbar tasks apps icons bigger smaller size px" },
-    { page: "appearance", section: "Bar", label: "Window icon padding", keywords: "taskbar tasks apps icons spacing compact gap room px" },
-    { page: "appearance", section: "Bar", label: "Windows shown", keywords: "taskbar workspace all scope" },
-    { page: "appearance", section: "Bar", label: "App icons", keywords: "tint monochrome grey gray colour color accent tray" },
-    { page: "appearance", section: "Bar", label: "Clock", keywords: "time date" },
-    { page: "appearance", section: "Bar", label: "Clock format", keywords: "custom time date format pattern qt" },
+    { page: "appearance", section: "Bar", label: "Centre anchor", keywords: "pin middle centre clock bar widgets", key: "centreAnchor" },
+    { page: "appearance", section: "Bar", label: "Workspaces", keywords: "indicator dots", key: "workspaceStyle" },
+    { page: "appearance", section: "Bar", label: "Workspace names", keywords: "label rename workspaces web code chat", key: "workspaceNames" },
+    { page: "appearance", section: "Bar", label: "Open windows", keywords: "taskbar tasks apps icons glide lift inset segmented rings fade viewfinder corners tint liquid blob", key: "windowStyle" },
+    { page: "appearance", section: "Bar", label: "Window icon size", keywords: "taskbar tasks apps icons bigger smaller size px", key: "windowIconSize" },
+    { page: "appearance", section: "Bar", label: "Window icon padding", keywords: "taskbar tasks apps icons spacing compact gap room px", key: "windowIconPadding" },
+    { page: "appearance", section: "Bar", label: "Windows shown", keywords: "taskbar workspace all scope", key: "windowScope" },
+    { page: "appearance", section: "Bar", label: "App icons", keywords: "tint monochrome grey gray colour color accent tray", key: "iconTint" },
+    { page: "appearance", section: "Bar", label: "Clock", keywords: "time date", key: "clockStyle" },
+    { page: "appearance", section: "Bar", label: "Clock format", keywords: "custom time date format pattern qt", key: "clockFormat" },
     { page: "appearance", section: "Bar", label: "Control Centre icon", keywords: "button logo glyph arch menu home star cog dashboard" },
-    { page: "appearance", section: "Bar", label: "Clock island", keywords: "notch toast" },
-    { page: "appearance", section: "Bar", label: "Music visualizer", keywords: "spectrum bars cava music media module off" },
-    { page: "appearance", section: "Bar", label: "Music title", keywords: "track song artist media module text" },
-    { page: "appearance", section: "Bar", label: "Visualizer", keywords: "audio spectrum music bars cava" },
-    { page: "appearance", section: "Bar", label: "Level numbers", keywords: "volume brightness battery percent number text gauge fill" },
-    { page: "appearance", section: "Bar", label: "Tray drawer", keywords: "system tray hide collapse chevron pin icons" },
-    { page: "appearance", section: "Bar", label: "Hidden tray icons", keywords: "system tray hide remove unhide show app icons" },
-    { page: "appearance", section: "Bar", label: "Visualizer bars", keywords: "audio spectrum bands count cava" },
-    { page: "appearance", section: "Bar", label: "Hide when silent", keywords: "visualizer music chip paused player" },
+    { page: "appearance", section: "Bar", label: "Clock island", keywords: "notch toast", key: "clockIsland" },
+    { page: "appearance", section: "Bar", label: "Music visualizer", keywords: "spectrum bars cava music media module off", key: "vizShown" },
+    { page: "appearance", section: "Bar", label: "Music title", keywords: "track song artist media module text", key: "musicTitle" },
+    { page: "appearance", section: "Bar", label: "Visualizer", keywords: "audio spectrum music bars cava", key: "vizStyle" },
+    { page: "appearance", section: "Bar", label: "Level numbers", keywords: "volume brightness battery percent number text gauge fill", key: "levelNumbers" },
+    { page: "appearance", section: "Bar", label: "Tray drawer", keywords: "system tray hide collapse chevron pin icons", key: "trayDrawer" },
+    { page: "appearance", section: "Bar", label: "Hidden tray icons", keywords: "system tray hide remove unhide show app icons", key: "trayHidden" },
+    { page: "appearance", section: "Bar", label: "Visualizer bars", keywords: "audio spectrum bands count cava", key: "vizBars" },
+    { page: "appearance", section: "Bar", label: "Hide when silent", keywords: "visualizer music chip paused player", key: "vizHideSilent" },
 
     { page: "appearance", section: "Panels", label: "Notification popups", keywords: "notifications cards compact banner style" },
-    { page: "appearance", section: "Panels", label: "Level popup", keywords: "osd volume brightness popup toast edge number" },
+    { page: "appearance", section: "Panels", label: "Level popup", keywords: "osd volume brightness popup toast edge number", key: "levelStyle" },
     { page: "appearance", section: "Panels", label: "Flyout width", keywords: "flyouts menus wider narrower width percent" },
-    { page: "appearance", section: "Panels", label: "Overlay dimming", keywords: "scrim dark backdrop" },
+    { page: "appearance", section: "Panels", label: "Overlay dimming", keywords: "scrim dark backdrop", key: "scrim" },
     { page: "appearance", section: "Panels", label: "Launcher layout", keywords: "launcher apps grid list preview prompt fzf spotlight home start menu drawer bar mosaic tiles pinned activities gnome overview" },
-    { page: "appearance", section: "Panels", label: "Launcher position", keywords: "launcher centre top fullscreen dim" },
+    { page: "appearance", section: "Panels", label: "Launcher position", keywords: "launcher centre top fullscreen dim", key: "launcherPosition" },
     { page: "appearance", section: "Panels", label: "Launcher details", keywords: "launcher description comment hints keys" },
-    { page: "appearance", section: "Panels", label: "Rows shown", keywords: "launcher results rows count height" },
+    { page: "appearance", section: "Panels", label: "Rows shown", keywords: "launcher results rows count height", key: "launcherRows" },
     { page: "appearance", section: "Panels", label: "Open launcher", keywords: "try test preview launcher" },
     { page: "appearance", section: "Panels", label: "Overview", keywords: "try test preview workspace overview" },
     { page: "appearance", section: "Panels", label: "Power menu", keywords: "try test preview shutdown" },
@@ -214,10 +216,10 @@ var entries = [
     { page: "appearance", section: "Desktop", label: "Placement", keywords: "desktop widgets edit move drag place position size small medium large right-click menu sticky notes" },
 
     { page: "appearance", section: "Motion", label: "Animations", keywords: "motion transitions speed" },
-    { page: "appearance", section: "Motion", label: "Window speed", keywords: "animation speed windows open close hyprland timeline track" },
-    { page: "appearance", section: "Motion", label: "Workspace speed", keywords: "animation speed workspaces switch scratchpad" },
-    { page: "appearance", section: "Motion", label: "Shell speed", keywords: "animation speed flyouts shell hover flyouts open drop fade scale menu popup" },
-    { page: "appearance", section: "Motion", label: "Window animation", keywords: "hyprland open close popin slide fade" },
+    { page: "appearance", section: "Motion", label: "Window speed", keywords: "animation speed windows open close hyprland timeline track", key: "animWindows" },
+    { page: "appearance", section: "Motion", label: "Workspace speed", keywords: "animation speed workspaces switch scratchpad", key: "animWorkspaces" },
+    { page: "appearance", section: "Motion", label: "Shell speed", keywords: "animation speed flyouts shell hover flyouts open drop fade scale menu popup", key: "animShell" },
+    { page: "appearance", section: "Motion", label: "Window animation", keywords: "hyprland open close popin slide fade", key: "windowAnim" },
 
     // --- Window Rules ------------------------------------------------------
     { page: "windowrules", section: "Apps", label: "Apps",              keywords: "app class rules remembered sizes list" },
@@ -345,7 +347,7 @@ var entries = [
 
 // every entry with its page's name folded in, plus one per page; `pages` is
 // the Settings window's own list
-function build(pages, capabilities) {
+function build(pages, capabilities, unused) {
     var byId = {}
     var out = []
     for (var i = 0; i < pages.length; i++) {
@@ -364,7 +366,7 @@ function build(pages, capabilities) {
     }
     for (var j = 0; j < entries.length; j++) {
         var e = entries[j], p = byId[e.page]
-        if (!p) continue
+        if (!p || (e.key && unused && unused[e.key])) continue
         var required = e.section === "Lid" ? "lid"
             : e.section === "Touchpad" ? "touchpad"
             : e.section === "Fingerprint" ? "fingerprint"
@@ -390,7 +392,7 @@ function build(pages, capabilities) {
 // path a search hit shows (Page › Tab › Section). A tab with one section
 // (Colour, Motion's Speed) needs none.
 var appearanceHeadings = {
-    Shape: { "Style": ["Style", "Roundness", "Bar chips", "Finish", "Plain", "Shadows", "Shaded grounds", "Heavy lines"],
+    Shape: { "Style": ["Style", "Roundness", "Finish", "Plain", "Shadows", "Shaded grounds", "Heavy lines"],
              "Space": ["Density", "Spacing", "Row height", "Window gaps", "Edge gaps"],
              "Glass": ["See-through", "Focused opacity", "Unfocused opacity", "Dim unfocused", "Dim strength", "Blur", "Blur size", "Blur passes"],
              "Window borders": ["Border width", "Focused border", "Unfocused border", "Focused colour", "Unfocused colour"],
@@ -398,13 +400,13 @@ var appearanceHeadings = {
     Type: { "Shell font": ["Font", "Font size"],
             "Headings": ["Mark", "Case", "Heading rule", "Heading size"],
             "Apps": ["System font", "Icons", "Cursor"] },
-    Bar: { "Bar": ["Position", "Dock position", "Bar shape", "Height", "Separators", "Icon size", "Module padding", "Centre anchor"],
+    Bar: { "Bar": ["Position", "Dock position", "Bar shape", "Bar chips", "Layout", "Height", "Icon size", "Module padding", "Level numbers", "App icons", "Separators", "Centre anchor"],
            "Workspaces": ["Workspaces", "Workspace names"],
            "Open windows": ["Open windows", "Window icon size", "Window icon padding", "Windows shown"],
            "Clock": ["Clock", "Clock format", "Clock island"],
            "Control Centre": ["Control Centre icon"],
            "Music": ["Music visualizer", "Music title", "Visualizer", "Visualizer bars", "Hide when silent"],
-           "Tray": ["Tray drawer", "Hidden tray icons", "App icons"] },
+           "Tray": ["Tray drawer", "Hidden tray icons"] },
     Panels: { "Popups": ["Notification popups", "Level popup", "Flyout width"],
               "Launcher": ["Launcher layout", "Launcher position", "Launcher details", "Rows shown"],
               "Overlays": ["Window switcher", "Switcher blur", "Switcher windows", "Workspace overview", "Power menu", "Backdrop", "Overlay dimming"] },

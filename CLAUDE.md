@@ -23,7 +23,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   per module, `ControlCentre.qml`.
 - `qs/launcher/`: `Launcher.qml` and one `Launcher*.qml` per layout; Mosaic packing in `services/Mosaic.js`.
 - `qs/settings/`: `SettingsPage*.qml`, `appearance/` tabs. Keep `services/SettingsIndex.js` (search)
-  in step with the pages. Keybinds: `services/KeybindGroups.js`, editor `KeybindsBody.qml`.
+  in step with the pages, and list settings that do nothing under a style or choice in `services/SettingsUse.js`
+  (they hide). Keybinds: `services/KeybindGroups.js`, editor `KeybindsBody.qml`.
 - `qs/desktop/`: desktop widgets, their edit mode and right-click menu; placement in
   `services/WidgetPlacement.js`.
 - `qs/AiHost.qml`: separate sidebar process (`scripts/ai_host.py`), no file watching, so

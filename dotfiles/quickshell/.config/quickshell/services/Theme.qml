@@ -124,6 +124,9 @@ Singleton {
     readonly property color fieldFill:     glass ? washHover : surface
     // Glass draws one light hairline instead of the ramp's border
     readonly property bool glass: resolved.glass
+    // Hyprland's blur behind windows and panels, the style's (looks.lua
+    // reads it through AppearanceSync)
+    readonly property var windowBlur: glass ? { size: 22, passes: 3, vibrancy: 0.25 } : { size: 12, passes: 2, vibrancy: 0 }
     // Ubuntu's Control Centre is laid out as GNOME's Quick Settings
     readonly property bool quickSettings: style === "ubuntu"
     // which home the Control Centre opens on: dashboard (Pane), strip
@@ -510,7 +513,7 @@ Singleton {
     // the launcher -- see Looks.js and launcher/Launcher.qml
     readonly property string launcherLayout: Settings.launcherLayout
     // the launcher layouts the Position setting places; the rest have their own place
-    readonly property bool launcherPlaced: ["list", "grid", "preview", "spotlight", "home"].indexOf(launcherLayout) !== -1
+    readonly property bool launcherPlaced: !Settings.unused.launcherPosition
     readonly property string flyoutAttach: resolved.flyoutAttach
     // how flyouts open and where they sit -- see Looks.js and FlyoutPanel
     readonly property string flyoutAnim: resolved.flyoutAnim

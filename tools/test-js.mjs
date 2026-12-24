@@ -134,9 +134,9 @@ test("Format picks units from the number", () => {
 
 test("Styles: leaving Pane puts the bar back at the top", () => {
     const S = load("Styles.js")
-    assert.equal(S.finish("pane").barPosition, "bottom")
+    assert.equal(S.stockOf("pane").barPosition, "bottom")
     for (const name of S.order.filter(n => n !== "pane")) {
-        assert.equal(S.finish(name).barPosition, "top", name)
+        assert.equal(S.stockOf(name).barPosition, "top", name)
         assert.equal(S.finish(name).heavyLines, false, name)
     }
     assert.equal(S.finish("glass").shadows, true)
@@ -145,6 +145,49 @@ test("Styles: leaving Pane puts the bar back at the top", () => {
         assert.equal(S.finish(name).barChips, "auto", name)
         assert.equal(S.finish(name).flyoutAnim, "auto", name)
     }
+})
+
+test("SettingsUse hides what a style or another choice leaves idle", () => {
+    const S = load("Styles.js"), U = load("SettingsUse.js"), V = load("SettingsValues.js"), I = load("SettingsIndex.js")
+    // Settings as picking the style leaves it, with every module but `off` on the bar
+    const as = (style, over = {}, off = [], centre = ["clock"]) => {
+        const s = { ...V.defaults, ...S.stockOf(style), trayHidden: [], ...over }
+        s.widgetVisible = k => !off.includes(k)
+        s.widgetOrder = () => centre
+        s.dockOn = s.styleOptions.split(",").includes("dock")
+        s.islandActive = s.clockIsland && !off.includes("clock")
+        return U.unused(s)
+    }
+    for (const name of S.order) {
+        const st = S.get(name), u = as(name)
+        assert.equal(!!u.radius, !!st.square, name)
+        assert.equal(!!u.shadows, st.shadow === "none", name)
+        assert.equal(!!u.heavyLines, !st.lines, name)
+        assert.equal(!!u.gradient, !!st.glass, name)
+        assert.equal(!!u.dockPosition, !["glass", "ubuntu"].includes(name), name)
+        // a style never offers an option that does nothing on its own stock
+        for (const o of st.options) assert.ok(!u[o.key || o.id], `${name}: ${o.key || o.id}`)
+        // Plain strips every style's
+        const p = as(name, { plain: true })
+        for (const k of ["shadows", "heavyLines", "gradient", "barStyle"]) assert.ok(p[k], `${name}: ${k}`)
+        assert.equal(!!p.levelNumbers, !st.textBar, name)
+    }
+    assert.ok(as("glass", { styleOptions: "menubar" }).autohide)
+    assert.ok(as("channel", {}, ["windows"]).windowStyle)
+    assert.ok(as("channel").clockFormat && !as("channel", { clockStyle: "custom" }).clockFormat)
+    assert.ok(as("channel").centreAnchor && !as("channel", {}, [], ["clock", "weather"]).centreAnchor)
+    assert.ok(as("channel").levelStyle && !as("channel", { clockIsland: false }).levelStyle)
+    assert.ok(as("channel", { colourMode: "wallpaper" }).accent && !as("channel").accent)
+    // every key is a setting or a style's option, and search skips the idle ones
+    const known = new Set([...Object.keys(V.defaults), "trayHidden", ...S.order.flatMap(n => S.get(n).options.map(o => o.key || o.id))])
+    const source = fs.readFileSync(path.join(services, "SettingsUse.js"), "utf8")
+    const keys = [...source.matchAll(/idle\([^\[]*(?:\["volume"[^\]]*\][^\[]*)?\[([^\]]*)\]\)/g)].flatMap(m => [...m[1].matchAll(/"(\w+)"/g)].map(x => x[1]))
+    assert.ok(keys.length > 40)
+    for (const k of keys) assert.ok(known.has(k), k)
+    for (const e of I.entries) if (e.key) assert.ok(keys.includes(e.key), e.key)
+    const pages = [{ id: "appearance", label: "Appearance" }]
+    const has = u => I.build(pages, {}, u).some(e => e.label === "Roundness")
+    assert.ok(has({}) && !has(as("pane")))
 })
 
 test("KeybindGroups keeps sections, action clusters and search filters", () => {

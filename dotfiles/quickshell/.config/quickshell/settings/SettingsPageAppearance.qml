@@ -1,7 +1,7 @@
 // Appearance: one page, seven tabs in three groups by what they change
 // (LOOK: Colour, Desktop, Type; LAYOUT: Shape, Bar, Panels; BEHAVIOUR:
 // Motion), each under a preview of what it changes;
-// every row shows. While
+// a row that does nothing as things are set hides (Settings.unused). While
 // anything differs from the baseline, ChangesBar floats at the page's foot
 // (Review, Save as default, Reset), whose Show opens the tab a change is
 // on; a changed field is marked and its mark resets it. Shell settings are
@@ -40,7 +40,7 @@ SettingsPage {
     // pieces, showing what the tab changes
     pinned: LivePreview {
         kind: ({ colour: "flyout", desktop: "windows", shape: "windows", type: "flyout", bar: "bar", panels: "launcher", motion: "windows" })[page.tab]
-        picked: page.barModule
+        picked: page.pickedModule
         hoverKey: page.hoverKey
         onPick: id => page.barModule = id
     }
@@ -48,6 +48,9 @@ SettingsPage {
     pinnedVisible: page.tab !== "panels"
     // the module picked on the Bar tab's preview, for its settings
     property string barModule: "workspaces"
+    // the Control Centre's, always there, when the bar doesn't have that one
+    readonly property string pickedModule: Settings.widgetVisible(barModule === "music" ? "visualizer" : barModule)
+        ? barModule : "controlcentre"
 
     stickyColumn: rows.item || rows
 
@@ -57,8 +60,9 @@ SettingsPage {
     // default (Settings.defaults)
     function markField(control, key) {
         var f = control.parent ? control.parent.parent : null
-        if (f && f.isSettingsField === true && f.defaultKey === "" && Settings.defaults[key] !== undefined)
-            f.defaultKey = key
+        if (!f || f.isSettingsField !== true) return
+        if (f.useKey === "") f.useKey = key
+        if (f.defaultKey === "" && Settings.defaults[key] !== undefined) f.defaultKey = key
     }
 
     // --- the list of changes (ChangesBar) -------------------------------------
@@ -66,7 +70,7 @@ SettingsPage {
     // What each setting with a default is called on this page, for the list
     // of changes; the same as its field's label, so "Show" can find it
     readonly property var keyLabels: ({
-        style: "Style", styleOptions: "Style options", radius: "Roundness", barStyle: "Bar shape", edgeGap: "Edge gaps",
+        style: "Style", styleOptions: "Finish", radius: "Roundness", barStyle: "Bar shape", edgeGap: "Edge gaps",
         focusedOpacity: "Focused opacity", unfocusedOpacity: "Unfocused opacity",
         spacing: "Spacing", rowScale: "Row height",
         barHeight: "Height", barIconSize: "Icon size", modulePad: "Module padding",
@@ -142,6 +146,8 @@ SettingsPage {
     function hyprField(path, key) {
         var o = HyprLuaWrite.override(path, key)
         if (o !== undefined) return { editable: true, value: o }
+        // looks.lua takes the style's blur from a state file
+        if (path[1] === "blur" && Theme.windowBlur[key] !== undefined) return { editable: true, value: Theme.windowBlur[key] }
         var t = conf[path.join(".")]
         if (!t) return { editable: false, value: hyprDefaults[path.join(".") + "." + key] }
         var f = t[key]

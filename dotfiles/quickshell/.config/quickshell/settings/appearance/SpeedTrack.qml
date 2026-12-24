@@ -21,7 +21,6 @@ SettingsField {
     default property alias trailing: end.data
 
     readonly property real master: Settings.animTime / 100
-    readonly property bool off: master <= 0
     // the percent under the pointer while dragging, else -1
     property int dragged: -1
     readonly property int pct: dragged >= 0 ? dragged : (Settings[key] || 100)
@@ -51,7 +50,6 @@ SettingsField {
             anchors.verticalCenter: parent.verticalCenter
             height: Theme.controlSize
             ground: Theme.meterTrack
-            opacity: tr.off ? 0.4 : 1
 
             // a tick every 100 ms
             Repeater {
@@ -73,22 +71,20 @@ SettingsField {
                 height: lane.height - Theme.spaceXs * 2
                 radius: Math.max(0, lane.radius - Theme.spaceXs)
                 color: Theme.accent
-
-                Text {
-                    x: Theme.spaceS
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - Theme.spaceS * 2
-                    elide: Text.ElideRight
-                    text: tr.off ? "Off" : tr.ms + " ms  ·  " + tr.pct + "%"
-                    color: Theme.textOnAccent
-                    font.family: Theme.textFont(QsWindow.window)
-                    font.weight: Theme.bodyWeight(QsWindow.window)
-                    font.pixelSize: Theme.fontCaption
-                }
+            }
+            // on the bar, or after it when the bar is too short
+            Text {
+                readonly property bool inside: implicitWidth + Theme.spaceL * 2 <= clip.width
+                x: inside ? clip.x + Theme.spaceS : clip.x + clip.width + Theme.spaceM
+                anchors.verticalCenter: parent.verticalCenter
+                text: tr.ms + " ms  ·  " + tr.pct + "%"
+                color: inside ? Theme.textOnAccent : Theme.text
+                font.family: Theme.textFont(QsWindow.window)
+                font.weight: Theme.bodyWeight(QsWindow.window)
+                font.pixelSize: Theme.fontCaption
             }
             // the end to drag
             Rectangle {
-                visible: !tr.off
                 x: clip.x + clip.width - width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 width: Theme.fs(4)
@@ -99,7 +95,6 @@ SettingsField {
 
             MouseArea {
                 anchors.fill: parent
-                enabled: !tr.off
                 cursorShape: Qt.SizeHorCursor
                 onPressed: mouse => tr.dragged = tr.pctAt(mouse.x)
                 onPositionChanged: mouse => { if (pressed) tr.dragged = tr.pctAt(mouse.x) }

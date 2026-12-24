@@ -116,7 +116,7 @@ ClippingRectangle {
 
             // the level popup in its style
             Ground {
-                visible: Settings.levelStyle === "pill"
+                visible: !Settings.islandActive && Settings.levelStyle === "pill"
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10 * art.u
@@ -130,7 +130,7 @@ ClippingRectangle {
                 }
             }
             Ground {
-                visible: Settings.levelStyle === "edge"
+                visible: !Settings.islandActive && Settings.levelStyle === "edge"
                 anchors.right: parent.right
                 anchors.rightMargin: 4 * art.u
                 anchors.bottom: parent.bottom
@@ -144,7 +144,7 @@ ClippingRectangle {
                 }
             }
             Ground {
-                visible: Settings.levelStyle === "number"
+                visible: !Settings.islandActive && Settings.levelStyle === "number"
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10 * art.u

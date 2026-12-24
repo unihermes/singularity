@@ -1,3 +1,4 @@
+// A whole number from looks.lua as a slider, written when the drag ends
 
 import Quickshell
 import QtQuick
@@ -15,8 +16,6 @@ SettingsField {
     property int min: 0
     property int max: 20
     property string suffix: "px"
-    // a slider, written when the drag ends, in the stepper's place
-    property bool slider: false
     // the hint when the value is editable
     property string note: ""
     readonly property var field: page.hyprField(path, key)
@@ -27,7 +26,6 @@ SettingsField {
         : !live ? "Set per side in looks.lua (" + field.value + ")" : note
 
     SlideControl {
-        visible: hi.slider
         anchors.left: parent.left
         anchors.right: parent.right
         enabled: hi.live
@@ -36,18 +34,5 @@ SettingsField {
         maximum: hi.max
         suffix: hi.suffix === "" ? "" : " " + hi.suffix
         onCommitted: v => page.setHypr(hi.path, hi.key, v, hi.label + " " + v + hi.suffix)
-    }
-
-    FlyoutStepper {
-        visible: !hi.slider
-        anchors.right: parent.right
-        width: Theme.fit(160)
-        value: hi.live ? hi.field.value : 0
-        minimum: hi.live ? hi.min : 0
-        maximum: hi.live ? hi.max : 0
-        suffix: hi.suffix
-        valueWidth: 56
-        onStepped: d => page.setHypr(hi.path, hi.key,
-            Math.max(hi.min, Math.min(hi.max, value + d)), hi.label + " " + (value + d) + hi.suffix)
     }
 }

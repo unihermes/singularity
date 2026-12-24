@@ -12,6 +12,7 @@ import Quickshell.Io
 import QtQuick
 import "../services"
 import "../flyouts"
+import "appearance"
 
 SettingsPage {
     id: page
@@ -359,42 +360,31 @@ SettingsPage {
     }
 
     SettingsField {
+        visible: page.backgroundKind !== "plain"
         label: "Blur"
-        hint: page.backgroundKind === "plain" ? "Requires a background image" : ""
 
-        FlyoutStepper {
+        SlideControl {
+            anchors.left: parent.left
             anchors.right: parent.right
-            width: Theme.fit(170)
-            enabled: page.backgroundKind !== "plain"
             value: page.blurPasses
-            minimum: 0
             maximum: 4
-            valueWidth: 64
-            displayValue: value === 0 ? "off" : String(value)
-            onStepped: delta => {
-                var n = Math.max(0, Math.min(4, page.blurPasses + delta))
-                page.writeLock("background", { blur_passes: n }, n === 0 ? "Blur off" : "Blur: " + n)
-            }
+            displayValue: value === 0 ? "Off" : ""
+            onCommitted: v => page.writeLock("background", { blur_passes: v }, v === 0 ? "Blur off" : "Blur: " + v)
         }
     }
 
     SettingsField {
+        visible: page.backgroundKind !== "plain"
         label: "Dim"
-        hint: page.backgroundKind === "plain" ? "Requires a background image" : ""
 
-        FlyoutStepper {
+        SlideControl {
+            anchors.left: parent.left
             anchors.right: parent.right
-            width: Theme.fit(170)
-            enabled: page.backgroundKind !== "plain"
-            value: Math.round(page.dim / 10)
-            minimum: 0
-            maximum: 8
-            valueWidth: 64
-            displayValue: page.dim + "%"
-            onStepped: delta => {
-                var d = Math.max(0, Math.min(80, Math.round(page.dim / 10) * 10 + delta * 10))
-                page.writeLock("background", { brightness: ((100 - d) / 100).toFixed(2) }, "Dim: " + d + "%")
-            }
+            value: page.dim
+            maximum: 80
+            step: 10
+            suffix: "%"
+            onCommitted: v => page.writeLock("background", { brightness: ((100 - v) / 100).toFixed(2) }, "Dim: " + v + "%")
         }
     }
 

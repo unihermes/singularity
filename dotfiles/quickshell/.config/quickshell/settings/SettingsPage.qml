@@ -166,7 +166,7 @@ Item {
     function scrollTo(item, label) {
         for (var i = 0; i < item.children.length; i++) {
             var c = item.children[i]
-            if (c.isSettingsField === true && c.searchable !== false && c.label === label) {
+            if (c.isSettingsField === true && c.searchable !== false && c.answersTo(label)) {
                 for (var p = c.parent; p && p !== col; p = p.parent) {
                     // in a tab that isn't showing: show it, then try again
                     if (p.isSettingsTab === true && root.tab !== p.tabId) {

@@ -45,7 +45,7 @@ SettingsPage {
     SettingsField {
         label: "Replay length"
         hint: "Estimated memory use: " + Math.round(Settings.replaySeconds * 6.25) + " MB"
-        dimmed: !Settings.replayOn
+        useKey: "replaySeconds"
 
         FlyoutSegmented {
             anchors.right: parent.right
