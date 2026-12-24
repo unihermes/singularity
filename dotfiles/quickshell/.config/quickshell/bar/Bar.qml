@@ -402,10 +402,8 @@ PanelWindow {
         return ""
     }
 
-    // a popout per windows.lua's tags, or an app rule's held side
-    function isPopout(tags) {
-        return tags.indexOf("popout") >= 0 || tags.indexOf("app-held") >= 0
-    }
+    // a popout, per the tag from the window rules or window-popouts.lua
+    function isPopout(tags) { return tags.indexOf("popout") >= 0 }
 
     // a tray item's name: its title, else its tooltip's (Chromium apps
     // give only a generic id), else its id

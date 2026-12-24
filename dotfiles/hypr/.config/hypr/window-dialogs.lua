@@ -126,8 +126,6 @@ function W.adoptDialog(addr)
             y = math.floor(math.max(area.y, math.min(owner.at.y + (owner.size.y - win.size.y) / 2,
                 area.y + area.h - win.size.y))) }))
     end
-    -- as a dialog it's no natural window for SUPER+M to tile
-    tag(waddr, "-natural")
     -- the window strip lists popouts under the window they came from
     if not hasTag(win, "popout") then
         tag(waddr, "+popout")

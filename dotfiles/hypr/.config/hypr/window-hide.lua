@@ -66,7 +66,7 @@ function W.restoreMinimized(win, instant)
         -- with animations off this is after `settling` has ended
         W.syncFillBorder(win.address)
     end
-    -- captureShape() leaves it alone until it has arrived
+    -- nothing places or remembers it until it has arrived
     st.settling = true
     afterAnimation(math.max(windowSpeed, fadeSpeed) + 1, function()
         if current() then
@@ -106,6 +106,17 @@ function W.showIfHidden(win)
     return true
 end
 
+local function parkTag(r)
+    return string.format("parked_%d_%d_%d_%d", r.x, r.y, r.w, r.h)
+end
+
+-- where a parked window goes back to: its place, or all of its monitor
+local function parkedRect(win, mon)
+    if not hasTag(win, "filled") then return stateOf(win.address).parked end
+    local r = W.fillArea(win, mon)
+    return { x = math.floor(r.x), y = math.floor(r.y), w = math.floor(r.w), h = math.floor(r.h) }
+end
+
 local function minimizeWindow(win, instant)
     local st = stateOf(win.address)
     local mon = win.monitor or hl.get_active_monitor()
@@ -120,12 +131,9 @@ local function minimizeWindow(win, instant)
                 monocle = monocleOn(win.workspace) }
     -- a parked window comes back where it was before it was parked
     if st.parked then
-        local pr = W.shapeRect(win, mon, st.shape)
-        r.x, r.y, r.w, r.h = math.floor(pr.x), math.floor(pr.y), math.floor(pr.w), math.floor(pr.h)
-        tag(addr, string.format("-parked_%d_%d_%d_%d", st.parked.x, st.parked.y, st.parked.w, st.parked.h))
-        if not hasTag(win, "monocle") then
-            r.x, r.y, r.w, r.h = st.parked.x, st.parked.y, st.parked.w, st.parked.h
-        end
+        local back = parkedRect(win, mon)
+        r.x, r.y, r.w, r.h = back.x, back.y, back.w, back.h
+        tag(addr, "-" .. parkTag(st.parked))
         st.parked = nil
         instant = true
     end
@@ -236,27 +244,21 @@ function singularityShowDesktop()
     notifyShell()
 end
 
--- PARKING. Hyprland keeps sending frames to monocle windows a filled one
+-- PARKING. Hyprland keeps sending frames to main windows a filled one
 -- covers completely, so they're parked below the screen, where they're
 -- throttled. Each visible monocle stack keeps everything down to the first
 -- covering window plus the one under it. Focusing a parked window brings it
--- back. Popouts, pinned, grouped and shell windows never park. The
+-- back. Only main windows park, and not grouped ones. The
 -- "parked_x_y_w_h" tag survives a reload.
 local function parkable(w)
-    return w.mapped and w.floating and not w.pinned and not w.group and W.isManaged(w) and not hasTag(w, "menu")
-        and (hasTag(w, "monocle") or hasTag(w, "natural"))
-        and not W.isPopout(w)
+    return w.mapped and w.floating and not w.pinned and not w.group
+        and hasTag(w, "monocle") and not W.isPopout(w)
 end
 
 local function covers(w)
     if w.fullscreen == 2 then return true end
     local mon = w.workspace and w.workspace.monitor or w.monitor
-    if hasTag(w, "monocle") then return not stateOf(w.address).shape end
     return mon ~= nil and W.isFitted(w, W.fillArea(w, mon))
-end
-
-local function parkTag(r)
-    return string.format("parked_%d_%d_%d_%d", r.x, r.y, r.w, r.h)
 end
 
 local function parkWin(w)
@@ -270,22 +272,16 @@ local function parkWin(w)
     jumpTo(addr, hiddenRect(r, mon))
 end
 
--- back where it was: a monocle window at its shape on its monitor now
 local function unparkWin(w)
     local st = stateOf(w.address)
-    local r = st.parked
-    if not r then return end
-    st.parked = nil
-    local addr = "address:" .. w.address
-    tag(addr, "-" .. parkTag(r))
-    if not w.floating then return end
+    if not st.parked then return end
     local mon = w.workspace and w.workspace.monitor or w.monitor
-    if mon and hasTag(w, "monocle") then
-        local sr = W.shapeRect(w, mon, st.shape)
-        r = { x = math.floor(sr.x), y = math.floor(sr.y), w = math.floor(sr.w), h = math.floor(sr.h) }
-        st.placedOn = mon.id
-    end
-    jumpTo(addr, r, function() W.syncFillBorder(w.address) end)
+    local back = mon and parkedRect(w, mon) or st.parked
+    local addr = "address:" .. w.address
+    tag(addr, "-" .. parkTag(st.parked))
+    st.parked = nil
+    if not w.floating then return end
+    jumpTo(addr, back, function() W.syncFillBorder(w.address) end)
 end
 
 local function syncParking()

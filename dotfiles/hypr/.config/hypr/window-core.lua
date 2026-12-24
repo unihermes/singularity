@@ -73,10 +73,15 @@ function W.setProp(addr, prop, value)
 end
 local setProp = W.setProp
 
--- A popout, or a window an app rule holds to its owner: it stays over the
--- window it came from, outside the layout.
+-- WHAT A WINDOW IS ----------------------------------------------------------
+-- A popout (a dialog, prompt or popup) stays over the window it came from,
+-- outside the layout. A menu is an X11 app's. A window with a "rule-float" or
+-- "rule-full" tag goes where its Window Rules entry puts it. Any other is a
+-- main window: monocle lays it out, tagged "monocle" while it does, and its
+-- size is remembered.
+
 function W.isPopout(w)
-    return hasTag(w, "popout") or hasTag(w, "app-held")
+    return hasTag(w, "popout")
 end
 
 function W.isShell(w)
@@ -89,10 +94,9 @@ function W.isManaged(w)
     return w.class and w.class ~= "" and w.class ~= "org.quickshell" and w.class ~= R.SCRATCH_CLASS
 end
 
--- Windows SUPER+M's sweep must leave floating: the "monocle-exempt" tag
--- from Window Rules entries, and Quickshell's own windows.
-function W.isMonocleExempt(win)
-    return win.class == "org.quickshell" or (hasTag(win, "monocle-exempt") and not hasTag(win, "promoted"))
+function W.isMain(w)
+    return W.isManaged(w) and not w.pinned and not W.isPopout(w) and not hasTag(w, "menu")
+        and not hasTag(w, "rule-float") and not hasTag(w, "rule-full")
 end
 
 -- Tells the shell to re-read window tags (strip, show-desktop button), at
@@ -148,23 +152,15 @@ function W.setMonocle(ws, on)
     end
 end
 
--- In monocle right now: floating as well as tagged, since the rule's tag
--- can be re-applied to a tiled window on a dwindle-pinned workspace.
-function W.isMonocleWin(w)
-    return w.floating and hasTag(w, "monocle")
-end
-
--- laid out for monocle: filled, floated naturally, or under a fullscreen
+-- laid out for monocle, or a fullscreen entry's window
 function W.inMonocleState(w)
-    return w.floating and (hasTag(w, "monocle") or hasTag(w, "natural") or hasTag(w, "rule-full"))
+    return w.floating and (hasTag(w, "monocle") or hasTag(w, "rule-full"))
 end
 
 -- PER-WINDOW STATE ---------------------------------------------------------
 -- By address, on top of Hyprland's own:
---   shape     -- a monocle window's size and place (shapeRect)
---   placedOn  -- the monitor placeMonocle() last fitted it to
 --   refilling -- filled, moved to another monitor, not yet settled there
---   lastShape -- any floater's custom shape before filling
+--   lastShape -- a floater's shape before it filled its monitor
 --   parked    -- moved off-screen while covered (window-hide)
 --   settling  -- coming back from SUPER+C, still animating
 --   small     -- a tiled window unmaximized on purpose (toggleMaximize)
@@ -296,61 +292,16 @@ end
 function W.shapeRect(win, mon, shape)
     return G.rect(fillArea(win, mon), shape)
 end
-local shapeRect = W.shapeRect
 
--- also kept as a "shape_…" tag (per mille) to survive a reload
-local function shapeTag(shape)
-    return string.format("shape_%d_%d_%d_%d", math.floor(shape.fx * 1000 + 0.5),
-        math.floor(shape.fy * 1000 + 0.5), math.floor(shape.fw * 1000 + 0.5), math.floor(shape.fh * 1000 + 0.5))
-end
-
-function W.setShape(win, shape)
-    local st = stateOf(win.address)
-    local addr = "address:" .. win.address
-    if st.shape then tag(addr, "-" .. shapeTag(st.shape)) end
-    st.shape = shape
-    if shape then tag(addr, "+" .. shapeTag(shape)) end
-end
-
--- Sizes a monocle window to its shape on `mon`. Hidden windows are left
--- alone. placedOn lets captureShape() tell a monitor move from a resize.
-function W.placeMonocle(win, mon)
-    mon = mon or win.monitor or hl.get_active_monitor()
-    local st = stateOf(win.address)
-    if not mon or st.minimized or st.parked then return end
-    st.placedOn = mon.id
-    local r = shapeRect(win, mon, st.shape)
-    if isFitted(win, r) then return syncFillBorder(win.address) end
-    applyRect(win, r)
-end
-local placeMonocle = W.placeMonocle
-
--- The shape a floater's geometry makes on `mon` (nil: fills it). With
--- `keep`, keeps that shape's size where it now is.
-function W.shapeOf(win, mon, keep)
+-- The shape a floater's geometry makes on `mon` (nil: fills it).
+function W.shapeOf(win, mon)
     local area = fillArea(win, mon)
     if isFitted(win, area) then return nil end
-    return G.shape(W.windowRect(win), area, keep)
-end
-local shapeOf = W.shapeOf
-
--- Takes a monocle window's shape from where it is, so a hand move or
--- resize sticks. Moved to another monitor: keeps its share of the screen.
-function W.captureShape(win)
-    win = win and hl.get_window("address:" .. win.address)
-    if not (win and win.floating and hasTag(win, "monocle") and win.fullscreen == 0) then return end
-    local st = stateOf(win.address)
-    local mon = win.monitor
-    if not mon or st.minimized or st.parked or st.settling or st.refilling then return end
-    local moved = st.placedOn ~= mon.id
-    if moved and not st.shape then return end
-    if not moved and isFitted(win, shapeRect(win, mon, st.shape)) then return end
-    W.setShape(win, shapeOf(win, mon, moved and st.shape))
-    placeMonocle(win, mon)
+    return G.shape(W.windowRect(win), area)
 end
 
 -- Re-fits a floater that filled its old monitor to the one it's now on
--- (`mon`, else its own): monocle to its shape, any other to the whole area.
+-- (`mon`, else its own).
 -- A drag carries it across monitors with no event at the end, so it's
 -- sized at once and placed once it has kept still for REFILL_SETTLE ms.
 local REFILL_TICK, REFILL_SETTLE = 25, 50
@@ -360,12 +311,8 @@ function W.refitMoved(win, mon)
     mon = mon or win.monitor
     local st = stateOf(win.address)
     if not mon or st.minimized or st.parked then return end
-    local monocle = hasTag(win, "monocle")
-    if not (monocle or hasTag(win, "filled") or st.refilling) then return end
-    local function place(w, target)
-        if monocle then placeMonocle(w, target) else W.sizeToFullFloat(w, target) end
-    end
-    place(win, mon)
+    if not (hasTag(win, "filled") or st.refilling) then return end
+    W.sizeToFullFloat(win, mon)
     if st.refilling then return end
     st.refilling = true
     local addr, last, still = "address:" .. win.address, nil, 0
@@ -382,7 +329,7 @@ function W.refitMoved(win, mon)
             return hl.timer(tick, { timeout = REFILL_TICK, type = "oneshot" })
         end
         st.refilling = nil
-        if w.monitor then place(w, w.monitor) end
+        if w.monitor then W.sizeToFullFloat(w, w.monitor) end
     end
     hl.timer(tick, { timeout = REFILL_TICK, type = "oneshot" })
 end
@@ -399,17 +346,6 @@ end
 function W.isSettled(w)
     local st = stateOf(w.address)
     return not (st.minimized or st.parked or st.settling or st.refilling)
-end
-
--- after a reload: monocle shapes come back from their tags
-for _, w in ipairs(hl.get_windows()) do
-    if w.monitor and W.isMonocleWin(w) then stateOf(w.address).placedOn = w.monitor.id end
-    for _, t in ipairs(tagsOf(w)) do
-        local fx, fy, fw, fh = tostring(t):match("^shape_(%d+)_(%d+)_(%d+)_(%d+)$")
-        if fx then
-            stateOf(w.address).shape = { fx = fx / 1000, fy = fy / 1000, fw = fw / 1000, fh = fh / 1000 }
-        end
-    end
 end
 
 return W

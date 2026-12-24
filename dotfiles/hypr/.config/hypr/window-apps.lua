@@ -1,7 +1,7 @@
--- APP RULES. Window Rules entries that apply while an app has no window open
--- (or just launched one): the app's first window follows its rule; a window
--- it opens later is "app-held" to the window it came from. markLaunch tells
--- this a bind or the launcher ran something.
+-- APP RULES. A Window Rules entry for an app is for the window you open, not
+-- the popups that follow, so it's on only while the app has no window open or
+-- one was just launched (markLaunch: a bind or the launcher ran something).
+-- A window opened under its entry is tagged "app-opened".
 
 local W = require("window-core")
 local R = W.R
@@ -56,12 +56,10 @@ local function syncAppRules(closing)
     end
     for _, app in ipairs(appRules) do
         app.on = launchPending[app.tag] or not open[app.tag]
-        for _, r in ipairs(app.rules) do r:set_enabled(app.on) end
-        for _, r in ipairs(app.held) do r:set_enabled(not app.on) end
+        app.rule:set_enabled(app.on)
     end
     W.applyLayoutRules()
 end
-W.syncAppRules = syncAppRules
 
 -- A bind or the launcher just ran something: app rules are on for 4s or
 -- until that app opens, and the next window isn't a popout. Called by the
@@ -85,10 +83,7 @@ function W.onOpenApp(win)
     if not win then return end
     for _, app in ipairs(appRules) do
         if hasTag(win, app.tag) then
-            local addr = "address:" .. win.address
-            local opened = app.on or hasTag(win, "app-opened")
-            tag(addr, opened and "+app-opened" or "+app-held")
-            if not opened then tag(addr, "+monocle-exempt") end
+            if app.on then tag("address:" .. win.address, "+app-opened") end
             launchPending[app.tag] = nil
         end
     end

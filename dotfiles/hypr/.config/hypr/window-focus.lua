@@ -49,16 +49,14 @@ hl.dsp.focus = function(args)
     return focus(args)
 end
 
--- The window focus leaves keeps whatever shape the mouse gave it (and is
--- remembered for next time); a floater resized by the mouse gets its border
+-- The size of the window focus leaves is remembered for next time; a floater resized by the mouse gets its border
 -- back, or loses it.
 local shapeWatch = nil
 function W.onFocusLeave()
     local win = W.activeWindow()
     if shapeWatch and (not win or win.address ~= shapeWatch) then
         local left = hl.get_window("address:" .. shapeWatch)
-        W.captureShape(left)
-        left = left and hl.get_window("address:" .. left.address)
+        W.syncFillBorder(shapeWatch)
         W.rememberWindow(left)
         W.rememberPopout(left)
     end
@@ -146,7 +144,6 @@ end
 -- A window closing: the shape it had is remembered, then its state dropped.
 function W.onCloseRemember(win)
     if not win then return end
-    W.captureShape(win)
     local last = hl.get_window("address:" .. win.address) or win
     W.rememberWindow(last)
     W.rememberPopout(last)

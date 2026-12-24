@@ -234,28 +234,25 @@ end
 -- a browser window opened off an owner, by address: { owner, w, h } for 15s
 local browserOpening = {}
 W.browserOpening = browserOpening
+-- "popout*": a Window Rules entry's tag, not the one holdPopup gives a tab
 local function isBrowserPopup(win)
     return BROWSER_CLASSES[win.class] and (hasTag(win, "browser-popup") or hasTag(win, "modal")
-        or (hasTag(win, "popout") and not hasTag(win, "app-held")) or browserPopupTitle(win.title))
+        or hasTag(win, "popout*") or browserPopupTitle(win.title))
 end
 
 -- HOLDING A NEW WINDOW AS A POPOUT ------------------------------------------
 
--- Makes a popout a main window: filled for a Fills app, natural otherwise.
+-- Makes a popout a main window.
 local function promotePopout(win)
     if not isPopout(win) then return win end
     releasePopout(win.address)
     local addr = "address:" .. win.address
-    -- "promoted" makes isMonocleExempt() look past the held rule's tag
-    for _, t in ipairs({ "popout", "app-held", "monocle-exempt", "browser-popup" }) do tag(addr, "-" .. t) end
-    tag(addr, "+promoted")
+    for _, t in ipairs({ "popout", "browser-popup" }) do tag(addr, "-" .. t) end
     for _, t in ipairs(tagsOf(win)) do
         if tostring(t):match("^from_") then tag(addr, "-" .. t) end
     end
     stateOf(win.address).popoutKey = nil
-    if monocleOn(win.workspace) then
-        tag(addr, hasTag(win, "rule-fill") and "+monocle" or "+natural")
-    end
+    if monocleOn(win.workspace) then tag(addr, "+monocle") end
     notifyShell()
     return hl.get_window(addr) or win
 end
@@ -272,10 +269,7 @@ function promoteWindow(address)
     local win = hl.get_window("address:" .. address)
     if not win then return end
     win = promotePopout(win)
-    if hasTag(win, "monocle") then
-        W.setShape(win, nil)
-        W.placeMonocle(win)
-    end
+    if hasTag(win, "monocle") and hasTag(win, "rule-fill") then W.sizeToFullFloat(win) end
 end
 
 local function holdPopup(win)
@@ -291,10 +285,7 @@ local function holdPopup(win)
             t = tostring(t)
             if t:sub(-1) ~= "*" then tag(waddr, "-" .. t) end
         end
-        if x11Popup then
-            tag(waddr, "+menu")
-            tag(waddr, "+monocle-exempt")
-        end
+        if x11Popup then tag(waddr, "+menu") end
         keepMenuWithOwner(win.address)
         return
     end
@@ -348,10 +339,6 @@ local function holdPopup(win)
         end
         return
     end
-    -- monocleRule's tag is a rule's, so it carries the *
-    tag(addr, "-monocle*")
-    tag(addr, "+monocle-exempt")
-    tag(addr, "+app-held")
     tag(addr, "+popout")
     stateOf(win.address).heldFrom = { owner = owner.address, at = os.time() }
     notifyShell()
@@ -449,10 +436,9 @@ function W.onTitle(win)
     if browserOpening[win.address] and not hasTag(win, "browser-popup")
             and monocleOn(win.workspace) and isBrowserPopup(win) then
         local addr = "address:" .. win.address
-        for _, t in ipairs({ "-promoted", "-monocle", "-natural" }) do tag(addr, t) end
+        tag(addr, "-monocle")
         local st = stateOf(win.address)
         st.placedFromOwner, st.lastShape = nil, nil
-        W.setShape(win, nil)
         knownWindows[win.address] = nil
         holdPopup(hl.get_window(addr) or win)
         hl.timer(function() W.adoptDialog(addr) end, { timeout = 1, type = "oneshot" })
@@ -463,7 +449,7 @@ function W.onTitle(win)
         -- after the rules have dropped the untitled tags
         hl.timer(function()
             local w = hl.get_window("address:" .. addr)
-            if not w or not w.mapped or hasTag(w, "menu") or hasTag(w, "monocle-exempt") then return end
+            if not w or not w.mapped or hasTag(w, "menu") or W.isPopout(w) then return end
             if w.size.x < 400 or w.size.y < 300 then return end
             knownWindows[addr] = nil
             holdPopup(w)

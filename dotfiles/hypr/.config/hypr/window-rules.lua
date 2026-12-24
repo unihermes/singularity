@@ -29,7 +29,6 @@ hl.window_rule({
 -- picker for an X11 app is untitled too, but a dialog.
 local X11_MENU = { xwayland = true, title = "^$", class = "negative:^(Xdg-desktop-portal-gtk)$" }
 hl.window_rule({ name = "x11-menus", match = X11_MENU, tag = "+menu" })
-hl.window_rule({ name = "x11-menus-exempt", match = X11_MENU, tag = "+monocle-exempt" })
 -- They draw their own shadow inside the window; a border, blur and shadow
 -- of Hyprland's would frame that see-through margin. By tag, so the titled
 -- ones window-popouts.lua tags (isX11Popup) are bare too.
@@ -88,16 +87,15 @@ hl.on("window.urgent", function(win)
     hl.dispatch(hl.dsp.focus({ window = "address:" .. win.address }))
 end)
 
--- Monocle, emulated: every window that would tile is floated and sized to
--- fill the usable area (floaters keep their own geometry, so switching is
--- just a raise). The "+monocle" tag marks the windows windows.lua places;
--- later rules take it off with "-monocle".
+-- Monocle, emulated: every window that would tile floats, centred at its own
+-- size, so switching is just a raise. window-layout.lua's onOpen then sizes
+-- it, and tags it "monocle". Not the shell's windows, which place themselves.
 local monocleRule = hl.window_rule({
     name  = "monocle",
-    match = { float = false },
+    match = { float = false, class = "negative:^(org\\.quickshell)$" },
     float = true,
+    center = true,
     maximize = false,
-    tag = "+monocle",
 })
 
 -- general.gaps_out at the screen's edges: { top, right, bottom, left }
@@ -127,10 +125,8 @@ hl.window_rule({ name = "lone-tiled-borderless", match = { float = false, worksp
 hl.window_rule({ name = "maximized-borderless", match = { fullscreen_state_internal = 1 }, border_size = 0 })
 
 -- The shell's own windows size themselves in QML: float centred, no size.
--- Must come after the monocle rule, which also matches them at map time.
 hl.window_rule({
     name     = "quickshell-windows",
-    tag      = "-monocle",
     match    = { class = "^(org\\.quickshell)$", title = "negative:^(Notes)$" },
     float    = true,
     center   = true,
@@ -141,7 +137,6 @@ hl.window_rule({
 -- sizes it and puts it in the top-right corner.
 hl.window_rule({
     name     = "scrcpy",
-    tag      = "-monocle",
     match    = { class = "^(scrcpy)$" },
     float    = true,
     center   = true,
@@ -157,7 +152,6 @@ local function notesTop()
 end
 hl.window_rule({
     name     = "notes",
-    tag      = "-monocle",
     match    = { class = "^(org\\.quickshell)$", title = "^(Notes)$" },
     float    = true,
     pin      = true,
@@ -170,7 +164,6 @@ hl.window_rule({
 local SCRATCH_CLASS = "singularity.scratch"
 hl.window_rule({
     name      = "scratchpad-terminal",
-    tag       = "-monocle",
     match     = { class = "^(" .. SCRATCH_CLASS .. ")$" },
     workspace = "special:scratchpad",
     float     = true,
@@ -178,7 +171,6 @@ hl.window_rule({
     size      = "monitor_w*0.6 monitor_h*0.6",
     maximize  = false,
 })
-hl.window_rule({ name = "scratchpad-terminal-exempt", match = { class = "^(" .. SCRATCH_CLASS .. ")$" }, tag = "+monocle-exempt" })
 
 -- A layer grab ending over the bar can refocus Hyprland's last window,
 -- including one on a hidden special workspace. Hidden scratchpad windows
@@ -264,9 +256,7 @@ local function isPrompt(class)
 end
 -- and any window that says it's modal
 for name, match in pairs({ ["system-prompts"] = { class = PROMPT_CLASSES }, ["modal-dialogs"] = { modal = true } }) do
-    hl.window_rule({ name = name, tag = "-monocle", match = match, float = true, center = true, maximize = false })
-    hl.window_rule({ name = name .. "-exempt", match = match, tag = "+monocle-exempt" })
-    hl.window_rule({ name = name .. "-popout", match = match, tag = "+popout" })
+    hl.window_rule({ name = name, tag = "+popout", match = match, float = true, center = true, maximize = false })
 end
 -- what window-dialogs.lua's adoptDialog blocks the owner for
 hl.window_rule({ name = "modal-dialogs-tag", match = { modal = true }, tag = "+modal" })
@@ -299,11 +289,8 @@ end
 local fullscreenRules = {}
 
 -- An entry naming a class and no title is an app rule: for the window you
--- open, not its popups. So it's on only while none of the app's windows is
--- open, or just after a launch (markLaunch). While off, its "held" rules
--- float the popups centred instead. Records are { tag, rules, held, on };
--- window-apps.lua tags each window "app-held" or "app-opened" by the side it
--- opened on.
+-- open, not its popups, so window-apps.lua switches it. Records are
+-- { tag, rule, on, size }.
 local appRules = {}
 
 -- a short stable tag for an app rule's class (tags outlive a reload)
@@ -315,43 +302,12 @@ local function classTag(class)
     return string.format("app-%08x", h)
 end
 
-local userRules = {}
 do
     local f = io.open(os.getenv("HOME") .. "/.local/state/singularity/window-rules.json")
         or io.open(os.getenv("HOME") .. "/.config/singularity/window-rules.defaults.json")
     local rules = f and S.decodeJson(f:read("a")) or {}
     if f then f:close() end
-    userRules = type(rules) == "table" and rules or {}
-end
-
--- In monocle only the "As left" apps of Window Rules (class only, not
--- float, pin, fullscreen or "own") fill the screen; every other window
--- opens naturally, floating centred at its own size.
-local fillMatch = {}
-for _, r in ipairs(userRules) do
-    if type(r) == "table" and type(r.class) == "string" and r.class ~= ""
-            and not (type(r.title) == "string" and r.title ~= "")
-            and not r.float and not r.pin and not r.fullscreen and not r.own then
-        if r.regex then
-            table.insert(fillMatch, "(" .. r.class .. ")")
-        else
-            table.insert(fillMatch, "(^" .. literalRegex(r.class) .. "$)")
-        end
-    end
-end
-
--- after the shell's rules, before the entries (so a float or size entry
--- still wins); the shell's windows and the scratchpad place themselves
-local NOT_NATURAL = { "(^org\\.quickshell$)", "(^" .. SCRATCH_CLASS .. "$)" }
-for _, m in ipairs(fillMatch) do table.insert(NOT_NATURAL, m) end
-local naturalMatch = { float = false, class = "negative:" .. table.concat(NOT_NATURAL, "|") }
-local naturalRule = hl.window_rule({
-    name = "monocle-natural", match = naturalMatch,
-    tag = "-monocle", center = true, maximize = false,
-})
-
-do
-    local rules = userRules
+    if type(rules) ~= "table" then rules = {} end
     -- from the bottom, so the entry higher in the list is applied last and wins
     for n = #rules, 1, -1 do
         local r = rules[n]
@@ -368,19 +324,7 @@ do
             match.class = match.class or "negative:^(org\\.quickshell)$"
             local name = "settings-rule-" .. n
             local rule = { name = name, match = match }
-            local exempt = r.float or r.pin or r.fullscreen
-            local app = not match.title and { tag = classTag(match.class), rules = {}, on = true,
-                size = r.float and r.size or nil } or nil
-            local appMatch = match
-            if app then
-                appMatch = { class = match.class, tag = "negative:app-held" }
-                rule.match = appMatch
-            end
-            -- floating, pinned and fullscreen entries leave monocle
-            if exempt then
-                rule.tag      = "-monocle"
-                rule.maximize = false
-            end
+            if r.float or r.pin or r.fullscreen then rule.maximize = false end
             -- a pinned window (picture-in-picture) keeps its app's spot
             if r.float or r.pin then
                 rule.float  = true
@@ -395,6 +339,12 @@ do
                 hl.window_rule({ name = name .. "-ws", match = match, tag = "+rule-ws" })
             end
             local applied = hl.window_rule(rule)
+            local app = not match.title and { tag = classTag(match.class), rule = applied, on = true,
+                size = r.float and r.size or nil } or nil
+            if app then
+                hl.window_rule({ name = name .. "-app", match = match, tag = "+" .. app.tag })
+                table.insert(appRules, app)
+            end
             -- a floating entry can sit on a side (window-layout.lua places it);
             -- one by title is then a window of the app's, not a popup
             local place = r.float and (r.place == "left" or r.place == "right") and r.place
@@ -406,28 +356,13 @@ do
             -- its own rule, switched off in dwindle (applyLayoutRules)
             if r.fullscreen then
                 table.insert(fullscreenRules, { app = app,
-                    rule = hl.window_rule({ name = name .. "-fullscreen", match = appMatch, fullscreen = true }) })
+                    rule = hl.window_rule({ name = name .. "-fullscreen", match = match, fullscreen = true }) })
             end
-            -- exempt from SUPER+M's sweep (one rule carries one tag)
-            local exemptRule = exempt
-                and hl.window_rule({ name = name .. "-exempt", match = appMatch, tag = "+monocle-exempt" })
-            -- what the entry makes of a window, for the sweep; always on
+            -- what the entry makes of a window, on all the app's: "own" makes
+            -- nothing of it, so it opens at its own size
             local intent = (r.float or r.pin) and "rule-float" or r.fullscreen and "rule-full"
                 or not match.title and not r.own and "rule-fill"
             if intent then hl.window_rule({ name = name .. "-intent", match = match, tag = "+" .. intent }) end
-            if app then
-                -- the fullscreen rule is switched by applyLayoutRules
-                app.rules = { applied, exemptRule or nil }
-                local heldMatch = { class = match.class, tag = "negative:app-opened" }
-                app.held = {
-                    hl.window_rule({ name = name .. "-held", match = heldMatch,
-                        tag = "-monocle", maximize = false, center = true, enabled = false }),
-                    hl.window_rule({ name = name .. "-held-exempt", match = heldMatch,
-                        tag = "+monocle-exempt", enabled = false }),
-                }
-                hl.window_rule({ name = name .. "-app", match = match, tag = "+" .. app.tag })
-                table.insert(appRules, app)
-            end
         end
     end
 end
@@ -439,6 +374,5 @@ return {
     isPrompt = isPrompt,
     fullscreenRules = fullscreenRules,
     appRules = appRules,
-    naturalRule = naturalRule,
     BROWSER_CLASSES = BROWSER_CLASSES,
 }

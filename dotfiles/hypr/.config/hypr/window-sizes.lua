@@ -1,7 +1,6 @@
 -- REMEMBERED SIZES. An app's main window reopens as last left, per kind of
 -- screen (wide, normal, tall): fullscreen, filled, or at its shape. Kept in
--- window-sizes.json, the 100 most recent apps; monocle and natural windows
--- only (not popouts, prompts, rule entries, pinned or shell windows). A
+-- window-sizes.json, the 100 most recent apps; main windows in monocle only. A
 -- browser left fullscreen (a video, F11) reopens filled instead. A popout's
 -- size is kept the same way under its own key.
 
@@ -31,16 +30,11 @@ function W.markOpened(win)
 end
 
 function W.rememberable(win)
-    return win and win.class and win.class ~= "" and win.class ~= "org.quickshell"
-        and win.class ~= R.SCRATCH_CLASS and win.floating and win.fullscreen ~= 1 and not win.pinned
-        and (hasTag(win, "monocle") or hasTag(win, "natural"))
-        and not (W.isPopout(win) or hasTag(win, "rule-float")
-            or hasTag(win, "rule-full") or hasTag(win, "monocle-exempt"))
-        and W.monocleOn(win.workspace)
+    return win and win.floating and win.fullscreen ~= 1 and hasTag(win, "monocle")
+        and W.isMain(win) and W.monocleOn(win.workspace)
 end
 
 local function num(v) return string.format("%.4f", v) end
-W.num = num
 
 local function writeSizes()
     local classes = {}
@@ -87,7 +81,6 @@ local function saveSizes()
         writeSizes()
     end, { timeout = 2000, type = "oneshot" })
 end
-W.saveSizes = saveSizes
 
 -- Stores `m` as the app's (or popout's) size for this kind of screen; saved
 -- unless it's what was already there.
@@ -109,23 +102,15 @@ function W.rememberWindow(win)
     local st = stateOf(win.address)
     if st.minimized or st.parked or st.settling then return end
     if st.openedAt and os.time() - st.openedAt < SPLASH_SECS then return end
-    local area = fillArea(win, win.monitor)
     local m
     if win.fullscreen == 2 and R.BROWSER_CLASSES[win.class] then
         m = { fill = true }
     elseif win.fullscreen == 2 then
         m = { fullscreen = true }
     else
-        local shape
-        if hasTag(win, "monocle") then
-            shape = st.shape
-        elseif not isFitted(win, area) then
-            shape = shapeOf(win, win.monitor)
-            if not shape then return end
-        end
-        m = shape and { fx = shape.fx, fy = shape.fy, fw = shape.fw, fh = shape.fh } or { fill = true }
+        m = shapeOf(win, win.monitor) or { fill = true }
     end
-    store(win.class, screenKind(area), m)
+    store(win.class, screenKind(fillArea(win, win.monitor)), m)
 end
 
 -- Records a popout's size, as a share of the screen, under its key.

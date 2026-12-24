@@ -1,14 +1,13 @@
--- Monocle and dwindle. In monocle (the default) every window floats and fills
--- its monitor or sits at its remembered shape, one on top; in dwindle they
--- tile. SUPER+M picks a workspace's layout, Settings can pin one. Also where
--- windows are placed, kept on screen and re-fitted when monitors or bars
--- change.
+-- Monocle and dwindle. In monocle (the default) every window floats, one on
+-- top: at the size it was last left, else filling its monitor (a Fills app)
+-- or centred at its own size. In dwindle they tile. SUPER+M picks a
+-- workspace's layout, Settings can pin one. Also where windows are placed,
+-- kept on screen and re-fitted when monitors or bars change.
 
 local W = require("window-core")
 local R = W.R
 local hasTag, tag, stateOf, moveTo = W.hasTag, W.tag, W.stateOf, W.moveTo
-local monocleOn, isMonocleExempt = W.monocleOn, W.isMonocleExempt
-local placeMonocle, setShape, shapeRect, shapeOf = W.placeMonocle, W.setShape, W.shapeRect, W.shapeOf
+local monocleOn, shapeRect, shapeOf = W.monocleOn, W.shapeRect, W.shapeOf
 local fillArea, applyRect, sizeToFullFloat, syncFillBorder = W.fillArea, W.applyRect, W.sizeToFullFloat, W.syncFillBorder
 local usableArea = W.G.area
 local CASCADE = 32
@@ -21,12 +20,7 @@ function W.fillFloating(win)
     local addr = "address:" .. win.address
     local st = stateOf(win.address)
     if win.monitor and not st.lastShape then st.lastShape = shapeOf(win, win.monitor) end
-    if hasTag(win, "monocle") then
-        setShape(win, nil)
-        placeMonocle(win)
-    else
-        sizeToFullFloat(win)
-    end
+    sizeToFullFloat(win)
     hl.dispatch(hl.dsp.window.bring_to_top())
     -- by selector: hl.get_window() returns nil for a bare address
     return hl.get_window(addr) or win
@@ -53,13 +47,11 @@ local unflagFloating = W.unflagFloating
 -- "rule-*" tags rather than tags picked up at map time. Monocle: a
 -- fullscreen entry goes fullscreen, a Fills app fills, a float entry
 -- floats where it was before dwindle, others float centred. Dwindle:
--- every window tiles, whatever its rules, but popups, menus and pinned windows;
--- an app's own fullscreen is left alone.
+-- every window tiles, whatever its rules. Popouts, menus and pinned windows
+-- float in both, and an app's own fullscreen is left alone.
 function W.setWindowMonocle(w, on, mon)
-    if not W.isManaged(w) then return end
-    if w.pinned or hasTag(w, "menu") then return end
+    if not W.isManaged(w) or w.pinned or hasTag(w, "menu") or W.isPopout(w) then return end
     local addr = "address:" .. w.address
-    if W.isPopout(w) or hasTag(w, "modal") or R.isPrompt(w.class) then return end
     local st = stateOf(w.address)
     if hasTag(w, "rule-float") then
         if on and not w.floating then
@@ -90,14 +82,10 @@ function W.setWindowMonocle(w, on, mon)
                 hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = addr }))
             end
             hl.dispatch(hl.dsp.window.float({ action = "enable", window = addr }))
+            tag(addr, "+monocle")
             if hasTag(w, "rule-fill") then
-                tag(addr, "+monocle")
-                -- filling: not a shape captureShape() took while it floated
-                setShape(w, nil)
-                placeMonocle(w, mon)
+                sizeToFullFloat(w, mon)
             else
-                -- not filled: floated where it is, centred
-                tag(addr, "+natural")
                 hl.dispatch(hl.dsp.window.center({ window = addr }))
             end
         end
@@ -109,9 +97,7 @@ function W.setWindowMonocle(w, on, mon)
     if w.floating then
         hl.dispatch(hl.dsp.window.float({ action = "disable", window = addr }))
     end
-    -- the rule's copy of the monocle tag carries the *
-    for _, t in ipairs({ "-monocle", "-natural", "-monocle*", "-filled" }) do tag(addr, t) end
-    setShape(w, nil)
+    for _, t in ipairs({ "-monocle", "-filled" }) do tag(addr, t) end
     st.small = nil
 end
 local setWindowMonocle = W.setWindowMonocle
@@ -122,7 +108,7 @@ local function cascade(win)
     win = hl.get_window("address:" .. win.address) or win
     local mon = win.monitor
     if not mon or not win.workspace or not W.rememberable(win) then return end
-    if hasTag(win, "monocle") and not stateOf(win.address).shape then return end
+    if hasTag(win, "filled") then return end
     local area = fillArea(win, mon)
     local x, y = win.at.x, win.at.y
     local function taken()
@@ -145,7 +131,6 @@ local function cascade(win)
     end
     if steps == 0 then return end
     hl.dispatch(hl.dsp.window.move({ x = math.floor(x), y = math.floor(y), window = "address:" .. win.address }))
-    if hasTag(win, "monocle") then W.captureShape(win) end
 end
 
 -- A window opens into its workspace's layout, at its remembered shape.
@@ -158,37 +143,27 @@ function W.onOpen(win)
     local on = monocleOn(fresh.workspace)
     local active = hl.get_active_workspace()
     local elsewhere = fresh.workspace and active and fresh.workspace.id ~= active.id
-    if elsewhere and on ~= W.inMonocleState(fresh) and not (on and isMonocleExempt(fresh)) then
+    if elsewhere and on ~= W.inMonocleState(fresh) then
         setWindowMonocle(fresh, on, fresh.monitor)
-        if not on then return end
         fresh = hl.get_window("address:" .. win.address) or fresh
     end
-    -- tagged natural so SUPER+M tiles it again
-    if on and fresh.floating and not hasTag(fresh, "monocle") and not isMonocleExempt(fresh)
-            and not fresh.pinned and not hasTag(fresh, "popout") then
-        tag("address:" .. win.address, "+natural")
-    end
-    -- placed per its remembered shape; exempt windows, and a torn-off tab
-    -- holdPopup placed after its owner, keep their size
-    if not on or stateOf(win.address).placedFromOwner then return end
-    fresh = hl.get_window("address:" .. win.address) or fresh
+    if not on or not fresh.floating or not W.isMain(fresh) then return end
+    local addr = "address:" .. win.address
+    if not hasTag(fresh, "monocle") then tag(addr, "+monocle") end
+    -- holdPopup placed a torn-off tab after its owner
+    if stateOf(win.address).placedFromOwner then return end
+    fresh = hl.get_window(addr) or fresh
     local mon = fresh.monitor
-    local shape = nil
-    if W.rememberable(fresh) and mon then shape = W.recallShape(fresh, mon) end
-    local full = shape == "fullscreen"
-    if full then shape = nil end
-    if hasTag(fresh, "monocle") then
-        if shape ~= nil or full then setShape(fresh, shape or nil) end
-        placeMonocle(fresh)
-    elseif shape == false then
-        sizeToFullFloat(fresh, mon)
-    elseif shape then
-        moveTo("address:" .. fresh.address, shapeRect(fresh, mon, shape))
-    end
-    if full then
-        hl.dispatch(hl.dsp.window.fullscreen({
-            mode = "fullscreen", action = "set", window = "address:" .. fresh.address }))
+    if not W.rememberable(fresh) or not mon then return end
+    local shape = W.recallShape(fresh, mon)
+    if shape == "fullscreen" then
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = addr }))
         return
+    end
+    if shape then
+        moveTo(addr, shapeRect(fresh, mon, shape))
+    elseif shape == false or hasTag(fresh, "rule-fill") then
+        sizeToFullFloat(fresh, mon)
     end
     cascade(fresh)
 end
@@ -245,8 +220,8 @@ function W.focusShowing(hidden)
 end
 
 -- What focus does to the window it lands on: a hidden one comes back or
--- hands focus on, a monocle window is re-fitted and raised, a tiled window
--- left in monocle is floated into it, a dwindle one is maximized if it's alone.
+-- hands focus on, a main window is raised, a tiled one left in monocle is
+-- floated into it.
 function W.onFocus()
     local win = W.activeWindow()
 
@@ -270,12 +245,8 @@ function W.onFocus()
     if not monocleOn(win.workspace) then return end
 
     if win.floating then
-        -- monocle windows are raised on focus (Hyprland doesn't raise floaters)
-        if hasTag(win, "monocle") then
-            -- re-fit one left sized for another monitor
-            if win.monitor then placeMonocle(win, win.monitor) end
-            hl.dispatch(hl.dsp.window.bring_to_top())
-        end
+        -- Hyprland doesn't raise floaters
+        if hasTag(win, "monocle") then hl.dispatch(hl.dsp.window.bring_to_top()) end
         return
     end
     -- by class too: a Quickshell window can be focused before its float lands
@@ -287,7 +258,7 @@ function W.onFocus()
 
     -- a tiled window left in monocle sits under every floater, so it can't
     -- be raised: it's floated into monocle instead
-    if not isMonocleExempt(win) then
+    if not W.isPopout(win) then
         setWindowMonocle(win, true, mon)
         hl.dispatch(hl.dsp.window.bring_to_top())
         return
@@ -352,87 +323,57 @@ local function pullInside(w, area)
     applyRect(w, r)
 end
 
--- Re-fits every monocle window when the monitors change (dock, undock,
--- resolution, arrangement), keeping their shapes.
-local function refitMonocle()
-    for _, w in ipairs(W.windows()) do
-        if w.floating and hasTag(w, "monocle") and monocleOn(w.workspace) and w.monitor then
-            placeMonocle(w, w.monitor)
-        end
-    end
-end
-
--- a floater the layout leaves where it is (not a menu, a pinned window or
--- one of the shell's)
-local function free(w)
-    return w.floating and w.mapped and not w.hidden and w.fullscreen == 0 and w.monitor
-        and not w.pinned and w.class and w.class ~= "" and not isMonocleExempt(w) and not hasTag(w, "menu")
-end
-
--- Pulls a floater back on screen when its monitor is smaller than the one it
--- was sized for (a workspace follows a monitor plugged in live): one bigger
--- than the usable area shrinks to it, one whose centre is off the monitor
--- moves in. Monocle and filled windows have their own re-fit.
-local function fitOverflowing()
-    for _, w in ipairs(W.windows()) do
-        local mon = w.monitor
-        if free(w) and not hasTag(w, "monocle") and not hasTag(w, "filled") and W.isSettled(w) then
-            local area = usableArea(mon)
-            local cx, cy = w.at.x + w.size.x / 2, w.at.y + w.size.y / 2
-            local off = cx < mon.x or cx > mon.x + mon.width / mon.scale
-                or cy < mon.y or cy > mon.y + mon.height / mon.scale
-            if off or w.size.x > area.w + 4 or w.size.y > area.h + 4 then pullInside(w, area) end
-        end
-    end
-end
-
--- the monitor's workspaces follow it a moment after the event
-function W.onMonitorsChanged()
-    refitMonocle()
-    fitOverflowing()
-    hl.timer(function() refitMonocle() fitOverflowing() end, { timeout = 400, type = "oneshot" })
-end
-
--- The bar and the Dock call this after their reserved edge changes (moved,
--- resized, shown or hidden). Tiled windows are handled by Hyprland;
--- floating fills and monocle shapes are ours to refit, and any other
--- floater that now reaches under a bar or the Dock moves (and shrinks, if
--- it must) back into the usable area.
-function singularityRefitWindows()
+-- Refills every filled window, and pulls the other floaters `astray` picks
+-- back inside. Popouts, menus, pinned windows and ones placed on a side stay.
+local function refit(astray)
     for _, w in ipairs(hl.get_windows()) do
-        if w.floating and w.fullscreen == 0 and w.monitor then
-            local st = stateOf(w.address)
-            if not (st.minimized or st.parked or st.settling) then
-                if hasTag(w, "monocle") and monocleOn(w.workspace) then
-                    placeMonocle(w, w.monitor)
-                elseif hasTag(w, "filled") then
-                    sizeToFullFloat(w, w.monitor)
-                elseif free(w) and not st.refilling then
-                    local area = usableArea(w.monitor)
-                    local x, y, ww, wh = w.at.x, w.at.y, w.size.x, w.size.y
-                    if x < area.x - 1 or y < area.y - 1
-                            or x + ww > area.x + area.w + 1 or y + wh > area.y + area.h + 1 then
-                        pullInside(w, area)
-                    end
-                end
+        if w.floating and w.mapped and not w.hidden and w.fullscreen == 0 and w.monitor and W.isSettled(w) then
+            if hasTag(w, "filled") then
+                sizeToFullFloat(w, w.monitor)
+            elseif W.isManaged(w) and not w.pinned and not W.isPopout(w) and not hasTag(w, "menu")
+                    and not hasTag(w, "place-left") and not hasTag(w, "place-right") then
+                local area = usableArea(w.monitor)
+                if astray(w, area) then pullInside(w, area) end
             end
         end
     end
 end
--- A filled window's old geometry may predate the new edge gap. Its tag
--- keeps it filled across a reload; only capture an unfilled mouse resize.
-hl.timer(function()
-    local active = hl.get_active_window()
-    if active and not hasTag(active, "filled") then W.captureShape(active) end
-    singularityRefitWindows()
-    fitOverflowing()
-end, { timeout = 200, type = "oneshot" })
+
+-- A floater whose monitor is smaller than the one it was sized for (a
+-- workspace follows a monitor plugged in live): bigger than the usable area,
+-- or its centre off the monitor.
+local function strandedOn(w, area)
+    local mon = w.monitor
+    local cx, cy = w.at.x + w.size.x / 2, w.at.y + w.size.y / 2
+    return w.size.x > area.w + 4 or w.size.y > area.h + 4
+        or cx < mon.x or cx > mon.x + mon.width / mon.scale
+        or cy < mon.y or cy > mon.y + mon.height / mon.scale
+end
+
+-- the monitor's workspaces follow it a moment after the event
+function W.onMonitorsChanged()
+    refit(strandedOn)
+    hl.timer(function() refit(strandedOn) end, { timeout = 400, type = "oneshot" })
+end
+
+-- The bar and the Dock call this after their reserved edge changes (moved,
+-- resized, shown or hidden). Tiled windows are handled by Hyprland; a
+-- floater that now reaches under a bar or the Dock moves (and shrinks, if
+-- it must) back into the usable area.
+function singularityRefitWindows()
+    refit(function(w, area)
+        return w.at.x < area.x - 1 or w.at.y < area.y - 1
+            or w.at.x + w.size.x > area.x + area.w + 1 or w.at.y + w.size.y > area.y + area.h + 1
+    end)
+end
+-- after a reload, the gaps may have changed
+hl.timer(singularityRefitWindows, { timeout = 200, type = "oneshot" })
 hl.timer(function()
     for _, w in ipairs(hl.get_windows()) do syncFillBorder(w.address) end
 end, { timeout = 300, type = "oneshot" })
 
 -- THE LAYOUT RULES ----------------------------------------------------------
--- The monocle, natural and fullscreen rules act at map time, so they're
+-- The monocle and fullscreen rules act at map time, so they're
 -- switched to the active workspace's layout on every workspace change and
 -- on SUPER+M. The toast announces only a change (SUPER+M always).
 local rulesMonocle = nil
@@ -443,7 +384,6 @@ function W.applyLayoutRules(announce)
     -- Monocle routes pointer input on hover while keyboard focus waits for a click.
     hl.config({ input = { follow_mouse = on and 2 or 1 } })
     R.monocleRule:set_enabled(on)
-    R.naturalRule:set_enabled(on)
     for _, f in ipairs(R.fullscreenRules) do f.rule:set_enabled(on and (not f.app or f.app.on)) end
     if announce or (rulesMonocle ~= nil and rulesMonocle ~= on) then
         hl.exec_cmd("qs ipc call layout set " .. (on and "monocle" or "dwindle"))

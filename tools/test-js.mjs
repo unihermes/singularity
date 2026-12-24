@@ -639,7 +639,7 @@ for _, monocle in ipairs({ false, true }) do
     reset(true, monocle)
     active.tags[#active.tags + 1] = "filled"
     active.monitor = { id = 2, x = 0, y = 0, width = 2560, height = 1440, scale = 1.25 }
-    -- Floorp is natural + filled, and can land in an open scratchpad.
+    -- It can land in an open scratchpad.
     W.onMoveToWorkspace(active, { special = true, monitor = active.monitor })
     assert(state.refilling)
     active.at = { x = 120, y = 200 }
@@ -835,12 +835,9 @@ local owner = H.window({ address = "owner", pid = 1 })
 local function child(tags, class)
     return H.window({ address = "c" .. #H.windows, class = class or "app", pid = 1, tags = tags })
 end
-for _, tag in ipairs({ "popout", "app-held", "modal" }) do
-    for _, target in ipairs({ false, true }) do
-        W.setWindowMonocle(child({ tag, "rule-float" }), target)
-    end
+for _, tags in ipairs({ { "popout*" }, { "popout", "rule-float" }, { "menu" } }) do
+    for _, target in ipairs({ false, true }) do W.setWindowMonocle(child(tags), target) end
 end
-W.setWindowMonocle(child({}, "prompt"), false)
 assert(#H.dispatched == 0, "dialogs must keep floating through layout switches")
 W.setWindowMonocle(child({ "rule-float" }), false)
 assert(H.dispatched[1].name == "float" and H.dispatched[1].args.action == "disable")
@@ -900,7 +897,6 @@ local W = H.load()
 local area = W.fillArea({}, H.mon)
 local w = H.window({ address = "app", tags = { "monocle" }, at = { x = 200, y = 200 }, size = { x = 800, y = 500 } })
 H.active = w
-W.captureShape(w)
 local function ask() w.fullscreen = 1; W.onMaximizeAsked(w); H.flush() end
 ask()
 assert(W.isFitted(w, area) and w.fullscreen == 0 and H.has(w, "filled"))
@@ -913,6 +909,51 @@ assert(W.isFitted(w, area))
 W.stateOf(w.address).openedAt = os.time()
 ask()
 assert(W.isFitted(w, area), "a request at startup must not shrink it")
+`)
+})
+
+test("A main window opens as left or as its entry says, and a filled one stays on its monitor", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+local area = W.fillArea({}, H.mon)
+local function open(tags, fields)
+    local w = H.window({ class = "app" .. #H.windows, pid = #H.windows + 1, tags = tags })
+    for k, v in pairs(fields or {}) do w[k] = v end
+    H.active = w
+    W.onOpen(w)
+    return w
+end
+local own = open({})
+assert(H.has(own, "monocle") and own.size.x == 600, "own size")
+local fills = open({ "rule-fill*" })
+assert(W.isFitted(fills, area) and H.has(fills, "monocle") and H.has(fills, "filled"))
+W.sizes.left = { normal = { fx = 0.1, fy = 0.1, fw = 0.5, fh = 0.5 } }
+local left = open({ "rule-fill*" }, { class = "left" })
+assert(not W.isFitted(left, area) and math.abs(left.size.x - area.w / 2) <= 1, "as last left")
+for _, tags in ipairs({ { "popout*" }, { "rule-float*" }, { "menu*" }, { "rule-full*" } }) do
+    local w = open(tags)
+    assert(not H.has(w, "monocle") and w.size.x == 600, tags[1] .. " isn't laid out")
+end
+
+-- the arrows leave a filled window alone, and nudge any other
+H.active = fills
+moveWindowDir("up")
+resizeWindowDir("left")
+assert(W.isFitted(fills, area))
+H.active = own
+local y = own.at.y
+moveWindowDir("up")
+assert(own.at.y == y - 40)
+
+-- a smaller monitor: filled ones refill, others come inside, popouts stay
+local held = open({ "popout" }, { at = { x = 1500, y = 900 } })
+own.at = { x = 1500, y = 900 }
+H.mon.width, H.mon.height = 2560, 1440
+W.onMonitorsChanged()
+assert(W.isFitted(fills, W.fillArea({}, H.mon)))
+assert(own.at.x + own.size.x <= 1280 and own.at.y + own.size.y <= 720)
+assert(held.at.x == 1500)
 `)
 })
 
@@ -947,7 +988,7 @@ for _, title in ipairs({ "Sign in – Google accounts — Mozilla Firefox", "Log
     end
 end
 -- Explicit about:blank popup rules also bypass the browser tab sizing path.
-reset("about:blank", { "popout", "rule-float" })
+reset("about:blank", { "popout*", "rule-float*" })
 W.holdPopup(child)
 assert(not filled() and child.size.x == 640 and H.has(child, "browser-popup"))
 -- Generic titles can become auth titles after the window has been filled.
@@ -956,7 +997,7 @@ W.holdPopup(child)
 assert(filled())
 child.title = "Sign in to your account"
 W.onTitle(child)
-assert(H.has(child, "browser-popup") and not H.has(child, "promoted") and not H.has(child, "monocle"))
+assert(H.has(child, "browser-popup") and not H.has(child, "monocle"))
 assert(child.size.x == 640 and child.size.y == 520 and not W.stateOf(child.address).placedFromOwner)
 -- A normal torn-off tab retains its parent's filled geometry.
 reset("Project documentation — Mozilla Firefox")
@@ -982,7 +1023,7 @@ end
 local owner = H.window({ address = "owner", pid = 1, tags = { "monocle" } })
 H.active = owner
 H.hooks["window.active"]()
-local popup = H.window({ address = "popup", pid = 1, tags = { "natural" }, size = { x = 300, y = 200 } })
+local popup = H.window({ address = "popup", pid = 1, tags = { "monocle" }, size = { x = 300, y = 200 } })
 H.hooks["window.open"](popup)
 H.flush()
 H.active = popup

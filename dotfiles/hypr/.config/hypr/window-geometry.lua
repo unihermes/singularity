@@ -22,9 +22,9 @@ function G.fitted(rect, target)
         and math.abs(rect.w - target.w) <= 4 and math.abs(rect.h - target.h) <= 4
 end
 
-function G.shape(rect, area, keep)
-    local fw = clamp(keep and keep.fw or rect.w / area.w, 1 / area.w, 1)
-    local fh = clamp(keep and keep.fh or rect.h / area.h, 1 / area.h, 1)
+function G.shape(rect, area)
+    local fw = clamp(rect.w / area.w, 1 / area.w, 1)
+    local fh = clamp(rect.h / area.h, 1 / area.h, 1)
     return {
         fx = clamp((rect.x - area.x) / area.w, 0, 1 - fw),
         fy = clamp((rect.y - area.y) / area.h, 0, 1 - fh), fw = fw, fh = fh,

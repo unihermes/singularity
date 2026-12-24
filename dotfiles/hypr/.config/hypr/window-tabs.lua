@@ -8,9 +8,9 @@ local TABBED_CLASSES = {
     ["org.pwmt.zathura"] = true,
 }
 
--- a monocle group is refitted as its tab bar comes and goes
+-- a filled group is refitted as its tab bar comes and goes
 local function refitGroup(win)
-    if W.isMonocleWin(win) and W.monocleOn(win.workspace) then W.placeMonocle(win) end
+    if win.floating and W.hasTag(win, "filled") then W.sizeToFullFloat(win) end
 end
 
 function W.onOpenTab(win)

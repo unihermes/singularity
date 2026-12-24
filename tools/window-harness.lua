@@ -69,7 +69,7 @@ local commands = {
 function H.load()
     local rule = { set_enabled = function() end }
     package.loaded["window-rules"] = {
-        monocleRule = rule, naturalRule = rule, fullscreenRules = {}, appRules = {},
+        monocleRule = rule, fullscreenRules = {}, appRules = {},
         edgeGaps = function() return H.gaps end, SCRATCH_CLASS = "scratch",
         isPrompt = function(class) return class == "prompt" end, BROWSER_CLASSES = { firefox = true },
     }

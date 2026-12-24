@@ -3,9 +3,9 @@
 
 local W = require("window-core")
 local G, S = W.G, W.S
-local isMonocleWin, stateOf, captureShape, refitMoved = W.isMonocleWin, W.stateOf, W.captureShape, W.refitMoved
+local stateOf, refitMoved = W.stateOf, W.refitMoved
 local hasTag, applyRect, shapeRect, shapeOf = W.hasTag, W.applyRect, W.shapeRect, W.shapeOf
-local setShape, placeMonocle, syncFillBorder = W.setShape, W.placeMonocle, W.syncFillBorder
+local syncFillBorder = W.syncFillBorder
 
 -- SUPER+X: every floater restores the same proportional custom shape.
 -- Tiled windows retain Hyprland's maximize state and deliberate shrink flag.
@@ -29,24 +29,13 @@ local function toggleMaximizeWin(win)
         win = W.unflagFloating(win)
         local mon = win.monitor or hl.get_active_monitor()
         if not mon or win.fullscreen ~= 0 then return end
-        local monocle = hasTag(win, "monocle")
-        if monocle then
-            captureShape(win)
-            win = hl.get_window("address:" .. win.address) or win
-        end
         local st = stateOf(win.address)
         local cur = shapeOf(win, mon)
         if cur then
             st.lastShape = cur
             W.fillByHand(win)
         else
-            local shape = st.lastShape or G.centred(0.7)
-            if monocle then
-                setShape(win, shape)
-                placeMonocle(win, mon)
-            else
-                applyRect(win, shapeRect(win, mon, shape))
-            end
+            applyRect(win, shapeRect(win, mon, st.lastShape or G.centred(0.7)))
         end
         return
     end
@@ -96,20 +85,12 @@ function stepWindowSize(dir)
     win = W.unflagFloating(win)
     local mon = win.monitor
     if not mon or win.fullscreen ~= 0 then return end
-    local monocle = hasTag(win, "monocle")
-    if monocle then
-        captureShape(win)
-        win = hl.get_window("address:" .. win.address) or win
-    end
     local cur = shapeOf(win, mon)
     local shape, changed = G.step(cur, dir)
     if not changed then return end
     if not shape then
         stateOf(win.address).lastShape = cur
         W.fillByHand(win)
-    elseif monocle then
-        setShape(win, shape)
-        placeMonocle(win, mon)
     else
         applyRect(win, shapeRect(win, mon, shape))
     end
@@ -118,14 +99,14 @@ end
 -- WINDOW KEYS: SUPER+SHIFT/ALT/CTRL + arrows and SUPER+O. Global so the
 -- binds can reach them.
 --
--- A monocle window filling its monitor has nowhere to move or grow on it,
+-- A floater filling its monitor has nowhere to move or grow on it,
 -- so the arrows leave it alone, except that SHIFT+left/right sends it to
 -- the monitor that way. SUPER+X shrinks it first to move or size it by hand.
 local NUDGE = 40
 local ARROWS = { left = { -1, 0 }, right = { 1, 0 }, up = { 0, -1 }, down = { 0, 1 } }
 
-local function isFullMonocle(win)
-    return isMonocleWin(win) and not stateOf(win.address).shape
+local function isFilled(win)
+    return win.floating and win.monitor ~= nil and W.isFitted(win, W.fillArea(win, win.monitor))
 end
 
 -- Tiled: along the layout, and on to the next monitor past its edge.
@@ -135,14 +116,13 @@ function moveWindowDir(dir)
     if not win then return end
     if not win.floating then
         hl.dispatch(hl.dsp.window.move({ direction = dir }))
-    elseif isFullMonocle(win) then
+    elseif isFilled(win) then
         if dir ~= "left" and dir ~= "right" then return end
         hl.dispatch(hl.dsp.window.move({ monitor = dir == "left" and "l" or "r" }))
-        refitMoved(win)  -- filled or monocle: fitted to the new monitor
+        refitMoved(win)
     else
         local d = ARROWS[dir]
         hl.dispatch(hl.dsp.window.move({ x = d[1] * NUDGE, y = d[2] * NUDGE, relative = true }))
-        captureShape(win)
     end
 end
 
@@ -159,15 +139,14 @@ end
 -- the left and up, about its centre.
 function resizeWindowDir(dir)
     local win = hl.get_active_window()
-    if not win or isFullMonocle(win) then return end
+    if not win or isFilled(win) then return end
     local d = ARROWS[dir]
     hl.dispatch(hl.dsp.window.resize({ x = d[1] * NUDGE, y = d[2] * NUDGE, relative = true }))
-    captureShape(win)
 end
 
 function sendToNextMonitor()
     local win = hl.get_active_window()
     if not win or #hl.get_monitors() < 2 then return end
     hl.dispatch(hl.dsp.window.move({ monitor = "+1" }))
-    refitMoved(win)  -- filled or monocle: fitted to the new monitor
+    refitMoved(win)
 end
