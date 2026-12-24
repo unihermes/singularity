@@ -49,8 +49,9 @@ EOF
   chmod 644 "$run/killswitch"
 }
 
+# down [keep]   keep: the kill switch stays, for a reconnect
 down() {
-  killswitch_off
+  [ "${1:-}" = keep ] || killswitch_off
   # the DNS default routes taken from the other links
   if [ -f "$run/links" ]; then
     while read -r l; do resolvectl default-route "$l" yes 2>/dev/null || true; done < "$run/links"
@@ -67,17 +68,23 @@ up() {
   case $mode in full|split) ;; *) usage ;; esac
   case $server in ''|*[!A-Za-z0-9._#+-]*) echo "not a server name: $server" >&2; exit 2 ;; esac
   in=$(head -c 65536)
-  down
+  # on already, the kill switch holds until the new tunnel is up
+  keep=
+  if [ "${3:-}" = killswitch ] && [ -e "$run/killswitch" ]; then keep=keep; fi
+  # anything failing from here on leaves neither half a tunnel nor a block
+  trap 'rc=$?; trap - EXIT; [ "$rc" = 0 ] || down; exit "$rc"' EXIT
+  down $keep
   mkdir -m 755 "$run"
   # Only the keys a tunnel needs, so no PostUp or the like runs as root.
   # Every address goes through it (::/0 too, so IPv6 can't go round it),
   # and a keepalive shows whether the server answers.
+  # The mark is set from the first packet, for the kill switch to let it by.
   umask 077
-  printf '%s\n' "$in" | awk -v mode="$mode" -v dnsfile="$run/dns" '
+  printf '%s\n' "$in" | awk -v mode="$mode" -v mark="$mark" -v dnsfile="$run/dns" '
     { sub(/\r$/, ""); sub(/[ \t]*#.*/, "") }
     /^[ \t]*\[/ {
       s = tolower($0); gsub(/[ \t\[\]]/, "", s)
-      if (s == "interface") { sec = "i"; print "[Interface]"; if (mode == "split") print "Table = off" }
+      if (s == "interface") { sec = "i"; print "[Interface]"; print mode == "split" ? "Table = off" : "FwMark = " mark }
       else if (s == "peer") { sec = "p"; peers++; print "\n[Peer]\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25" }
       else sec = ""
       next
@@ -95,10 +102,10 @@ up() {
       else if (sec == "p" && k == "endpoint") { print "Endpoint = " v; got["end"] = 1 }
     }
     END { if (!got["key"] || !got["addr"] || !got["peer"] || !got["end"] || peers != 1) exit 3 }
-  ' > "$conf" || { rm -rf "$run"; echo "not a WireGuard config with one server" >&2; exit 1; }
+  ' > "$conf" || { echo "not a WireGuard config with one server" >&2; exit 1; }
   dns=$(tr ',' ' ' < "$run/dns" 2>/dev/null || true)
   rm -f "$run/dns"
-  wg-quick up "$conf" >/dev/null 2>"$run/err" || { cat "$run/err" >&2; down; exit 1; }
+  wg-quick up "$conf" >/dev/null 2>"$run/err" || { cat "$run/err" >&2; exit 1; }
   rm -f "$run/err"
   if [ "$mode" = split ]; then
     gw=$(grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' <<<"${dns// /$'\n'}" || echo 10.2.0.1)
