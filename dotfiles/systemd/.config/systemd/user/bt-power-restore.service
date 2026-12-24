@@ -11,7 +11,8 @@
 # RemainAfterExit means ExecStop actually runs when the user session tears
 # this unit down at logout/shutdown, so what gets saved is how the user left
 # the adapter rather than a stale boot-time snapshot. ExecStart's `|| true`
-# covers the first-ever run, when the state file does not exist yet.
+# covers the first-ever run, when the state file does not exist yet. BlueZ can
+# be gone before ExecStop at shutdown; with no answer the last state is kept.
 [Unit]
 Description=Restore and save Bluetooth power state across logins
 After=bluetooth.target
@@ -21,7 +22,7 @@ Type=oneshot
 RemainAfterExit=yes
 TimeoutStopSec=5s
 ExecStart=/bin/sh -c 'f="$HOME/.local/state/singularity/bluetooth.state"; [ -r "$f" ] && bluetoothctl power "$(cat "$f")" || true'
-ExecStop=/bin/sh -c 'mkdir -p "$HOME/.local/state/singularity"; case "$(timeout 3 bluetoothctl show)" in *"Powered: yes"*) echo on ;; *) echo off ;; esac > "$HOME/.local/state/singularity/bluetooth.state"'
+ExecStop=/bin/sh -c 'case "$(timeout 3 bluetoothctl show)" in *"Powered: yes"*) s=on ;; *"Powered: no"*) s=off ;; *) exit 0 ;; esac; mkdir -p "$HOME/.local/state/singularity"; echo "$s" > "$HOME/.local/state/singularity/bluetooth.state"'
 
 [Install]
 WantedBy=default.target
