@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <filter id="ds" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="1.1"/></filter>
+    <filter id="gs" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="12"/></filter>
+    <linearGradient id="hl" x1="32" x2="32" y1="4" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g" x1="32" x2="32" y1="60" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1f47b8"/><stop offset="1" stop-color="#4f8cff"/></linearGradient>
+  </defs>
+  <rect x="4" y="5.2" width="56" height="56" rx="13" opacity=".35" filter="url(#ds)"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#g)"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#hl)"/>
+  <path transform="translate(11.48 12.68) scale(.08)" fill-rule="evenodd" opacity=".3" filter="url(#gs)" d="M227 73h117l131 285-53 82-64-139-240 139-80-82zM284 137L161 320l163-94z"/>
+  <path transform="translate(11.48 11.48) scale(.08)" fill="#f9f9f9" fill-rule="evenodd" d="M227 73h117l131 285-53 82-64-139-240 139-80-82zM284 137L161 320l163-94z"/>
+</svg>
