@@ -258,7 +258,7 @@ How each setting meets the style:
   one of the style's own options. Heavy lines does nothing under Solid and
   Glass; under Double it's an option. Shaded grounds works everywhere and is
   Solid's option. See-through works everywhere, the terminal
-  included (it takes the panels' opacity and blur); Glass multiplies it by 0.7,
+  and Thunar included (they take the panels' opacity and blur); Glass multiplies it by 0.7,
   0.6 with Heavy blur. Window shadow "Style" follows the style's shadow and
   Shadows. Density, Spacing and Row height work everywhere; Spacing is the
   gap between bar chips except in taskbar slots, which touch.

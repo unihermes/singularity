@@ -134,7 +134,7 @@ var entries = [
     { page: "appearance", section: "Shape", label: "Row height", keywords: "density rows lists fields compact roomy" },
     { page: "appearance", section: "Shape", label: "Window gaps", keywords: "gaps_in between windows hyprland tiling" },
     { page: "appearance", section: "Shape", label: "Edge gaps", keywords: "screen edges gaps_out hyprland bar gap floating islands margin inset windows" },
-    { page: "appearance", section: "Shape", label: "See-through", keywords: "opacity transparency translucent glass bar panels terminal" },
+    { page: "appearance", section: "Shape", label: "See-through", keywords: "opacity transparency translucent glass bar panels terminal thunar" },
     { page: "appearance", section: "Shape", label: "Focused opacity", keywords: "active_opacity transparency" },
     { page: "appearance", section: "Shape", label: "Unfocused opacity", keywords: "inactive_opacity transparency" },
     { page: "appearance", section: "Shape", label: "Dim unfocused", keywords: "dim_inactive" },

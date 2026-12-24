@@ -129,7 +129,7 @@ SettingsTab {
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "GLASS" }
 
-    Stepper { slider: true; label: "See-through"; hint: Theme.glass ? "The bar, panels and terminal; macOS adds more" : "The bar, every panel and the terminal"; key: "seeThrough"; step: 5; suffix: "%" }
+    Stepper { slider: true; label: "See-through"; hint: Theme.glass ? "The bar, panels, terminal and Thunar; macOS adds more" : "The bar, every panel, the terminal and Thunar"; key: "seeThrough"; step: 5; suffix: "%" }
     Stepper { slider: true; label: "Focused opacity"; hint: "The window with focus"; key: "focusedOpacity"; step: 5; suffix: "%" }
     Stepper { slider: true; label: "Unfocused opacity"; hint: "Every other window"; key: "unfocusedOpacity"; step: 5; suffix: "%" }
 

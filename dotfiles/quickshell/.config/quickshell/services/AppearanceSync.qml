@@ -616,8 +616,17 @@ Scope {
         // no client-side shadow: Hyprland draws its own, and on X11 GTK3
         // paints it inside the window, where the border and blur go round it
         var decoration = "decoration {\n  box-shadow: none;\n  margin: 0;\n}\n"
+        // Thunar's window at the panels' opacity: one see-through ground, and
+        // what sits on it clear, or the window's and lists' own colours when solid
+        var solid = Theme.panelOpacity >= 1
+        var thunar = "window.thunar {\n  background-color: "
+            + (solid ? o.window_bg_color : rgba(Theme.panelFill, Theme.panelOpacity.toFixed(2))) + ";\n}\n"
+            + "window.thunar .view:not(:selected):not(:hover), window.thunar .view header button {\n"
+            + "  background-color: " + (solid ? o.view_bg_color : "transparent") + ";\n}\n"
+            + "window.thunar toolbar, window.thunar menubar, window.thunar statusbar,\n"
+            + "window.thunar notebook > stack, window.thunar scrolledwindow {\n  background-color: transparent;\n}\n"
         // GTK4 without libadwaita still reads the named colours
-        var gtk3 = header + named + selection + decoration
+        var gtk3 = header + named + selection + decoration + thunar
         var gtk4 = header + vars + named + selection + tabs + toast
         AtomicFileWrite.write({ path: root.dir + "/gtk3.css", transform: () => gtk3 })
         AtomicFileWrite.write({ path: root.dir + "/gtk4.css", transform: () => gtk4 })
