@@ -149,4 +149,5 @@ function sendToNextMonitor()
     if not win or #hl.get_monitors() < 2 then return end
     hl.dispatch(hl.dsp.window.move({ monitor = "+1" }))
     refitMoved(win)
+    W.fitSent(win)
 end

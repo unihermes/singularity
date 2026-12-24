@@ -77,16 +77,19 @@ function W.setWindowMonocle(w, on, mon)
             if w.fullscreen ~= 2 then
                 hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = addr }))
             end
-        elseif not w.floating and w.fullscreen ~= 2 then
-            if w.fullscreen == 1 then
-                hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = addr }))
-            end
-            hl.dispatch(hl.dsp.window.float({ action = "enable", window = addr }))
+        elseif w.fullscreen ~= 2 then
             tag(addr, "+monocle")
-            if hasTag(w, "rule-fill") then
-                sizeToFullFloat(w, mon)
-            else
-                hl.dispatch(hl.dsp.window.center({ window = addr }))
+            -- one already floating (SUPER+SHIFT+V, or by itself) stays where it is
+            if not w.floating then
+                if w.fullscreen == 1 then
+                    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = addr }))
+                end
+                hl.dispatch(hl.dsp.window.float({ action = "enable", window = addr }))
+                if hasTag(w, "rule-fill") then
+                    sizeToFullFloat(w, mon)
+                else
+                    hl.dispatch(hl.dsp.window.center({ window = addr }))
+                end
             end
         end
         return
@@ -186,7 +189,7 @@ function W.onOpenTiled(win)
     W.keepNewWindowTiled(win)
 end
 
--- A window moved to another workspace takes on its layout, or re-fits to
+-- A window moved to another workspace takes on its layout, and re-fits to
 -- its monitor if it filled the old one.
 function W.onMoveToWorkspace(win, ws)
     if not win or not ws or hasTag(win, "menu") then return end
@@ -197,11 +200,8 @@ function W.onMoveToWorkspace(win, ws)
         return
     end
     local on = monocleOn(ws)
-    if on ~= W.inMonocleState(win) then
-        setWindowMonocle(win, on, ws.monitor or win.monitor)
-    else
-        W.refitMoved(win, ws.monitor)
-    end
+    if on ~= W.inMonocleState(win) then setWindowMonocle(win, on, ws.monitor or win.monitor) end
+    W.refitMoved(win, ws.monitor)
 end
 
 -- Focuses the most recently used window still showing on `hidden`'s
@@ -348,6 +348,16 @@ local function strandedOn(w, area)
     return w.size.x > area.w + 4 or w.size.y > area.h + 4
         or cx < mon.x or cx > mon.x + mon.width / mon.scale
         or cy < mon.y or cy > mon.y + mon.height / mon.scale
+end
+
+-- A floater sent to a smaller monitor comes inside it; refitMoved has the
+-- filled ones.
+function W.fitSent(win)
+    win = hl.get_window("address:" .. win.address)
+    if not win or not win.floating or win.fullscreen ~= 0 or not win.monitor or hasTag(win, "filled")
+            or not W.isSettled(win) then return end
+    local area = fillArea(win, win.monitor)
+    if strandedOn(win, area) then pullInside(win, area) end
 end
 
 -- the monitor's workspaces follow it a moment after the event

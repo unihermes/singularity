@@ -957,6 +957,38 @@ assert(held.at.x == 1500)
 `)
 })
 
+test("A window floated in dwindle joins monocle, and one sent to a smaller monitor fits it", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+W.setMonocle(H.ws, false)
+local floated = H.window({ class = "floated", pid = 1 })
+local tiled = H.window({ class = "tiled", pid = 2, floating = false })
+local popout = H.window({ class = "popout", pid = 3, tags = { "popout" } })
+toggleLayout()
+assert(H.has(floated, "monocle") and H.has(tiled, "monocle") and not H.has(popout, "monocle"))
+assert(floated.at.x == 100 and floated.size.x == 600, "it stays where it was put")
+local raises = H.count("bring_to_top")
+H.active = floated
+W.onFocus()
+assert(H.count("bring_to_top") == raises + 1, "focusing it raises it")
+
+-- a Window Rules floater that was filled
+local small = { id = 2, name = "B", x = 1920, y = 0, width = 1280, height = 720, scale = 1, reserved = {} }
+local ruled = H.window({ class = "ruled", pid = 4, tags = { "rule-float*", "filled" }, size = { x = 1900, y = 1060 } })
+W.onMoveToWorkspace(ruled, { id = 5, name = "5", special = false, monitor = small })
+assert(ruled.size.x == 1260 and ruled.size.y == 700)
+
+-- not filled: brought inside when it's too big, left alone when it fits
+local big = H.window({ class = "big", pid = 5, monitor = small, at = { x = 2000, y = 50 }, size = { x = 1500, y = 800 } })
+W.fitSent(big)
+assert(W.isFitted(big, W.fillArea(big, small)))
+local fits = H.window({ class = "fits", pid = 6, monitor = small, at = { x = 2000, y = 50 } })
+W.fitSent(fits)
+assert(fits.at.x == 2000 and fits.size.x == 600)
+`)
+})
+
 test("Browser sign-in popups keep dialog geometry with a filled monocle parent and late titles", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")
