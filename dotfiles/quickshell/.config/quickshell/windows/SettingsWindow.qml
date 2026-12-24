@@ -217,7 +217,6 @@ FloatingWindow {
             var i = order.indexOf(navCurrent)
             highlight = ""
             currentPage = order[(i + delta + order.length) % order.length]
-            nav.reveal(currentPage)
             return
         }
         if (rows.length === 0) return
