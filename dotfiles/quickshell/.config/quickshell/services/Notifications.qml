@@ -343,20 +343,23 @@ Singleton {
 
     // --- sound ---------------------------------------------------------------
 
-    // Claude's own, its desktop app's or Claude Code's through the terminal
-    function isClaude(n) {
-        return /claude/i.test(n.appName) || /claude/i.test(n.desktopEntry)
-            || (n.appName === "" && n.summary === "Claude Code")
+    // Claude Code's through the terminal: "Claude Code", or with its
+    // conversation's title after it. The terminal sends it, under its own id.
+    function isTerminalClaude(n) {
+        return !n.phone && n.appName === "" && /^Claude Code( · |$)/.test(n.summary)
     }
 
-    // Claude's and Codex's, as one card each that the next replaces: the
-    // sidebar's per conversation, the terminal's per CLI; "" for the rest
-    function stackOf(n) {
-        if (n.phone) return ""
-        if (/^singularity-sidebar-/.test(n.desktopEntry || "")) return n.desktopEntry
-        if (n.appName === "" && n.summary === "Claude Code") return "terminal-claude"
-        if (n.appName === "Codex" && !n.desktopEntry) return "terminal-codex"
-        return ""
+    // Claude's own, its desktop app's or Claude Code's through the terminal
+    function isClaude(n) {
+        return /claude/i.test(n.appName) || /claude/i.test(n.desktopEntry) || isTerminalClaude(n)
+    }
+
+    // An AI assistant's, from the sidebar, a terminal or Claude's app: they
+    // share one card, which the next one replaces
+    function isAssistant(n) {
+        if (n.phone) return false
+        return /^singularity-sidebar-/.test(n.desktopEntry || "") || isClaude(n)
+            || (n.appName === "Codex" && !n.desktopEntry)
     }
 
     // Claude's notification sound
@@ -513,12 +516,12 @@ Singleton {
             }
             const time = Date.now()
             const entry = root.entryFor(n, time)
-            // a replacement (same id, still held by its sender) or the next
-            // of a stack takes over the old entry and its popup rather than
-            // stacking a second one
-            const stack = root.stackOf(n)
+            // a replacement (same id, still held by its sender) or an
+            // assistant's next takes over the old entry and its popup rather
+            // than stacking a second one
+            const assistant = root.isAssistant(entry)
             const replaced = root.history.filter(e => (e.id === n.id && e.live)
-                || (stack && root.stackOf(e) === stack))
+                || (assistant && root.isAssistant(e)))
             const rest = root.history.filter(e => replaced.indexOf(e) < 0)
             root.history = [entry].concat(rest).slice(0, root.maxEntries)
             const others = root.popups.filter(p => !replaced.some(e => e.key === p.key))
@@ -531,7 +534,7 @@ Singleton {
             const pops = !hold && !n.lastGeneration && !root.shown
             root.popups = pops ? [entry].concat(others) : others
             // the terminal's own sound is its hook's, which stays quiet while you're in that terminal
-            if (!hold && !n.lastGeneration && root.isClaude(n) && root.stackOf(n) !== "terminal-claude") root.playClaudeSound(/waiting for you/.test(n.summary) ? "waiting" : "done")
+            if (!hold && !n.lastGeneration && root.isClaude(n) && !root.isTerminalClaude(n)) root.playClaudeSound(/waiting for you/.test(n.summary) ? "waiting" : "done")
             root.now = time
             if (root.viewing) root.lastSeen = time
             root.attach(n)
