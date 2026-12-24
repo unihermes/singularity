@@ -378,8 +378,8 @@ Singleton {
     // the size Settings, System and Keybinds open at: scaled by Font Size
     // only, and kept inside the screen, bar and all
     function windowSize(screen) {
-        return Qt.size(Math.min(fs(1200), screen ? Math.round(screen.width * 0.92) : Infinity),
-                       Math.min(fs(860), screen ? Math.round(screen.height * 0.86) : Infinity))
+        return Qt.size(Math.min(fs(978), screen ? Math.round(screen.width * 0.92) : Infinity),
+                       Math.min(fs(613), screen ? Math.round(screen.height * 0.86) : Infinity))
     }
     // between a flyout and the screen edge it's clamped against
     readonly property int edgeMargin: 6
