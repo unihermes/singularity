@@ -62,6 +62,7 @@ var looks = {
             },
             accent: "#5555c8",
             good: "#4f7a4f", alert: "#9a4f4f",
+            wallpaper: "monet_haystacks_snow_and_sun.jpg",
         },
     },
     // Ports of well-known editor themes: their grounds and foregrounds laid
@@ -98,6 +99,7 @@ var looks = {
         },
         accent: "#e95420",
         good: "#3eb34f", alert: "#c7162b",
+        wallpaper: "monet_mills_at_westzijderveld.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Ubuntu's light greys and its orange",
@@ -107,6 +109,7 @@ var looks = {
             },
             accent: "#e95420",
             good: "#0e8420", alert: "#c7162b",
+            wallpaper: "signac_cassis_cap_lombard.jpg",
         },
     },
     nord: {
@@ -118,6 +121,7 @@ var looks = {
         },
         accent: "#81a1c1",
         good: "#a3be8c", alert: "#bf616a",
+        wallpaper: "monet_waterloo_gray_weather.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Snow Storm grounds, Polar Night text, a Frost blue accent",
@@ -127,6 +131,7 @@ var looks = {
             },
             accent: "#5e81ac",
             good: "#5f7f4a", alert: "#b04a55",
+            wallpaper: "sisley_fog_voisins.jpg",
         },
     },
     dracula: {
@@ -138,6 +143,7 @@ var looks = {
         },
         accent: "#bd93f9",
         good: "#50fa7b", alert: "#ff5555",
+        wallpaper: "monet_petite_creuse.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Alucard, Dracula's cream daylight theme, and its purple",
@@ -147,6 +153,7 @@ var looks = {
             },
             accent: "#644ac9",
             good: "#14710a", alert: "#cb3a2a",
+            wallpaper: "pissarro_lacroix_fog.jpg",
         },
     },
     tokyonight: {
@@ -158,6 +165,7 @@ var looks = {
         },
         accent: "#7aa2f7",
         good: "#9ece6a", alert: "#f7768e",
+        wallpaper: "monet_le_havre_at_night.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Tokyo Night Day's pale blue-greys and its blue",
@@ -167,6 +175,7 @@ var looks = {
             },
             accent: "#2e7de9",
             good: "#587539", alert: "#c64343",
+            wallpaper: "monet_shadows_on_the_sea.jpg",
         },
     },
     catppuccin: {
@@ -178,6 +187,7 @@ var looks = {
         },
         accent: "#cba6f7",
         good: "#a6e3a1", alert: "#f38ba8",
+        wallpaper: "monet_parliament_sun_in_fog.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Latte's soft lights and Mauve",
@@ -187,6 +197,7 @@ var looks = {
             },
             accent: "#8839ef",
             good: "#358a23", alert: "#d20f39",
+            wallpaper: "monet_haystacks_snow_and_sun.jpg",
         },
     },
     onedark: {
@@ -198,6 +209,7 @@ var looks = {
         },
         accent: "#61afef",
         good: "#98c379", alert: "#e06c75",
+        wallpaper: "sisley_orchard_in_spring.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Atom's One Light greys and its blue",
@@ -207,6 +219,7 @@ var looks = {
             },
             accent: "#4078f2",
             good: "#3f8a3e", alert: "#ca4238",
+            wallpaper: "signac_seine_at_herblay.jpg",
         },
     },
     kanagawa: {
@@ -218,6 +231,7 @@ var looks = {
         },
         accent: "#7e9cd8",
         good: "#98bb6c", alert: "#c34043",
+        wallpaper: "monet_fishing_nets.jpg",
         settings: { accentText: "white" },
         light: {
             description: "Lotus paper and ink, a blue accent",
@@ -227,6 +241,7 @@ var looks = {
             },
             accent: "#4d699b",
             good: "#5d7540", alert: "#c84053",
+            wallpaper: "monet_golden_lily_pond.jpg",
         },
     },
 }

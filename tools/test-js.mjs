@@ -537,7 +537,7 @@ test("Every look has a readable dark and light half, with wallpapers that exist"
             for (const c of [look.accent, look.good, look.alert])
                 assert.ok(contrast(c, p.panel) >= 3, `${label} ${c}: ${contrast(c, p.panel)}`)
         }
-        if (look.wallpaper) assert.ok(fs.existsSync(path.join(services, "../../../../../wallpapers", look.wallpaper)), label)
+        assert.ok(look.wallpaper && fs.existsSync(path.join(services, "../../../../../wallpapers", look.wallpaper)), label)
     }
 })
 
