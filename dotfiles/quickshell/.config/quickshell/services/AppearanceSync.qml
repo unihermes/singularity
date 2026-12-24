@@ -990,7 +990,7 @@ Scope {
     }
     Template { id: starshipTemplate;  path: Quickshell.env("HOME") + "/.config/starship.toml"; out: "starship.toml" }
     Template { id: fastfetchTemplate; path: Quickshell.env("HOME") + "/.config/fastfetch/config.jsonc"; out: "fastfetch.jsonc"
-               edit: t => FastfetchLogos.apply(t, Settings.fastfetchLogo) }
+               edit: t => FastfetchLogos.apply(t, Settings.fastfetchLogo, FastfetchLogos.shades(Theme)) }
     Connections {
         target: Settings
         function onFastfetchLogoChanged() { fastfetchTemplate.render() }
