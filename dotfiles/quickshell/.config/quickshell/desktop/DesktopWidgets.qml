@@ -30,6 +30,8 @@ Scope {
     // the screen under the bar, less the sidebar's column when it's here and
     // the Dock's strip
     readonly property var area: {
+        // its monitor is going away
+        if (!screen) return { x: 0, y: 0, w: 0, h: 0 }
         const a = Placement.area(screen.width, screen.height, Theme.barExtent, Theme.barPosition === "bottom")
         if (sidebar && sidebar.here) a.w -= sidebar.footprint
         const d = dock ? dock.reserve : 0
@@ -119,7 +121,7 @@ Scope {
         return rects[key] || Placement.rectOf(key, placeOf(key), shownSizes, area, margin, gap)
     }
     // the sidebar's rect when it's here, for the widgets to line up with
-    readonly property var sidebarRect: !sidebar || !sidebar.here ? null : {
+    readonly property var sidebarRect: !screen || !sidebar || !sidebar.here ? null : {
         x: screen.width - sidebar.dockRight - sidebar.gap - sidebar.columnWidth,
         y: (Theme.barPosition === "bottom" ? 0 : Theme.barExtent) + sidebar.gap,
         w: sidebar.columnWidth,
