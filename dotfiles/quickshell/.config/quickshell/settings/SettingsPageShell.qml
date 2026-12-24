@@ -185,15 +185,20 @@ SettingsPage {
     // [{ name, value, line }]
     property var aliases: []
 
+    // a shell word as the shell would see it: its quoted, escaped and plain
+    // parts run together
+    function shUnquote(word) {
+        return word.replace(/'([^']*)'|"((?:[^"\\]|\\.)*)"|\\(.)/g, (m, single, double, escaped) =>
+            single !== undefined ? single
+                : double !== undefined ? double.replace(/\\(["\\$`])/g, "$1") : escaped)
+    }
+
     function parseAliases(text) {
         var out = []
         text.split("\n").forEach((line, i) => {
-            var m = /^\s*alias\s+([A-Za-z0-9_.:-]+)=(?:'([^']*)'|"((?:[^"\\]|\\.)*)"|(\S+))\s*$/.exec(line)
-            // the command as the shell would see it, quotes and escapes
-            // undone, since a save writes it back single-quoted
-            if (m) out.push({ name: m[1], line: i, value: m[2] !== undefined ? m[2]
-                : m[3] !== undefined ? m[3].replace(/\\(["\\$`])/g, "$1")
-                : m[4].replace(/\\(.)/g, "$1") })
+            var m = /^\s*alias\s+([A-Za-z0-9_.:-]+)=((?:'[^']*'|"(?:[^"\\]|\\.)*"|\\.|[^\s'"\\])+)\s*$/.exec(line)
+            // unquoted, since a save writes it back single-quoted
+            if (m) out.push({ name: m[1], line: i, value: shUnquote(m[2]) })
         })
         return out
     }

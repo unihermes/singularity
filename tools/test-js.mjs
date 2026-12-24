@@ -750,6 +750,17 @@ assert(#moves == 3 and moves[3].workspace == 4)
     assert.equal(result.status, 0, result.stderr || result.error?.message)
 })
 
+test("Terminal reads back the aliases it writes, quotes included", () => {
+    const p = functions(qmlSource("../settings/SettingsPageShell.qml"), {})
+    for (const value of ["ls -A", "awk '{print $1}' f", "it's", 'say "hi" $HOME', "a\\b"]) {
+        const [a] = p.parseAliases("alias x=" + p.shQuote(value))
+        assert.equal(a && a.value, value)
+    }
+    assert.equal(p.parseAliases('alias x="a \\"b\\" \\$c"')[0].value, 'a "b" $c')
+    assert.equal(p.parseAliases("alias x=ls\\ -l")[0].value, "ls -l")
+    assert.equal(p.parseAliases("alias x='unclosed").length, 0)
+})
+
 test("Display puts back every setting changed during one trial", () => {
     const HyprTables = load("HyprTables.js")
     let src = 'hl.monitor({\n    output = "DP-1",\n    mode = "preferred",\n    scale = 1,\n})\n'
