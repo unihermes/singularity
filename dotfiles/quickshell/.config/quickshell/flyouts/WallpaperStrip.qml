@@ -24,8 +24,10 @@ Row {
     ListView {
         id: list
         readonly property bool more: count > root.columns
-        readonly property real cellWidth: more ? (width - spacing * root.columns) / (root.columns + 0.5)
-            : (width - spacing * (root.columns - 1)) / root.columns
+        // never under a pixel: with no width yet the cells would come out
+        // negative, and the list would make them without end
+        readonly property real cellWidth: Math.max(1, more ? (width - spacing * root.columns) / (root.columns + 0.5)
+            : (width - spacing * (root.columns - 1)) / root.columns)
 
         width: root.width - (root.shuffle ? shuffler.width + root.spacing : 0)
         height: Math.round(cellWidth * 9 / 16) + root.nameHeight
