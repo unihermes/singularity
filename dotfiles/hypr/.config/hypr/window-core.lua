@@ -256,8 +256,9 @@ end
 -- border. Run after every resize made here.
 function W.syncFillBorder(addr)
     local win = hl.get_window("address:" .. addr)
-    if not win then return end
-    -- a hidden, parked or returning window is off its rect: it keeps its tag
+    -- a fullscreen, hidden, parked or returning window is off its rect: it
+    -- keeps its tag
+    if not win or win.fullscreen == 2 then return end
     local st = W.windowState[addr]
     if st and (st.minimized or st.parked or st.settling) then return end
     local filled = win.floating and win.monitor ~= nil and isFitted(win, fillArea(win, win.monitor))

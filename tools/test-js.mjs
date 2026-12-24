@@ -935,6 +935,32 @@ end
 `)
 })
 
+test("A filled window made fullscreen is still filled after another window had focus", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+local area = W.fillArea({}, H.mon)
+local w = H.window({ address = "full", tags = { "monocle", "filled" }, fullscreen = 2, fullscreen_client = 2,
+    at = { x = 0, y = 0 }, size = { x = 1920, y = 1080 } })
+local other = H.window({ address = "other", tags = { "monocle" } })
+local function focus(win)
+    H.active = win
+    W.onFocusLeave()
+    W.onFocus()
+    W.yieldFullscreen()
+    W.onFocusBorder()
+end
+focus(w)
+focus(other)
+assert(w.fullscreen == 0 and H.has(w, "filled"), "gives way, still filled")
+focus(w)
+assert(w.fullscreen == 2 and H.has(w, "filled"), "fullscreen again, still filled")
+w.fullscreen, w.at, w.size = 0, { x = area.x, y = area.y }, { x = area.w, y = area.h }
+W.onFocusBorder()
+assert(H.has(w, "filled"))
+`)
+})
+
 test("A fullscreen window can be hidden, and hidden ones come back on a monitor that's there", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")
