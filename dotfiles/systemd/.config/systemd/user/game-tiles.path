@@ -1,16 +1,15 @@
-# Singularity - icon tiles for Steam games and apps as they install
+# Singularity - tile Steam games for the Rounded icon theme as they install
 #
 # Steam writes an appmanifest when it installs a game, and the game's icon
 # and desktop shortcut when it adds the shortcut; see
 # ~/.config/singularity/game-tiles.sh.
 [Unit]
-Description=Watch for games and apps without an icon tile
+Description=Watch Steam for games without a Rounded icon tile
 
 [Path]
 PathChanged=%h/.local/share/Steam/steamapps
 PathChanged=%h/.local/share/icons/hicolor/256x256/apps
 PathChanged=%h/.local/share/applications
-PathChanged=/usr/share/applications
 
 [Install]
 WantedBy=default.target
