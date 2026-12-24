@@ -73,9 +73,10 @@ PanelWindow {
     readonly property color barTone: Theme.barTone
     // a display scaled under 1 can't use the blur (looks.lua): no frost
     // there, so the ground is lifted to read as frosted as the others'
-    readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
-    readonly property bool unblurred: !!monitor && monitor.scale < 1
-    WlrLayershell.namespace: unblurred ? "unblurred-quickshell" : "quickshell"
+    BlurName { id: blurName; screen: bar.screen }
+    readonly property bool unblurred: blurName.unblurred
+    WlrLayershell.namespace: blurName.namespace
+    visible: blurName.mapped
     readonly property color barBase: unblurred ? Theme.unfrostedTone(bar.barTone) : bar.barTone
     readonly property real groundOpacity: Theme.barOpacity * (Theme.glass ? 0.94 : 1)
     readonly property color barGround: Theme.alpha(barBase, unblurred ? Theme.unfrosted(groundOpacity) : groundOpacity)

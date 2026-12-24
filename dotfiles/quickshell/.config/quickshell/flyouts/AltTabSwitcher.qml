@@ -116,8 +116,7 @@ OverlayWindow {
     focusMode: WlrKeyboardFocus.Exclusive
     layerNamespace: "singularity-alttab"
     // The optional full-screen frost matches the power menu on every display.
-    WlrLayershell.namespace: (Settings.altTabBlur || !monitor || monitor.scale >= 1
-        ? "" : "unblurred-") + layerNamespace
+    WlrLayershell.namespace: (unblurred && !Settings.altTabBlur ? "unblurred-" : "") + layerNamespace
 
     Rectangle {
         anchors.fill: parent

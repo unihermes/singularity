@@ -26,16 +26,16 @@ PanelWindow {
     required property var screenScope
     screen: dock.screenScope.modelData
     // a display scaled under 1 can't use the blur (looks.lua), so its ground is lifted to match
-    readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
-    readonly property bool unblurred: !!monitor && monitor.scale < 1
-    WlrLayershell.namespace: unblurred ? "unblurred-quickshell" : "quickshell"
+    BlurName { id: blurName; screen: dock.screen }
+    readonly property bool unblurred: blurName.unblurred
+    WlrLayershell.namespace: blurName.namespace
 
     readonly property string side: Settings.dockPosition
     readonly property bool vertical: side !== "bottom"
     readonly property bool ubuntu: Settings.style === "ubuntu"
     readonly property bool panel: Settings.dockPanel
 
-    visible: Settings.dockOn
+    visible: Settings.dockOn && blurName.mapped
     // hidden or in Panel mode, the window spans the edge, so all of it
     // calls the Dock back
     readonly property bool spans: Settings.dockAutohide || panel

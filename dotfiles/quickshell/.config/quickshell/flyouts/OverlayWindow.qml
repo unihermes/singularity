@@ -33,5 +33,7 @@ PanelWindow {
     // so the dim reaches the rest late; there the namespace falls outside
     // the blur rule (looks.lua)
     readonly property var monitor: screen ? Hyprland.monitorFor(screen) : null
-    WlrLayershell.namespace: (monitor && monitor.scale < 1 ? "unblurred-" : "") + layerNamespace
+    // 0 is a scale Hyprland hasn't said yet
+    readonly property bool unblurred: !!monitor && monitor.scale > 0 && monitor.scale < 1
+    WlrLayershell.namespace: (unblurred ? "unblurred-" : "") + layerNamespace
 }
