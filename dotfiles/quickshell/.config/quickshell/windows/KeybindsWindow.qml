@@ -17,8 +17,8 @@ FloatingWindow {
     readonly property bool uiText: true
     color: "transparent"
 
-    implicitWidth: Theme.windowSize.width
-    implicitHeight: Theme.windowSize.height
+    implicitWidth: Theme.windowSize(screen).width
+    implicitHeight: Theme.windowSize(screen).height
 
     function open() { visible = true }
     function close() { visible = false }

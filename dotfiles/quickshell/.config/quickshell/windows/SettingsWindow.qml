@@ -34,8 +34,8 @@ FloatingWindow {
     readonly property bool uiText: true
     color: "transparent"
 
-    implicitWidth: Theme.windowSize.width
-    implicitHeight: Theme.windowSize.height
+    implicitWidth: Theme.windowSize(screen).width
+    implicitHeight: Theme.windowSize(screen).height
 
     // pages that moved or merged keep their old names working, the six
     // Look pages as Appearance's tabs
