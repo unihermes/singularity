@@ -68,7 +68,7 @@ SettingsPage {
     readonly property var keyLabels: ({
         style: "Style", styleOptions: "Style options", radius: "Roundness", barStyle: "Bar shape", edgeGap: "Edge gaps",
         focusedOpacity: "Focused opacity", unfocusedOpacity: "Unfocused opacity",
-        terminalOpacity: "Terminal opacity", spacing: "Spacing", rowScale: "Row height",
+        spacing: "Spacing", rowScale: "Row height",
         barHeight: "Height", barIconSize: "Icon size", modulePad: "Module padding",
         windowIconSize: "Window icon size", windowIconPadding: "Window icon padding",
         windowBorderWidth: "Border width", windowBorderFocused: "Focused border",
@@ -99,7 +99,7 @@ SettingsPage {
                                          barHeight: "px", barIconSize: "px", modulePad: "px",
                                          windowIconSize: "px", windowIconPadding: "px",
                                          flyoutWidth: "%", notifWidth: "px", windowRadius: "px", seeThrough: "%", scrim: "%",
-                                         focusedOpacity: "%", unfocusedOpacity: "%", terminalOpacity: "%",
+                                         focusedOpacity: "%", unfocusedOpacity: "%",
                                          fontSize: "px", animTime: "%", animWindows: "%", animWorkspaces: "%", animShell: "%" })
     function valueText(k, v) {
         if (typeof v === "boolean") return v ? "on" : "off"

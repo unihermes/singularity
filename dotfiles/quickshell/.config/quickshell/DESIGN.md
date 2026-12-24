@@ -257,7 +257,8 @@ How each setting meets the style:
   under Channel and Double (they have none); under Solid, Pane and Ubuntu it's
   one of the style's own options. Heavy lines does nothing under Solid and
   Glass; under Double it's an option. Shaded grounds works everywhere and is
-  Solid's option. See-through works everywhere; Glass multiplies it by 0.7,
+  Solid's option. See-through works everywhere, and lowers the terminal's opacity
+  (Styles.js `terminalOpacity`) with it; Glass multiplies it by 0.7,
   0.6 with Heavy blur. Window shadow "Style" follows the style's shadow and
   Shadows. Density, Spacing and Row height work everywhere; Spacing is the
   gap between bar chips except in taskbar slots, which touch.
@@ -1339,8 +1340,8 @@ Settings') are laid out the same way.
   first, Alacritty or Ghostty as segments, then a preview of it on the
   left (the wallpaper through the background at the opacity, the prompt
   with the path pill then ❯ in the look's colours at the font size, the
-  cursor's shape and blink) with Font size, Opacity and Cursor beside it.
-  Opacity is a level from 30% to solid, written when the drag ends; Cursor
+  cursor's shape and blink) with Font size and Cursor beside it. The
+  opacity is the style's, lowered by See-through, with no row here; Cursor
   is Block · Beam · Underline with the blink switch beside it. Font size
   and cursor are written to both terminals. BASH ALIASES: each alias is a
   row, its command lined up in a column after the name

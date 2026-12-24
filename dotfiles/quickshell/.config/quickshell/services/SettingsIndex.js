@@ -134,7 +134,7 @@ var entries = [
     { page: "appearance", section: "Shape", label: "Row height", keywords: "density rows lists fields compact roomy" },
     { page: "appearance", section: "Shape", label: "Window gaps", keywords: "gaps_in between windows hyprland tiling" },
     { page: "appearance", section: "Shape", label: "Edge gaps", keywords: "screen edges gaps_out hyprland bar gap floating islands margin inset windows" },
-    { page: "appearance", section: "Shape", label: "See-through", keywords: "opacity transparency translucent glass bar panels" },
+    { page: "appearance", section: "Shape", label: "See-through", keywords: "opacity transparency translucent glass bar panels terminal" },
     { page: "appearance", section: "Shape", label: "Focused opacity", keywords: "active_opacity transparency" },
     { page: "appearance", section: "Shape", label: "Unfocused opacity", keywords: "inactive_opacity transparency" },
     { page: "appearance", section: "Shape", label: "Dim unfocused", keywords: "dim_inactive" },
@@ -293,7 +293,6 @@ var entries = [
     // --- Terminal ----------------------------------------------------------
     { page: "shell", section: "Terminal", label: "Terminal", keywords: "alacritty ghostty default emulator app" },
     { page: "shell", section: "Terminal", label: "Font size",  keywords: "terminal alacritty ghostty points" },
-    { page: "shell", section: "Terminal", label: "Opacity",    keywords: "terminal alacritty ghostty transparency background" },
     { page: "shell", section: "Terminal", label: "Cursor",     keywords: "terminal alacritty ghostty block beam underline shape" },
     { page: "shell", section: "Terminal", label: "Blink",      keywords: "terminal cursor blinking steady" },
     { page: "shell", section: "Fastfetch", label: "Logo", keywords: "fastfetch neofetch ascii art picture banner black hole galaxy pulsar lorenz contours map terminal" },

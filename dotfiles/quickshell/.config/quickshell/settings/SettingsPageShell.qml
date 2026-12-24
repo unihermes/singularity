@@ -300,12 +300,6 @@ SettingsPage {
         : (/blinking\s*=\s*"(\w+)"/.exec(cursorRaw) || [, "Off"])[1]
 
     readonly property real fontSize: ghostty ? Number(kv["font-size"] || 12) : Number(tomlValue("font.size", 11.25))
-    // Settings' rather than the configs', so looks and styles can set it;
-    // AppearanceSync writes it into the config each terminal imports
-    readonly property real opacityNow: Settings.terminalOpacity / 100
-    // the opacity while the level is being dragged, written on release
-    property real opacityDragged: -1
-    readonly property real opacityShown: opacityDragged >= 0 ? opacityDragged : opacityNow
     readonly property bool blinking: cursorBlinking === "On" || cursorBlinking === "Always"
 
     FlyoutHeading { text: "TERMINAL" }
@@ -324,8 +318,8 @@ SettingsPage {
         }
     }
 
-    // the terminal as it will look (background opacity, prompt, font,
-    // cursor) over the rows that set it
+    // the terminal as it will look (the look's colours and opacity, prompt,
+    // font, cursor) over the rows that set it
     SettingsPicture {
         ClippingRectangle {
             id: term
@@ -347,7 +341,7 @@ SettingsPage {
             Rectangle {
                 anchors.fill: parent
                 color: Theme.base
-                opacity: page.opacityShown
+                opacity: Theme.terminalOpacity
             }
 
             // points to pixels, as both terminals size their font
@@ -432,40 +426,6 @@ SettingsPage {
             valueWidth: 56
             displayValue: current.toFixed(1)
             onStepped: delta => page.setFontSize((value + delta) / 2)
-        }
-    }
-
-    // 30% to solid, in steps of 5
-    SettingsField {
-        label: "Opacity"
-        defaultKey: "terminalOpacity"
-
-        Row {
-            anchors.right: parent.right
-            spacing: Theme.sp(10)
-
-            Slider {
-                width: Theme.fit(140)
-                anchors.verticalCenter: parent.verticalCenter
-                value: (page.opacityShown - 0.3) / 0.7 * 100
-                onMoved: v => page.opacityDragged = Math.round((0.3 + v / 100 * 0.7) * 20) / 20
-                onReleased: {
-                    var v = page.opacityDragged
-                    if (v >= 0 && Math.abs(v - page.opacityNow) > 0.001)
-                        Settings.set("terminalOpacity", v * 100)
-                    page.opacityDragged = -1
-                }
-            }
-            Text {
-                width: Theme.fs(52)
-                anchors.verticalCenter: parent.verticalCenter
-                horizontalAlignment: Text.AlignRight
-                text: Math.round(page.opacityShown * 100) + "%"
-                color: Theme.textStrong
-                font.family: Theme.textFont(QsWindow.window)
-                font.weight: Theme.bodyWeight(QsWindow.window)
-                font.pixelSize: Theme.fontBody
-            }
         }
     }
 

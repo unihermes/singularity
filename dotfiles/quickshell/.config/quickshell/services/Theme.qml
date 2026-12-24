@@ -155,6 +155,8 @@ Singleton {
     // Glass lifts dark palette colours into a neutral frost, leaving enough
     // opacity for text while letting the blurred background colour through.
     readonly property real panelOpacity: Math.min(1, resolved.opacity / 100 + (resolved.opacity < 100 ? (glass ? 0.18 : 0.06) : 0))
+    // the terminal's background, handed over by AppearanceSync
+    readonly property real terminalOpacity: resolved.terminalOpacity / 100
     function glassTone(c) {
         var frost = isLight ? c : Qt.tint(c, Qt.rgba(1, 1, 1, 0.14))
         return opt("tint") ? Qt.tint(frost, alpha(accent, 0.14)) : frost

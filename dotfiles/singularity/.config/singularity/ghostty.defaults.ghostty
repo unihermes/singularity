@@ -43,7 +43,7 @@ keybind = ctrl+shift+w=unbind
 
 # --- colours and opacity --------------------------------------------------
 # Written by the shell (quickshell/services/AppearanceSync.qml) from the
-# active look: the same ANSI ramp and Settings.terminalOpacity Alacritty
+# active look: the same ANSI ramp and Theme.terminalOpacity Alacritty
 # gets. It signals open Ghostty windows to reload, so they recolour live.
 # Unlike Alacritty's import, a config-file is read after this whole file and
 # wins over it, which is why there is no background, palette or

@@ -125,9 +125,6 @@ Singleton {
     // over by AppearanceSync)
     readonly property alias focusedOpacity:   adapter.focusedOpacity
     readonly property alias unfocusedOpacity: adapter.unfocusedOpacity
-    // The terminal's background opacity, in percent (handed over by
-    // AppearanceSync in the config each terminal imports)
-    readonly property alias terminalOpacity:  adapter.terminalOpacity
     // "alacritty" or "ghostty"; a system preference, read by `terminal`
     readonly property alias terminalApp: adapter.terminalApp
     // the picture fastfetch shows: "blackhole" (its config's own) or a FastfetchLogos key
@@ -1157,7 +1154,6 @@ Singleton {
             property int edgeGap: Values.defaults.edgeGap
             property int focusedOpacity: Values.defaults.focusedOpacity
             property int unfocusedOpacity: Values.defaults.unfocusedOpacity
-            property int terminalOpacity: Values.defaults.terminalOpacity
             property string terminalApp: Values.defaults.terminalApp
             property string fastfetchLogo: Values.defaults.fastfetchLogo
             property string workspaceStyle: Values.defaults.workspaceStyle
