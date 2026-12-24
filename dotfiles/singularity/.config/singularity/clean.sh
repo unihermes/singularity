@@ -75,9 +75,10 @@ if [[ -d /var/lib/systemd/coredump ]]; then
 fi
 
 # Rotated and compressed logs; the live ones are left alone.
-if sudo find /var/log -maxdepth 2 -type f \( -name '*.gz' -o -name '*.xz' -o -name '*.old' -o -name '*.[0-9]' \) -print -quit 2>/dev/null | grep -q .; then
+rotated=(/var/log -maxdepth 2 -type f \( -name '*.gz' -o -name '*.xz' -o -name '*.old' -o -name '*.[0-9]' \))
+if [[ -n $(sudo find "${rotated[@]}" -print -quit 2>/dev/null) ]]; then
   log "Removing rotated logs"
-  sudo find /var/log -maxdepth 2 -type f \( -name '*.gz' -o -name '*.xz' -o -name '*.old' -o -name '*.[0-9]' \) -delete 2>/dev/null
+  sudo find "${rotated[@]}" -delete 2>/dev/null
 fi
 # systemd-tmpfiles ages /var/tmp too, but only when its timer runs.
 sudo find /var/tmp -xdev -type f -atime +30 -delete 2>/dev/null

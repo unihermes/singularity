@@ -54,13 +54,14 @@ retry_delay=60     # suspend refused (a blocking inhibitor) -> try again
 move_slop=40       # px the pointer must travel on a stray wake to count as a person
 open_hold=60       # lid opened and left untouched -> screen off after this
 hibernate_after=3600  # lid shut this long -> hibernate (see sleep.conf.d above)
-closed_at="${XDG_RUNTIME_DIR:-/tmp}/singularity-lid-closed-at"
-slept_dark="${XDG_RUNTIME_DIR:-/tmp}/singularity-slept-dark"
-docked_file="${XDG_RUNTIME_DIR:-/tmp}/singularity-lid-docked"
-hibernating="${XDG_RUNTIME_DIR:-/tmp}/singularity-hibernating"
-hold_marker="${XDG_RUNTIME_DIR:-/tmp}/singularity-lid-hold"
-input_seen="${XDG_RUNTIME_DIR:-/tmp}/singularity-input"
-idle_seen="${XDG_RUNTIME_DIR:-/tmp}/singularity-idle"
+run="${XDG_RUNTIME_DIR:-/tmp}/singularity"
+closed_at="$run-lid-closed-at"
+slept_dark="$run-slept-dark"
+docked_file="$run-lid-docked"
+hibernating="$run-hibernating"
+hold_marker="$run-lid-hold"
+input_seen="$run-input"
+idle_seen="$run-idle"
 
 # Settings > Lock Screen's choices, name=value lines (only those four names)
 lid_conf="${XDG_STATE_HOME:-$HOME/.local/state}/singularity/lid.conf"
@@ -273,13 +274,18 @@ disarm() {
     systemctl --user stop "$unit.timer" "$unit.service" 2>/dev/null
 }
 
+# waits SECONDS, and is true when no later run has taken MARKER by then: of a
+# burst of events only the last goes on
+settled() {  # settled MARKER SECONDS
+    local token="$$-$RANDOM"
+    echo "$token" > "$1"
+    sleep "$2"
+    [[ $(cat "$1" 2>/dev/null) == "$token" ]]
+}
+
 case "${1:-event}" in
 event)
-    marker="${XDG_RUNTIME_DIR:-/tmp}/singularity-lid-marker"
-    token="$$-$RANDOM"
-    echo "$token" > "$marker"
-    sleep 1.5
-    [[ $(cat "$marker" 2>/dev/null) == "$token" ]] || exit 0
+    settled "$run-lid-marker" 1.5 || exit 0
 
     if lid_closed; then
         if docked; then
@@ -301,11 +307,7 @@ event)
 displays)
     # one pass for a burst of display events: switching the panel off or on
     # sends its own, and so does the reload below
-    marker="${XDG_RUNTIME_DIR:-/tmp}/singularity-displays-marker"
-    token="$$-$RANDOM"
-    echo "$token" > "$marker"
-    sleep 1
-    [[ $(cat "$marker" 2>/dev/null) == "$token" ]] || exit 0
+    settled "$run-displays-marker" 1 || exit 0
 
     if ! lid_closed; then
         panel_back

@@ -24,13 +24,21 @@ list() {
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort
 }
 
-# the saved fit, "fill" until one is saved
-saved_mode() {
-  local m=fill k v
-  if [[ -r $state ]]; then
-    while IFS='=' read -r k v; do [[ $k == mode ]] && m=$v; done < "$state"
-  fi
-  echo "$m"
+# saved KEY -- its value in wallpaper.state, empty when there is none
+saved() { sed -n "s/^$1=//p" "$state" 2>/dev/null | tail -n 1 || true; }
+
+# drawn PID -- true once that swaybg's surface is up on every monitor
+drawn() {
+  python3 - "$1" <(hyprctl -j monitors) <(hyprctl -j layers) 2>/dev/null <<'PY'
+import json, sys
+pid = int(sys.argv[1])
+monitors, layers = (json.load(open(path)) for path in sys.argv[2:])
+names = [m['name'] for m in monitors if not m.get('disabled', False)]
+sys.exit(0 if names and all(
+    any(layer.get('pid') == pid and layer.get('namespace') == 'wallpaper' and layer.get('alpha', 0) >= 0.99
+        for level in layers.get(name, {}).get('levels', {}).values() for layer in level)
+    for name in names) else 1)
+PY
 }
 
 # Keep the old surface until the new one is mapped on
@@ -38,7 +46,7 @@ saved_mode() {
 # when several wallpaper changes arrive together. The swap itself is instant
 # (looks.lua); Wallpaper.qml fades the old image out over it.
 show() {
-  local old pid mode=${2:-$(saved_mode)} ready=0
+  local old pid mode=${2:-$(saved mode)} ready=0
   case $mode in fill|fit|center|tile) ;; *) mode=fill ;; esac
   mkdir -p "${current_link%/*}"
   exec 9>"${XDG_RUNTIME_DIR:-/tmp}/singularity-wallpaper-${UID}.lock"
@@ -49,32 +57,9 @@ show() {
   disown
   for ((attempt = 0; attempt < 100; attempt++)); do
     kill -0 "$pid" 2>/dev/null || break
-    if hyprctl -j monitors > "${current_link%/*}/wallpaper-monitors.$$.tmp" 2>/dev/null &&
-       hyprctl -j layers > "${current_link%/*}/wallpaper-layers.$$.tmp" 2>/dev/null &&
-       python3 - "$pid" "${current_link%/*}/wallpaper-monitors.$$.tmp" "${current_link%/*}/wallpaper-layers.$$.tmp" <<'PY'
-import json, sys
-try:
-    pid = int(sys.argv[1])
-    with open(sys.argv[2]) as f:
-        monitors = json.load(f)
-    with open(sys.argv[3]) as f:
-        layers = json.load(f)
-    names = [m['name'] for m in monitors if not m.get('disabled', False)]
-    ready = bool(names) and all(any(layer.get('pid') == pid and layer.get('namespace') == 'wallpaper'
-                                    and layer.get('alpha', 0) >= 0.99
-                                    for level in layers.get(name, {}).get('levels', {}).values()
-                                    for layer in level) for name in names)
-    sys.exit(0 if ready else 1)
-except (OSError, ValueError, KeyError, TypeError):
-    sys.exit(1)
-PY
-    then
-      ready=1
-      break
-    fi
+    if drawn "$pid"; then ready=1; break; fi
     sleep 0.1
   done
-  rm -f "${current_link%/*}/wallpaper-monitors.$$.tmp" "${current_link%/*}/wallpaper-layers.$$.tmp"
   if (( ! ready )); then
     kill "$pid" 2>/dev/null || true
     echo "wallpaper failed to appear on every monitor: $1" >&2
@@ -97,17 +82,9 @@ case "${1:-login}" in
     show "$2" "${3:-}"
     ;;
   login)
-    shuffle=1 saved=""
-    if [[ -r $state ]]; then
-      while IFS='=' read -r k v; do
-        case $k in
-          shuffle) shuffle=$v ;;
-          wallpaper) saved=$v ;;
-        esac
-      done < "$state"
-    fi
-    if [[ $shuffle != 1 && -f $saved ]]; then
-      show "$saved"
+    image=$(saved wallpaper)
+    if [[ $(saved shuffle) == 0 && -f $image ]]; then
+      show "$image"
     else
       mapfile -t images < <(list)
       (( ${#images[@]} > 0 )) || exit 0

@@ -121,6 +121,16 @@ to_tray() {
 	for s in "${!watching[@]}"; do release_tray "$s"; done
 }
 
+# `list`'s line for an entry, SCOPE FILE ENABLED:
+# scope \t file \t name \t exec \t enabled \t runnable \t comment \t icon \t OnlyShowIn
+record() {
+	local file=$2 ok=no
+	runnable "$file" && ok=yes
+	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+		"$1" "${file##*/}" "$(field "$file" Name)" "$(exec_line "$file")" \
+		"$3" "$ok" "$(field "$file" Comment)" "$(field "$file" Icon)" "$(field "$file" OnlyShowIn)"
+}
+
 case ${1:-run} in
 run)
 	mkdir -p "$(dirname "$log")"
@@ -160,24 +170,14 @@ run)
 	;;
 
 list)
-	# scope \t file \t name \t exec \t enabled \t runnable \t comment \t icon \t OnlyShowIn
 	# System entries after the user's, minus those the user has copied.
 	shopt -s nullglob
 	for file in "$user_dir"/*.desktop; do
-		name=${file##*/}
 		on=no; enabled "$file" && on=yes
-		ok=no; runnable "$file" && ok=yes
-		printf 'user\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-			"$name" "$(field "$file" Name)" "$(exec_line "$file")" \
-			"$on" "$ok" "$(field "$file" Comment)" "$(field "$file" Icon)" "$(field "$file" OnlyShowIn)"
+		record user "$file" "$on"
 	done
 	for file in "$system_dir"/*.desktop; do
-		name=${file##*/}
-		[[ -e $user_dir/$name ]] && continue
-		ok=no; runnable "$file" && ok=yes
-		printf 'system\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-			"$name" "$(field "$file" Name)" "$(exec_line "$file")" \
-			no "$ok" "$(field "$file" Comment)" "$(field "$file" Icon)" "$(field "$file" OnlyShowIn)"
+		[[ -e $user_dir/${file##*/} ]] || record system "$file" no
 	done
 	;;
 
