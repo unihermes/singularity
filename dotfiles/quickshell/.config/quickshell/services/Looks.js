@@ -62,7 +62,7 @@ var looks = {
             },
             accent: "#5555c8",
             good: "#4f7a4f", alert: "#9a4f4f",
-            wallpaper: "monet_haystacks_snow_and_sun.jpg",
+            wallpaper: "monet_waterloo_sunlight.jpg",
         },
     },
     // Ports of well-known editor themes: their grounds and foregrounds laid
