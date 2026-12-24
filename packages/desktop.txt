@@ -4,14 +4,15 @@
 # Anything installed on the desktop only belongs here, not in pacman.txt or
 # aur.txt: update.sh installs every new line of those on the laptop too.
 
-# linux-cachyos boots by default (CachyOS's repo, install.sh), the stock
-# linux stays as a fallback; headers for both so DKMS modules build
-linux-cachyos  #? Kernel: CachyOS kernel (linux-cachyos)
-linux-cachyos-headers  #? Kernel: CachyOS kernel (linux-cachyos)
+# From CachyOS's repo, which install.sh adds when it is picked. It becomes the
+# default boot entry and the stock linux stays as a fallback; headers, so DKMS
+# modules build
+linux-cachyos  #+ Kernel: CachyOS kernel (linux-cachyos)
+linux-cachyos-headers  #+ Kernel: CachyOS kernel (linux-cachyos)
 
 # Fan curves for the case, CPU and GPU fans, like FanControl on Windows.
 # The motherboard headers need the it87 driver (hardware/ite-superio.txt).
-coolercontrol  #? Utilities: CoolerControl (fan curves)
+coolercontrol  #+ Utilities: CoolerControl (fan curves)
 
 # local LLM engine for the sidebar (Ollama tab); the service is enabled by install.sh
-ollama  #? AI: Ollama, the sidebar's local engine
+ollama  #+ AI: Ollama, the sidebar's local engine

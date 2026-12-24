@@ -27,7 +27,7 @@ fastfetch() {
   fi
 }
 [[ -r $look_state/starship.toml ]] && export STARSHIP_CONFIG=$look_state/starship.toml
-fastfetch
+if type -P fastfetch >/dev/null; then fastfetch; fi
 
 # Aliases: this machine's own, edited by Settings > Terminal (link.sh seeds
 # it from the repo's default).

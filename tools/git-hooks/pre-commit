@@ -75,7 +75,7 @@ if changed '^(update\.sh|scripts/lib\.sh|tools/test-update\.py)$'; then
     run python3 tools/test-update.py
 fi
 
-if changed '^(scripts/hardware\.sh|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$'; then
+if changed '^(packages/|scripts/(install|apps)/)|^(scripts/(hardware|lib|choices)\.sh|scripts/wanted\.awk|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$'; then
     run python3 tools/test-platform.py
 fi
 

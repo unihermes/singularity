@@ -32,23 +32,70 @@ class PlatformTests(unittest.TestCase):
         self.assertEqual(result.stdout.splitlines(), ['laptop', 'desktop', 'laptop'])
         self.assertEqual((self.state / 'singularity/machine').read_text(), 'desktop\n')
 
-    def test_first_interactive_install_offers_a_choice(self):
-        for answer, expected in [(b"\n", 'laptop'), (b"desktop\n", 'desktop'),
-                                 (b"wrong\nlaptop\n", 'laptop')]:
-            master, slave = os.openpty()
-            try:
-                process = subprocess.Popen(['bash', '-eu', '-c',
-                    'source ./scripts/hardware.sh; detect_machine() { echo laptop; }; '
-                    'select_machine "" true; echo "$machine"'], cwd=ROOT,
-                    env=self.env, stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-                os.write(master, answer)
-                stdout, stderr = process.communicate(timeout=5)
-                self.assertEqual(process.returncode, 0, stderr)
-                self.assertEqual(stdout.decode().strip(), expected)
-                self.assertIn(b'Machine profile', stderr)
-            finally:
-                os.close(master)
-                os.close(slave)
+    def installer(self, *args, installed=(), choices=''):
+        """install.sh against a stub pacman that has `installed`."""
+        stub = Path(self.temp.name) / 'bin/pacman'
+        stub.parent.mkdir(exist_ok=True)
+        stub.write_text('#!/bin/sh\n[ "$1" = -Qq ] && printf "%s\\n" ' + ' '.join(installed or ['base']) + '\n')
+        stub.chmod(0o755)
+        saved = self.state / 'singularity/install-choices'
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        saved.write_text(choices)
+        env = dict(self.env, PATH=f'{stub.parent}:{os.environ["PATH"]}')
+        result = subprocess.run(['bash', 'install.sh', *args], cwd=ROOT, env=env, text=True,
+                                stdin=subprocess.DEVNULL, capture_output=True, check=True)
+        self.assertEqual(saved.read_text(), choices)
+        sections = {}
+        for block in result.stdout.split('\n\n'):
+            title, _, items = block.strip().partition('\n')
+            sections[title.rpartition(' (')[0]] = items.split()
+        return sections
+
+    def test_a_fresh_install_picks_few_apps(self):
+        for kind in ('laptop', 'desktop'):
+            with self.subTest(kind=kind):
+                plan = self.installer('--dry-run', kind)
+                packages = plan['Packages to install']
+                for name in ('hyprland', 'quickshell-git', 'floorp-bin', 'alacritty'):
+                    self.assertIn(name, packages)
+                for name in ('steam', 'linux-cachyos', 'coolercontrol', 'ollama', 'ollama-cuda', 'spotify',
+                             'equicord', 'vscodium-bin', 'thunderbird', 'wireguard-tools'):
+                    self.assertNotIn(name, packages)
+                for step in ('hibernation', 'boot-menu', 'tpm', 'dual-boot', 'codex', 'webcam-off'):
+                    self.assertNotIn(step, plan['Setup steps on'])
+                self.assertIn('app-fixes', plan['Setup steps on'])
+
+    def test_picked_and_installed_packages_are_kept_on(self):
+        plan = self.installer('--dry-run', 'desktop', installed=('yazi',),
+                              choices='+steam\n-floorp-bin\n+step:tpm\n')
+        self.assertIn('steam', plan['Packages to install'])
+        self.assertNotIn('floorp-bin', plan['Packages to install'])
+        self.assertNotIn('yazi', plan['Packages to install'])
+        self.assertIn('yazi', plan['Optional packages picked'])
+        self.assertIn('tpm', plan['Setup steps on'])
+
+    def test_multilib_only_for_what_needs_it(self):
+        choices = self.state / 'singularity/install-choices'
+        choices.parent.mkdir(parents=True)
+        for picked, wanted in (('', 'no'), ('+gamescope\n', 'no'), ('+steam\n', 'yes'), ('+lib32-mangohud\n', 'yes')):
+            choices.write_text(picked)
+            result = self.shell('source ./scripts/lib.sh; machine=desktop; '
+                                'if multilib_wanted; then echo yes; else echo no; fi')
+            self.assertEqual(result.stdout.strip(), wanted, picked)
+
+    def test_quiet_keeps_output_in_the_log_and_the_status(self):
+        log = Path(self.temp.name) / 'log'
+        result = self.shell(f'source ./scripts/lib.sh; run_log={log}; note detail; '
+                            'quiet echo fine; quiet sh -c "echo broken; exit 3" || echo "status $?"')
+        self.assertEqual(result.stdout, 'status 3\n')
+        self.assertEqual(result.stderr, 'broken\n')
+        self.assertEqual(log.read_text().split(), ['detail', 'fine', 'broken'])
+
+    def test_app_fixes_declare_when_they_apply(self):
+        for fix in sorted((ROOT / 'scripts/apps').glob('*.sh')):
+            with self.subTest(fix=fix.name):
+                self.assertTrue(fix.read_text().startswith('# '))
+                self.shell(f'source {fix}; declare -F applies apply')
 
     def test_invalid_profile_fails_closed(self):
         self.assertEqual(self.shell('select_machine toaster', check=False).returncode, 2)

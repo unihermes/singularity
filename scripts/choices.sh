@@ -10,6 +10,8 @@
 
 choice_keys=() choice_sections=() choice_labels=() choice_details=()
 declare -A choice_state=() choice_pkgs=() choice_kind=()
+# what pacman has already
+declare -A choice_installed=()
 # sections in this order first, any others after
 choice_order=()
 # the profile, when the menu should offer switching it (laptop or desktop)
@@ -17,13 +19,17 @@ choice_preset=
 
 # choice_reset -- forgets every choice, to register them again for another profile
 choice_reset() {
+  local p
+  choice_installed=()
+  while read -r p; do choice_installed[$p]=1; done < <(pacman -Qq 2>/dev/null)
   choice_keys=() choice_sections=() choice_labels=() choice_details=()
   choice_state=() choice_pkgs=() choice_kind=()
 }
 
 # choice_add SECTION KEY LABEL DETAIL [PACKAGES] [optin|fixed] -- a choice.
 # Opt-out ones are on unless the choices file has -NAME for the step or any
-# package, opt-in ones off unless it has +NAME; fixed ones are always on.
+# package; opt-in ones off unless it has +NAME, or their packages are all
+# installed already; fixed ones are always on.
 choice_add() {
   local section=$1 key=$2 label=$3 detail=$4 pkgs=${5:-} kind=${6:-} p state=1 names
   names=${pkgs:-$key}
@@ -31,6 +37,7 @@ choice_add() {
     :
   elif [[ $kind == optin ]]; then
     state=0
+    if choice_present "$pkgs"; then state=1; fi
     for p in $names; do picked "$p" && state=1; done
   else
     for p in $names; do skipping "$p" && state=0; done
@@ -41,6 +48,16 @@ choice_add() {
   choice_pkgs[$key]=$pkgs
   choice_kind[$key]=$kind
 }
+
+# choice_present PACKAGES -- true when there are any and all are installed
+choice_present() {
+  local p
+  [[ -n $1 ]] || return 1
+  for p in $1; do [[ -n ${choice_installed[$p]:-} ]] || return 1; done
+}
+
+# true when the choices have installer step $1 on; one not offered here is off
+step_on() { (( ${choice_state[step:$1]:-0} )); }
 
 # choice_packages FILE... -- one choice per `#?`/`#+`/`#=` label in the lists
 choice_packages() {
@@ -106,6 +123,16 @@ _choice_count() {
   echo "$on $all $fixed"
 }
 
+# _choice_total -- what is on in all sections, in words
+_choice_total() {
+  local key apps=0 steps=0
+  for key in "${choice_keys[@]}"; do
+    [[ ${choice_kind[$key]} != fixed ]] && (( choice_state[$key] )) || continue
+    if [[ $key == step:* ]]; then steps=$(( steps + 1 )); else apps=$(( apps + 1 )); fi
+  done
+  echo "$apps optional packages and $steps setup steps"
+}
+
 # _choice_flip SECTION -- all of a section on, or all off when it already is
 _choice_flip() {
   local i key on=0
@@ -163,7 +190,7 @@ choose() {
     (( cur >= top + height )) && top=$(( cur - height + 1 ))
 
     {
-      printf '\e[H\e[1;34m Singularity install\e[0m  \e[2m%s\e[0m\e[K\n' "$subtitle"
+      printf '\e[H\e[1;34m Singularity\e[0m  \e[2m%s\e[0m\e[K\n' "$subtitle"
       if [[ -z $menu ]]; then
         printf '\e[2m ↑↓ move · enter open · space all on/off · q quit\e[0m\e[K\n\e[K\n'
       else
@@ -194,6 +221,9 @@ choose() {
           else
             mark=$'\e[2m[ ]\e[0m'
           fi
+          if [[ ${choice_kind[${choice_keys[i]}]} != fixed ]] && choice_present "${choice_pkgs[${choice_keys[i]}]}"; then
+            line+=$'  \e[2m· installed\e[0m'
+          fi
         fi
         if (( r == cur )); then
           printf ' \e[1;34m›\e[0m %s \e[7m %s \e[0m\e[K\n' "$mark" "$line"
@@ -202,7 +232,7 @@ choose() {
         fi
       done
       if [[ -z $menu ]]; then
-        if [[ -z ${items[cur]} ]]; then line="go ahead with these choices"
+        if [[ -z ${items[cur]} ]]; then line="the base desktop, plus $(_choice_total)"
         elif [[ ${items[cur]} == @preset ]]; then line="space or enter switches between laptop and desktop; each has its own packages, kernel and setup"
         else line="enter opens it to pick what it installs"; fi
       else

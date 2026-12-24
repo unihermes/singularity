@@ -1,6 +1,7 @@
 # Opt-in packages: none install unless picked in install.sh's menu (each
 # line's `#+ Section: Label`; lines sharing a label are one choice). Repo or
-# AUR, one per line. Every machine is offered them.
+# AUR, one per line. Every machine is offered them; what only a desktop or
+# some hardware can use is in the other lists, tagged the same way.
 
 # kernels next to linux-cachyos, each with its own boot entry
 linux-zen                   #+ Kernel: Zen kernel (linux-zen)
@@ -8,6 +9,8 @@ linux-zen-headers           #+ Kernel: Zen kernel (linux-zen)
 linux-lts                   #+ Kernel: LTS kernel (linux-lts)
 linux-lts-headers           #+ Kernel: LTS kernel (linux-lts)
 
+# zen-browser-bin is the legitimate Zen; zen-browser-PATCHED-bin was malware
+zen-browser-bin             #+ Browsers: Zen Browser
 firefox                     #+ Browsers: Firefox
 librewolf                   #+ Browsers: LibreWolf
 chromium                    #+ Browsers: Chromium
@@ -15,6 +18,8 @@ brave-bin                   #+ Browsers: Brave
 google-chrome               #+ Browsers: Google Chrome
 vivaldi                     #+ Browsers: Vivaldi
 
+obsidian                    #+ Office & notes: Obsidian
+zotero-bin                  #+ Office & notes: Zotero
 libreoffice-fresh           #+ Office & notes: LibreOffice
 onlyoffice-bin              #+ Office & notes: ONLYOFFICE
 okular                      #+ Office & notes: Okular (PDF annotation)
@@ -25,6 +30,9 @@ notion-app-electron         #+ Office & notes: Notion
 anki                        #+ Office & notes: Anki (flashcards)
 calibre                     #+ Office & notes: Calibre (e-books)
 
+thunderbird                 #+ Communication: Thunderbird
+# read its PKGBUILD first, as with any client mod: it runs inside Discord
+equicord                    #+ Communication: Equicord (Discord)
 discord                     #+ Communication: Discord
 vesktop-bin                 #+ Communication: Vesktop (Discord with Vencord)
 telegram-desktop            #+ Communication: Telegram
@@ -34,6 +42,8 @@ slack-desktop               #+ Communication: Slack
 teams-for-linux             #+ Communication: Microsoft Teams
 zoom                        #+ Communication: Zoom
 
+spotify                     #+ Media & creative: Spotify
+artcraft-launcher-bin       #+ Media & creative: ArtCraft launcher
 vlc                         #+ Media & creative: VLC
 stremio                     #+ Media & creative: Stremio
 obs-studio                  #+ Media & creative: OBS Studio
@@ -47,6 +57,12 @@ audacity                    #+ Media & creative: Audacity
 easyeffects                 #+ Media & creative: EasyEffects (audio effects)
 blender                     #+ Media & creative: Blender
 
+github-cli                  #+ Development: GitHub CLI
+# for VSCodium's R extension; gcc-fortran builds its CRAN packages
+r                           #+ Development: R, for VSCodium's R extension
+gcc-fortran                 #+ Development: R, for VSCodium's R extension
+# prebuilt: plain vscodium compiles Electron for hours
+vscodium-bin                #+ Development: VSCodium
 visual-studio-code-bin      #+ Development: Visual Studio Code
 cursor-bin                  #+ Development: Cursor
 zed                         #+ Development: Zed
@@ -75,6 +91,11 @@ moonlight-qt                #+ Gaming: Moonlight (stream from another PC)
 sunshine-bin                #+ Gaming: Sunshine (stream to another device)
 parsec-bin                  #+ Gaming: Parsec
 
+ghostty                     #+ Utilities: Ghostty terminal
+yazi                        #+ Utilities: yazi (terminal file manager)
+ncdu                        #+ Utilities: ncdu (disk usage)
+qbittorrent                 #+ Utilities: qBittorrent
+localsend-bin               #+ Utilities: LocalSend
 btop                        #+ Utilities: btop (system monitor)
 keepassxc                   #+ Utilities: KeePassXC
 bitwarden                   #+ Utilities: Bitwarden
@@ -92,3 +113,28 @@ virt-manager                #+ Utilities: Virtual machines (virt-manager, QEMU)
 qemu-desktop                #+ Utilities: Virtual machines (virt-manager, QEMU)
 libvirt                     #+ Utilities: Virtual machines (virt-manager, QEMU)
 dnsmasq                     #+ Utilities: Virtual machines (virt-manager, QEMU)
+
+# parts of the shell that stay hidden or say so without their tools: the VPN
+# (nftables is its kill switch, natpmpc the forwarded port), text from a
+# screenshot, screen recording and the phone on screen
+wireguard-tools             #+ Shell extras: VPN module (WireGuard)
+nftables                    #+ Shell extras: VPN module (WireGuard)
+libnatpmp                   #+ Shell extras: VPN module (WireGuard)
+tesseract                   #+ Shell extras: Text from screenshots (tesseract)
+tesseract-data-eng          #+ Shell extras: Text from screenshots (tesseract)
+gpu-screen-recorder         #+ Shell extras: Screen recording and replays
+scrcpy                      #+ Shell extras: Phone link (scrcpy, adb)
+android-tools               #+ Shell extras: Phone link (scrcpy, adb)
+android-udev                #+ Shell extras: Phone link (scrcpy, adb)
+qrencode                    #+ Shell extras: Phone link (scrcpy, adb)
+
+otf-commit-mono-nerd        #+ Fonts: Commit Mono
+ttf-firacode-nerd           #+ Fonts: Fira Code
+ttf-hack-nerd               #+ Fonts: Hack
+ttf-jetbrains-mono-nerd     #+ Fonts: JetBrains Mono
+ttf-martian-mono-nerd       #+ Fonts: Martian Mono
+ttf-mononoki-nerd           #+ Fonts: mononoki
+ttf-sourcecodepro-nerd      #+ Fonts: Source Code Pro
+ttf-victor-mono-nerd        #+ Fonts: Victor Mono
+
+claude-desktop              #+ AI: Claude Desktop

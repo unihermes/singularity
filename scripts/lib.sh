@@ -1,10 +1,66 @@
 # Singularity - helpers the scripts share
 #
-# Sourced by install.sh, link.sh, update.sh and tools/check-hardware.sh.
+# Sourced by install.sh, link.sh, update.sh, scripts/apps' fixes and
+# tools/check-hardware.sh.
 
-log()  { printf '\033[1;34m::\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
-die()  { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
+# colours only on a terminal, and not when NO_COLOR asks for none
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
+  c_blue=$'\e[1;34m' c_yellow=$'\e[1;33m' c_red=$'\e[1;31m' c_bold=$'\e[1m' c_dim=$'\e[2m' c_off=$'\e[0m'
+else
+  c_blue='' c_yellow='' c_red='' c_bold='' c_dim='' c_off=''
+fi
+
+# install.sh's log file for this run ($run_log, else nowhere); what `note` and
+# `quiet` keep off the screen goes there. $verbose=true shows it as well.
+export run_log=${run_log:-} verbose=${verbose:-false}
+to_log() { [[ -z $run_log ]] || printf '%s\n' "$*" >> "$run_log"; }
+
+warnings=()
+log()  { to_log ":: $*"; printf '%s::%s %s\n' "$c_blue" "$c_off" "$*"; }
+warn() { to_log "!! $*"; warnings+=("$*"); printf '%s!!%s %s\n' "$c_yellow" "$c_off" "$*" >&2; }
+die()  { to_log "xx $*"; printf '%sxx%s %s\n' "$c_red" "$c_off" "$*" >&2; exit 1; }
+# a detail
+note() {
+  to_log "   $*"
+  if $verbose; then printf '   %s%s%s\n' "$c_dim" "$*" "$c_off"; fi
+}
+# stage TITLE -- the next of $stage_count parts of a run
+stage_number=0 stage_count=0
+stage() {
+  stage_number=$(( stage_number + 1 ))
+  to_log "" "== $1"
+  printf '\n%s%d/%d  %s%s\n' "$c_bold" "$stage_number" "$stage_count" "$1" "$c_off"
+}
+# quiet COMMAND... -- runs it with its output in the log; when it fails, the
+# end of that output is shown, and its status returned
+quiet() {
+  local out rc=0
+  if $verbose; then
+    "$@" 2>&1 | { if [[ -n $run_log ]]; then tee -a "$run_log"; else cat; fi; }
+    return "${PIPESTATUS[0]}"
+  fi
+  out=$(mktemp)
+  "$@" > "$out" 2>&1 || rc=$?
+  [[ -z $run_log ]] || cat "$out" >> "$run_log"
+  (( rc == 0 )) || tail -n 20 "$out" >&2
+  rm -f "$out"
+  return "$rc"
+}
+
+# put PATH -- installs system/PATH (the repo's root-owned files) at PATH,
+# executable where the repo's copy is
+put() {
+  local mode=644
+  [[ -x system$1 ]] && mode=755
+  note "writing $1"
+  sudo install -D -m "$mode" "system$1" "$1"
+}
+
+# a unit is installed if `systemctl cat` finds it, or its file exists
+# (templates)
+have_unit() {
+  systemctl cat "$1" &>/dev/null || [[ -f /usr/lib/systemd/system/$1 || -f /etc/systemd/system/$1 ]]
+}
 
 # a package list without its comments and blank lines
 list() { sed -E -e 's/#.*//' -e 's/^[[:space:]]+|[[:space:]]+$//g' -e '/^$/d' "$1"; }

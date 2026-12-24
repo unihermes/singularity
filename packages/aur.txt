@@ -1,38 +1,15 @@
 # AUR packages. One per line, # comments allowed.
 # Regenerate from a known-good system with:  pacman -Qqem > packages/aur.txt
 #
-# NOTE: read the PKGBUILD diff yay shows you. The legitimate Zen package is
-# zen-browser-bin. zen-browser-PATCHED-bin was malware.
+# Read the PKGBUILD diff yay shows you: anyone can publish to the AUR.
 
 quickshell-git
 
-# editor. vscodium-bin is the prebuilt binary; plain `vscodium` compiles
-# Electron from source and takes hours. Add vscodium-bin-marketplace if you
-# want the Microsoft extension marketplace instead of Open VSX.
-vscodium-bin  #? Development: VSCodium
-
 # Claude Code CLI
 claude-code  #= AI: Claude Code (the sidebar runs it)
-zen-browser-bin  #? Browsers: Zen Browser
 floorp-bin  #? Browsers: Floorp
 kora-icon-theme
 
 # cursor. -bin is the prebuilt theme; plain bibata-cursor-theme renders every
 # cursor from SVG with clickgen and takes a long time.
 bibata-cursor-theme-bin
-
-# apps
-spotify  #? Media & creative: Spotify
-claude-desktop  #? AI: Claude Desktop
-# reference manager
-zotero-bin  #? Office & notes: Zotero
-# sends files to nearby devices over the local network. -bin is the prebuilt
-# release; plain localsend builds the Flutter app from source.
-localsend-bin  #? Utilities: LocalSend
-# ArtCraft launcher: prebuilt binary, no AppImage manager needed.
-artcraft-launcher-bin  #? Media & creative: ArtCraft launcher
-
-# Discord client mod. Read the PKGBUILD before trusting any Discord mod, same
-# as the zen-browser warning above -- these packages run arbitrary code
-# inside your Discord client.
-equicord  #? Communication: Equicord (Discord)

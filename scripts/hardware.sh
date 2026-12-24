@@ -23,10 +23,17 @@ machine_lists() {
   echo packages/extras.txt
 }
 
-# [multilib] on in pacman.conf (Steam and the lib32 drivers live there),
-# for the gaming policy; databases synced after.
+# this machine's packages, as the choices have them
+machine_packages() {
+  local f
+  while read -r f; do wanted "$f"; done < <(machine_lists "${machine:-}")
+}
+
+# true when they include one from [multilib]: Steam or a lib32 package
+multilib_wanted() { grep -qE '^(steam$|lib32-)' < <(machine_packages); }
+
+# [multilib] on in pacman.conf; databases synced after.
 enable_multilib() {
-  feature gaming || return 0
   grep -q '^\[multilib\]' /etc/pacman.conf && return 0
   log "enabling [multilib] in /etc/pacman.conf"
   [[ -f /etc/pacman.conf.singularity.bak ]] || sudo cp /etc/pacman.conf /etc/pacman.conf.singularity.bak
@@ -35,16 +42,12 @@ enable_multilib() {
   sudo pacman -Sy
 }
 
-# true when this machine's lists (less what the choices turned off) include
-# linux-cachyos, i.e. the desktop profile with the kernel left on
-cachyos_wanted() {
-  local f
-  grep -qx linux-cachyos < <(while read -r f; do wanted "$f"; done < <(machine_lists "${machine:-}"))
-}
+# true when they include linux-cachyos
+cachyos_wanted() { grep -qx linux-cachyos < <(machine_packages); }
 
-# CachyOS's [cachyos] repo (its generic x86-64 build) for linux-cachyos,
-# the default kernel. It goes after Arch's repos, so it only adds what Arch
-# doesn't have; databases synced after.
+# CachyOS's [cachyos] repo (its generic x86-64 build) for linux-cachyos.
+# It goes after Arch's repos, so it only adds what Arch doesn't have;
+# databases synced after.
 enable_cachyos() {
   local key=882DCFE48E2051D48E2562ABF3B607488DB35A47
   grep -q '^\[cachyos\]' /etc/pacman.conf && return 0
@@ -73,24 +76,13 @@ split_repo_aur() {
   done
 }
 
-# First interactive install offers the detected profile; updates reuse it.
+# The profile: the one asked for, else the saved one, else the detected one.
 select_machine() {
-  local requested=${1:-} interactive=${2:-false} detected answer
+  local requested=${1:-}
   case $requested in
     laptop|desktop) machine=$requested ;;
     auto) machine=$(detect_machine) ;;
-    "")
-      machine=$(machine_type) || return
-      if [[ ! -f ${XDG_STATE_HOME:-$HOME/.local/state}/singularity/machine && $interactive == true && -t 0 ]]; then
-        detected=$machine
-        while true; do
-          read -r -p "Machine profile [desktop/laptop] ($detected): " answer || return 1
-          case ${answer:-$detected} in
-            laptop|desktop) machine=${answer:-$detected}; break ;;
-            *) echo 'Choose desktop or laptop.' >&2 ;;
-          esac
-        done
-      fi ;;
+    "") machine=$(machine_type) || return ;;
     *) echo "Unknown machine profile: $requested" >&2; return 2 ;;
   esac
 }

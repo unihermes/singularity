@@ -119,7 +119,7 @@ class HookTests(unittest.TestCase):
                 "tools/check-settings-index.py": {"check-settings-index.py", "check-syntax.py"},
                 "tools/check-unused.py": {"check-unused.py", "test-tools.py", "check-syntax.py"},
                 "dotfiles/hypr/.config/hypr/window-keys.lua": {"test-js.mjs", "check-syntax.py"},
-                "scripts/lib.sh": {"check-hardware.sh", "test-update.py", "check-syntax.py"},
+                "scripts/lib.sh": {"check-hardware.sh", "test-update.py", "test-platform.py", "check-syntax.py"},
                 "scripts/hardware.sh": {"check-hardware.sh", "test-platform.py", "check-syntax.py"},
                 "tools/context.py": {"test-tools.py", "check-syntax.py"},
                 "tools/check-syntax.py": {"test-tools.py", "check-syntax.py"},

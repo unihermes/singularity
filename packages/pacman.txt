@@ -9,8 +9,7 @@
 # the section already has. Opt-in ones (`#+`) live in extras.txt. See
 # scripts/choices.sh.
 
-# kernel: the stock linux, with headers so DKMS modules build (the desktop
-# also gets linux-cachyos, see desktop.txt)
+# headers for the stock kernel, so DKMS modules build
 linux-headers
 
 # base tooling
@@ -24,13 +23,11 @@ tree-sitter-cli  #? Development: Neovim IDE extras (tree-sitter, lazygit)
 lazygit  #? Development: Neovim IDE extras (tree-sitter, lazygit)
 nodejs  #= Development: Node.js and npm
 npm  #= Development: Node.js and npm
-# the two terminals Settings > Terminal picks between (singularity/terminal.sh)
+# the terminal (singularity/terminal.sh); Settings > Terminal offers Ghostty
+# too, in extras.txt
 alacritty  #= Utilities: Alacritty (terminal)
-ghostty  #? Utilities: Ghostty terminal
 stow
 git  #= Development: git
-# gh auth login signs git in to GitHub for pushing
-github-cli  #? Development: GitHub CLI
 openssh
 man-db
 unzip
@@ -48,11 +45,6 @@ python  #= Development: Python
 python-gobject
 python-icalendar
 python-recurring-ical-events
-
-# VSCodium's R extension needs R (gcc-fortran builds its CRAN packages, e.g.
-# languageserver and IRkernel, into ~/.local/share/R)
-r  #? Development: R, for VSCodium's R extension
-gcc-fortran  #? Development: R, for VSCodium's R extension
 
 # compositor + session
 # ly is a TUI greeter that reads the wayland-sessions entry hyprland ships,
@@ -82,11 +74,6 @@ qt6ct
 
 # network: systemd-networkd and systemd-resolved ship with systemd; Wi-Fi's
 # iwd is in hardware/wifi.txt
-# the VPN (services/Vpn.qml): WireGuard through wg-quick, the kill switch in
-# nftables, natpmpc for the forwarded port
-wireguard-tools  #? Shell extras: VPN module (WireGuard)
-nftables  #? Shell extras: VPN module (WireGuard)
-libnatpmp  #? Shell extras: VPN module (WireGuard)
 
 # audio
 pipewire
@@ -130,18 +117,7 @@ grim
 slurp
 # annotates a screenshot from its notification (screenshot.sh)
 satty  #? Shell extras: Screenshot annotation (satty)
-# reads the text in a screenshot region (screenshot.sh text)
-tesseract  #? Shell extras: Text from screenshots (tesseract)
-tesseract-data-eng  #? Shell extras: Text from screenshots (tesseract)
 hyprpicker
-# screen recording and instant replay, encoded on the GPU (services/Recorder.qml)
-gpu-screen-recorder  #? Shell extras: Screen recording and replays
-# phone link: the phone on screen (scrcpy over adb; qrencode draws the
-# wireless-debugging pairing code)
-scrcpy  #? Shell extras: Phone link (scrcpy, adb)
-android-tools  #? Shell extras: Phone link (scrcpy, adb)
-android-udev  #? Shell extras: Phone link (scrcpy, adb)
-qrencode  #? Shell extras: Phone link (scrcpy, adb)
 # the phone link's picker for files to send (services/PhoneLink.qml)
 zenity
 hypridle
@@ -173,23 +149,16 @@ adw-gtk-theme
 # reads no gsettings, only XSETTINGS; AppearanceSync writes and runs it
 xsettingsd
 
-# fonts
+# fonts. Each of the shell's styles is set in one of these; the others are in
+# extras.txt
 ttf-ubuntu-nerd  #= Fonts: Ubuntu and Ubuntu Mono (the shell's fonts)
 ttf-ubuntu-mono-nerd  #= Fonts: Ubuntu and Ubuntu Mono (the shell's fonts)
-otf-commit-mono-nerd  #? Fonts: Commit Mono
-otf-geist-mono-nerd  #? Fonts: Geist Mono
-ttf-cascadia-code-nerd  #? Fonts: Cascadia Code
-ttf-firacode-nerd  #? Fonts: Fira Code
-ttf-hack-nerd  #? Fonts: Hack
-ttf-iosevka-nerd  #? Fonts: Iosevka
-ttf-ibmplex-mono-nerd  #? Fonts: IBM Plex Mono
-ttf-jetbrains-mono-nerd  #? Fonts: JetBrains Mono
-ttf-martian-mono-nerd  #? Fonts: Martian Mono
-ttf-mononoki-nerd  #? Fonts: mononoki
-ttf-sourcecodepro-nerd  #? Fonts: Source Code Pro
-ttf-space-mono-nerd  #? Fonts: Space Mono
-ttf-terminus-nerd  #? Fonts: Terminus
-ttf-victor-mono-nerd  #? Fonts: Victor Mono
+otf-geist-mono-nerd  #? Fonts: The styles' fonts (Iosevka, Geist Mono, Terminus, ...)
+ttf-cascadia-code-nerd  #? Fonts: The styles' fonts (Iosevka, Geist Mono, Terminus, ...)
+ttf-iosevka-nerd  #? Fonts: The styles' fonts (Iosevka, Geist Mono, Terminus, ...)
+ttf-ibmplex-mono-nerd  #? Fonts: The styles' fonts (Iosevka, Geist Mono, Terminus, ...)
+ttf-space-mono-nerd  #? Fonts: The styles' fonts (Iosevka, Geist Mono, Terminus, ...)
+ttf-terminus-nerd  #? Fonts: The styles' fonts (Iosevka, Geist Mono, Terminus, ...)
 noto-fonts  #= Fonts: Noto, with emoji
 noto-fonts-emoji  #= Fonts: Noto, with emoji
 
@@ -217,28 +186,16 @@ mpv  #= Media & creative: mpv (video and music player)
 # of qt6-base, but nothing here should rely on that to keep being true.
 xdg-utils
 
-# apps
-obsidian  #? Office & notes: Obsidian
-# mail; install.sh makes it the mailto: handler
-thunderbird  #? Communication: Thunderbird
-# terminal file manager the shell themes (AppearanceSync's yazi flavor)
-yazi  #? Utilities: yazi (terminal file manager)
-# disk usage browser, Settings > Storage's "ncdu over /"
-ncdu  #? Utilities: ncdu (disk usage)
-
 # power and brightness (the backlight's brightnessctl is in
 # hardware/backlight.txt, BlueZ in hardware/bluetooth.txt)
 # External monitors' brightness over DDC/CI (services/DdcBrightness.qml); its
 # package loads i2c-dev and gives the seat user the /dev/i2c-* nodes
 ddcutil  #? Shell extras: External monitor brightness (ddcutil)
 upower
-# Drives both levers this chip actually responds to: the ACPI
-# platform_profile the firmware exposes, and intel_pstate's EPP. The bar's
+# Drives both the ACPI platform_profile the firmware exposes and the CPU
+# driver's energy preference (EPP). The bar's
 # battery flyout switches profiles over its DBus interface.
 power-profiles-daemon
 
 # shell prompt
 starship
-
-# torrents; the VPN module can restrict it to the tunnel
-qbittorrent  #? Utilities: qBittorrent

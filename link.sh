@@ -87,7 +87,8 @@ backup_conflicts() {
 
 backup_conflicts
 
-log "linking: ${stow_pkgs[*]}"
+log "linking the dotfiles"
+note "${stow_pkgs[*]}"
 (cd dotfiles && stow -t "$HOME" -R "${stow_pkgs[@]}")
 
 # The files Settings rewrites are this machine's own: copied once from
@@ -132,11 +133,13 @@ if ! grep -q 'systemctl hibernate' "$idle"; then
   sed -n '/^# 1 h: hibernate/,$p' "$defaults/hypridle-$machine.defaults.conf" | sed '1i\\' >> "$idle"
   log "hypridle.conf: added the Hibernate step (off)"
 fi
+binds_seen=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/binds.seen.lua
+[[ -e $HOME/.config/hypr/binds.lua ]] || cp "$defaults/binds.defaults.lua" "$binds_seen"
 seed binds.defaults.lua          "$HOME/.config/hypr/binds.lua"
 # binds added to the defaults since the last run go into binds.lua too
 if command -v node &>/dev/null; then
   node tools/merge-binds.mjs "$defaults/binds.defaults.lua" "$HOME/.config/hypr/binds.lua" \
-    "${XDG_STATE_HOME:-$HOME/.local/state}/singularity/binds.seen.lua" | while IFS= read -r line; do log "binds.lua: $line"; done \
+    "$binds_seen" | while IFS= read -r line; do log "binds.lua: $line"; done \
     || log "binds.lua: the new defaults couldn't be merged in"
 fi
 seed hyprlock.defaults.conf      "$HOME/.config/hypr/hyprlock.conf"
@@ -182,4 +185,5 @@ if [[ -d .git ]]; then
   git config fetch.prune true
 fi
 
-log "done. verify a link with: ls -l ~/.config/hypr/hyprland.lua"
+# install.sh, which has a log open, goes on from here
+[[ -n $run_log ]] || log "done"

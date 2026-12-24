@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Bring this clone up to date and apply it: commit local edits, pull, push what is ahead, relink, then install what
-# packages/*.txt lists that isn't installed yet, less what install.sh's
-# choices turned off. Local commits and uncommitted changes are kept. The bar's Updates and Settings › Software Update run it.
+# Brings this clone up to date and applies it: commits local edits, pulls,
+# pushes what is ahead, relinks, then installs what packages/*.txt lists and
+# install.sh's choices want that isn't there yet. Local commits and changes are
+# kept. The bar's Updates and Settings > Software Update run it.
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -138,8 +139,8 @@ main() {
   source ./scripts/hardware.sh
   local machine
   select_machine || return
-  skipping steam || enable_multilib
-  cachyos_wanted && enable_cachyos
+  if multilib_wanted; then enable_multilib; fi
+  if cachyos_wanted; then enable_cachyos; fi
   local -a lists extra=() more
   local f
   mapfile -t lists < <(machine_lists "$machine")
