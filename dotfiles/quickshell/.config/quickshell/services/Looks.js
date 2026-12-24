@@ -1,7 +1,7 @@
 // The shell's looks: named sets of colours Theme hands out. Components
 // never read this file; they ask Theme for a role. Switch with the
 // Appearance page, the Control Centre or `qs ipc call look set <name>`.
-// A look holds colours only; the rest of Appearance is the style's
+// A look holds colours and a wallpaper; the rest of Appearance is the style's
 // (Styles.js), so picking a look never changes the style or its default.
 //
 // A look has two halves:
@@ -14,6 +14,7 @@
 //     good, alert  status hues
 //     scrim        how dark full-screen overlays dim
 //     motion       a factor on every animation (0: never moves)
+//     wallpaper    optional image in wallpapers/, put up when the look is picked
 //     layout       optional bar arrangement as Bar Widgets stores it
 //                  ({ left, centre, right, hidden, anchor }); replaces the
 //                  user's while the look is on
@@ -49,6 +50,7 @@ var looks = {
         accent: "#5555c8",
         // desaturated hard, so they read as a tinted grey rather than alerts
         good: "#7d9b7d", alert: "#a87676",
+        wallpaper: "pissarro_boulevard_montmartre_at_night.jpg",
         settings: {},
     },
     // Ports of well-known editor themes: their grounds and foregrounds laid

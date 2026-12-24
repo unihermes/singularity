@@ -870,13 +870,14 @@ Singleton {
         }
     }
 
-    // The look's colours, leaving the style and everything it holds.
+    // The look's colours and wallpaper, leaving the style and everything it holds.
     function applyLook(name) {
         var l = Looks.looks[name]
         if (!l) return
         root.applyLayout(adapter.look, name)
         adapter.look = name
         applyValues(l.settings)
+        if (l.wallpaper) Wallpaper.setNamed(l.wallpaper)
     }
 
     // a look's own module layout replaces Bar Widgets', which is set aside

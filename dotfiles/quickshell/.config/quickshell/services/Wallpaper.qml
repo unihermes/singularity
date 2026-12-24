@@ -60,6 +60,12 @@ Singleton {
         fadeCount++
     }
 
+    // one of the images by its file name
+    function setNamed(file) {
+        var path = folder + "/" + file
+        if (images.indexOf(path) !== -1) set(path)
+    }
+
     // the fade numbered n has played: swap the real wallpaper
     function commit(n) {
         if (n !== fadeCount || !fading) return
