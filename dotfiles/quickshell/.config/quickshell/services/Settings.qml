@@ -1092,6 +1092,9 @@ Singleton {
         // a look that's since been renamed or removed falls back
         onLoaded: {
             root.ready = true
+            // the shell repairs the file. The chat host can be running older
+            // code, which would take a newer choice for a bad value.
+            if (Quickshell.env("SINGULARITY_AI_HOST") === String(Quickshell.processId)) return
             if (!Looks.looks[adapter.look]) adapter.look = Looks.fallback
             // Flat gave way to Ubuntu
             if (!Styles.get(adapter.style)) root.setStyle(adapter.style === "flat" ? "ubuntu" : Values.defaults.style)
