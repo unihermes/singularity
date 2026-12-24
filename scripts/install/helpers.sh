@@ -55,39 +55,11 @@ build_helpers() {
 # What Settings runs through pkexec.
 install_helpers() {
   log "installing the helpers Settings uses"
-  # The pkexec helpers live in /usr/local/lib/singularity, off PATH, so they
-  # don't turn up in shell completion; remove copies from the old location.
-  for old in singularity-remove singularity-vpn singularity-boot singularity-charge \
-             singularity-autologin linux-bootmgr-first; do
-    [[ -e /usr/local/bin/$old ]] && sudo rm -f "/usr/local/bin/$old"
-  done
-
-  # singularity-remove: removes packages the user installed, with their unused
-  # dependencies, for Settings > Software Update, through pkexec.
-  put /usr/local/lib/singularity/singularity-remove
-  put /usr/share/polkit-1/actions/org.singularity.remove.policy
-
-  # singularity-vpn: brings the WireGuard tunnel up or down and sets the kill
-  # switch, for the VPN module through pkexec. Keeps only a config's tunnel
-  # keys, so nothing in one runs as root.
-  put /usr/local/lib/singularity/singularity-vpn
-  put /usr/share/polkit-1/actions/org.singularity.vpn.policy
-
-  # singularity-boot: lists systemd-boot's entries and sets the default
-  # (LoaderEntryDefault, or Windows' own entry first in the firmware BootOrder)
-  # for Settings > Startup, through pkexec with a polkit
-  # action for the local session. Root-owned in /usr/local/lib/singularity, off PATH.
-  if [[ -n $esp ]]; then
-    put /usr/local/lib/singularity/singularity-boot
-    put /usr/share/polkit-1/actions/org.singularity.boot.policy
-  fi
-
-  # singularity-charge: the firmware's battery charge mode and limits
-  # (dell_laptop), for Settings > Power & Idle through pkexec. Takes only a mode
-  # and two numbers; root-owned in /usr/local/lib/singularity, off PATH.
-  if has charge-modes; then
-    put /usr/local/lib/singularity/singularity-charge
-    put /usr/share/polkit-1/actions/org.singularity.charge.policy
-  fi
+  local dir=/usr/local/lib/singularity actions=/usr/share/polkit-1/actions/org.singularity
+  # They live off PATH, so they don't turn up in shell completion. Each says at
+  # its top what it does and takes; its polkit action is for the local session.
+  put "$dir"/singularity-{remove,vpn} "$actions".{remove,vpn}.policy
+  if [[ -n $esp ]]; then put "$dir/singularity-boot" "$actions.boot.policy"; fi
+  if has charge-modes; then put "$dir/singularity-charge" "$actions.charge.policy"; fi
   return 0
 }

@@ -34,7 +34,7 @@ install_cmdline() {
     return 1
   fi
   if [[ -s $tmp ]] && { [[ $cmdline_mode == grub ]] || grep -q 'root=' "$tmp"; }; then
-    [[ -f $f.singularity.bak ]] || sudo cp "$f" "$f.singularity.bak"
+    backup "$f"
     sudo cp "$tmp" "$f"
     rm -f "$tmp"
     return 0
@@ -91,7 +91,7 @@ early_modules() {
   done
   (( ${#missing[@]} )) || return 0
   note "loading ${missing[*]} from the initramfs"
-  [[ -f $mkconf.singularity.bak ]] || sudo cp "$mkconf" "$mkconf.singularity.bak"
+  backup "$mkconf"
   if grep -q '^MODULES=(' "$mkconf"; then
     sudo sed -i -E "s/^MODULES=\(([^)]*)\)/MODULES=(\1 ${missing[*]})/; s/^MODULES=\( /MODULES=(/" "$mkconf"
   else
@@ -133,7 +133,7 @@ setup_boot() {
   for preset in /etc/mkinitcpio.d/*.preset; do
     grep -Eqs '^[^#]*--splash' "$preset" || continue
     note "removing the Arch splash from ${preset##*/}"
-    [[ -f $preset.singularity.bak ]] || sudo cp "$preset" "$preset.singularity.bak"
+    backup "$preset"
     sudo sed -i -E '/^[^#]/ s/ ?--splash[= ][^ "'\'']*//' "$preset"
     rebuild_initramfs=1
   done
@@ -143,7 +143,7 @@ setup_boot() {
   loaderconf=$esp/loader/loader.conf
   if step_on boot-menu && [[ -n $esp ]] && sudo test -f "$loaderconf" && ! sudo grep -Eqx 'timeout[[:space:]]+0' "$loaderconf"; then
     log "hiding the boot menu"
-    sudo test -f "$loaderconf.singularity.bak" || sudo cp "$loaderconf" "$loaderconf.singularity.bak"
+    backup "$loaderconf"
     sudo sed -i -E '/^[[:space:]]*timeout([[:space:]]|$)/d' "$loaderconf"
     echo 'timeout 0' | sudo tee -a "$loaderconf" >/dev/null
   fi
@@ -167,7 +167,7 @@ setup_boot() {
       if [[ -z $uki ]]; then
         uki=${linux_uki%/*}/arch-$kernel.efi
         log "building $kernel as a unified kernel image"
-        sudo cp "$preset" "$preset.singularity.bak"
+        backup "$preset"
         sudo sed -i -E -e "s|^#?default_uki=.*|default_uki=\"$uki\"|" -e 's|^default_image=|#&|' "$preset"
         rebuild_initramfs=1
       fi
@@ -203,9 +203,7 @@ setup_dual_boot() {
     $setup_only || sudo pacman -S --needed --noconfirm efibootmgr >/dev/null
     if step_on dual-boot && efibootmgr 2>/dev/null | grep -q 'Windows Boot Manager'; then
       log "keeping systemd-boot first in the firmware boot order"
-      put /usr/local/lib/singularity/linux-bootmgr-first
-      put /etc/systemd/system/linux-bootmgr-first.service
-      sudo systemctl daemon-reload
+      put /usr/local/lib/singularity/linux-bootmgr-first /etc/systemd/system/linux-bootmgr-first.service
       quiet sudo systemctl enable linux-bootmgr-first.service
     fi
     # windows-esp-sync's copy of Windows Boot Manager on systemd-boot's ESP made

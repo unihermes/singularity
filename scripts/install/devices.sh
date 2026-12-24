@@ -27,7 +27,7 @@ tune_devices() {
     early_modules nvidia nvidia_modeset nvidia_uvm nvidia_drm
     if grep -Eq '^HOOKS=\(.*\<kms\>' "$mkconf"; then
       note "leaving the integrated GPU out of the initramfs"
-      [[ -f $mkconf.singularity.bak ]] || sudo cp "$mkconf" "$mkconf.singularity.bak"
+      backup "$mkconf"
       sudo sed -i -E '/^HOOKS=/ { s/ kms\>//; s/\(kms /(/ }' "$mkconf"
       rebuild_initramfs=1
     fi
@@ -43,33 +43,23 @@ tune_devices() {
   # --- fans (desktop) ------------------------------------------------------
   # it87 for the board's fan headers needs ACPI's port claim ignored, or
   # CoolerControl sees only the GPU fans. Loaded at boot, not in the initramfs.
-  fanconf=/etc/modprobe.d/singularity-it87.conf
-  fanload=/etc/modules-load.d/singularity-it87.conf
-  if has ite-superio && ! grep -qs 'ignore_resource_conflict=1' "$fanconf"; then
-    note "setting up the motherboard fan driver"
-    echo 'options it87 ignore_resource_conflict=1' | sudo tee "$fanconf" >/dev/null
-    echo 'it87' | sudo tee "$fanload" >/dev/null
+  if has ite-superio && put_new /etc/modprobe.d/singularity-it87.conf; then
+    put /etc/modules-load.d/singularity-it87.conf
     sudo modprobe it87 || warn "it87 did not load -- is it87-dkms-git built? see dkms status"
   fi
 
   # --- panel self refresh --------------------------------------------------
   # PSR off: some laptop panels stay black after a resume. A modprobe.d
   # option, so cmdline rewrites can't drop it.
-  psrconf=/etc/modprobe.d/singularity-i915.conf
-  if has intel-panel && ! grep -qs 'enable_psr=0' "$psrconf"; then
-    note "disabling i915 panel self refresh"
-    echo 'options i915 enable_psr=0' | sudo tee "$psrconf" >/dev/null
+  if has intel-panel && put_new /etc/modprobe.d/singularity-i915.conf; then
     rebuild_initramfs=1
   fi
 
   # --- webcam (opt-in) ----------------------------------------------------
   # The IPU6 webcam stack blacklisted when picked: it can cost ~10s of stalled module loading at
   # boot, and a kernel oops at shutdown after hibernation.
-  vscconf=/etc/modprobe.d/singularity-vsc.conf
-  vscmods=(mei_vsc ivsc_csi ivsc_ace intel_ipu6 ov01a10)
-  if step_on webcam-off && [[ "$(cat "$vscconf" 2>/dev/null)" != "$(printf 'blacklist %s\n' "${vscmods[@]}")" ]]; then
+  if step_on webcam-off && put_new /etc/modprobe.d/singularity-vsc.conf; then
     log "switching the webcam off"
-    printf 'blacklist %s\n' "${vscmods[@]}" | sudo tee "$vscconf" >/dev/null
     rebuild_initramfs=1
   fi
   return 0
@@ -95,7 +85,7 @@ setup_hibernation() {
   # into fstab only once it has been seen to work, or every boot fails a unit
   swapon --show=NAME --noheadings | grep -qx "$swapfile" || sudo swapon "$swapfile" || return 1
   if ! grep -Eq "^$swapfile[[:space:]]" /etc/fstab; then
-    [[ -f /etc/fstab.singularity.bak ]] || sudo cp /etc/fstab /etc/fstab.singularity.bak
+    backup /etc/fstab
     printf '%s none swap defaults 0 0\n' "$swapfile" | sudo tee -a /etc/fstab >/dev/null
   fi
 
@@ -103,7 +93,7 @@ setup_hibernation() {
   # the busybox-only resume hook has nothing to add.
   if [[ -f $mkconf ]] && ! grep -Eq '^HOOKS=\(.*\<(resume|systemd)\>' "$mkconf"; then
     note "adding the resume hook to the initramfs"
-    [[ -f $mkconf.singularity.bak ]] || sudo cp "$mkconf" "$mkconf.singularity.bak"
+    backup "$mkconf"
     # after filesystems and before fsck: the image has to be read back before
     # anything checks or mounts the disk it came from
     if grep -Eq '^HOOKS=\(.*\<fsck\>' "$mkconf"; then
@@ -126,7 +116,6 @@ setup_hibernation() {
   edit_cmdline resume "resume=UUID=$uuid"
   edit_cmdline resume_offset "resume_offset=$offset"
 }
-hibernation() { step_on hibernation; }
 
 # The reboot watchdog and compressed swap.
 setup_memory() {
@@ -134,7 +123,6 @@ setup_memory() {
   # systemd arms the hardware watchdog for 10 minutes on every reboot, and it
   # keeps running through the firmware's POST; off here.
   put /etc/systemd/system.conf.d/singularity.conf
-  sudo systemctl daemon-reload
 
   # --- zram ----------------------------------------------------------------
   # Compressed swap in RAM (zstd, half of RAM up to 4G), above any swapfile in
@@ -142,7 +130,6 @@ setup_memory() {
   if step_on zram && [[ ! -f /etc/systemd/zram-generator.conf ]] && pacman -Q zram-generator &>/dev/null; then
     log "setting up zram swap"
     put /etc/systemd/zram-generator.conf
-    sudo systemctl daemon-reload
     sudo systemctl start systemd-zram-setup@zram0.service || warn "zram did not start; it will from the next boot"
   fi
   if [[ -f /etc/systemd/zram-generator.conf ]]; then
@@ -155,38 +142,21 @@ setup_memory() {
 setup_sleep() {
   # Links behind Intel VMD stay at full power when the firmware denies ASPM,
   # which keeps s2idle out of S0ix; the hook turns ASPM L1 on around each sleep.
-  put /usr/lib/systemd/system-sleep/singularity-vmd-aspm
-  put /usr/lib/systemd/system-sleep/singularity-hibernate-window
+  put /usr/lib/systemd/system-sleep/singularity-{vmd-aspm,hibernate-window}
 
   # Suspend lasts 55 min before hibernating (lid.sh suspends after 5 min and
-  # wants 1 h in all; change both together).
-  sleepconf=/etc/systemd/sleep.conf.d/singularity.conf
-  if hibernation && ! grep -qsx 'HibernateDelaySec=55min' "$sleepconf"; then
-    note "hibernating after 55 min of lid-closed suspend"
-    sudo mkdir -p "${sleepconf%/*}"
-    printf '[Sleep]\nHibernateDelaySec=55min\n' | sudo tee "$sleepconf" >/dev/null
-  fi
-
-  # The hibernation image capped at 4G, so the kernel drops cache before the
+  # wants 1 h in all; change both together). The hibernation image is capped at 4G, so the kernel drops cache before the
   # snapshot and resume (single-threaded LZO; Arch has no LZ4) stays quick.
-  imageconf=/etc/tmpfiles.d/singularity-hibernate.conf
-  image_size=4294967296
-  if hibernation && ! grep -qs "image_size .* $image_size\$" "$imageconf"; then
-    note "capping the hibernation image at $((image_size / 1024 ** 3))G"
-    printf 'w /sys/power/image_size - - - - %s\n' "$image_size" \
-      | sudo tee "$imageconf" >/dev/null
-    sudo systemd-tmpfiles --create "$imageconf"
+  if step_on hibernation; then
+    put /etc/systemd/sleep.conf.d/singularity.conf
+    if put_new /etc/tmpfiles.d/singularity-hibernate.conf; then
+      sudo systemd-tmpfiles --create /etc/tmpfiles.d/singularity-hibernate.conf
+    fi
   fi
 
   # The touchpad can't wake the machine: its GPIO interrupt kept bouncing
   # s2idle back out. lid.sh's stay_dark() catches the strays.
-  touchpadrule=/etc/udev/rules.d/90-singularity-touchpad-wake.rules
-  if has i2c-touchpad && ! grep -qs 'i2c_hid_acpi' "$touchpadrule"; then
-    note "disarming the touchpad as a wake source"
-    sudo mkdir -p "${touchpadrule%/*}"
-    printf '%s\n' \
-      'ACTION=="add|change", SUBSYSTEM=="i2c", DRIVER=="i2c_hid_acpi", ATTR{power/wakeup}="disabled"' \
-      | sudo tee "$touchpadrule" >/dev/null
+  if has i2c-touchpad && put_new /etc/udev/rules.d/90-singularity-touchpad-wake.rules; then
     sudo udevadm control --reload
     sudo udevadm trigger --subsystem-match=i2c --action=change
   fi

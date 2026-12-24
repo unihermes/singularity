@@ -66,19 +66,17 @@ commit_local_edits() {
   [[ $(git config --type=bool singularity.autoCommit || echo true) == true ]] || return 0
   local path want cur
   local -a behind=()
-  if [[ -f .gitmodules ]]; then
-    while read -r _ path; do
-      [[ -e $path/.git ]] || continue
-      if [[ -n $(git -C "$path" status --porcelain --untracked-files=no) ]]; then
-        log "committing local edits in $path"
-        git -C "$path" commit --quiet -a -m "Local edits, committed by update.sh" \
-          || warn "couldn't commit in $path"
-      fi
-      want=$(git rev-parse "HEAD:$path") && cur=$(git -C "$path" rev-parse HEAD) || continue
-      [[ $cur == "$want" ]] || git -C "$path" merge-base --is-ancestor "$want" "$cur" 2>/dev/null \
-        || behind+=("$path")
-    done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
-  fi
+  while read -r path; do
+    [[ -e $path/.git ]] || continue
+    if [[ -n $(git -C "$path" status --porcelain --untracked-files=no) ]]; then
+      log "committing local edits in $path"
+      git -C "$path" commit --quiet -a -m "Local edits, committed by update.sh" \
+        || warn "couldn't commit in $path"
+    fi
+    want=$(git rev-parse "HEAD:$path") && cur=$(git -C "$path" rev-parse HEAD) || continue
+    [[ $cur == "$want" ]] || git -C "$path" merge-base --is-ancestor "$want" "$cur" 2>/dev/null \
+      || behind+=("$path")
+  done < <(submodules)
   git add --update
   (( ${#behind[@]} == 0 )) || git reset --quiet -- "${behind[@]}"
   if ! git diff --cached --quiet; then
@@ -95,11 +93,9 @@ commit_local_edits() {
 push_ahead() {
   [[ $(git config --type=bool singularity.autoPush || echo true) == true ]] || return 0
   local path
-  if [[ -f .gitmodules ]]; then
-    while read -r _ path; do
-      [[ -e $path/.git ]] && push_repo "$path"
-    done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
-  fi
+  while read -r path; do
+    [[ ! -e $path/.git ]] || push_repo "$path"
+  done < <(submodules)
   push_repo .
   return 0
 }
@@ -139,21 +135,11 @@ main() {
   source ./scripts/hardware.sh
   local machine
   select_machine || return
-  if multilib_wanted; then enable_multilib; fi
-  if cachyos_wanted; then enable_cachyos; fi
-  local -a lists extra=() more
-  local f
-  mapfile -t lists < <(machine_lists "$machine")
-  for f in "${lists[@]}"; do
-    mapfile -t more < <(wanted "$f")
-    extra+=("${more[@]}")
-  done
-  split_repo_aur "${extra[@]}"
+  enable_repos
+  collect_packages
 
-  local -a want new
-  mapfile -t want < <(wanted packages/pacman.txt)
-  want+=("${repo_pkgs[@]}")
-  mapfile -t new < <(pacman -T "${want[@]}" || true)
+  local -a new
+  mapfile -t new < <(pacman -T "${repo_pkgs[@]}" || true)
   if (( ${#new[@]} > 0 )); then
     log "installing ${new[*]}"
     sudo pacman -S --needed "${new[@]}"
@@ -161,9 +147,7 @@ main() {
 
   # Not --noconfirm: the PKGBUILD diffs are worth reading, as in install.sh.
   remove_noctalia_qs
-  mapfile -t want < <(wanted packages/aur.txt)
-  want+=("${aur_pkgs[@]}")
-  mapfile -t new < <(pacman -T "${want[@]}" || true)
+  mapfile -t new < <(pacman -T "${aur_pkgs[@]}" || true)
   if (( ${#new[@]} > 0 )); then
     log "installing ${new[*]} from the AUR"
     yay -S --needed --answerclean None $(aur_names "${new[@]}")

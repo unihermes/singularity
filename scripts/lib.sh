@@ -47,14 +47,29 @@ quiet() {
   return "$rc"
 }
 
-# put PATH -- installs system/PATH (the repo's root-owned files) at PATH,
-# executable where the repo's copy is
+# put PATH... -- installs system/PATH (the repo's root-owned files) at PATH,
+# executable where the repo's copy is; systemd rereads its files after
 put() {
-  local mode=644
-  [[ -x system$1 ]] && mode=755
-  note "writing $1"
-  sudo install -D -m "$mode" "system$1" "$1"
+  local path mode reload=false
+  for path; do
+    mode=644
+    if [[ -x system$path ]]; then mode=755; fi
+    note "writing $path"
+    sudo install -D -m "$mode" "system$path" "$path" || return
+    if [[ $path == /etc/systemd/* ]]; then reload=true; fi
+  done
+  if $reload; then sudo systemctl daemon-reload; fi
 }
+
+# put_new PATH -- put, only when PATH differs; false when it was already there
+put_new() {
+  if cmp -s "system$1" "$1"; then return 1; fi
+  put "$1"
+}
+
+# backup PATH -- a root-owned file's original, copied to PATH.singularity.bak
+# before the first change to it
+backup() { sudo test -e "$1.singularity.bak" || sudo cp "$1" "$1.singularity.bak"; }
 
 # a unit is installed if `systemctl cat` finds it, or its file exists
 # (templates)
@@ -98,6 +113,11 @@ picked() { [[ -s $choices_file ]] && grep -qxF -- "+$1" "$choices_file"; }
 # a package list as the choices have it (scripts/wanted.awk)
 wanted() { awk -v choices="$choices_file" -f "$(dirname "${BASH_SOURCE[0]}")/wanted.awk" "$1"; }
 
+# each git submodule's path, one per line
+submodules() {
+  [[ ! -f .gitmodules ]] || git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | cut -d' ' -f2-
+}
+
 # Brings each git submodule to the commit this checkout records: a missing
 # one is cloned, one behind it moves up (staying on its branch when it is on
 # one). One with uncommitted changes, or commits the record doesn't have yet,
@@ -107,7 +127,7 @@ sync_submodules() {
   git rev-parse --git-dir &>/dev/null || return 0
   local path want cur
   git submodule sync --quiet
-  while read -r _ path; do
+  while read -r path; do
     if [[ ! -e $path/.git ]]; then
       log "fetching $path"
       git submodule update --init --quiet -- "$path" || warn "couldn't fetch $path"
@@ -131,5 +151,5 @@ sync_submodules() {
     else
       git submodule update --quiet -- "$path" || warn "couldn't update $path"
     fi
-  done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
+  done < <(submodules)
 }

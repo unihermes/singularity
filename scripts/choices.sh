@@ -250,15 +250,15 @@ choose() {
       IFS= read -rsn2 -t 0.05 rest < /dev/tty || true
       key+=$rest
     fi
+    if [[ ${items[cur]} == @preset && $key == @(' '|x|''|$'\e[C'|l) ]]; then
+      choice_preset=$([[ $choice_preset == laptop ]] && echo desktop || echo laptop)
+      result=3; break
+    fi
     case $key in
       $'\e[A'|k) (( cur > 0 )) && cur=$(( cur - 1 )) ;;
       $'\e[B'|j) (( cur < ${#items[@]} - 1 )) && cur=$(( cur + 1 )) ;;
       ' '|x)
         if [[ -z $menu ]]; then
-          if [[ ${items[cur]} == @preset ]]; then
-            choice_preset=$([[ $choice_preset == laptop ]] && echo desktop || echo laptop)
-            result=3; break
-          fi
           [[ -n ${items[cur]} ]] && _choice_flip "${items[cur]}"
         else
           key=${choice_keys[${items[cur]}]}
@@ -270,9 +270,6 @@ choose() {
           [[ $key == '' ]] && menu="" cur=$back top=0
         elif [[ -z ${items[cur]} ]]; then
           [[ $key == '' ]] && break
-        elif [[ ${items[cur]} == @preset ]]; then
-          choice_preset=$([[ $choice_preset == laptop ]] && echo desktop || echo laptop)
-          result=3; break
         else
           menu=${items[cur]} back=$cur cur=0 top=0
         fi ;;

@@ -40,7 +40,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `install.sh`: the menu's steps (`choice_add`, `step_on`) and the order of the run; its parts are in
   `scripts/install/`, per-app fixes in `scripts/apps/` (one file each, `applies` and `apply`). `log` shows a
   line, `note` and `quiet` only log it (`scripts/lib.sh`). New apps and steps are opt-in (`#+`, `optin`).
-- `system/`: root-owned files that install.sh's `put` copies to the same path under `/`.
+- `system/`: root-owned files that install.sh's `put` copies to the same path under `/` (`put_new`: only
+  when they differ). It `backup`s a file of the system's own before editing it.
 - `qs/DESIGN.md`: UI design reference; grep its `##` headings and read only the section needed.
 - `TODO.md`: "add to the to-do" = a new numbered item; remove done items, keep the file when empty.
 
@@ -56,6 +57,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 
 Never open, move or focus test windows, flyouts or the pointer on the user's screens: they
 are using them. Anything shown while testing goes on a virtual output, and is removed after.
+Keep it up briefly: a workspace the user switches to meanwhile can open on it.
 
 - **The shell:** `python3 tools/test-shell.py start [style]` runs a copy of `qs/` as it is on
   disk, on a virtual screen with its own home and settings. `ipc t go <flyout> [page]`,

@@ -4,12 +4,8 @@
 install_packages() {
   remove_noctalia_qs
 
-  if multilib_wanted; then enable_multilib; fi
-  # linux-cachyos comes from CachyOS's repo
-  if cachyos_wanted; then
-    enable_cachyos
-    pacman -Q linux-cachyos &>/dev/null || new_kernel=1
-  fi
+  enable_repos
+  if cachyos_wanted && ! pacman -Q linux-cachyos &>/dev/null; then new_kernel=1; fi
 
   log "updating the system and installing the build tools"
   sudo pacman -Syu --needed --noconfirm base-devel git stow
@@ -23,34 +19,17 @@ install_packages() {
   fi
   yay --version >/dev/null || die "yay didn't install"
 
-  # Reads a package list, less what the choices turned off, into an array.
-  # Not `| xargs`, which gives the child /dev/null as stdin, so any prompt aborts.
-  read_list() {
-    local -n _out=$1
-    mapfile -t _out < <(wanted "$2")
-  }
-
-  # the machine's lists (repo and AUR packages mixed), split between pacman and yay
-  extra_pkgs=()
-  for f in "${lists[@]}"; do
-    read_list more "$f"
-    extra_pkgs+=("${more[@]}")
-  done
-  split_repo_aur "${extra_pkgs[@]}"
+  collect_packages
   note "package lists: ${lists[*]#packages/}"
 
   log "installing packages from the repositories"
-  read_list pacman_pkgs packages/pacman.txt
-  pacman_pkgs+=("${repo_pkgs[@]}")
   # nvidia-open-dkms (built for every kernel) replaces nvidia-open, which
   # conflicts with it and only fits the stock linux
-  if [[ " ${pacman_pkgs[*]} " == *" nvidia-open-dkms "* ]] && pacman -Q nvidia-open &>/dev/null; then
+  if [[ " ${repo_pkgs[*]} " == *" nvidia-open-dkms "* ]] && pacman -Q nvidia-open &>/dev/null; then
     log "switching nvidia-open for nvidia-open-dkms"
     sudo pacman -S --noconfirm --ask 4 nvidia-open-dkms
   fi
-  if (( ${#pacman_pkgs[@]} > 0 )); then
-    sudo pacman -S --needed --noconfirm "${pacman_pkgs[@]}"
-  fi
+  sudo pacman -S --needed --noconfirm "${repo_pkgs[@]}"
 
   # No <name>-debug packages from AUR builds, unless makepkg.conf already
   # says something about debug.
@@ -63,16 +42,9 @@ install_packages() {
 
   log "installing packages from the AUR"
   # Not --noconfirm, so PKGBUILD diffs are shown; --sudoloop keeps sudo alive
-  # through long builds.
-  machine_aur=("${aur_pkgs[@]}")
-  read_list aur_pkgs packages/aur.txt
-  aur_pkgs+=("${machine_aur[@]}")
-  if (( ${#aur_pkgs[@]} > 0 )); then
-    yay -S --needed --sudoloop --answerclean None $(aur_names "${aur_pkgs[@]}") || aur_failed=1
-  fi
-  # An AUR build breaking should not stop dotfiles and services from being set
-  # up. It gets reported again at the end so it cannot be missed.
-  if (( aur_failed )); then
+  # through long builds. One that breaks doesn't stop the rest of the install.
+  if ! yay -S --needed --sudoloop --answerclean None $(aur_names "${aur_pkgs[@]}"); then
+    aur_failed=1
     warn "one or more AUR packages failed, continuing"
   fi
 }

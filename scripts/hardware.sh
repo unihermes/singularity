@@ -36,7 +36,7 @@ multilib_wanted() { grep -qE '^(steam$|lib32-)' < <(machine_packages); }
 enable_multilib() {
   grep -q '^\[multilib\]' /etc/pacman.conf && return 0
   log "enabling [multilib] in /etc/pacman.conf"
-  [[ -f /etc/pacman.conf.singularity.bak ]] || sudo cp /etc/pacman.conf /etc/pacman.conf.singularity.bak
+  backup /etc/pacman.conf
   sudo sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' /etc/pacman.conf
   grep -q '^\[multilib\]' /etc/pacman.conf || { warn "could not enable [multilib]; gaming packages will fail"; return 0; }
   sudo pacman -Sy
@@ -59,7 +59,7 @@ enable_cachyos() {
   fi
   [[ -f /etc/pacman.d/cachyos-mirrorlist ]] ||
     echo 'Server = https://mirror.cachyos.org/repo/$arch/$repo' | sudo tee /etc/pacman.d/cachyos-mirrorlist >/dev/null
-  [[ -f /etc/pacman.conf.singularity.bak ]] || sudo cp /etc/pacman.conf /etc/pacman.conf.singularity.bak
+  backup /etc/pacman.conf
   printf '\n[cachyos]\nInclude = /etc/pacman.d/cachyos-mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
   sudo pacman -Sy
 }
@@ -74,6 +74,21 @@ split_repo_aur() {
   for p in "$@"; do
     if [[ -n ${repo[$p]:-} ]]; then repo_pkgs+=("$p"); else aur_pkgs+=("$p"); fi
   done
+}
+
+# the repositories beyond Arch's that this machine's packages need
+enable_repos() {
+  if multilib_wanted; then enable_multilib; fi
+  if cachyos_wanted; then enable_cachyos; fi
+}
+
+# every package wanted here, for pacman (repo_pkgs) and yay (aur_pkgs)
+collect_packages() {
+  local -a machine_pkgs
+  mapfile -t machine_pkgs < <(machine_packages)
+  split_repo_aur "${machine_pkgs[@]}"
+  mapfile -t -O "${#repo_pkgs[@]}" repo_pkgs < <(wanted packages/pacman.txt)
+  mapfile -t -O "${#aur_pkgs[@]}" aur_pkgs < <(wanted packages/aur.txt)
 }
 
 # The profile: the one asked for, else the saved one, else the detected one.

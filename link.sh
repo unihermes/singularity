@@ -19,7 +19,6 @@ command -v stow &>/dev/null || die "stow is not installed: sudo pacman -S stow"
 # floorp-css and any other submodule: the files below link into them
 sync_submodules
 
-mkdir -p "$HOME/.config"
 # systemd won't follow a symlinked drop-in directory, so it's created and
 # stow links the .conf inside
 mkdir -p "$HOME/.config/systemd/user/wireplumber.service.d"
@@ -111,28 +110,11 @@ seed() {
 idle_profile=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/idle-profile
 previous=$(cat "$idle_profile" 2>/dev/null || true)
 idle=$HOME/.config/hypr/hypridle.conf
-if [[ -z $previous && -f $idle ]]; then
-  if grep -q "desktop's default" "$idle"; then previous=desktop
-  elif grep -q "laptop's default" "$idle"; then previous=laptop; fi
-fi
 if [[ -n $previous && $previous != "$machine" && -f $idle ]]; then
   mv "$idle" "$idle.$previous.$(date +%Y%m%d-%H%M%S).bak"
 fi
-seed "hypridle-$machine.defaults.conf" "$HOME/.config/hypr/hypridle.conf" "$machine default"
+seed "hypridle-$machine.defaults.conf" "$idle" "$machine default"
 printf '%s\n' "$machine" > "$idle_profile"
-# Keep existing timings and enabled steps while routing sleep by hardware.
-sed -i -e 's#~/.config/hypr/lid.sh sleep#~/.config/hypr/sleep.sh sleep#g' \
-  -e 's#~/.config/hypr/lid.sh resume#~/.config/hypr/sleep.sh resume#g' \
-  -e 's#= brightnessctl -s set 1%#= [ -n "$(ls -A /sys/class/backlight)" ] \&\& brightnessctl -c backlight -s set 1%#' \
-  -e 's#= brightnessctl -r#= [ -n "$(ls -A /sys/class/backlight)" ] \&\& brightnessctl -c backlight -r#' "$idle"
-# Preserve existing idle timings while making the standard dim and restore quiet.
-sed -i -E '/brightnessctl -c backlight (-s set 1%|-r)/ { /qs ipc call brightness quietNext/! s#(=[[:space:]]*)#\1qs ipc call brightness quietNext >/dev/null 2>\&1; #; }' "$idle"
-sed -i 's#= grep -qsx 1 /sys/class/power_supply/\*/online || ~/.config/hypr/idle-suspend.sh$#= ~/.config/singularity/platform.sh has battery \&\& { grep -qsx 1 /sys/class/power_supply/*/online || ~/.config/hypr/idle-suspend.sh; }#' "$idle"
-if ! grep -q 'systemctl hibernate' "$idle"; then
-  sed -i -E 's#^([[:space:]]*(\#~ ?)?[[:space:]]*on-timeout[[:space:]]*=.*)systemctl suspend$#\1~/.config/hypr/idle-suspend.sh#' "$idle"
-  sed -n '/^# 1 h: hibernate/,$p' "$defaults/hypridle-$machine.defaults.conf" | sed '1i\\' >> "$idle"
-  log "hypridle.conf: added the Hibernate step (off)"
-fi
 binds_seen=${XDG_STATE_HOME:-$HOME/.local/state}/singularity/binds.seen.lua
 [[ -e $HOME/.config/hypr/binds.lua ]] || cp "$defaults/binds.defaults.lua" "$binds_seen"
 seed binds.defaults.lua          "$HOME/.config/hypr/binds.lua"
@@ -145,19 +127,6 @@ fi
 seed hyprlock.defaults.conf      "$HOME/.config/hypr/hyprlock.conf"
 if ! has fingerprint; then
   sed -i -E 's/^( *fingerprint:enabled *= *)true/\1false/' "$HOME/.config/hypr/hyprlock.conf"
-fi
-# the Discord share bind and its picker are gone: drop the bind from
-# binds.lua and the xdph.conf that pointed the portal at the picker
-binds=$HOME/.config/hypr/binds.lua
-if grep -q 'discord-share\.sh' "$binds" 2>/dev/null; then
-  sed -i -e '/^-- --- Discord ---$/d' -e '/Toggle Go Live Streaming keybind/d' -e '/discord-share\.sh/d' "$binds"
-  log "removed the Discord share bind from ${binds#"$HOME/"}"
-fi
-xdph=$HOME/.config/hypr/xdph.conf
-if grep -q 'share-picker\.sh' "$xdph" 2>/dev/null; then
-  rm -f "$xdph"
-  log "removed ${xdph#"$HOME/"}"
-  systemctl --user try-restart xdg-desktop-portal-hyprland.service 2>/dev/null || true
 fi
 seed alacritty.defaults.toml     "$HOME/.config/alacritty/alacritty.toml"
 seed ghostty.defaults.ghostty    "$HOME/.config/ghostty/config.ghostty"

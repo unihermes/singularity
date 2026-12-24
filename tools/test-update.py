@@ -33,8 +33,7 @@ class UpdatePull(unittest.TestCase):
         shutil.copy(ROOT / "scripts/lib.sh", self.other / "scripts")
         self.script("other/link.sh", "#!/bin/sh\n")
         (self.other / "scripts/hardware.sh").write_text(
-            "select_machine() { machine=test; }\nmultilib_wanted() { false; }\ncachyos_wanted() { false; }\n"
-            "machine_lists() { :; }\nsplit_repo_aur() { repo_pkgs=(); aur_pkgs=(); }\n")
+            "select_machine() { machine=test; }\nenable_repos() { :; }\ncollect_packages() { repo_pkgs=(); aur_pkgs=(); }\n")
         (self.other / "packages").mkdir()
         for name in ("pacman", "aur"):
             (self.other / f"packages/{name}.txt").write_text("")

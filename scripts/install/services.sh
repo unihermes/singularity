@@ -9,16 +9,10 @@ setup_network() {
     note "adding DHCP configs for systemd-networkd"
     if has wifi; then put /etc/systemd/network/25-wireless.network; fi
     put /etc/systemd/network/20-wired.network
-  elif [[ $(cat /etc/systemd/network/20-wired.network 2>/dev/null) == $'[Match]\nType=ether\n\n[Link]\nRequiredForOnline=no\n\n[Network]\nDHCP=yes' ]]; then
-    # The config an earlier install.sh wrote, unedited: bring it up to date.
-    note "letting the wired link count towards being online"
-    put /etc/systemd/network/20-wired.network
-    systemctl is-active -q systemd-networkd && sudo networkctl reload
   fi
   # --any: one link online is enough, so an unplugged port or idle Wi-Fi never
   # makes boot sit out wait-online's full timeout.
   put /etc/systemd/system/systemd-networkd-wait-online.service.d/singularity.conf
-  sudo systemctl daemon-reload
 
   # NetworkManager and wpa_supplicant disabled (not stopped, so this run keeps
   # its connection): they'd fight networkd and iwd.
@@ -53,7 +47,6 @@ enable_services() {
   # seatd: through logind, Hyprland could ask for the touchpad before logind
   # had it, and never retried.
   put /etc/systemd/system/seatd.service.d/singularity.conf
-  sudo systemctl daemon-reload
   quiet sudo systemctl enable --now seatd.service
   sudo usermod -aG seat "$USER"
 
@@ -89,10 +82,14 @@ enable_services() {
     sudo usermod -aG gamemode "$USER"
   fi
 
-  # Nothing enables BlueZ on a Minimal install, and the bar's Bluetooth module
-  # and the pairing agent below both need its daemon.
+  # BlueZ, which nothing enables on a Minimal install, with the user services
+  # that restore the adapter's power state and answer pairing (see their units)
   if has bluetooth; then
     quiet sudo systemctl enable --now bluetooth.service
+    for unit in bt-power-restore.service bt-agent.service; do
+      [[ $unit != bt-agent.service ]] || command -v bt-agent &>/dev/null || continue
+      quiet systemctl --user enable --now "$unit" || warn "could not enable $unit"
+    done
   fi
   # power-profiles-daemon drives platform_profile and EPP together (some laptops
   # boot into "quiet"); not TLP, which the bar can't switch
@@ -101,9 +98,7 @@ enable_services() {
     quiet sudo systemctl enable --now power-profiles-daemon.service
     # Desktop: Power Saver boosts the CPU while a game runs (PPD caps it at base clock)
     if [[ $machine == desktop ]]; then
-      put /usr/local/lib/singularity/singularity-cpu-boost
-      put /etc/systemd/system/singularity-cpu-boost.service
-      sudo systemctl daemon-reload
+      put /usr/local/lib/singularity/singularity-cpu-boost /etc/systemd/system/singularity-cpu-boost.service
       quiet sudo systemctl enable --now singularity-cpu-boost.service
     fi
   fi
@@ -113,7 +108,6 @@ enable_services() {
   if have_unit ollama.service; then
     note "enabling ollama"
     put /etc/systemd/system/ollama.service.d/context.conf
-    sudo systemctl daemon-reload
     quiet sudo systemctl enable --now ollama.service
     # One small model so the Ollama tab has something to run, only when none is
     # there yet; OLLAMA_MODEL=name picks another, OLLAMA_MODEL=none skips it.
@@ -137,25 +131,10 @@ enable_services() {
     quiet sudo systemctl disable --now coolercontrold.service
   fi
 
-  # the BlueZ pairing agent, a user service (see its unit)
-  if has bluetooth && command -v bt-agent &>/dev/null; then
-    note "enabling the bluetooth pairing agent"
-    quiet systemctl --user enable --now bt-agent.service ||
-      warn "could not enable the bluetooth pairing agent"
-  fi
-
-  # restores the Bluetooth adapter's power state (see the unit)
-  if has bluetooth; then
-    note "enabling Bluetooth power state restore"
-    quiet systemctl --user enable --now bt-power-restore.service ||
-      warn "could not enable Bluetooth power state restore"
-  fi
-
   # iwd as Type=exec, so the greeter doesn't wait out its module stall
   if has wifi && have_unit iwd.service; then
     note "stopping ly from waiting on iwd"
     put /etc/systemd/system/iwd.service.d/singularity.conf
-    sudo systemctl daemon-reload
   fi
 
   # TPM SRK setup masked (~2s a boot, unused), with the pcr units that need it,
