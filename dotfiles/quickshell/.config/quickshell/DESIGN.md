@@ -887,24 +887,25 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   scans started here stop when leaving the page or closing. Sound has volume,
   mute, output and input selection and microphone mute. Display controls this
   monitor's DDC brightness or the backlight, with Night Light and Warmth.
-  Unsupported hardware has an empty state or disabled control. Device pages
-  finish with a full-width row on to their Settings page (`CcSettingsLink`, 2026-12-24),
-  and their other buttons fill the line (`FlyoutChipLine`). Focus has Quiet, Keep Awake and
+  Unsupported hardware has an empty state or disabled control. Every
+  page's Settings is a gear at the top right, as on a module flyout (picked 2026-12-24,
+  `ControlCentre.settingsPage`): on the page's heading, or on the account line under the
+  tabs. Device pages' own buttons fill the line (`FlyoutChipLine`). Focus has Quiet, Keep Awake and
   Game Mode. Screen tools lists capture tools and the standalone windows.
 - **Taskbar search** (Pane, `BarSearchFlyout`): the taskbar's box opens its
   app and Settings results. Arrows walk it, Enter opens, Escape clears then
   closes. Other styles use the launcher for app search.
-- **Appearance:** every look as a palette card, four to a line, the
-  current one outlined; the wallpapers in one line that scrolls sideways,
-  opening at the current one, shuffle fixed at its end (`WallpaperStrip`,
-  Settings' Desktop tab too); Colours (details: Look · Wallpaper, intensity), Style
-  (details: every style), Bar (a click flips it) and Animations (details:
-  the named points) as tiles; See-through and Font size as rows; Reset
-  (two clicks) and All settings as chips.
-- **Bar Widgets:** each group under its heading (shown of total in its
-  hints), every module a square, dim while hidden; a click hides or shows
-  it, hover names it in the page heading (under the tabs, in the page's first row). Arrange on the bar (the bar's
-  edit mode, where order and the centre anchor are set) and Reset.
+- **Appearance** (picked 2026-12-24 over cards, tiles and paired buttons): every look
+  as a palette on one line, its name above it (`CcTitle`; the hovered one's while
+  pointing); the wallpapers in one line that scrolls sideways, opening at the current
+  one, shuffle fixed at its end (`WallpaperStrip`, Settings' Desktop tab too); then one
+  list, every control the same width (`controlWidth`): Style, Colours, Intensity (while
+  they come from the wallpaper), Bar and Animations step with 󰅁 󰅂, then See-through and
+  Font size. Reset is an icon on the title line (two clicks).
+- **Bar Widgets:** each group as joined strips that always fill the line, dim while
+  hidden (`ModuleStrip`); a click hides or shows a module, hover names it. Arrange on the
+  bar (the bar's edit mode, where order and the centre anchor are set) and Reset are
+  icons on the title line.
 - **Power:** the power menu's actions and Restart Shell as full-width rows with a
   short note each; Log Out, Reboot and Shut Down take a second click
   ("Click again", alert text for 3 s). Reboot's chevron shows the
@@ -1535,7 +1536,7 @@ back. Always the Nerd glyphs (`Theme.fontIcon`), never a typed `>`.
 | Tab on show | accent fill, no chevron | Settings tabs, `FlyoutSegmented` |
 | Goes deeper in the same flyout or window | 󰅂 | submenus, tray submenus, other System pages, Open Health |
 | Leaves for another window | 󰁔 | More in Settings, System's "Settings" |
-| Opens in place | 󰅂 → 󰅀 | expandable rows, "12 more", `QuickTile`'s split end |
+| Opens in place | 󰅂 → 󰅀 | expandable rows, "12 more" |
 | Dropdown | 󰅀 → 󰅃 | `DropdownMenu`, `SettingsDropdown` |
 | Back | breadcrumb heading (`crumb`), no Back row | Control Centre, tray menu |
 | Breadcrumb separator | 󰅂 | `FlyoutHeading` |

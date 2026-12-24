@@ -1,6 +1,6 @@
-// The Control Centre's Appearance page: the looks, the wallpapers on one
-// line, the style and its tiles, see-through and the font size.
-import Quickshell
+// The Control Centre's Appearance page: the looks on one line, the
+// wallpapers on another, then the settings as a list whose controls line up.
+import Quickshell.Widgets
 import QtQuick
 import "../services"
 import "../services/Looks.js" as Looks
@@ -16,10 +16,20 @@ GlassPage {
         var p = l.palette
         return [p.base, p.border, p.subtext, p.text].concat(l.accent ? [l.accent] : [])
     }
-    function nextStyle() {
-        var all = Settings.choices.style
-        return all[(all.indexOf(Settings.style) + 1) % all.length]
+    // the next of a list of choices, round past either end
+    function step(list, current, delta) {
+        var at = Math.max(0, list.indexOf(current))
+        return list[(at + delta + list.length) % list.length]
     }
+    // Animations' named points; between two of them (set in Settings) a step
+    // goes to the nearer one that way
+    function stepMotion(delta) {
+        var at = Settings.animTimeMarks.map(m => m.at)
+        if (at.indexOf(Settings.animTime) >= 0) return step(at, Settings.animTime, delta)
+        var past = delta > 0 ? at.find(v => v > Settings.animTime) : at.filter(v => v < Settings.animTime).pop()
+        return past !== undefined ? past : delta > 0 ? at[0] : at[at.length - 1]
+    }
+    property string hoveredLook: ""
 
     Column {
         width: parent.width
@@ -28,67 +38,51 @@ GlassPage {
         readonly property bool isSectionGroup: true
         readonly property bool sectioned: root.cc.framedRuns
 
-        FlyoutRow {
-            visible: Theme.glass || Theme.quickSettings
-            leadingIcon: "󰕮"
-            label: "Bar Widgets"
-            trailingIcons: ["󰅂"]
-            onActivated: root.cc.page = "widgets"
+        // the current look, or the one under the pointer
+        CcTitle {
+            label: "Look"
+            value: (Looks.looks[root.hoveredLook || Settings.look] || {}).name || Settings.look
+            FlyoutChip {
+                glyph: true
+                transparent: true
+                text: "󰕌"
+                confirmText: "Reset appearance?"
+                enabled: !Settings.isDefault
+                onClicked: Settings.reset()
+            }
         }
 
-        Grid {
-            id: lookGrid
+        Row {
+            id: lookLine
             width: parent.width
-            columns: root.cc.tabbed ? 3 : 4
             spacing: Theme.spaceXs
-            readonly property real cell: (width - spacing * (columns - 1)) / columns
 
             Repeater {
                 model: Looks.order
 
-                Rectangle {
+                ClippingRectangle {
                     id: lookCard
                     required property string modelData
-                    readonly property bool isCurrent: modelData === Settings.look
-                    width: lookGrid.cell
-                    height: lookCol.implicitHeight + Theme.spaceS * 2
+                    readonly property bool current: modelData === Settings.look
+                    readonly property var colours: root.swatches(modelData)
+                    width: (lookLine.width - lookLine.spacing * (Looks.order.length - 1)) / Looks.order.length
+                    height: Theme.rowHeightTall + Theme.spaceS
                     radius: Theme.radiusInner
-                    color: lookMouse.containsMouse ? Theme.hoverFill : Theme.base
-                    border.width: isCurrent ? 2 : Theme.borderWidth
-                    border.color: isCurrent ? Theme.selectedStroke : Theme.stroke
+                    color: Theme.base
+                    border.width: current ? 2 : Theme.borderWidth
+                    border.color: current ? Theme.selectedStroke
+                        : lookMouse.containsMouse ? Theme.strokeHover : Theme.stroke
 
                     Column {
-                        id: lookCol
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: Theme.spaceS
-                        spacing: Theme.spaceXs
-
-                        Row {
-                            id: band
-                            width: parent.width
-                            readonly property var colours: root.swatches(lookCard.modelData)
-                            Repeater {
-                                model: band.colours
-                                Rectangle {
-                                    required property string modelData
-                                    width: band.width / band.colours.length
-                                    height: Theme.spaceS
-                                    color: modelData
-                                }
+                        anchors.fill: parent
+                        Repeater {
+                            model: lookCard.colours
+                            Rectangle {
+                                required property string modelData
+                                width: parent.width
+                                height: parent.height / lookCard.colours.length
+                                color: modelData
                             }
-                        }
-
-                        Text {
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            text: (Looks.looks[lookCard.modelData] || {}).name || lookCard.modelData
-                            color: lookCard.isCurrent ? Theme.textStrong : Theme.text
-                            font.family: Theme.textFont(QsWindow.window)
-                            font.weight: Theme.bodyWeight(QsWindow.window)
-                            font.pixelSize: Theme.fontCaption
                         }
                     }
 
@@ -97,159 +91,96 @@ GlassPage {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onContainsMouseChanged: {
+                            if (containsMouse) root.hoveredLook = lookCard.modelData
+                            else if (root.hoveredLook === lookCard.modelData) root.hoveredLook = ""
+                        }
                         onClicked: Settings.set("look", lookCard.modelData)
                     }
                 }
             }
         }
 
-        FlyoutDivider { visible: root.cc.tabbed }
-        FlyoutHeading {
-            visible: !root.cc.tabbed
-            text: "WALLPAPER"
-            hints: [Wallpaper.title !== "" ? Wallpaper.title : "None"]
-        }
-
         WallpaperStrip { shuffle: true; columns: root.cc.tabbed ? 3 : 4; spacing: Theme.spaceXs }
 
         FlyoutDivider {}
 
-        Flow {
-            id: lookTiles
+        Column {
+            id: list
             width: parent.width
-            spacing: Theme.spaceS
-            readonly property real cell: (width - spacing) / 2
+            readonly property real controlWidth: Math.round(width * 0.47)
 
+            FlyoutStepper {
+                wrap: true
+                controlWidth: list.controlWidth
+                label: "Style"
+                displayValue: Settings.choiceLabel(Settings.style, "style")
+                onStepped: d => Settings.set("style", root.step(Settings.choices.style, Settings.style, d))
+            }
             // the look's own colours, or tinted by the wallpaper
-            QuickTile {
-                width: lookTiles.cell
-                icon: "󰏘"
-                title: "Colours"
-                caption: Settings.colourMode === "wallpaper"
-                    ? "Wallpaper · " + Settings.choiceLabel(Settings.colourScheme) + (Wallpaper.generating ? " …" : "")
-                    : "From the look"
-                split: true
-                expanded: root.cc.expanded === "colours"
-                onClicked: Settings.set("colourMode", Settings.colourMode === "wallpaper" ? "grayscale" : "wallpaper")
-                onMoreClicked: root.cc.expand("colours")
+            FlyoutStepper {
+                wrap: true
+                controlWidth: list.controlWidth
+                label: "Colours"
+                displayValue: Settings.colourMode === "wallpaper" ? "Wallpaper" + (Wallpaper.generating ? " …" : "") : "Look"
+                onStepped: Settings.set("colourMode", Settings.colourMode === "wallpaper" ? "grayscale" : "wallpaper")
             }
-            QuickTile {
-                width: lookTiles.cell
-                icon: "󰕰"
-                title: "Style"
-                caption: Settings.choiceLabel(Settings.style, "style")
-                split: true
-                expanded: root.cc.expanded === "style"
-                onClicked: Settings.set("style", root.nextStyle())
-                onMoreClicked: root.cc.expand("style")
+            // only means anything once the colours come from the image
+            FlyoutStepper {
+                wrap: true
+                controlWidth: list.controlWidth
+                visible: Settings.colourMode === "wallpaper"
+                label: "Intensity"
+                displayValue: Settings.choiceLabel(Settings.colourScheme)
+                onStepped: d => Settings.set("colourScheme", root.step(Settings.choices.colourScheme, Settings.colourScheme, d))
             }
-            Column {
-                visible: root.cc.expanded === "colours"
-                width: lookTiles.width
-                spacing: Theme.spaceS
-
-                FlyoutSegmented {
-                    model: [{ value: "grayscale", text: "Look" }, { value: "wallpaper", text: "Wallpaper" }]
-                    current: Settings.colourMode
-                    onPicked: v => Settings.set("colourMode", v)
-                }
-                // only means anything once the colours come from the image
-                SegmentedRows {
-                    width: parent.width
-                    visible: Settings.colourMode === "wallpaper"
-                    perRow: root.cc.tabbed ? 3 : model.length
-                    model: Settings.choices.colourScheme.map(v => ({ value: v, text: Settings.choiceLabel(v) }))
-                    current: Settings.colourScheme
-                    onPicked: v => Settings.set("colourScheme", v)
-                }
+            FlyoutStepper {
+                wrap: true
+                controlWidth: list.controlWidth
+                label: "Bar"
+                displayValue: Settings.barPosition === "top" ? "Top" : "Bottom"
+                onStepped: Settings.set("barPosition", Settings.barPosition === "top" ? "bottom" : "top")
             }
-            SegmentedRows {
-                visible: root.cc.expanded === "style"
-                width: lookTiles.width
-                perRow: root.cc.tabbed ? 3 : model.length
-                model: Settings.choices.style.map(v => ({ value: v, text: Settings.choiceLabel(v, "style") }))
-                current: Settings.style
-                onPicked: v => Settings.set("style", v)
-            }
-            // two ends only, so a click is the whole choice
-            QuickTile {
-                width: lookTiles.cell
-                icon: Settings.barPosition === "top" ? "󰁝" : "󰁅"
-                title: "Bar"
-                caption: Settings.barPosition === "top" ? "At the top" : "At the bottom"
-                onClicked: Settings.set("barPosition", Settings.barPosition === "top" ? "bottom" : "top")
-            }
-            // the slider's named points; anything between them is Settings' to set
-            QuickTile {
-                id: motion
+            FlyoutStepper {
+                wrap: true
+                controlWidth: list.controlWidth
                 readonly property var mark: Settings.animTimeMarks.find(m => m.at === Settings.animTime)
-                width: lookTiles.cell
-                icon: "󰄉"
-                title: "Animations"
-                caption: mark ? mark.label : Settings.animTime + "%"
-                split: true
-                expanded: root.cc.expanded === "motion"
-                onClicked: {
-                    var next = Settings.animTimeMarks.find(m => m.at > Settings.animTime) || Settings.animTimeMarks[0]
-                    Settings.set("animTime", next.at)
-                }
-                onMoreClicked: root.cc.expand("motion")
+                label: "Animations"
+                displayValue: mark ? mark.label : Settings.animTime + "%"
+                onStepped: d => Settings.set("animTime", root.stepMotion(d))
             }
-            SegmentedRows {
-                visible: root.cc.expanded === "motion"
-                width: lookTiles.width
-                perRow: root.cc.tabbed ? 3 : model.length
-                model: Settings.animTimeMarks.map(m => ({ value: m.at, text: m.label }))
-                current: Settings.animTime
-                onPicked: v => Settings.set("animTime", v)
+            FlyoutSliderRow {
+                label: "See-through"
+                inline: true
+                controlWidth: list.controlWidth
+                suffix: "%"
+                // fives: nothing between two of them is visible anyway
+                step: 5
+                value: Settings.seeThrough
+                minimum: Settings.limits.seeThrough.min
+                maximum: Settings.limits.seeThrough.max
+                onMoved: v => Settings.set("seeThrough", v)
+            }
+            // a step a click: each one rescales this panel
+            FlyoutStepper {
+                label: "Font size"
+                controlWidth: list.controlWidth
+                suffix: "px"
+                value: Settings.fontSize
+                minimum: Settings.limits.fontSize.min
+                maximum: Settings.limits.fontSize.max
+                onStepped: d => Settings.set("fontSize", Settings.fontSize + d)
             }
         }
 
-        FlyoutSliderRow {
-            label: "See-through"
-            inline: true
-            suffix: "%"
-            // fives: nothing between two of them is visible anyway
-            step: 5
-            value: Settings.seeThrough
-            minimum: Settings.limits.seeThrough.min
-            maximum: Settings.limits.seeThrough.max
-            onMoved: v => Settings.set("seeThrough", v)
-        }
-
-        // a step a click: each one rescales this panel
-        FlyoutStepper {
-            label: "Font size"
-            suffix: "px"
-            value: Settings.fontSize
-            minimum: Settings.limits.fontSize.min
-            maximum: Settings.limits.fontSize.max
-            onStepped: d => Settings.set("fontSize", Settings.fontSize + d)
-        }
-
-        FlyoutDivider {}
-
-        Row {
-            id: wayOut
-            width: parent.width
-            spacing: Theme.spaceS
-
-            FlyoutChip {
-                width: (wayOut.width - wayOut.spacing) / 2
-                icon: "󰕌"
-                text: "Reset"
-                confirmText: "Reset?"
-                enabled: !Settings.isDefault
-                onClicked: Settings.reset()
-            }
-
-            // everything this page leaves out
-            FlyoutChip {
-                width: (wayOut.width - wayOut.spacing) / 2
-                icon: "󰒓"
-                text: "All settings"
-                onClicked: root.cc.scope.openSettings("appearance/colour")
-            }
+        FlyoutDivider { visible: bars.visible }
+        FlyoutRow {
+            id: bars
+            visible: Theme.glass || Theme.quickSettings
+            leadingIcon: "󰕮"
+            label: "Bar Widgets"
+            trailingIcons: ["󰅂"]
+            onActivated: root.cc.page = "widgets"
         }
     }
 }

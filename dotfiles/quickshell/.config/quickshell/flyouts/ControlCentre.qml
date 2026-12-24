@@ -185,6 +185,14 @@ FlyoutPanel {
 
     readonly property bool home: page === ""
 
+    // the Settings page behind the open one, for the gear at the top ("" on
+    // Home, whose own Settings button opens the window)
+    readonly property string settingsPage: ({
+        network: "network", bluetooth: "bluetooth", sound: "audio", display: "display",
+        focus: "notifications", power: "power", appearance: "appearance/colour", widgets: "appearance/bar"
+    })[page] || ""
+    function openPageSettings() { scope.openSettings(settingsPage) }
+
     // The screen tools and standalone windows.
     readonly property var toolActions: [
         { icon: "󰹑", act: "screenshot", name: "Screenshot" },
@@ -301,6 +309,8 @@ FlyoutPanel {
                         visible: Theme.quickSettings && controlCentre.page !== ""
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         hint: controlCentre.pageHint
+                        settingsIcon: controlCentre.settingsPage !== ""
+                        onSettingsClicked: controlCentre.openPageSettings()
                         onBack: controlCentre.page = ""
                     }
 
@@ -311,6 +321,8 @@ FlyoutPanel {
                         text: controlCentre.pageTitles[controlCentre.page] || ""
                         onCrumbClicked: controlCentre.page = ""
                         hints: controlCentre.pageHints
+                        settingsIcon: controlCentre.settingsPage !== ""
+                        onSettingsClicked: controlCentre.openPageSettings()
                     }
 
                     CcPart { when: controlCentre.home && Theme.ccHome === "glass"; sourceComponent: ControlCentreGlass { cc: controlCentre } }

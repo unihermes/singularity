@@ -23,6 +23,8 @@ Column {
     // that doesn't need a full-width track's precision
     property bool inline: false
     property int inlineWidth: 80
+    // the same in pixels already scaled, to line up with other controls
+    property real controlWidth: 0
 
     // fired while dragging (on release when !live), already snapped and clamped
     signal moved(real value)
@@ -69,7 +71,7 @@ Column {
             id: track
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            width: root.inline ? Theme.fit(root.inlineWidth) : 0
+            width: root.inline ? (root.controlWidth > 0 ? root.controlWidth : Theme.fit(root.inlineWidth)) : 0
             height: slider.height
         }
     }

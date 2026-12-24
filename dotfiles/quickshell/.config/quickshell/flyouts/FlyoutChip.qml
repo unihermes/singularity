@@ -92,7 +92,7 @@ Item {
             elide: Text.ElideRight
             text: root.armed ? root.confirmText : root.text
             color: !root.enabled ? Theme.textDisabled
-                : root.armed ? Theme.base
+                : root.armed ? (root.transparent ? Theme.alert : Theme.base)
                 : root.selected ? Theme.textOnAccent
                 : root.danger ? Theme.alert
                 : mouse.containsMouse ? Theme.textStrong : Theme.text

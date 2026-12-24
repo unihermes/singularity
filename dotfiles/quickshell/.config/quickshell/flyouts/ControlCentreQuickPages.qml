@@ -58,15 +58,6 @@ CcDevicePages {
         }
     }
 
-    // a pill that leads on to the page's Settings
-    component SettingsLink: QuickRow {
-        required property string target
-        icon: "󰒓"
-        label: "Settings"
-        trailing: "󰁔"
-        onClicked: root.cc.scope.openSettings(target)
-    }
-
     // --- Wi-Fi ---------------------------------------------------
 
     Column {
@@ -174,7 +165,6 @@ CcDevicePages {
                 }
             }
         }
-        SettingsLink { target: "network" }
     }
 
     // --- Bluetooth -----------------------------------------------
@@ -237,7 +227,6 @@ CcDevicePages {
             }
         }
         Note { visible: root.scanning && root.nearby.length === 0; text: "Looking for devices…" }
-        SettingsLink { target: "bluetooth" }
     }
 
     // --- sound ---------------------------------------------------
@@ -305,7 +294,6 @@ CcDevicePages {
             lit: root.sourceReady && root.source.audio.muted
             onToggled: if (root.sourceReady) root.source.audio.muted = !root.source.audio.muted
         }
-        SettingsLink { target: "audio" }
     }
 
     // --- display -------------------------------------------------
@@ -340,7 +328,6 @@ CcDevicePages {
             value: Math.round((Settings.nightLightKelvin - lo) / (hi - lo) * 100)
             onMoved: v => Settings.set("nightLightKelvin", Math.round((lo + v / 100 * (hi - lo)) / 250) * 250)
         }
-        SettingsLink { target: "display" }
     }
 
     // --- focus ---------------------------------------------------

@@ -1,7 +1,6 @@
 // The top of the Control Centre's tabbed homes, over every page: the account
 // line, then the pages as icon tabs, the open one with its name (ChoiceFace).
-// Pointing at a tab, a bar module or a foot button (CcFoot) names it in the
-// account line.
+// The account line ends in a gear for the open page's Settings.
 import Quickshell
 import QtQuick
 import "../services"
@@ -29,11 +28,18 @@ Column {
         glyph: "󰣇"
         title: Quickshell.env("USER") + "@" + root.cc.hostName
         Text {
+            anchors.verticalCenter: parent.verticalCenter
             text: "up " + root.cc.uptime
             color: Theme.subtext
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
+        }
+        // the open page's Settings, as a module flyout's heading has it
+        IconButton {
+            visible: root.cc.settingsPage !== ""
+            icon: "󰒓"
+            onClicked: root.cc.openPageSettings()
         }
     }
 

@@ -25,7 +25,11 @@ Item {
     // a ring of named choices (a style) rather than a number: the buttons
     // are ‹ › and never go inert, stepping past either end wrapping round
     property bool wrap: false
-    readonly property int scaledValueWidth: Math.max(Theme.fs(valueWidth), Theme.fit(valueWidth))
+    // the whole control's width instead, for a list whose controls line up
+    property real controlWidth: 0
+    readonly property int scaledValueWidth: controlWidth > 0
+        ? controlWidth - controls.inset * 2 - Theme.controlSize * 2
+        : Math.max(Theme.fs(valueWidth), Theme.fit(valueWidth))
 
     signal stepped(int delta)
 
@@ -115,6 +119,8 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
+                    width: Math.min(implicitWidth, parent.width)
+                    elide: Text.ElideRight
                     text: root.displayValue !== "" ? root.displayValue : root.value + root.suffix
                     color: Theme.textStrong
                     font.family: Theme.textFont(QsWindow.window)

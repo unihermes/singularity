@@ -89,11 +89,12 @@ CcDevicePages {
             }
         }
         GlassPage {
+            visible: root.hasLinks
             Column {
                 width: parent.width
                 spacing: Theme.spaceS
-        FlyoutHeading { visible: !root.cc.tabbed && root.hasLinks; text: "CONNECTIONS" }
-        FlyoutDivider { visible: root.cc.tabbed && root.hasLinks }
+        FlyoutHeading { visible: !root.cc.tabbed; text: "CONNECTIONS" }
+        FlyoutDivider { visible: root.cc.tabbed }
         FlyoutRow {
             visible: Network.wired
             label: "Ethernet"
@@ -118,7 +119,6 @@ CcDevicePages {
                 onActivated: if (!(Vpn.up && Vpn.upServer === modelData.id)) Vpn.connect(modelData.id)
             }
         }
-        CcSettingsLink { cc: root.cc; target: "network"; label: "Network settings"; rule: !Theme.glass || root.hasLinks }
             }
         }
     }
@@ -174,7 +174,6 @@ CcDevicePages {
             visible: root.scanning && root.nearby.length === 0
             label: "Looking for devices…"; enabled: false
         }
-        CcSettingsLink { cc: root.cc; target: "bluetooth"; label: "Bluetooth settings" }
             }
         }
     }
@@ -240,7 +239,6 @@ CcDevicePages {
             checked: root.sourceReady && root.source.audio.muted
             onClicked: if (root.sourceReady) root.source.audio.muted = !root.source.audio.muted
         }
-        CcSettingsLink { cc: root.cc; target: "audio"; label: "Sound settings" }
             }
         }
     }
@@ -291,7 +289,6 @@ CcDevicePages {
             minimum: Settings.limits.nightLightKelvin.min; maximum: Settings.limits.nightLightKelvin.max
             onMoved: v => Settings.set("nightLightKelvin", v)
         }
-        CcSettingsLink { cc: root.cc; target: "display"; label: "Display settings" }
             }
         }
     }
