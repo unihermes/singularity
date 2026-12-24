@@ -26,7 +26,7 @@ sums() {
       printf '%s  %s\n' "$(sed -E '/^[[:space:]]*(#|$)/d' "$file" | sha256sum | cut -d' ' -f1)" "$file"
     fi
   done
-  for file in system dotfiles/hypr/.config/hypr/{alttab-relay.cpp,display-curve.c}; do
+  for file in system scripts/apps/*.c dotfiles/hypr/.config/hypr/{alttab-relay.cpp,display-curve.c}; do
     if [[ -e $file ]]; then find "$file" -type f -exec sha256sum {} +; fi
   done
 }

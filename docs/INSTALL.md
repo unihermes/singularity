@@ -56,7 +56,7 @@ live in `scripts/apps/`, one file per app:
 | Discord with Equicord | puts Equicord back after Discord updates itself |
 | Floorp | opens new windows at full size (a config in `/usr/lib/floorp`) |
 | Steam | gives new games rounded icon tiles |
-| Thunar | shortens the names of places in its sidebar (English only) |
+| Thunar | shortens the names of places in its sidebar (English only), and cuts long file names in the middle in the list view (a plugin in `/usr/lib/thunarx-3`, until Thunar 4.21.4 does it itself) |
 
 ## What it changes on the system
 
