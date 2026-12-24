@@ -193,7 +193,7 @@ var styles = {
             radius: 4, fontFamily: "Terminess Nerd Font", fontSize: 20, headingSize: "same", controlIcon: "terminal",
             barHeight: 30, barIconSize: 15, modulePad: 8, windowIconSize: 16, spacing: 80, rowScale: 100, flyoutWidth: 115,
             workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "iso", vizStyle: "dots",
-            launcherLayout: "line", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
+            launcherLayout: "preview", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
             overviewBackdrop: "solid", windowAnim: "none", animShell: 25,
         },
         // Pane's check boxes, segmented meters and ruled choices read as a TUI's

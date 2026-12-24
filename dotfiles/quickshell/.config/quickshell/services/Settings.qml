@@ -281,7 +281,7 @@ Singleton {
         windowShadow: { "style": "Style's", "off": "Off", "small": "Small", "large": "Large" },
         tabBar: { "shell": "Shell's colours" },
         wallpaperFill: { "fill": "Fill", "fit": "Fit", "center": "Centre", "tile": "Tile" },
-        launcherLayout: { "line": "One line", "spotlight": "Spotlight", "home": "Home", "start": "Start menu",
+        launcherLayout: { "preview": "Preview", "spotlight": "Spotlight", "home": "Home", "start": "Start menu",
                           "drawer": "Drawer", "bar": "In the bar", "mosaic": "Mosaic", "activities": "Activities" },
         launcherPosition: { "top": "Under the bar", "full": "Full screen" },
         powerStyle: { "full": "Full screen" },

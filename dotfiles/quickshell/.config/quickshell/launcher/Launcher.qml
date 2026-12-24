@@ -10,10 +10,11 @@
 //
 // This holds the modes, the results and what Enter does; the layout
 // (Theme.launcherLayout) draws them, each in its own file:
-//   list, grid, line  LauncherClassic   spotlight  LauncherSpotlight
+//   list, grid        LauncherClassic   spotlight  LauncherSpotlight
 //   home              LauncherHome      start      LauncherStart
 //   drawer            LauncherDrawer    bar        LauncherBar
 //   mosaic            LauncherMosaic    activities  LauncherActivities
+//   preview           LauncherPreview
 // Every layout's field is a LauncherField, which hands the keys to the
 // layout (`view`): count, move(dx, dy), current() -> { item, kind }.
 
@@ -121,7 +122,7 @@ OverlayWindow {
     readonly property bool full: Theme.launcherPosition === "full"
     readonly property bool underBar: Theme.launcherPosition === "top"
     readonly property bool atBottom: Theme.barPosition === "bottom"
-    readonly property bool details: Theme.launcherDetails && layout !== "line"
+    readonly property bool details: Theme.launcherDetails
     // the desktop dimmed behind: full screen, and Mosaic always
     readonly property bool dimmed: (full && Theme.launcherPlaced) || layout === "mosaic" || layout === "activities"
 
@@ -245,7 +246,7 @@ OverlayWindow {
         anchors.fill: parent
         sourceComponent: ({
             spotlight: spotlight, home: home, start: start,
-            drawer: drawer, bar: bar, mosaic: mosaic, activities: activities,
+            drawer: drawer, bar: bar, mosaic: mosaic, activities: activities, preview: preview,
         })[root.layout] || classic
     }
 
@@ -256,5 +257,6 @@ OverlayWindow {
     Component { id: drawer; LauncherDrawer { launcher: root } }
     Component { id: bar; LauncherBar { launcher: root } }
     Component { id: mosaic; LauncherMosaic { launcher: root } }
+    Component { id: preview; LauncherPreview { launcher: root } }
     Component { id: activities; LauncherActivities { launcher: root } }
 }

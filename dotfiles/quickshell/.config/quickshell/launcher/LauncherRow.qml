@@ -4,8 +4,8 @@
 // The current row is lit as Settings' search hits are. `number` puts a key
 // label before the icon; `large` is Spotlight's top hit; `apple` draws the
 // current row as an accent-filled capsule with the kind of result at the right, and a pin to keep an app in the Dock
-// and launcher (right-click or Ctrl+P too); `hug` sizes the
-// row to its name (One line) with no chevron.
+// and launcher (right-click or Ctrl+P too); `notes: false` is the name alone, no pin;
+// `match` is picked out where it occurs in the name.
 
 import Quickshell
 import Quickshell.Widgets
@@ -22,7 +22,8 @@ Item {
     property bool current: false
     property bool oneLine: false
     property bool large: false
-    property bool hug: false
+    property bool notes: true
+    property string match: ""
     property bool apple: false
     property string number: ""
     signal hovered()
@@ -32,21 +33,26 @@ Item {
     // `|| ""`: switching mode can briefly hand a row the other mode's data
     readonly property string name: (kind === "clip" ? (item.isImage ? "Image" : item.preview)
         : kind === "calc" ? item.text : kind === "app" ? Apps.displayName(item) : item.name) || ""
-    readonly property string note: !launcher.details ? ""
+    readonly property string note: !launcher.details || !notes ? ""
         : (kind === "file" ? Files.pretty(item.dir || "")
             : kind === "calc" ? item.hint
             : kind === "clip" ? ""
             : item.genericName || item.comment) || ""
 
     // the kind of result, for the apple look
-    readonly property string kindLabel: kind === "app" ? "Application"
+    readonly property string kindLabel: !notes ? "" : kind === "app" ? "Application"
         : kind === "file" ? (item.isDir ? "Folder" : "Document")
         : kind === "clip" ? "Clipboard" : kind === "calc" ? (isResult ? "" : "Calculator") : ""
     readonly property color onFill: apple && current ? Theme.textOnAccent : Theme.text
     readonly property color onFillDim: apple && current ? Qt.alpha(Theme.textOnAccent, 0.75) : Theme.subtext
 
+    // where `match` is in the name, or -1
+    readonly property int matchAt: match === "" ? -1 : name.toLowerCase().indexOf(match.toLowerCase())
+    function escaped(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/ /g, "&nbsp;")
+    }
+
     width: parent ? parent.width : 0
-    implicitWidth: Math.min(Theme.fit(240), iconCell.width + nameText.implicitWidth + Theme.spaceL * 2 + Theme.spaceM)
     height: large ? Theme.fs(56) : oneLine ? launcher.lineHeight : launcher.rowHeight
 
     Rectangle {
@@ -99,18 +105,22 @@ Item {
     Column {
         anchors.left: iconCell.right
         anchors.leftMargin: Theme.spaceM
-        anchors.right: row.hug ? parent.right : pin.visible ? pin.left : inlineNote.visible ? inlineNote.left : chevron.left
-        anchors.rightMargin: row.hug ? Theme.spaceL : Theme.spaceS
+        anchors.right: pin.visible ? pin.left : inlineNote.visible ? inlineNote.left : chevron.left
+        anchors.rightMargin: Theme.spaceS
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
 
         Text {
-            id: nameText
             width: parent.width
-            text: row.name
+            text: row.matchAt === -1 ? row.name
+                : row.escaped(row.name.slice(0, row.matchAt))
+                    + (row.current ? "<u>" : "<font color=\"" + Theme.headingMarkColor + "\">")
+                    + row.escaped(row.name.slice(row.matchAt, row.matchAt + row.match.length))
+                    + (row.current ? "</u>" : "</font>")
+                    + row.escaped(row.name.slice(row.matchAt + row.match.length))
             // a copied page's HTML shows as its markup, not as rich text
             // with the images missing
-            textFormat: Text.PlainText
+            textFormat: row.matchAt === -1 ? Text.PlainText : Text.StyledText
             elide: Text.ElideRight
             maximumLineCount: 1
             color: row.apple ? row.onFill
@@ -122,7 +132,7 @@ Item {
         }
 
         Text {
-            visible: !row.oneLine && !row.hug && row.note !== ""
+            visible: !row.oneLine && row.note !== ""
             width: parent.width
             text: row.note
             elide: row.kind === "file" ? Text.ElideLeft : Text.ElideRight
@@ -155,7 +165,7 @@ Item {
         id: pin
         z: 2
         readonly property bool pinned: row.kind === "app" && Apps.isPinned(row.item)
-        visible: row.apple && row.kind === "app" && (pinned || row.current || mouse.containsMouse)
+        visible: row.apple && row.notes && row.kind === "app" && (pinned || row.current || mouse.containsMouse)
         anchors.right: inlineNote.visible ? inlineNote.left : chevron.left
         anchors.rightMargin: Theme.spaceM
         anchors.verticalCenter: parent.verticalCenter
@@ -180,7 +190,7 @@ Item {
         anchors.rightMargin: Theme.spaceL
         anchors.verticalCenter: parent.verticalCenter
         text: "󰅂"
-        visible: !row.hug && !row.apple
+        visible: !row.apple
         opacity: row.current ? 1 : 0
         color: Theme.subtext
         font.family: Theme.fontIcon
@@ -197,7 +207,7 @@ Item {
         }
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: m => {
-            if (m.button === Qt.RightButton) { if (row.apple && row.kind === "app") Apps.togglePin(row.item) }
+            if (m.button === Qt.RightButton) { if (row.apple && row.notes && row.kind === "app") Apps.togglePin(row.item) }
             else row.clicked()
         }
     }

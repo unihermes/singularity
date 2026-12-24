@@ -1,7 +1,7 @@
-// The launcher's List, Grid and One line layouts: a box (centred, under
+// The launcher's List and Grid layouts: a box (centred, under
 // the bar, or full screen per Theme.launcherPosition) holding the mode's
-// heading, the field, and the results as rows, as an icon grid (apps
-// only), or as one sideways line.
+// heading, the field, and the results as rows, or as an icon grid (apps
+// only).
 
 import QtQuick
 import "../services"
@@ -13,7 +13,6 @@ Item {
     required property var launcher
     anchors.fill: parent
 
-    readonly property bool line: launcher.layout === "line"
     readonly property bool gridOn: launcher.layout === "grid" && launcher.mode === "apps"
     readonly property int visibleRows: Settings.launcherRows + (launcher.full ? 4 : 0)
     readonly property int gridColumns: launcher.full ? 8 : 6
@@ -22,7 +21,7 @@ Item {
 
     // the layout's side of LauncherField
     readonly property int count: shown.count
-    readonly property bool sideways: gridOn || line
+    readonly property bool sideways: gridOn
     readonly property var chords: []
     function move(dx, dy) {
         var step = dy !== 0 ? dy * (gridOn ? gridColumns : 1) : dx
@@ -60,7 +59,6 @@ Item {
             // the mode's name, with the key hints at the rule's far end
             // rather than in a footer
             FlyoutHeading {
-                visible: !view.line
                 text: view.launcher.modeNames[view.launcher.mode].toUpperCase()
                 hints: Theme.launcherDetails ? view.launcher.hints : []
             }
@@ -69,8 +67,7 @@ Item {
 
             Item {
                 width: parent.width
-                height: view.line ? view.launcher.rowHeight
-                    : view.visibleRows * (view.launcher.rowHeight + list.spacing) - list.spacing
+                height: view.visibleRows * (view.launcher.rowHeight + list.spacing) - list.spacing
 
                 LauncherEmpty { launcher: view.launcher; visible: view.shown.count === 0 }
 
@@ -80,7 +77,6 @@ Item {
                     width: parent.width
                     height: parent.height
                     clip: true
-                    orientation: view.line ? ListView.Horizontal : ListView.Vertical
                     spacing: Theme.spaceXs
                     boundsBehavior: Flickable.StopAtBounds
                     model: view.gridOn ? [] : view.launcher.items
@@ -92,8 +88,7 @@ Item {
                         launcher: view.launcher
                         item: modelData
                         current: ListView.isCurrentItem
-                        hug: view.line
-                        width: view.line ? implicitWidth : list.width
+                        width: list.width
                         onHovered: list.currentIndex = index
                         onClicked: view.launcher.activate(modelData, view.launcher.kind)
                     }
@@ -126,7 +121,7 @@ Item {
                 }
 
                 ScrollBar {
-                    visible: !view.line && overflow > 0
+                    visible: overflow > 0
                     anchors.right: parent.right
                     anchors.rightMargin: -Theme.spaceM
                     flickable: view.shown

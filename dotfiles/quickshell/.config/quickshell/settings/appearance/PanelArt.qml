@@ -2,8 +2,7 @@
 // a strip of bar, and the section's panels drawn small as they're set, in
 // the theme's colours. `kind`:
 //   popups    a notification popup, a flyout and the level popup
-//   launcher  the launcher in its layout (and position, for List, Grid and
-//             One line)
+//   launcher  the launcher in its layout (and position, for List and Grid)
 //   overlays  the window switcher and the power menu over the backdrop
 //   widgets   the desktop widgets that are on, and the sidebar
 
@@ -187,35 +186,23 @@ ClippingRectangle {
         Ground {
             id: launcher
             readonly property bool full: Settings.launcherPosition === "full"
-            readonly property bool line: Settings.launcherLayout === "line"
-            readonly property bool classic: ["list", "grid", "line"].indexOf(Settings.launcherLayout) !== -1
+            readonly property bool classic: ["list", "grid"].indexOf(Settings.launcherLayout) !== -1
             visible: classic
             x: full ? 0 : art.width * 0.2
-            y: full ? art.barH : Settings.launcherPosition === "top" ? art.barH + 3 * art.u : (line ? art.height * 0.4 : art.height * 0.22)
+            y: full ? art.barH : Settings.launcherPosition === "top" ? art.barH + 3 * art.u : art.height * 0.22
             width: full ? art.width : art.width * 0.6
-            height: full ? art.height - art.barH : line ? 16 * art.u : Math.min(art.height - y - 6 * art.u, 20 * art.u + Math.min(Settings.launcherRows, 6) * 11 * art.u)
+            height: full ? art.height - art.barH : Math.min(art.height - y - 6 * art.u, 20 * art.u + Math.min(Settings.launcherRows, 6) * 11 * art.u)
             radius: full ? 0 : 4 * art.u
 
-            // the search field, and a line of hits after it in One line
-            Row {
+            // the search field
+            Rectangle {
                 x: 5 * art.u; y: 4 * art.u
-                spacing: 4 * art.u
-                Rectangle {
-                    width: launcher.line ? 40 * art.u : launcher.width - 10 * art.u
-                    height: 8 * art.u
-                    radius: 2 * art.u
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Theme.accent
-                }
-                Repeater {
-                    model: launcher.line ? 3 : 0
-                    Rectangle {
-                        required property int index
-                        width: 18 * art.u; height: 8 * art.u; radius: 2 * art.u
-                        color: index === 0 ? Theme.accent : Theme.surface
-                    }
-                }
+                width: launcher.width - 10 * art.u
+                height: 8 * art.u
+                radius: 2 * art.u
+                color: "transparent"
+                border.width: 1
+                border.color: Theme.accent
             }
             Column {
                 visible: Settings.launcherLayout === "list"

@@ -191,7 +191,7 @@ var choices = {
         barChips:     ["auto", "bare", "outline", "grouped"],
         notifStyle:   ["full", "compact", "banner"],
         launcherPosition: ["centre", "top", "full"],
-        launcherLayout: ["list", "grid", "line", "spotlight", "home", "start", "drawer", "bar", "mosaic", "activities"],
+        launcherLayout: ["list", "grid", "preview", "spotlight", "home", "start", "drawer", "bar", "mosaic", "activities"],
         flyoutAnim:   ["auto", "drop", "fade", "scale", "none"],
         barPosition: ["top", "bottom"],
         dockPosition: ["left", "bottom", "right"],

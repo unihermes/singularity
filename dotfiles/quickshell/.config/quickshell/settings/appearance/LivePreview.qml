@@ -261,8 +261,8 @@ ClippingRectangle {
             id: launcher
             visible: lp.kind === "launcher"
             readonly property int pad: Theme.channelWidth * 2 + 3 + Theme.spaceL
-            // the newer layouts as the nearest of these three
-            readonly property string layout: ({ spotlight: "list", bar: "list", drawer: "list",
+            // the newer layouts as the nearest of these two
+            readonly property string layout: ({ preview: "list", spotlight: "list", bar: "list", drawer: "list",
                 home: "grid", start: "grid", mosaic: "grid", activities: "grid" })[Theme.launcherLayout] || Theme.launcherLayout
             x: Math.round((parent.width - width) / 2)
             y: lp.atBottom ? 0 : Theme.barHeight + Theme.spaceS
@@ -334,32 +334,6 @@ ClippingRectangle {
                                 color: Theme.textStrong
                                 font.family: Theme.fontIcon
                                 font.pixelSize: Theme.fs(30)
-                            }
-                        }
-                    }
-                }
-
-                // line: one row of names, dmenu-like
-                Row {
-                    visible: launcher.layout === "line"
-                    spacing: Theme.spaceL
-                    Repeater {
-                        model: ["Firefox", "Files", "Fira Code"]
-                        Rectangle {
-                            required property string modelData
-                            required property int index
-                            width: lineText.implicitWidth + Theme.spaceM * 2
-                            height: Theme.chipHeight
-                            radius: Theme.radiusSmall
-                            color: index === 0 ? Theme.accent : "transparent"
-                            Text {
-                                id: lineText
-                                anchors.centerIn: parent
-                                text: parent.modelData
-                                color: parent.index === 0 ? Theme.textOnAccent : Theme.text
-                                font.family: Theme.fontText
-                                font.pixelSize: Theme.fontBody
-                                font.weight: Theme.weightBody
                             }
                         }
                     }

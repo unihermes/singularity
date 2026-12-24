@@ -55,7 +55,7 @@ Item {
         color: Theme.glass ? Theme.barTone : Theme.bar
     }
 
-    // list, grid, line, home: a centred box
+    // list, grid, home: a centred box
     Box {
         visible: ["list", "grid", "home"].indexOf(art.value) !== -1
         x: 25 * art.u; y: art.barH + 6 * art.u
@@ -69,16 +69,19 @@ Item {
             Rows { visible: art.value === "home"; count: 2; lineWidth: 36 * art.u }
         }
     }
+    // preview: a prompt, the hits, and the current one large beside them
     Box {
-        visible: art.value === "line"
-        x: 20 * art.u; y: art.height * 0.42
-        width: 60 * art.u; height: 10 * art.u
-        Row {
-            x: 2.5 * art.u; anchors.verticalCenter: parent.verticalCenter
-            spacing: 2.5 * art.u
-            Field { width: 18 * art.u }
-            Repeater { model: 3; Rectangle { required property int index; width: 10 * art.u; height: 5 * art.u; radius: 1.5 * art.u; color: index === 0 ? Theme.accent : Theme.overlay } }
-        }
+        visible: art.value === "preview"
+        x: 18 * art.u; y: art.barH + 6 * art.u
+        width: 64 * art.u; height: art.height - y - 6 * art.u
+        Rectangle { x: 4 * art.u; y: 3 * art.u; width: 2 * art.u; height: width; color: Theme.accent }
+        Ln { x: 8 * art.u; y: 3 * art.u; width: 18 * art.u; color: Theme.text }
+        Rectangle { y: 8 * art.u; width: parent.width; height: 1; color: Theme.stroke }
+        Rectangle { x: 2 * art.u; y: 10.5 * art.u; width: 34 * art.u; height: 4 * art.u; radius: 1 * art.u; color: Theme.accent }
+        Rows { x: 4 * art.u; y: 11.5 * art.u; count: 5; lineWidth: 26 * art.u }
+        Rectangle { x: 39 * art.u; y: 8 * art.u; width: 1; height: parent.height - y; color: Theme.stroke }
+        Dot { x: 43 * art.u; y: 11 * art.u; width: 11 * art.u; n: 1 }
+        Rows { x: 43 * art.u; y: 25 * art.u; count: 2; lineWidth: 16 * art.u }
     }
 
     // spotlight: a big field high up, the hits under labels

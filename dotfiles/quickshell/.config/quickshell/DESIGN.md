@@ -57,7 +57,7 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 |---|---|---|---|---|---|
 | Rail | typeset rules, no sides: heavy above and below a panel and under the bar, a hairline above each section; flyouts flush under a full bar | underlined chips; masthead order (date and weather left, workspaces centred, windows right) | title case, `§`, rule | fade | square corners; Space Mono 17, menu button, Roman workspaces, Glide windows, long clock, Drawer launcher, number level popup, fade windows |
 | Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 44px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 28px task icons |
-| Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall, short of the bar's edges (`Theme.textBar`, `Theme.blockHeight`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | Roundness 4, the same corner on every part (`evenCorners`); Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, icon windows, dots visualizer, One-line launcher, number level popup, no window animation |
+| Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall, short of the bar's edges (`Theme.textBar`, `Theme.blockHeight`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | Roundness 4, the same corner on every part (`evenCorners`); Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, icon windows, dots visualizer, Preview launcher, number level popup, no window animation |
 | Capsule | rounded grounds, soft shadow | independent islands, chips bare on them, 36px; music and weather left, workspaces and windows centred, clock right | title case, no mark or rule | scale | Roundness 14, roomy spacing; Cascadia Code 17, Dots, Liquid windows, day clock, Mosaic launcher, banner notifications |
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 32px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 17, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
 
@@ -608,8 +608,12 @@ Every bar flyout keeps to these (settled 2026-10-20):
 - **Launcher** (layouts picked 2026-11-02 from B–G of the mockups):
   `launcher/`, one file per layout over one set of modes and results
   (`Launcher.qml`), all with the same rows (`LauncherRow`), tiles
-  (`LauncherTile`) and field (`LauncherField`). List, Grid, One line: a
-  box with the mode's heading. Spotlight: a big field, no heading; apps
+  (`LauncherTile`) and field (`LauncherField`). List, Grid: a
+  box with the mode's heading. Preview (picked 2026-12-24, in One line's place, for
+  Terminal): a `❯` prompt with the count at its end, one-line rows with the typed
+  letters picked out and an accent block on the current one, a pane beside them
+  (icon large, what it is, open windows, times opened; pictures shown), the modes
+  as tabs along the foot; Launcher details off leaves out the pane. Spotlight: a big field, no heading; apps
   mode searches apps, files, clipboard and sums at once under small
   labels with the top hit large, the most used apps as icons before
   typing; Tab narrows (named at the field's end), Backspace on empty
@@ -1157,7 +1161,7 @@ Settings') are laid out the same way.
   moved above on 2026-12-10): no pinned preview; each section is its own
   picture (`PanelArt`: the wallpaper, a strip of bar, the section's panels
   drawn small as set) on a stage over its settings (`Beside`). POPUPS: Notification popups, Popup width (rests for Banner),
-  Level popup, Flyout width. LAUNCHER: Launcher layout as nine small-screen
+  Level popup, Flyout width. LAUNCHER: Launcher layout as ten small-screen
   tiles (`LauncherArt`, three across) over the picture, then position (rests
   for the layouts with their own place), Launcher details, Rows shown. OVERLAYS: Window switcher, Switcher windows, Workspace
   overview, Power menu, Backdrop, Overlay dimming (rests unless Dim).
