@@ -101,6 +101,7 @@ AiSession {
         streamed = {}
         streamMsg = ""
         streamIndex = {}
+        thinkingRows = []
         sessionId = ""
         busy = false
         stopping = false
@@ -115,8 +116,9 @@ AiSession {
     }
 
     // A past session, shown from its saved rows (ai.py history); the next
-    // message resumes it.
+    // message resumes it. What was written while they loaded is kept, and sent.
     function resume(id, saved) {
+        var written = queued, staged = attachments
         reset()
         sessionId = id
         ;(saved || []).forEach(r => {
@@ -132,6 +134,9 @@ AiSession {
         markFinal()
         for (var i = 0; i < rows.count; i++)
             if (rows.get(i).phase === "running") setRow(i, { phase: "done" })
+        attachments = staged
+        queued = written
+        if (queued.length > 0) Qt.callLater(sendQueued)
     }
 
     // --- the process -----------------------------------------------------
@@ -286,6 +291,7 @@ AiSession {
             streamed[e.message.id] = []
             streamMsg = e.message.id
             streamIndex = {}
+            thinkingRows = []
         } else if (e.type === "content_block_start") {
             var b = e.content_block
             if (b.type === "text") {
@@ -293,7 +299,9 @@ AiSession {
                 streamIndex[e.index] = row
                 streamed[streamMsg].push(row)
             } else if (b.type === "thinking") {
-                streamIndex[e.index] = add({ kind: "reasoning", text: "", streaming: true })
+                var thought = add({ kind: "reasoning", text: "", streaming: true })
+                streamIndex[e.index] = thought
+                thinkingRows.push(thought)
                 activity = "Thinking"
             } else if (b.type === "tool_use") {
                 activity = describe(b.name, {})
@@ -310,6 +318,8 @@ AiSession {
     }
     property string streamMsg: ""
     property var streamIndex: ({})
+    // the rows its thinking streamed into, oldest first, until the whole text comes
+    property var thinkingRows: []
 
     function assistant(msg) {
         var u = msg.usage
@@ -322,7 +332,7 @@ AiSession {
                 if (q.length > 0) setRow(q.shift(), { text: b.text, streaming: false })
                 else if (b.text.trim() !== "") add({ kind: "assistant", text: b.text })
             } else if (b.type === "thinking") {
-                var thinkingRow = streamIndex[(msg.content || []).indexOf(b)]
+                var thinkingRow = thinkingRows.shift()
                 if (thinkingRow !== undefined) setRow(thinkingRow, { text: b.thinking || rows.get(thinkingRow).text, streaming: false })
                 else if ((b.thinking || "").trim() !== "") add({ kind: "reasoning", text: b.thinking })
             } else if (b.type === "tool_use") {

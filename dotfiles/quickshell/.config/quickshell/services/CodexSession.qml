@@ -48,7 +48,10 @@ RpcSession {
         if (text === "/compact" && attachments.length === 0) {
             if (sessionId === "") return false
             add({ kind: "note", text: "Summarising the conversation…" })
-            call("thread/compact/start", { threadId: sessionId })
+            // a turn of its own: turn/completed ends it
+            busy = true
+            activity = "Summarising"
+            whenThread(() => call("thread/compact/start", { threadId: sessionId }, null, e => fail(e)))
             return true
         }
         var input = [], labels = [], images = []
@@ -161,6 +164,9 @@ RpcSession {
         var q = m.params || {}
         if (q.threadId && q.threadId !== sessionId) return
         switch (m.method) {
+        case "turn/started":
+            if (busy && q.turn) turnId = q.turn.id
+            break
         case "item/started": item(q.item, false, true); break
         case "item/completed": item(q.item, false, false); break
         case "item/agentMessage/delta": {

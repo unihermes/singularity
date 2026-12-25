@@ -207,7 +207,7 @@ test('Atomic writer script preserves symlinks, permissions and backups, and refu
 })
 
 function session(engine) {
-    const data = [], writes = [], signals = [], events = []
+    const data = [], writes = [], signals = [], events = [], later = []
     const rows = { get count() { return data.length }, append: row => data.push(row),
         clear: () => { data.length = 0 }, get: i => {
             assert.ok(i >= 0 && i < data.length, `invalid transcript row ${i}`)
@@ -219,7 +219,8 @@ function session(engine) {
     const s = functions([source('AiSession.qml'), server, source(`${engine}Session.qml`)].join('\n'), {
         rows, transcript: rows, proc, errors: { text: '' }, console: { warn() {} },
         queue: [], killing: false, stopping: false, initialized: false, resuming: false, threadReady: false,
-        pending: {}, waiting: [], itemRows: {}, reasoningSource: {}, toolRows: {}, streamed: {}, streamIndex: {}, streamMsg: '',
+        pending: {}, waiting: [], itemRows: {}, reasoningSource: {}, toolRows: {}, streamed: {}, streamIndex: {}, streamMsg: '', thinkingRows: [],
+        queued: [], Qt: { callLater: f => later.push(f) },
         sessionId: '', turnId: '', busy: false, activity: '', asks: [], attachments: [],
         cwd: '/project', modelPick: '', reasoningPick: '', mode: 'default',
         modelName: '', slashCommands: [], contextUsed: 0, contextWindow: 0, unseen: false,
@@ -239,7 +240,7 @@ function session(engine) {
     const exit = handler(process, 'onExited', s)
     // onStarted uses Process.ready through unqualified names in Claude.
     const started = handler(process, 'onStarted', s)
-    return { s, data, writes, signals, events, proc, read: value => read(JSON.stringify(value)), exit, started }
+    return { s, data, writes, signals, events, later, proc, read: value => read(JSON.stringify(value)), exit, started }
 }
 
 test('Ollama refuses to start a turn without an installed model', () => {
@@ -277,6 +278,47 @@ test('Claude reset/resume ignores late output and old startup, then sends queued
     assert.deepEqual(Object.keys(c.s.streamIndex), [])
     assert.equal(c.s.streamMsg, '')
     assert.deepEqual(c.events, [])
+})
+
+test('Messages queued while a past conversation loads are kept and sent', () => {
+    const c = session('Claude')
+    c.s.busy = true
+    c.s.attachments = [{ kind: 'text', label: 'Clipboard', text: 'x' }]
+    assert.equal(c.s.enqueue('first'), true)
+    c.s.attachments = [{ kind: 'text', label: 'Later', text: 'y' }]
+    c.s.resume('saved', [{ kind: 'assistant', text: 'saved answer' }])
+    assert.deepEqual(c.s.attachments.map(a => a.label), ['Later'])
+    assert.equal(c.later.length, 1)
+    c.later[0]()
+    assert.deepEqual(c.data.map(row => row.text), ['saved answer', 'first'])
+    assert.equal(c.s.queued.length, 0)
+    assert.deepEqual(c.s.attachments.map(a => a.label), ['Later'])
+})
+
+test('Each thinking block sent on its own fills the row it streamed into', () => {
+    const c = session('Claude')
+    c.read({ type: 'stream_event', event: { type: 'message_start', message: { id: 'm' } } })
+    for (const [index, thinking] of ['one', 'two'].entries()) {
+        c.read({ type: 'stream_event', event: { type: 'content_block_start', index, content_block: { type: 'thinking' } } })
+        c.read({ type: 'assistant', message: { id: 'm', content: [{ type: 'thinking', thinking }] } })
+    }
+    assert.deepEqual(c.data.map(row => row.text), ['one', 'two'])
+})
+
+test('Codex /compact is a turn: it holds the queue until it completes, and starts a server that is gone', () => {
+    const c = session('Codex')
+    c.s.sessionId = 'thread'
+    assert.equal(c.s.send('/compact'), true)
+    assert.equal(c.s.busy, true)
+    assert.equal(c.proc.running, true)
+    c.started()
+    c.read({ id: c.writes.at(-1).id, result: {} })
+    c.read({ id: c.writes.at(-1).id, result: {} })
+    assert.equal(c.writes.at(-1).method, 'thread/compact/start')
+    c.read({ method: 'turn/started', params: { threadId: 'thread', turn: { id: 't' } } })
+    assert.equal(c.s.turnId, 't')
+    c.read({ method: 'turn/completed', params: { threadId: 'thread', turn: { id: 't', status: 'completed' } } })
+    assert.equal(c.s.busy, false)
 })
 
 test('Claude keeps streamed reasoning before the final reply', () => {

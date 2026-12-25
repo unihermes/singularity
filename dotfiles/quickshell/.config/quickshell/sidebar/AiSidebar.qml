@@ -338,8 +338,8 @@ PanelWindow {
 
             FlyoutSegmented {
                 model: [
-                    { value: "chat", text: "Chat" + ((Ai.chat.unseen || Ai.chatCodex.unseen || Ai.chatOllama.unseen) && Ai.tab !== "chat" ? " ●" : "") },
-                    { value: "code", text: "Code" + ((Ai.code.unseen || Ai.codeCodex.unseen || Ai.codeOllama.unseen) && Ai.tab !== "code" ? " ●" : "") }]
+                    { value: "chat", text: "Chat" + ((Ai.chat.unseen || Ai.chatCodex.unseen || Ai.chatOllama.unseen || Ai.chatHermes.unseen) && Ai.tab !== "chat" ? " ●" : "") },
+                    { value: "code", text: "Code" + ((Ai.code.unseen || Ai.codeCodex.unseen || Ai.codeOllama.unseen || Ai.codeHermes.unseen) && Ai.tab !== "code" ? " ●" : "") }]
                 current: Ai.tab
                 onPicked: v => Ai.setTab(v)
             }
@@ -453,7 +453,7 @@ PanelWindow {
                     ListView {
                         id: projList
                         width: parent.width
-                        height: parent.height - dirInput.height - parent.spacing
+                        height: Math.max(0, parent.height - y)
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
                         // the folders the text completes to while typing, else the usual ones

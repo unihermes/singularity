@@ -369,27 +369,37 @@ Singleton {
         var paths = urls.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, "")))
             .filter(p => p.indexOf("/") === 0)
         dropQueue = dropQueue.concat(paths.map(p => ({ target: current, path: p })))
-        if (!fileProc.running) nextFile()
+        nextFile()
     }
     function nextFile() {
-        if (dropQueue.length === 0) return
+        if (!fileProc.collected || !fileProc.exited || dropQueue.length === 0) return
         var f = dropQueue[0]
         dropQueue = dropQueue.slice(1)
         fileProc.target = f.target
+        fileProc.collected = false
+        fileProc.exited = false
         fileProc.command = [py, "file", f.path]
         fileProc.running = true
     }
     Process {
         id: fileProc
         property var target: null
+        // the next file waits for both, which end in either order
+        property bool collected: true
+        property bool exited: true
         stdout: StdioCollector {
             onStreamFinished: {
                 var a = null
                 try { a = JSON.parse(text) } catch (e) {}
                 if (a && fileProc.target) fileProc.target.attach(a)
+                fileProc.collected = true
+                root.nextFile()
             }
         }
-        onExited: root.nextFile()
+        onExited: {
+            exited = true
+            root.nextFile()
+        }
     }
 
     // --- past sessions and projects ------------------------------------
@@ -445,7 +455,7 @@ Singleton {
     }
 
     // folders added by hand, kept until the state file is cleared
-    property var pinnedDirs: [home + "/Git/LBSZUI"]
+    property var pinnedDirs: []
     // folders taken off the list, until opened again
     property var hiddenDirs: []
     // the folders Claude Code has worked in: [{ path, name, used }]
