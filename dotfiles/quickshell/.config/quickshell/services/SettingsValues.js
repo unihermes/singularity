@@ -173,7 +173,7 @@ var choices = {
         workspaceStyle: ["pills", "dots", "lines", "blocks", "numbers", "roman", "names", "apps"],
         controlIcon:  ["arch", "menu", "apple", "windows", "ubuntu", "terminal"],
         clockStyle:   ["stamp", "time", "seconds", "day", "long", "iso", "stack", "custom"],
-        windowStyle:  ["icons", "glide", "lift", "inset", "segmented", "rings", "fade", "block", "tint", "liquid"],
+        windowStyle:  ["icons", "glide", "lift", "inset", "segmented", "pages", "fade", "block", "tint", "liquid"],
         windowScope:  ["workspace", "all"],
         iconTint:     ["colour", "mono", "accent"],
         vizStyle:     ["mirror", "rise", "dots", "line"],

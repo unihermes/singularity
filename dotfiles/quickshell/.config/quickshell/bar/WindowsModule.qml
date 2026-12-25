@@ -1,11 +1,19 @@
 // The open windows after the workspaces, in one frame: the focused
 // workspace's or every workspace's (Theme.windowScope), drawn per
-// Theme.windowStyle (icons, glide, lift, inset, segmented, rings, fade,
-// block, tint, liquid), never with titles. An app with several windows
-// shows it in each style: pips, segments, a count, arcs, ghost copies
-// or stacked edges.
-// The icons sit dead centre; every mark goes on the screen edge's side of
-// them, above on a top bar and below on a bottom one.
+// Theme.windowStyle, never with titles. Each has one idea of its own, and its
+// own sign for an app with several windows:
+//   icons      pips toward the screen's edge
+//   glide      one rail along the strip, its lit part travelling
+//   lift       the focused icon larger, a count on the corner
+//   inset      a sunken well, pips on its rim
+//   segmented  joined cells in one track (the frame, where there is one)
+//   pages      an accent outline, the other windows as page edges behind
+//   fade       only the focused app in colour, a column of dots
+//   block      an accent block, a count after the icon
+//   tint       a tile in the app's own colours, its rim in pieces
+//   liquid     an accent pill that flows, a row of drops
+// The icons sit dead centre in height; pips and rails go on the screen edge's
+// side of them, above on a top bar and below on a bottom one.
 
 import Quickshell
 import Quickshell.Hyprland
@@ -23,11 +31,12 @@ ModuleFrame {
     // rectangle with nothing in it
     visible: iconRepeater.count > 0 && Settings.widgetVisible("windows")
     hoverWhole: false
-    // End slots keep half the extra module padding beyond their own icon padding.
-    padH: Math.max(0, Math.floor((Theme.modulePadH
-        - (strip.wideSlots && !Theme.moduleTaskbar ? Theme.windowIconPadding : 0)) / 2))
+    // End slots keep half the extra module padding beyond their own icon
+    // padding; segmented's cells start at the frame.
+    padH: strip.style === "segmented" ? 0 : Math.max(0, Math.floor((Theme.modulePadH
+        - (Theme.moduleTaskbar ? 0 : Theme.windowIconPadding)) / 2))
 
-    // tint's wash: the app's own icon blown up and blurred to its colours,
+    // the app's own colours, for tint and pages: its icon blown up and blurred,
     // seen through `mask` (an Item of the wash's size, drawn in white)
     component Wash: Item {
         id: wash
@@ -70,8 +79,6 @@ ModuleFrame {
         implicitHeight: Theme.moduleHeight
 
         readonly property string style: Theme.windowStyle
-        readonly property bool wideSlots: ["icons", "glide", "lift", "rings", "fade", "block", "tint", "liquid"]
-            .indexOf(style) >= 0
         // the focused window's place in the strip, -1 when it isn't in it
         readonly property int focusIndex: {
             var a = Hyprland.activeToplevel
@@ -92,7 +99,7 @@ ModuleFrame {
         readonly property bool framed: grouped || (closedFrame && (Theme.moduleStyle === "outline"
             || (Theme.frameCustom && Theme.moduleStyle !== "bare")))
         readonly property real frameInset: Theme.frameCustom && Theme.frameStyle === "bevel" ? Theme.borderWidth * 1.5
-            : Theme.frameDouble && style !== "tint" ? 2 + Theme.borderWidth : Theme.borderWidth
+            : Theme.frameDouble ? 2 + Theme.borderWidth : Theme.borderWidth
         readonly property bool leftEnd: !grouped || groupEnd(false)
         readonly property bool rightEnd: !grouped || groupEnd(true)
         function groupEnd(reverse) {
@@ -109,12 +116,28 @@ ModuleFrame {
         readonly property real fillRadius: framed ? (Theme.frameCustom ? 0
             : Math.max(0, (grouped ? Theme.groupRadius : Theme.radius) - frameInset)) : Theme.radiusSmall
         readonly property real endBleed: framed ? windowsModule.padH + (grouped ? Theme.channelWidth : 0) - frameInset : 0
-        readonly property real segmentHeight: fillHeight
+        // segmented's cells: the frame's height, else the strip's, with the pips inside
+        readonly property real cellHeight: framed ? fillHeight : Theme.moduleHeight
+        // the shape a look draws round its icon (well, outline, block, tile,
+        // pill): its own, standing clear of any frame
+        readonly property real shapeHeight: framed ? Math.min(Theme.moduleHeight, fillHeight) - 2
+            : style === "block" ? Theme.iconHoverHeight : Theme.moduleHeight - 2
+        // room on each side of an icon beyond the user's padding, so each
+        // look's shape shows round it
+        readonly property int room: Theme.moduleTaskbar && style === "icons" ? 0
+            : ({ icons: 2, glide: 2, lift: 1, inset: 4, segmented: 4, pages: 4, fade: 2, block: 3, tint: 3, liquid: 4 })[style] || 0
+        // an icon as set, or as fits a frame with a mark's room above and
+        // below; in step with the strip's height, so it centres on whole pixels
+        readonly property int iconSize: {
+            var n = framed ? Math.min(Theme.windowIconSize, Math.floor((fillHeight - Theme.indicatorWidth * 2) / Theme.appIconFill))
+                : Theme.windowIconSize
+            return Math.max(8, n - (Theme.moduleHeight - n) % 2)
+        }
         // a full-size icon's top and bottom, centred in the strip
-        readonly property int iconTop: Math.round((Theme.moduleHeight - Theme.windowIconSize) / 2)
-        readonly property int iconBottom: iconTop + Theme.windowIconSize
+        readonly property int iconTop: Math.round((Theme.moduleHeight - strip.iconSize) / 2)
+        readonly property int iconBottom: iconTop + strip.iconSize
         // glide's groove, in the gap between the icons and the screen's edge
-        readonly property int markH: 3
+        readonly property int markH: framed ? 2 : 3
         readonly property int markY: atBottom ? Math.min(Theme.moduleHeight - markH, iconBottom + 1)
             : Math.max(0, iconTop - markH - 1)
 
@@ -124,7 +147,7 @@ ModuleFrame {
             z: 2
             x: stripRow.x
             width: stripRow.width
-            height: strip.segmentHeight
+            height: strip.cellHeight
             anchors.verticalCenter: parent.verticalCenter
             radius: Theme.radiusSmall
             color: "transparent"
@@ -137,8 +160,8 @@ ModuleFrame {
         Rectangle {
             id: blob
             readonly property Item target: strip.style === "liquid" ? strip.focusItem : null
-            readonly property real wantL: target ? stripRow.x + target.x + (strip.framed ? target.fillX : 1) : 0
-            readonly property real wantR: target ? stripRow.x + target.x + (strip.framed ? target.fillX + target.fillWidth : target.width - 1) : 0
+            readonly property real wantL: target ? stripRow.x + target.x + 2 : 0
+            readonly property real wantR: target ? wantL + target.width - 4 : 0
             property real l: 0
             property real r: 0
             property bool rightward: true
@@ -146,14 +169,10 @@ ModuleFrame {
             visible: target !== null
             x: l
             width: Math.max(0, r - l)
-            height: strip.fillHeight
+            height: strip.shapeHeight
             anchors.verticalCenter: parent.verticalCenter
             radius: height / 2
-            topLeftRadius: strip.framed ? (target && target.first && strip.leftEnd ? strip.fillRadius : 0) : radius
-            bottomLeftRadius: topLeftRadius
-            topRightRadius: strip.framed ? (target && target.last && strip.rightEnd ? strip.fillRadius : 0) : radius
-            bottomRightRadius: topRightRadius
-            color: Qt.alpha(Theme.accent, 0.45)
+            color: Qt.alpha(Theme.accent, 0.6)
             onWantLChanged: place()
             onWantRChanged: place()
             function place() {
@@ -181,8 +200,7 @@ ModuleFrame {
         Row {
             id: stripRow
             anchors.verticalCenter: parent.verticalCenter
-            spacing: strip.style === "segmented" || strip.style === "inset" || strip.wideSlots
-                || Theme.moduleTaskbar ? 0 : Theme.spaceS
+            spacing: 0
 
             Repeater {
                 id: iconRepeater
@@ -204,13 +222,15 @@ ModuleFrame {
                     readonly property bool seg: style === "segmented"
                     readonly property bool inset: style === "inset"
                     readonly property bool lift: style === "lift"
-                    readonly property bool rings: style === "rings"
+                    readonly property bool pages: style === "pages"
                     readonly property bool fade: style === "fade"
                     readonly property bool block: style === "block"
                     // on an accent fill: block's own, or Terminal's under an open module
                     readonly property bool onAccent: block && (focused || Theme.textBar && opened)
                     readonly property bool tint: style === "tint"
                     readonly property bool liquid: style === "liquid"
+                    // draws its own shape round the icon
+                    readonly property bool shaped: inset || pages || block || tint || liquid
                     // Theme.windowMark, for the icons style
                     readonly property string mark: style === "icons" ? Theme.windowMark : ""
                     readonly property bool pillMark: mark === "pill"
@@ -232,31 +252,39 @@ ModuleFrame {
                     readonly property int shownIndex: Math.max(0, modelData.windows.findIndex(w => w.address === shown.address))
                     // the styles without a pip of their own grow one per
                     // window when there's more than one
-                    readonly property bool morePips: multi && (mark === "ground" || inset || seg || liquid)
+                    readonly property bool morePips: multi && (mark === "ground" || inset || seg)
                     readonly property bool pipsShown: pillMark || morePips
                     // the window count on the icon's corner
                     readonly property bool badged: multi && lift
-                    // glide's rail: a notch per window under the icon
-                    readonly property int notchSegs: Math.min(4, winCount)
-                    readonly property real notchW: (iconPx - (notchSegs - 1)) / notchSegs
+                    // a mark per window, up to four, in whole pixels within
+                    // the icon's width
+                    readonly property int segCount: Math.min(4, winCount)
+                    readonly property int segW: Math.floor((strip.iconSize - (segCount - 1)) / segCount)
+                    readonly property int segX: glyphBox.x + Math.floor((strip.iconSize - segCount * (segW + 1) + 1) / 2)
+                    readonly property int shownSeg: Math.min(segCount - 1, shownIndex)
                     readonly property bool notched: glide && multi
                     readonly property int smallIconPx: Math.round(Theme.windowIconSize * 0.75)
-                    readonly property int largeIconPx: Math.min(Theme.moduleHeight - 8, Math.round(Theme.windowIconSize * 1.125))
-                    // rings: the ring as tall as the strip allows, the icon inside it
-                    readonly property int ringPx: Math.min(Theme.moduleHeight, Theme.windowIconSize + 8)
-                    readonly property int iconPx: lift ? (focused ? largeIconPx : smallIconPx)
-                        : rings ? ringPx - 10 : Theme.windowIconSize
+                    readonly property int largeIconPx: Math.min(Theme.moduleHeight - 6,
+                        strip.framed ? Math.floor(strip.fillHeight / Theme.appIconFill) : Theme.moduleHeight, Math.round(Theme.windowIconSize * 1.125))
+                    readonly property int iconPx: lift ? (focused ? largeIconPx : smallIconPx) : strip.iconSize
                     // lift keeps a slot the size of its largest icon, so
-                    // focusing a window doesn't shuffle the strip; rings
-                    // one the ring's size
-                    readonly property int slotW: lift ? largeIconPx : rings ? ringPx : glyphBox.width
-                    readonly property int padX: Theme.windowIconPadding
+                    // focusing a window doesn't shuffle the strip
+                    readonly property int slotW: lift ? largeIconPx : strip.iconSize
+                    readonly property int padX: Theme.windowIconPadding + strip.room
+                    // what follows the icon for an app with several windows:
+                    // page edges, dots, the count, drops
+                    readonly property int extraX: padX + slotW + 2
+                    readonly property int extraW: !multi ? 0 : pages ? 1 + edgeCount * 3 : fade ? 5
+                        : block ? Math.ceil(countText.implicitWidth) + 2 : liquid ? 1 + segCount * 5 : 0
+                    readonly property int edgeCount: Math.min(3, winCount - 1)
                     readonly property bool first: index === 0
                     readonly property bool last: index === iconRepeater.count - 1
                     readonly property real fillX: first ? -(strip.leftEnd ? strip.endBleed : strip.framed ? windowsModule.padH : 0) : 0
                     readonly property real fillWidth: width - fillX + (last ? (strip.rightEnd ? strip.endBleed : strip.framed ? windowsModule.padH : 0) : 0)
-                    // tint's box round the icon
-                    readonly property int boxPx: Theme.windowIconSize + 6
+                    // a cell joined to the frame's end is wider on that side:
+                    // its icon moves to the middle of it
+                    readonly property real nudge: !seg || !strip.framed ? 0
+                        : Math.round(((last && strip.rightEnd ? strip.endBleed : 0) - (first && strip.leftEnd ? strip.endBleed : 0)) / 2)
 
                     // Pane's taskbar: a pinned icon can be dragged along the pinned ones
                     readonly property bool pinned: !!modelData.pinned
@@ -281,7 +309,7 @@ ModuleFrame {
                     anchors.verticalCenter: parent.verticalCenter
                     // a little wider than the icon, so neighbours' pips
                     // don't run together and each is a comfortable target
-                    implicitWidth: slotW + padX * 2 + (block && multi ? countText.implicitWidth + 2 : 0)
+                    implicitWidth: slotW + padX * 2 + extraW
                     implicitHeight: Theme.moduleHeight
 
                     // the rule between one workspace's windows and the next's,
@@ -290,40 +318,40 @@ ModuleFrame {
                     Rectangle {
                         visible: !Theme.textBar && winIcon.index > 0 && winIcon.modelData.groupStart
                         z: 1
-                        x: -Math.round(stripRow.spacing / 2)
+                        x: 0
                         anchors.verticalCenter: parent.verticalCenter
                         width: 1
-                        height: strip.framed || winIcon.seg ? strip.fillHeight : Math.round(Theme.moduleHeight * 0.5)
+                        height: winIcon.seg ? strip.cellHeight : Math.round(Theme.moduleHeight * 0.5)
                         color: Theme.stroke
                     }
 
                     // segmented: the divider between two segments, gone
                     // beside the lit one
                     Rectangle {
-                        visible: winIcon.seg && winIcon.index > 0 && !winIcon.modelData.groupStart
+                        visible: winIcon.seg && winIcon.index > 0
                             && !winIcon.focused && strip.focusIndex !== winIcon.index - 1
                         x: 0
                         anchors.verticalCenter: parent.verticalCenter
                         width: 1
-                        height: strip.segmentHeight
+                        height: strip.cellHeight
                         color: Theme.stroke
                     }
 
                     // the hover fill under this window, for styles with no
                     // hover of their own (and Flat's focused taskbar slot)
                     Rectangle {
-                        visible: (winIcon.hovered || winIcon.slotLit) && !winIcon.seg && !winIcon.inset
-                            && !winIcon.rings && !winIcon.fade && !winIcon.tint
-                            && !(winIcon.block && winIcon.focused)
-                            && !(winIcon.liquid && winIcon.focused) && winIcon.mark !== "ground"
-                        x: winIcon.fillX
+                        readonly property bool joined: strip.framed && !winIcon.shaped
+                        visible: (winIcon.hovered || winIcon.slotLit) && !winIcon.seg
+                            && !winIcon.fade && !winIcon.tint
+                            && !(winIcon.shaped && winIcon.focused) && winIcon.mark !== "ground"
+                        x: winIcon.shaped ? 2 : winIcon.fillX
                         anchors.verticalCenter: parent.verticalCenter
-                        width: winIcon.fillWidth
-                        height: strip.fillHeight
-                        radius: Theme.moduleStyle === "grouped" ? Theme.radius : Theme.radiusSmall
-                        topLeftRadius: strip.framed || winIcon.seg ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
+                        width: winIcon.shaped ? winIcon.width - 4 : winIcon.fillWidth
+                        height: winIcon.shaped ? strip.shapeHeight : strip.fillHeight
+                        radius: winIcon.liquid ? height / 2 : winIcon.shaped || Theme.moduleStyle === "grouped" ? Theme.radius : Theme.radiusSmall
+                        topLeftRadius: joined ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
                         bottomLeftRadius: topLeftRadius
-                        topRightRadius: strip.framed || winIcon.seg ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
+                        topRightRadius: joined ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
                         color: Theme.washed ? (winIcon.focused ? Theme.washActive : Theme.washHover)
                             : Theme.textBar && winIcon.opened ? Theme.accent : Theme.overlay
@@ -338,67 +366,38 @@ ModuleFrame {
                         x: winIcon.fillX
                         anchors.verticalCenter: parent.verticalCenter
                         width: winIcon.fillWidth
-                        height: strip.segmentHeight
+                        height: strip.cellHeight
                         radius: Theme.radiusSmall
                         topLeftRadius: strip.framed || winIcon.seg ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
                         bottomLeftRadius: topLeftRadius
                         topRightRadius: strip.framed || winIcon.seg ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
                         bottomRightRadius: topRightRadius
-                        color: winIcon.focused ? Qt.alpha(Theme.accent, 0.3)
+                        color: winIcon.focused ? Qt.alpha(Theme.accent, 0.4)
                             : winIcon.hovered ? Theme.overlay : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
                     }
 
-                    // block: the accent under the focused icon and its count
+                    // the focused icon's shape: block's accent, inset's well,
+                    // pages' outline round the icon and its page edges
                     Rectangle {
-                        visible: winIcon.block && winIcon.focused
-                        x: winIcon.fillX
+                        visible: winIcon.focused && (winIcon.block || winIcon.inset || winIcon.pages)
+                        x: 2
                         anchors.verticalCenter: parent.verticalCenter
-                        width: winIcon.fillWidth
-                        height: strip.fillHeight
-                        radius: Theme.radiusSmall
-                        topLeftRadius: strip.framed ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
-                        bottomLeftRadius: topLeftRadius
-                        topRightRadius: strip.framed ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
-                        bottomRightRadius: topRightRadius
-                        color: Theme.accent
-                    }
-
-                    // inset: the well the focused icon sits in, its inner
-                    // stroke echoing the double frame
-                    Rectangle {
-                        visible: winIcon.inset && winIcon.lit
-                        x: strip.framed ? winIcon.fillX : glyphBox.x + (glyphBox.width - width) / 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: strip.framed ? winIcon.fillWidth : glyphBox.width + 6
-                        height: strip.framed ? strip.fillHeight : glyphBox.height + 4
-                        radius: Theme.radiusSmall
-                        topLeftRadius: strip.framed ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
-                        bottomLeftRadius: topLeftRadius
-                        topRightRadius: strip.framed ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
-                        bottomRightRadius: topRightRadius
-                        color: winIcon.focused ? Theme.base : Theme.overlay
-                        border.width: winIcon.focused && !strip.framed ? 1 : 0
-                        border.color: Theme.stroke
-
-                        Rectangle {
-                            visible: winIcon.focused && !strip.framed
-                            anchors.fill: parent
-                            anchors.margins: 2
-                            radius: Math.max(0, parent.radius - 2)
-                            color: "transparent"
-                            border.width: 1
-                            border.color: Theme.surface
-                        }
+                        width: winIcon.width - 4
+                        height: strip.shapeHeight
+                        radius: Theme.radius
+                        color: winIcon.block ? Theme.accent : winIcon.inset ? Theme.base : Qt.alpha(Theme.accent, 0.15)
+                        border.width: winIcon.block ? 0 : 1
+                        border.color: winIcon.pages ? Theme.accent : Theme.muted
                     }
 
                     // "ground": the hover box's size behind the icon, lit
                     // for the focused window, a hover fill for the rest
                     Rectangle {
                         visible: winIcon.mark === "ground"
-                        x: strip.framed ? winIcon.fillX : glyphBox.x + (glyphBox.width - width) / 2
+                        x: strip.framed ? winIcon.fillX : 1
                         anchors.verticalCenter: parent.verticalCenter
-                        width: strip.framed ? winIcon.fillWidth : Theme.iconSlotW
+                        width: strip.framed ? winIcon.fillWidth : winIcon.width - 2
                         height: strip.fillHeight
                         radius: Theme.radiusSmall
                         topLeftRadius: strip.framed ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
@@ -412,175 +411,108 @@ ModuleFrame {
                         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
                     }
 
-                    // Give transparent app icons a continuous ground inside a frame.
+                    // tint: a tile washed in the app's own colours, deeper for
+                    // the focused window, its rim in a piece per window.
+                    // pages: the other windows as page edges after the icon,
+                    // in those colours too
                     Rectangle {
-                        visible: winIcon.tint && (strip.framed || winIcon.modelData.source === "")
-                        x: tintLayer.x + tintMask.tileX
-                        y: tintMask.tileY - tintLayer.grow
-                        width: tintMask.tileWidth
-                        height: tintMask.tileHeight
-                        radius: strip.framed ? strip.fillRadius : Theme.radiusSmall
-                        topLeftRadius: strip.framed && !(winIcon.first && strip.leftEnd) ? 0 : radius
-                        bottomLeftRadius: topLeftRadius
-                        topRightRadius: strip.framed && !(winIcon.last && strip.rightEnd) ? 0 : radius
-                        bottomRightRadius: topRightRadius
-                        color: winIcon.modelData.source === "" ? (winIcon.focused ? Theme.subtext : winIcon.hovered ? Theme.overlay : Theme.surface)
-                            : Theme.surface
-                    }
-
-                    // tint: a tile washed in the app's own colours, deeper
-                    // for the focused window, with an edge per
-                    // extra window (up to two) stacked behind it toward the
-                    // screen's edge when there is no enclosing frame
-                    Item {
-                        id: tintLayer
-                        readonly property int grow: 4
                         visible: winIcon.tint
-                        x: winIcon.fillX
-                        y: -grow
-                        width: winIcon.fillWidth
-                        height: parent.height + grow * 2
-                        Item {
-                            id: tintMask
-                            readonly property real tileX: strip.framed ? 0 : glyphBox.x + glyphBox.width / 2 - winIcon.boxPx / 2
-                            readonly property real tileY: tintLayer.grow + (winIcon.height - tileHeight) / 2
-                            readonly property real tileWidth: strip.framed ? winIcon.fillWidth : winIcon.boxPx
-                            readonly property real tileHeight: strip.framed ? strip.fillHeight : winIcon.boxPx
-                            width: parent.width
-                            height: parent.height
-                            Rectangle {
-                                x: tintMask.tileX
-                                y: tintMask.tileY
-                                width: tintMask.tileWidth
-                                height: tintMask.tileHeight
-                                radius: strip.framed ? strip.fillRadius : Theme.radiusSmall
-                                topLeftRadius: strip.framed && !(winIcon.first && strip.leftEnd) ? 0 : radius
-                                bottomLeftRadius: topLeftRadius
-                                topRightRadius: strip.framed && !(winIcon.last && strip.rightEnd) ? 0 : radius
-                                bottomRightRadius: topRightRadius
-                            }
-                        }
-                        // Keep cut-corner geometry live while hiding the mask itself.
-                        ShaderEffectSource {
-                            id: tintMaskTexture
-                            anchors.fill: parent
-                            sourceItem: winIcon.tint ? tintMask : null
-                            hideSource: true
-                            visible: false
-                            live: true
-                        }
-                        Item {
-                            id: tintRim
-                            width: parent.width
-                            height: parent.height
-                            visible: false
-                            layer.enabled: winIcon.tint
-                            Repeater {
-                                model: winIcon.tint && winIcon.multi && !strip.framed ? Math.min(2, winIcon.winCount - 1) : 0
-                                Rectangle {
-                                    required property int index
-                                    readonly property int step: index + 1
-                                    x: glyphBox.x - tintLayer.x + glyphBox.width / 2 - winIcon.boxPx / 2 + step * 3
-                                    y: tintLayer.grow + glyphBox.y + glyphBox.height / 2
-                                        + (strip.atBottom ? winIcon.boxPx / 2 + step * 2 - 1 : -winIcon.boxPx / 2 - step * 2)
-                                    width: winIcon.boxPx - step * 6
-                                    height: 1
-                                }
-                            }
-                        }
-                        Wash {
-                            visible: winIcon.tint && winIcon.modelData.source !== ""
-                            width: parent.width
-                            height: parent.height
-                            mask: tintMaskTexture
-                            source: visible ? winIcon.modelData.source : ""
-                            iconX: glyphBox.x - tintLayer.x
-                            iconY: tintLayer.grow + glyphBox.y
-                            iconPx: winIcon.iconPx
-                            opacity: winIcon.focused ? 0.8 : winIcon.hovered ? 0.4 : 0.22
-                            Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
-                        }
-                        Wash {
-                            visible: winIcon.tint && winIcon.modelData.source !== "" && winIcon.multi && !strip.framed
-                            width: parent.width
-                            height: parent.height
-                            mask: tintRim
-                            lift: 0.35
-                            source: visible ? winIcon.modelData.source : ""
-                            iconX: glyphBox.x - tintLayer.x
-                            iconY: tintLayer.grow + glyphBox.y
-                            iconPx: winIcon.iconPx
-                            opacity: winIcon.focused ? 1 : 0.7
+                        x: tile.x
+                        y: tile.y
+                        width: tile.width
+                        height: tile.height
+                        radius: tile.radius
+                        color: Theme.surface
+                    }
+                    Item {
+                        id: tileMask
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: winIcon.tint
+                        Rectangle {
+                            id: tile
+                            x: 2
+                            y: (parent.height - height) / 2
+                            width: parent.width - 4
+                            height: strip.shapeHeight
+                            radius: Theme.radius
                         }
                     }
-                    // rings: a ring round the icon, an arc per window (up to
-                    // six), accent on the focused app with its shown window
-                    // brightest, grey on hover or for an app with several
-                    Canvas {
-                        id: ring
-                        readonly property int segs: Math.min(6, winIcon.winCount)
-                        readonly property color ink: winIcon.focused ? Theme.accent
-                            : winIcon.hovered ? Theme.subtext : Theme.muted
-                        readonly property color dim: Qt.alpha(Theme.accent, 0.45)
-                        visible: winIcon.rings && (winIcon.lit || winIcon.multi)
-                        anchors.centerIn: glyphBox
-                        width: winIcon.ringPx
-                        height: width
-                        onSegsChanged: requestPaint()
-                        onInkChanged: requestPaint()
-                        onVisibleChanged: requestPaint()
-                        Connections {
-                            target: winIcon
-                            function onShownIndexChanged() { ring.requestPaint() }
-                        }
-                        onPaint: {
-                            var c = getContext("2d")
-                            c.reset()
-                            var w = 2, rad = width / 2 - w / 2
-                            var gap = segs > 1 ? Math.PI / 10 : 0
-                            var step = 2 * Math.PI / segs
-                            // the first arc starts on the screen edge's side
-                            var start = strip.atBottom ? Math.PI / 2 : -Math.PI / 2
-                            c.lineWidth = w
-                            for (var k = 0; k < segs; k++) {
-                                c.strokeStyle = winIcon.focused && segs > 1 && k !== Math.min(segs - 1, winIcon.shownIndex)
-                                    ? dim : ink
-                                c.beginPath()
-                                c.arc(width / 2, height / 2, rad, start + k * step + gap / 2, start + (k + 1) * step - gap / 2)
-                                c.stroke()
+                    Item {
+                        id: markMask
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: winIcon.multi && (winIcon.tint || winIcon.pages)
+                        Repeater {
+                            model: !winIcon.multi ? 0 : winIcon.pages ? winIcon.edgeCount : winIcon.tint ? winIcon.segCount : 0
+                            Rectangle {
+                                required property int index
+                                x: winIcon.pages ? winIcon.extraX + index * 3 : winIcon.segX + index * (winIcon.segW + 1)
+                                y: winIcon.pages ? (parent.height - height) / 2
+                                    : strip.atBottom ? tile.y + tile.height - height : tile.y
+                                width: winIcon.pages ? 2 : winIcon.segW
+                                height: winIcon.pages ? strip.iconSize - 2 - index * 4 : 2
+                                // tint's shown window
+                                opacity: winIcon.tint && winIcon.focused && index !== winIcon.shownSeg ? 0.55 : 1
                             }
                         }
+                    }
+                    Wash {
+                        visible: winIcon.tint && winIcon.modelData.source !== ""
+                        anchors.fill: parent
+                        mask: tileMask
+                        source: visible ? winIcon.modelData.source : ""
+                        iconX: glyphBox.x
+                        iconY: glyphBox.y
+                        iconPx: winIcon.iconPx
+                        opacity: winIcon.focused ? 0.8 : winIcon.hovered ? 0.45 : 0.25
+                        Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
+                    }
+                    Wash {
+                        visible: markMask.layer.enabled && winIcon.modelData.source !== ""
+                        anchors.fill: parent
+                        mask: markMask
+                        lift: 0.35
+                        source: visible ? winIcon.modelData.source : ""
+                        iconX: glyphBox.x
+                        iconY: glyphBox.y
+                        iconPx: winIcon.iconPx
+                        opacity: winIcon.lit ? 1 : 0.7
                     }
 
-                    // fade: one or two ghost copies of the icon behind it,
-                    // stepping toward the screen's edge, for an app with
-                    // several windows
-                    Repeater {
-                        model: winIcon.fade && winIcon.multi ? Math.min(2, winIcon.winCount - 1) : 0
-                        TintedIcon {
-                            required property int index
-                            readonly property int step: (index + 1) * 2
-                            width: Math.round(glyphBox.width * Theme.appIconFill)
-                            x: glyphBox.x + (glyphBox.width - width) / 2 + step
-                            y: glyphBox.y + (glyphBox.height - height) / 2 + (strip.atBottom ? step : -step)
-                            z: -1 - index
-                            height: width
-                            visible: winIcon.modelData.source !== ""
-                            source: winIcon.modelData.source
-                            grey: !winIcon.focused
-                            opacity: (winIcon.focused ? 0.4 : 0.28) / (index + 1)
+                    // fade's column of dots and liquid's row of drops: one per
+                    // window, up to four, after the icon
+                    Grid {
+                        visible: winIcon.multi && (winIcon.fade || winIcon.liquid)
+                        x: winIcon.extraX + (winIcon.liquid ? 1 : 0)
+                        anchors.verticalCenter: parent.verticalCenter
+                        columns: winIcon.liquid ? 4 : 1
+                        spacing: 2
+                        Repeater {
+                            model: winIcon.multi && (winIcon.fade || winIcon.liquid) ? winIcon.segCount : 0
+                            Rectangle {
+                                required property int index
+                                readonly property bool on: winIcon.focused && index === winIcon.shownSeg
+                                width: 3
+                                height: 3
+                                radius: Theme.pill(height)
+                                color: on ? (winIcon.liquid ? Theme.textOnAccent : Theme.accent)
+                                    : winIcon.liquid && winIcon.focused ? Qt.alpha(Theme.textOnAccent, 0.45)
+                                    : winIcon.lit ? Theme.subtext : Theme.muted
+                            }
                         }
                     }
 
                     Item {
                         id: glyphBox
-                        x: winIcon.padX + Math.round((winIcon.slotW - width) / 2)
+                        x: winIcon.padX + Math.round((winIcon.slotW - width) / 2) + winIcon.nudge
                         anchors.verticalCenter: parent.verticalCenter
                         width: winIcon.iconPx
                         height: winIcon.iconPx
-                        opacity: winIcon.lift ? (winIcon.lit ? 1 : 0.8)
-                            : winIcon.fade ? (winIcon.focused ? 1 : winIcon.hovered ? 0.85 : 0.42)
-                            : winIcon.lit || winIcon.rings || winIcon.tint || winIcon.liquid ? 1 : 0.55
+                        opacity: winIcon.lit && !winIcon.fade || winIcon.focused || winIcon.tint ? 1
+                            : winIcon.fade ? (winIcon.hovered ? 0.85 : 0.5)
+                            : winIcon.lift || winIcon.liquid ? 0.8
+                            : winIcon.shaped || winIcon.seg ? 0.7 : 0.55
                         Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
                         Behavior on width {
                             enabled: winIcon.lift
@@ -635,7 +567,7 @@ ModuleFrame {
                     Text {
                         id: countText
                         visible: winIcon.block && winIcon.multi
-                        x: winIcon.padX + winIcon.slotW + 2
+                        x: winIcon.extraX + 1
                         anchors.verticalCenter: parent.verticalCenter
                         text: winIcon.winCount
                         color: winIcon.onAccent ? Theme.textOnAccent : winIcon.hovered ? Theme.text : Theme.subtext
@@ -650,7 +582,7 @@ ModuleFrame {
                         height: Theme.barFs(9)
                         width: Math.max(height, badgeText.implicitWidth + 4)
                         radius: Theme.pill(height)
-                        x: glyphBox.x + glyphBox.width - width / 2 - 1
+                        x: glyphBox.x + glyphBox.width - Math.round(width / 2) + 1
                         y: strip.atBottom ? Math.min(winIcon.height - height, glyphBox.y + glyphBox.height - height / 2 - 1)
                             : Math.max(0, glyphBox.y - height / 2 + 1)
                         color: winIcon.focused && Theme.hasAccent ? Theme.accent : Theme.overlay
@@ -666,34 +598,31 @@ ModuleFrame {
                     }
 
                     // A pip beside the icon on the screen edge's side (on
-                    // Flat's taskbar, on the edge itself); a segment per
-                    // window (up to four, popouts shorter, the focused one
-                    // in the accent) for an app with several. Inset,
-                    // segmented, liquid and the "ground" mark show it only
-                    // then, liquid's as round drops.
+                    // Flat's taskbar, on the edge itself); one per window (up
+                    // to four, popouts shorter, the shown one in the accent)
+                    // for an app with several, never wider than the icon.
+                    // Inset, segmented and the "ground" mark show it only then.
                     Row {
                         id: pip
                         readonly property var segs: winIcon.modelData.windows.slice(0, 4)
                         readonly property bool split: segs.length > 1
                         visible: winIcon.pipsShown
-                        readonly property int gap: winIcon.inset ? 3 : winIcon.liquid ? 2 : 1
+                        readonly property int gap: 1
                         y: winIcon.slotted && !winIcon.morePips ? (strip.atBottom ? winIcon.height - height : 0)
                             : strip.atBottom ? glyphBox.y + glyphBox.height + gap
                             : glyphBox.y - gap - height
                         anchors.horizontalCenter: glyphBox.horizontalCenter
-                        spacing: winIcon.liquid ? 2 : 1
+                        spacing: 1
                         Repeater {
                             model: pip.segs
                             Rectangle {
                                 required property var modelData
                                 required property int index
-                                height: winIcon.liquid ? 3 : Theme.indicatorWidth
+                                height: Theme.indicatorWidth
                                 radius: Theme.pill(height)
-                                width: winIcon.liquid ? height
-                                    : !pip.split ? (winIcon.focused && winIcon.slotted ? winIcon.width
+                                width: !pip.split ? (winIcon.focused && winIcon.slotted ? winIcon.width
                                         : winIcon.focused || winIcon.slotted ? glyphBox.width - 2 : Theme.barFs(6))
-                                    : modelData.popout ? Theme.barFs(winIcon.focused ? 6 : 4)
-                                    : Theme.barFs(winIcon.focused ? 7 : 4)
+                                    : Math.max(2, (winIcon.focused ? winIcon.segW : Math.min(3, winIcon.segW)) - (modelData.popout ? 1 : 0))
                                 color: winIcon.focused && (!pip.split || index === Math.min(3, winIcon.shownIndex)) ? Theme.accent
                                     : winIcon.focused || winIcon.hovered ? Theme.subtext : Theme.muted
                                 Behavior on width {
@@ -708,16 +637,16 @@ ModuleFrame {
                     // which the slider lights for the window shown
                     Row {
                         visible: winIcon.notched
-                        x: glyphBox.x
+                        x: winIcon.segX
                         y: strip.markY
                         spacing: 1
                         Repeater {
-                            model: winIcon.notched ? winIcon.notchSegs : 0
+                            model: winIcon.notched ? winIcon.segCount : 0
                             Rectangle {
-                                width: winIcon.notchW
+                                width: winIcon.segW
                                 height: strip.markH
                                 radius: Theme.pill(height)
-                                color: winIcon.focused || winIcon.hovered ? Theme.subtext : Theme.muted
+                                color: winIcon.focused ? Qt.tint(Theme.stroke, Qt.alpha(Theme.accent, 0.6)) : winIcon.hovered ? Theme.subtext : Theme.muted
                             }
                         }
                     }
@@ -807,21 +736,20 @@ ModuleFrame {
         Rectangle {
             visible: strip.style === "glide"
             z: -1
-            x: stripRow.x + Theme.spaceS / 2
+            x: stripRow.x + strip.room
             y: strip.markY
-            width: stripRow.width - Theme.spaceS
+            width: stripRow.width - strip.room * 2
             height: strip.markH
             radius: Theme.pill(height)
-            color: Theme.overlay
+            color: Theme.stroke
         }
         Rectangle {
             id: slider
             readonly property Item target: strip.style === "glide" ? strip.focusItem : null
             visible: target !== null
-            x: target ? stripRow.x + target.x + target.padX
-                + (target.notched ? Math.min(3, target.shownIndex) * (target.notchW + 1) : 0) : 0
+            x: target ? stripRow.x + target.x + (target.notched ? target.segX + target.shownSeg * (target.segW + 1) : target.padX) : 0
             y: strip.markY
-            width: target ? (target.notched ? target.notchW : target.iconPx) : 0
+            width: target ? (target.notched ? target.segW : target.iconPx) : 0
             z: 2
             height: strip.markH
             radius: Theme.pill(height)

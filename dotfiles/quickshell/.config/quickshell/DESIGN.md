@@ -346,19 +346,29 @@ Style: `channel` (frame `channel` in `Styles.js`).
 - Icon-only, by design; no text readouts beside icons, except under Plain.
 - **Open windows** default to 18px app icons with 3px padding each side.
   Appearance > Bar > Open windows has Window icon size and Window icon
-  padding controls; icons are capped to the bar's height. Lift keeps
-  its smaller inactive icons relative to that size; Rings fits the icon
-  inside its ring. Block (2026-12-24, in Viewfinder's place) puts the focused
-  icon on the accent, as Terminal marks the current workspace, with an app's
-  window count after its icon; a dark edge keeps an icon near the accent's
-  colour readable. In a closed chip or group frame, slot backgrounds reach
-  the inner border, including the first/last icon's padding (both ends for
-  one icon). Only outside corners round off;
-  dividers join the frame and occur only between icons. Segmented reuses
-  that outline instead of drawing a second track inside it. Fills respect
-  Channel’s line and the raised edge of Bevel; Tint reaches
-  Double’s outer stroke, with the inner stroke drawn above the fill;
-  Rail and Pane keep their open rules. Tint follows the same slot shape.
+  padding controls; icons are capped to the bar's height, and in a frame to what
+  leaves room for a mark above and below. Each look adds its own room
+  (`strip.room`), so its shape shows round the icon. Ten looks, each with one
+  idea and its own sign for an app with several windows (2026-12-25, when
+  Pages took Rings' place and Block Viewfinder's):
+
+  | Look | Focused | Several windows |
+  |---|---|---|
+  | Icons | full colour, accent pip | pips, never wider than the icon |
+  | Glide | the lit part of one rail | the rail's lit part in pieces |
+  | Lift | larger | a count on the corner |
+  | Inset | a sunken well | pips on its rim |
+  | Segmented | an accent-tinted cell of a track | pips in the cell |
+  | Pages | an accent outline | page edges in the app's colours |
+  | Fade | the only one in colour | a column of dots |
+  | Block | an accent block | a count after the icon |
+  | Tint | a deeper tile of the app's colours | the tile's rim in pieces |
+  | Liquid | an accent pill that flows | a row of drops |
+
+  Only Segmented joins a chip's or group's frame: its cells reach the inner
+  line, their dividers too, and only outside corners round off. The other
+  shapes stand clear of the frame with their own corners, the same in every
+  style. Marks sit on whole pixels, and icons dead centre.
 - **Plain** (Shape, a switch over any style, from a classic text bar):
   the bar full width whatever Bar shape says, flat, no hairline, chips Bare
   unless Bar chips says otherwise; the levels (volume, brightness, battery)

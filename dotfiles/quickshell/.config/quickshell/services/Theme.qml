@@ -568,7 +568,6 @@ Singleton {
     // tessera draws its tiles inside a 6% empty margin, Kora
     // inside 3 to 5%, and its uneven shapes look smaller than full tiles
     readonly property real appIconFill: /^(tessera|kora)/.test(Settings.iconTheme) ? 1.13 : 1
-    readonly property int iconSlotW:    windowIconSize + windowIconPadding * 2
     readonly property int iconHoverHeight: moduleStyle === "grouped" ? groupHeight - channelWidth * 2
         : textBar ? blockHeight : moduleTaskbar ? moduleHeight : moduleHeight - 2
     // a tray icon's slot, tighter than a window's

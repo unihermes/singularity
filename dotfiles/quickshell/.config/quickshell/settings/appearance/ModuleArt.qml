@@ -93,16 +93,16 @@ Item {
                 readonly property bool foc: index === 0
                 readonly property color appColour: art.appColours[index]
                 readonly property real iconSize: art.value === "lift" ? (foc ? Theme.fs(15) : Theme.fs(9))
-                    : art.value === "rings" ? Theme.fs(9) : Theme.fs(11)
+                    : Theme.fs(11)
                 anchors.verticalCenter: parent.verticalCenter
                 width: wnRow.width + (art.value === "segmented" || art.value === "liquid" ? Theme.fs(8)
-                    : art.value === "rings" || art.value === "block" || art.value === "tint" ? Theme.fs(6) : 0)
+                    : art.value === "pages" || art.value === "block" || art.value === "tint" ? Theme.fs(6) : 0)
                 height: Theme.fs(22)
 
-                // a ground: inset's well, the lit segment, block's fill, liquid's blob
+                // a ground: inset's well, the lit segment, pages' outline, block's fill, liquid's blob
                 Rectangle {
                     anchors.fill: parent
-                    visible: wn.foc && ["inset", "segmented", "block", "liquid"].indexOf(art.value) !== -1
+                    visible: wn.foc && ["inset", "segmented", "pages", "block", "liquid"].indexOf(art.value) !== -1
                     radius: art.value === "liquid" ? height / 2 : Theme.radiusSmall
                     topLeftRadius: art.value === "segmented" && wn.index > 0 ? 0 : radius
                     bottomLeftRadius: topLeftRadius
@@ -110,9 +110,10 @@ Item {
                     bottomRightRadius: topRightRadius
                     color: art.value === "inset" ? Theme.base
                         : art.value === "block" ? Theme.accent
+                        : art.value === "pages" ? Qt.alpha(Theme.accent, 0.15)
                         : Qt.alpha(Theme.accent, art.value === "liquid" ? 0.45 : 0.3)
-                    border.width: art.value === "inset" ? 1 : 0
-                    border.color: Theme.stroke
+                    border.width: art.value === "inset" || art.value === "pages" ? 1 : 0
+                    border.color: art.value === "pages" ? Theme.accent : Theme.muted
                 }
                 // segmented: the divider between two unlit segments
                 Rectangle {
@@ -122,22 +123,20 @@ Item {
                     color: Theme.stroke
                 }
 
-                // tint's tile in the app's colour, rings' ring
+                // tint's tile in the app's colour
                 Rectangle {
-                    visible: art.value === "tint" || (art.value === "rings" && wn.foc)
+                    visible: art.value === "tint"
                     anchors.centerIn: parent
                     width: wn.width
                     height: width
-                    radius: art.value === "rings" ? width / 2 : Theme.radiusSmall
-                    color: art.value === "tint" ? Qt.alpha(wn.appColour, wn.foc ? 0.55 : 0.18) : "transparent"
-                    border.width: art.value === "rings" ? 1.5 : 0
-                    border.color: Theme.accent
+                    radius: Theme.radiusSmall
+                    color: Qt.alpha(wn.appColour, wn.foc ? 0.55 : 0.18)
                 }
 
                 Row {
                     id: wnRow
                     anchors.centerIn: parent
-                    spacing: Theme.fs(3)
+                    spacing: art.value === "pages" ? 2 : Theme.fs(3)
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: wn.iconSize
@@ -145,6 +144,17 @@ Item {
                         radius: 2
                         color: art.value === "fade" && !wn.foc ? Theme.muted : wn.appColour
                         opacity: art.value === "fade" && !wn.foc ? 0.5 : art.value === "lift" && !wn.foc ? 0.8 : 1
+                    }
+                    // pages: the first app has two more windows behind it
+                    Repeater {
+                        model: art.value === "pages" && wn.foc ? 2 : 0
+                        Rectangle {
+                            required property int index
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 2
+                            height: wn.iconSize - 2 - index * 4
+                            color: wn.appColour
+                        }
                     }
                 }
 

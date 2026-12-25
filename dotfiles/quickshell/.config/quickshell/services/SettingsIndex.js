@@ -171,7 +171,7 @@ var entries = [
     { page: "appearance", section: "Bar", label: "Centre anchor", keywords: "pin middle centre clock bar widgets", key: "centreAnchor" },
     { page: "appearance", section: "Bar", label: "Workspaces", keywords: "indicator dots", key: "workspaceStyle" },
     { page: "appearance", section: "Bar", label: "Workspace names", keywords: "label rename workspaces web code chat", key: "workspaceNames" },
-    { page: "appearance", section: "Bar", label: "Open windows", keywords: "taskbar tasks apps icons glide lift inset segmented rings fade block accent count tint liquid blob", key: "windowStyle" },
+    { page: "appearance", section: "Bar", label: "Open windows", keywords: "taskbar tasks apps icons glide lift inset segmented pages fade block accent count tint liquid blob", key: "windowStyle" },
     { page: "appearance", section: "Bar", label: "Window icon size", keywords: "taskbar tasks apps icons bigger smaller size px", key: "windowIconSize" },
     { page: "appearance", section: "Bar", label: "Window icon padding", keywords: "taskbar tasks apps icons spacing compact gap room px", key: "windowIconPadding" },
     { page: "appearance", section: "Bar", label: "Windows shown", keywords: "taskbar workspace all scope", key: "windowScope" },
