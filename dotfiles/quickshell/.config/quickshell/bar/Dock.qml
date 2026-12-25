@@ -429,6 +429,8 @@ PanelWindow {
 
             Repeater {
                 model: dock.items
+                // the icons are made anew, one being dragged with them
+                onModelChanged: { strip.dragFrom = -1; strip.dragTo = -1 }
 
                 Item {
                     id: slot
@@ -567,6 +569,7 @@ PanelWindow {
                             strip.dragTo = -1
                             if (to !== slot.index) Apps.movePin(slot.modelData.entry, to)
                         }
+                        onCanceled: { slot.dragging = false; strip.dragFrom = -1; strip.dragTo = -1 }
                         onClicked: mouse => {
                             if (dragged) return
                             if (mouse.button === Qt.MiddleButton) {

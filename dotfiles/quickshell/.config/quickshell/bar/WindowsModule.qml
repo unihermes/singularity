@@ -205,6 +205,8 @@ ModuleFrame {
             Repeater {
                 id: iconRepeater
                 model: host.bar.focusedWorkspaceIcons()
+                // the icons are made anew, one being dragged with them
+                onModelChanged: { strip.dragFrom = -1; strip.dragTo = -1 }
 
                 Item {
                     id: winIcon
@@ -690,6 +692,7 @@ ModuleFrame {
                             strip.dragTo = -1
                             if (to !== winIcon.index) Apps.moveTaskbarPin(winIcon.modelData.entry, to)
                         }
+                        onCanceled: { winIcon.dragging = false; strip.dragFrom = -1; strip.dragTo = -1 }
                         onClicked: mouse => {
                             if (dragged) return
                             // a pinned app with no window: start it
