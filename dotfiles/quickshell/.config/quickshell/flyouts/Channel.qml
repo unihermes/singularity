@@ -1,6 +1,7 @@
 // The channel frame (Theme.frameStyle "channel"): an outer line, a dark
 // groove, an inner line, then the ground. Drawn as nested fills, outside in,
-// so every band follows the corners. `lit` turns the groove the accent: an
+// so every band follows the corners; over a see-through ground each is only
+// its own ring, or the bands would show through it. `lit` turns the groove the accent: an
 // open bar module, a switch that's on, a focused field.
 
 import QtQuick
@@ -31,6 +32,12 @@ Item {
 
     component Band: Rectangle {
         property real inset: 0
+        property color tone
+        property int ring: 0
+        readonly property bool hollow: ring > 0 && root.fill.a < 1
+        color: hollow ? "transparent" : tone
+        border.width: hollow ? ring : 0
+        border.color: tone
         anchors.fill: parent
         anchors.margins: inset
         topLeftRadius: Math.max(0, root.topLeftRadius - inset)
@@ -39,12 +46,13 @@ Item {
         bottomRightRadius: Math.max(0, root.bottomRightRadius - inset)
     }
 
-    Band { color: root.outer }
+    Band { tone: root.outer; ring: root.bw }
     Band {
         inset: root.bw
-        color: root.groove
-        Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
+        ring: root.grooveWidth
+        tone: root.groove
+        Behavior on tone { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
     }
-    Band { visible: root.innerLine; inset: root.bw + root.grooveWidth; color: Theme.channelInner }
-    Band { inset: root.depth; color: root.fill }
+    Band { visible: root.innerLine; inset: root.bw + root.grooveWidth; ring: root.bw; tone: Theme.channelInner }
+    Band { inset: root.depth; tone: root.fill }
 }
