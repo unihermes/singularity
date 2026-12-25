@@ -4,13 +4,16 @@
 # Per boot loader: a UKI's /etc/kernel/cmdline, systemd-boot's options lines,
 # or GRUB_CMDLINE_LINUX_DEFAULT. Changes go through edit_cmdline, files are
 # backed up first, and the image or grub.cfg is rebuilt once at the end.
+# The ESP is often readable by root only, so its files are listed and read
+# through sudo (a glob here would match nothing).
 boot_detect() {
+  local entries
   cmdline_mode="" cmdline_files=()
+  mapfile -t entries < <(sudo grep -rls --include='*.conf' '^options' /boot/loader/entries | sort)
   if [[ -f /etc/kernel/cmdline ]]; then
     cmdline_mode=plain cmdline_files=(/etc/kernel/cmdline)
-  elif compgen -G "/boot/loader/entries/*.conf" >/dev/null; then
-    cmdline_mode=options
-    mapfile -t cmdline_files < <(grep -l '^options' /boot/loader/entries/*.conf || true)
+  elif (( ${#entries[@]} )); then
+    cmdline_mode=options cmdline_files=("${entries[@]}")
   elif [[ -f /etc/default/grub ]] && command -v grub-mkconfig &>/dev/null; then
     cmdline_mode=grub cmdline_files=(/etc/default/grub)
   else
@@ -26,7 +29,7 @@ boot_detect() {
 
 # Puts $1 over $2 only when the options differ as a set of words, and never
 # an empty one or one without root= (GRUB's has none: grub-mkconfig adds it).
-words() { sed -E 's/^GRUB_CMDLINE_LINUX_DEFAULT="(.*)"$/\1/' "$1" | tr -s ' \t' '\n\n' | sort; }
+words() { sudo sed -E 's/^GRUB_CMDLINE_LINUX_DEFAULT="(.*)"$/\1/' "$1" | tr -s ' \t' '\n\n' | sort; }
 install_cmdline() {
   local tmp=$1 f=$2
   if [[ $(words "$tmp") == "$(words "$f")" ]]; then
@@ -51,7 +54,7 @@ edit_cmdline() {
   local key=$1 add=$2 f tmp
   for f in "${cmdline_files[@]}"; do
     tmp=$(mktemp)
-    awk -v mode="$cmdline_mode" -v key="$key" -v add="$add" '
+    sudo awk -v mode="$cmdline_mode" -v key="$key" -v add="$add" '
       function edit(s,   i, n, a, out) {
         n = split(s, a, /[ \t]+/)
         out = ""
@@ -118,7 +121,7 @@ setup_boot() {
   # Quiet by default; BOOT_VERBOSE=1 ./install.sh brings systemd's [ OK ] lines
   # back for debugging a hang.
   BOOT_VERBOSE=${BOOT_VERBOSE:-0}
-  if ! step_on quiet-boot && (( ! BOOT_VERBOSE )); then
+  if (( ! ${#cmdline_files[@]} )) || { ! step_on quiet-boot && (( ! BOOT_VERBOSE )); }; then
     : # left as it is
   elif (( BOOT_VERBOSE )); then
     log "making the boot verbose"
@@ -161,7 +164,7 @@ setup_boot() {
     [[ -f $preset && -n $esp ]] || continue
     entry=""
     linux_uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' /etc/mkinitcpio.d/linux.preset 2>/dev/null || true)
-    linux_conf=$(sudo grep -lE '^linux[[:space:]]+/vmlinuz-linux$' "$esp"/loader/entries/*.conf 2>/dev/null | head -n1 || true)
+    linux_conf=$(sudo grep -rlsE --include='*.conf' '^linux[[:space:]]+/vmlinuz-linux$' "$esp/loader/entries" | sort | head -n1 || true)
     if [[ -n $linux_uki ]]; then
       uki=$(sed -n 's/^default_uki="\(.*\)"$/\1/p' "$preset")
       if [[ -z $uki ]]; then
