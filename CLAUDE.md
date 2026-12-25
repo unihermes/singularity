@@ -19,7 +19,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   `flyouts/AppMenuFlyout.qml`, fed by `services/AppMenus.qml` (D-Bus via `scripts/appmenu.py`,
   else `AppMenuTables.js`).
 - `qs/flyouts/`: `FlyoutPanel.qml` (shared flyout shell), `PanelFrame.qml`, `SectionRuns.qml`,
-  shared rows/controls (`FlyoutRow`, `FlyoutHeading`, `FlyoutSegmented`, ...), one `*Flyout.qml`
+  `KeyNav.qml` (arrow keys and their ring), shared rows/controls (`FlyoutRow`, `FlyoutHeading`, `FlyoutSegmented`, ...), one `*Flyout.qml`
   per module, `ControlCentre.qml`.
 - `qs/launcher/`: `Launcher.qml` and one `Launcher*.qml` per layout; Mosaic packing in `services/Mosaic.js`.
 - `qs/settings/`: `SettingsPage*.qml`, `appearance/` tabs. Keep `services/SettingsIndex.js` (search)

@@ -1633,6 +1633,12 @@ These are carried over from the 2026-09-27 consistency sweep:
   does all three; mark a list's current row with `RowMark` (tick or tint).
   Never `border.width: Theme.borderWidth` on one: that boxes it under Rail and
   Bevel and strokes it under Solid and Islands (2026-12-24).
+- **Keyboard** (`KeyNav`, in every flyout and window): arrows go to the next
+  control that way, Tab through them all, Enter or Space press, Left and Right step
+  a slider, stepper or segmented strip. A 2px ring in the heading mark's colour shows
+  where, from the first key until the pointer moves. It walks every hand-cursor
+  MouseArea, so a button needs nothing; a control set by dragging needs
+  `keyStep(delta)`, and a picture of the shell `keySkip`.
 - **Key hints** beside a heading or in a field follow the headings' case.
 - **Mock first:** before building UI, make HTML mockups in the real look and let
   the user pick. When a choice is made, record it here.

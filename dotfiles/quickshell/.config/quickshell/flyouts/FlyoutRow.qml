@@ -223,7 +223,9 @@ Item {
     }
 
     HoverHandler { id: rowHover }
-    readonly property bool showAction: (actionIcon !== "" || actionText !== "") && enabled && !busy && (rowHover.hovered || actionArmed)
+    // the keyboard is on the row (KeyNav)
+    property bool keyHere: false
+    readonly property bool showAction: (actionIcon !== "" || actionText !== "") && enabled && !busy && (rowHover.hovered || keyHere || actionArmed)
 
     Row {
         id: iconCells

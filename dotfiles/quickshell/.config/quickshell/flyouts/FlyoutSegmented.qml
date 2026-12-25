@@ -27,6 +27,12 @@ Item {
     property bool fill: label === ""
 
     signal picked(var value)
+    // Left and Right (KeyNav); as a dropdown it's pressed instead
+    readonly property bool keySteps: !asDropdown
+    function keyStep(delta) {
+        var i = model.findIndex(m => valueOf(m) === current) + delta
+        if (i >= 0 && i < model.length) picked(valueOf(model[i]))
+    }
 
     function valueOf(m) { return m !== null && typeof m === "object" && "value" in m ? m.value : m }
     function textOf(m) { return m !== null && typeof m === "object" && "text" in m ? m.text : labelFor(m) }

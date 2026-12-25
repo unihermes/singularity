@@ -36,6 +36,9 @@ Item {
     // known without the list existing, so the dropdown can place it first
     readonly property int menuHeight: Math.min(model.length, maxRows) * Theme.rowHeight + Theme.spaceXs * 2
 
+    // for KeyNav, which walks the list while it is open
+    readonly property bool isDropdownMenu: true
+
     signal picked(var value)
     signal dismissed()
 

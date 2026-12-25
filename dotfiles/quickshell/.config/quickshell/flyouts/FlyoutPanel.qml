@@ -184,8 +184,12 @@ OverlayWindow {
         })
     }
 
-    // a key press nothing in the box took
-    signal keyPressed(var event)
+    KeyNav {
+        id: keyNav
+        scope: contentColumn
+        sink: dropClip
+        live: root.open
+    }
 
     // drop: clipped at the box's bar-side edge, so the sliding box doesn't
     // pass over its chip
@@ -193,8 +197,8 @@ OverlayWindow {
         id: dropClip
         // Escape from anywhere in the box that doesn't take it itself
         focus: true
-        Keys.onEscapePressed: root.requestClose()
-        Keys.onPressed: event => root.keyPressed(event)
+        Keys.onEscapePressed: event => { if (!keyNav.handle(event)) root.requestClose() }
+        Keys.onPressed: event => event.accepted = keyNav.handle(event)
         readonly property bool cuts: Theme.flyoutAnim === "drop" && !root.grown && !root.glassAttached
         y: cuts && !box.atBottom ? root.topOffset : 0
         width: root.width

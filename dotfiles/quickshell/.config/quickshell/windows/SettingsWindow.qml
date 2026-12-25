@@ -264,6 +264,7 @@ FloatingWindow {
     WindowChrome {
         id: chrome
         window: root
+        keyHome: pane
         // from a sub-page, back to its parent first
         goBack: () => {
             if (!root.subpages[root.currentPage]) return false

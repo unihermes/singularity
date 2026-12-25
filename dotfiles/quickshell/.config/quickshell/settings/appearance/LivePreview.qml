@@ -23,6 +23,8 @@ ClippingRectangle {
     property string picked: ""
     signal pick(string id)
     property string hoverKey: ""
+    // KeyNav passes over it, but for the modules that can be picked
+    readonly property bool keySkip: kind !== "bar"
 
     // the settings behind each part, by key; a field may also name a part
     readonly property var parts: ({

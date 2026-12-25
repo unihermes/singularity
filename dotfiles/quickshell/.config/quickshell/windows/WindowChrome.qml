@@ -1,5 +1,5 @@
-// The ground of a standalone window (Settings, System) and Escape to go
-// back or close it. Declared first in the window so the content draws over it; the title
+// The ground of a standalone window (Settings, System), Escape to go
+// back or close it, and the arrow keys (KeyNav). Declared first in the window so the content draws over it; the title
 // row is WindowHeader.qml.
 
 import QtQuick
@@ -14,6 +14,8 @@ Item {
     readonly property alias keySink: keySink
     // asked first on Escape (back to Home from a page); true if it took it
     property var goBack: null
+    // where the arrow keys start: the page, not the pages beside it
+    property alias keyHome: keyNav.home
 
     anchors.fill: parent
 
@@ -27,6 +29,17 @@ Item {
         id: keySink
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: if (!root.goBack || !root.goBack()) root.window.close()
+        Keys.onEscapePressed: event => {
+            if (!keyNav.handle(event) && (!root.goBack || !root.goBack())) root.window.close()
+        }
+        Keys.onPressed: event => event.accepted = keyNav.handle(event)
+    }
+
+    KeyNav {
+        id: keyNav
+        parent: root.parent
+        scope: root.parent
+        sink: keySink
+        live: root.window.visible
     }
 }

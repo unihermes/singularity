@@ -28,6 +28,12 @@ Item {
     // The drag let go (or a click ended), for callers that apply on release.
     signal released()
     readonly property bool dragging: drag.pressed
+    // Left and Right (KeyNav)
+    readonly property bool keySteps: interactive
+    function keyStep(delta) {
+        moved(Math.max(0, Math.min(100, value + delta * 5)))
+        released()
+    }
 
     // The hit area stays the switch's height, so a thin line is still
     // easy to grab.

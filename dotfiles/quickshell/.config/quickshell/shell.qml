@@ -346,6 +346,15 @@ ShellRoot {
         function clear(): void { Notifications.clearAll() }
     }
 
+    // A bar module's flyout on the focused screen, for a bind:
+    // `qs ipc call flyout toggle controlcentre`
+    signal flyoutToggled(string name)
+
+    IpcHandler {
+        target: "flyout"
+        function toggle(name: string): void { root.flyoutToggled(name) }
+    }
+
     // Edit mode on the focused screen's bar: `qs ipc call bar edit`
     signal barEditRequested()
 
@@ -534,6 +543,13 @@ ShellRoot {
                 target: root
                 function onBarEditRequested() {
                     if (screenScope.isFocusedScreen()) screenScope.editBar()
+                }
+            }
+
+            Connections {
+                target: root
+                function onFlyoutToggled(name) {
+                    if (screenScope.isFocusedScreen()) screenScope.toggleFlyout(name, screenScope.barWindow.widgetItem(name))
                 }
             }
 

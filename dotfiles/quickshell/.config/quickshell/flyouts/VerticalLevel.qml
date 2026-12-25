@@ -12,6 +12,8 @@ ClippingRectangle {
     property string valueText: Math.round(value) + "%"
     property bool warn: false
     signal moved(real v)
+    // Left and Right (KeyNav)
+    function keyStep(delta) { moved(Math.max(0, Math.min(100, value + delta * 5))) }
     signal iconClicked()
 
     implicitWidth: Theme.fs(46)

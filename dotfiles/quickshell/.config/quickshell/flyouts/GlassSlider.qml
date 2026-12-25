@@ -11,6 +11,8 @@ Rectangle {
     property int value: 0
     property bool dimmed: false
     signal moved(int v)
+    // Left and Right (KeyNav)
+    function keyStep(delta) { moved(Math.max(0, Math.min(100, value + delta * 5))) }
 
     implicitHeight: Theme.fs(30)
     radius: height / 2

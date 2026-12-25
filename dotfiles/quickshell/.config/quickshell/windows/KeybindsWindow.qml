@@ -31,6 +31,7 @@ FloatingWindow {
     WindowChrome {
         id: chrome
         window: root
+        keyHome: page
 
         // `/` puts the cursor in the search, as in Settings
         Keys.onPressed: event => {

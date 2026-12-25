@@ -602,6 +602,28 @@ test("A colour is lifted only when it doesn't read", () => {
     assert.ok(C.ratio(C.readable(grey(0.7), black, [white], 4.5), white) >= 4.5)
 })
 
+test("An arrow key goes to the nearest control that way", () => {
+    const K = load("KeyMoves.js")
+    const r = (x, y, w, h) => ({ x, y, w, h })
+    // two tabs, a row with a button in it, a row, and a list off to the side
+    const all = [r(0, 0, 50, 20), r(50, 0, 50, 20), r(0, 30, 100, 20), r(80, 32, 16, 16), r(0, 60, 100, 20), r(200, 30, 50, 20)]
+    const go = (i, dir) => K.pick(all, all[i], dir)
+    assert.equal(go(0, "right"), 1)
+    assert.equal(go(1, "left"), 0)
+    assert.equal(go(0, "left"), -1)
+    assert.equal(go(0, "down"), 2)
+    assert.equal(go(1, "down"), 2)
+    assert.equal(go(2, "right"), 3)
+    assert.equal(go(3, "left"), 2)
+    assert.equal(go(3, "down"), 4)
+    assert.equal(go(3, "right"), 5)
+    assert.equal(go(4, "up"), 2)
+    assert.equal(go(4, "down"), -1)
+    // the next line, though the one after it is straight below
+    assert.equal(K.pick([r(400, 40, 50, 20), r(0, 90, 50, 20)], r(0, 0, 50, 20), "down"), 0)
+    assert.equal(K.nearest(all, r(0, 58, 100, 20)), 4)
+})
+
 test("Every installed font is listed once, by its own name", () => {
     const L = load("Looks.js")
     const found = L.parseFonts([

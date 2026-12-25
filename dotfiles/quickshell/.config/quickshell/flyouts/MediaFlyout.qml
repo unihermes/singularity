@@ -231,6 +231,11 @@ FlyoutPanel {
         visible: length > 0
 
         readonly property real frac: length > 0 ? Math.max(0, Math.min(1, Media.positionOf(mediaFlyout.player) / length)) : 0
+        // Left and Right (KeyNav): ten seconds
+        readonly property bool keySteps: Media.controllable(mediaFlyout.player) && mediaFlyout.player.canSeek
+        function keyStep(delta) {
+            mediaFlyout.player.position = Math.max(0, Math.min(length, Media.positionOf(mediaFlyout.player) + delta * 10))
+        }
 
         Meter {
             anchors.left: parent.left

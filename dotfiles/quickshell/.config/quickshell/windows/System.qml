@@ -154,6 +154,7 @@ FloatingWindow {
     WindowChrome {
         id: chrome
         window: root
+        keyHome: root.currentPage === "" ? home : pagePane
         // from a page, back to Home first
         goBack: () => {
             if (root.currentPage === "") return false
@@ -230,6 +231,7 @@ FloatingWindow {
             }
 
             Loader {
+                id: pagePane
                 // sections folded on this window's pages (FlyoutHeading),
                 // kept across page switches and dropped with the window
                 property var foldedSections: []

@@ -5,6 +5,7 @@
     tools/test-shell.py ipc t go NAME [PAGE]    toggle a flyout (controlcentre, network, ...)
     tools/test-shell.py ipc t win NAME [PAGE]   a window: settings, system, notes, keybinds
     tools/test-shell.py ipc t shut          close them
+    tools/test-shell.py ipc keys press Down     a key (Qt.Key_*) in the open one; prints where the ring is
     tools/test-shell.py ipc style set NAME  any IPC target of the shell works
     tools/test-shell.py shot OUT.png [X,Y WxH]  the screen, or part of it
     tools/test-shell.py screen              only the virtual screen, for testing apps; prints its workspace
@@ -14,7 +15,9 @@
 
 It has a home of its own holding copies of the settings, so nothing it saves
 reaches the real ones (XDG_STATE_HOME alone isn't enough: state-paths.py would
-move the real state there). Commands that act on the session are stubbed.
+move the real state there). Commands that act on the session are stubbed, but
+sound, Bluetooth, media and power go straight to the real services: don't press or
+step those controls.
 """
 import json
 import os
@@ -38,6 +41,9 @@ SCREEN, AT = "SGTEST", (10000, 0)     # far off, so the real pointer can't slide
 STUBS = {
     "hyprctl": 'case "$*" in *-j*) exec /usr/bin/hyprctl "$@";; esac',
     "brightnessctl": 'case "$*" in *set*) exit 0;; esac\nexec /usr/bin/brightnessctl "$@"',
+    "iwctl": 'case "$*" in *set-property*|*connect*|*scan*|*forget*) exit 1;; esac\nexec /usr/bin/iwctl "$@"',
+    "rfkill": 'case "$*" in *block*|*toggle*) exit 1;; esac\nexec /usr/bin/rfkill "$@"',
+    "busctl": 'case "$*" in *set-property*|*call*) exit 1;; esac\nexec /usr/bin/busctl "$@"',
     **{name: "exit 1" for name in ("adb", "ddcutil", "gsettings", "headsetcontrol", "hyprsunset",
                                    "notify-send", "pkill", "zenity")},
 }
@@ -59,6 +65,19 @@ IPC = '''
                     for (const w of [settingsWindow, system, notesWindow, keybindsWindow]) if (w.item) w.item.close()
                 }
             }
+'''
+
+
+KEYS = '''
+    IpcHandler {
+        target: "keys"
+        enabled: root.live
+        function press(name: string): string {
+            root.handle({ key: Qt["Key_" + name], modifiers: 0 })
+            return root.current ? JSON.stringify(root.rectOf(root.current)) : "none"
+        }
+    }
+
 '''
 
 
@@ -108,6 +127,9 @@ def build():
            IPC + "            // every bar; a press on any isn't a click off a flyout"))
     patch("bar/Bar.qml", ("    screen: bar.screenScope.modelData",
                           "    screen: bar.screenScope.modelData\n    exclusionMode: ExclusionMode.Ignore"))
+    # keys by IPC, as the open flyout or window would get them
+    patch("flyouts/KeyNav.qml", ("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n"),
+          ("    // --- moving", KEYS + "    // --- moving"))
     # its focus grab would take the user's clicks
     patch("flyouts/DismissGrab.qml", ("active: panel.open", "active: false"))
     # the windows as layers on the virtual screen: a toplevel opens on the user's

@@ -32,6 +32,10 @@ Item {
         : Math.max(Theme.fs(valueWidth), Theme.fit(valueWidth))
 
     signal stepped(int delta)
+    // Left and Right (KeyNav)
+    function keyStep(delta) {
+        if (wrap || (delta < 0 ? value > minimum : value < maximum)) stepped(delta)
+    }
 
     // without a label it can hug its buttons (`width: implicitWidth`)
     implicitWidth: controls.width
