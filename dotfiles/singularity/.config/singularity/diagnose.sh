@@ -62,8 +62,9 @@ if have lspci; then
 else
   row "GPU" "$red lspci missing (pciutils)$off"
 fi
-row "Monitors" "$(have hyprctl && hyprctl monitors -j 2>/dev/null \
-  | grep -c '"dpmsStatus"' || echo "$dim n/a$off")"
+monitors=$(have hyprctl && hyprctl monitors -j 2>/dev/null | grep -c '"dpmsStatus"')
+[[ ${monitors:-0} == 0 ]] && monitors="$dim n/a$off"
+row "Monitors" "$monitors"
 
 # --- audio -------------------------------------------------------------------
 # wireplumber routes everything; pipewire alone up means silence
