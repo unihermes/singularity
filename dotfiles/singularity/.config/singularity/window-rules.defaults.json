@@ -150,24 +150,5 @@
     "class": "^(?i)(thunar)$",
     "regex": true,
     "size": "1240 690"
-  },
-  {
-    "float": true,
-    "workspace": 0,
-    "fullscreen": false,
-    "pin": false,
-    "label": "LBSZUI dialogs",
-    "class": "^(Lbszui)$",
-    "title": "negative:^(LBSZUI v)",
-    "regex": true
-  },
-  {
-    "float": true,
-    "workspace": 0,
-    "fullscreen": false,
-    "pin": false,
-    "label": "LBSZUI",
-    "class": "Lbszui",
-    "size": "1240 690"
   }
 ]
