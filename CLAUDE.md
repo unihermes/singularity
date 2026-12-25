@@ -93,7 +93,9 @@ Keep it up briefly: a workspace the user switches to meanwhile can open on it.
 - Commit messages: `Area: what changed, in plain words`.
 - Versions are `X.YY.ZZ` (`docs/VERSIONS.md`). Bug fixes and small changes count themselves: do nothing.
   A commit that adds a feature (a page, module, style, layout) also runs `scripts/version.sh minor` and
-  adds a row to `docs/VERSIONS.md`; related commits of one feature share one bump. `major` only when the user asks.
+  adds a row to `docs/VERSIONS.md`; related commits of one feature share one bump. Run `major`
+  instead, on your own judgement, for a redesign or a change to how the whole shell is set up or used,
+  and tell the user.
 
 ## Shipped defaults
 
