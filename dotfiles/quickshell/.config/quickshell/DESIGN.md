@@ -1153,7 +1153,10 @@ Settings') are laid out the same way.
   the live preview of two windows on top follows every change. Numbers
   are sliders with their value at the end (`SlideControl`, via
   `NumberSlider`, `HyprInt`, `HyprPercent`), written when the
-  drag ends. STYLE: the style tiles, Roundness, then
+  drag ends. STYLE: the style tiles
+  (`StyleArt`: a corner of the screen in each style's stock look, its bar
+  with the volume open under it, in solid palette colours so the page's own
+  style and see-through don't change it), Roundness, then
   Finish as toggle chips at the row's end (`StyleChips`: the
   style's own options that change how it draws, the shared Shadows, Shaded
   grounds and Heavy lines it can use, Plain last).

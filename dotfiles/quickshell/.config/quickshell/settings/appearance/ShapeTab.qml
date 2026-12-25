@@ -20,7 +20,7 @@ SettingsTab {
 
     FlyoutHeading { text: "STYLE" }
 
-    Tiles { key: "style"; label: "Style"; hint: Styles.get(Settings.style).hint; art: styleArt; columns: 5 }
+    Tiles { key: "style"; label: "Style"; hint: Styles.get(Settings.style).hint; art: styleArt; columns: 5; tileHeight: Theme.fs(90) }
 
     NumberSlider {
         label: "Roundness"; key: "radius"; suffix: " px"
@@ -210,105 +210,5 @@ SettingsTab {
         }
     }
 
-    // Two bar chips, the right one open, as each style draws them
-    Component {
-        id: styleArt
-        Item {
-            id: ya
-            readonly property string v: parent ? parent.value : ""
-            readonly property int cw: Theme.fs(24)
-            readonly property int ch: Theme.fs(16)
-            readonly property int r: ya.v === "capsule" ? Theme.fs(8)
-                : Styles.get(ya.v) && Styles.get(ya.v).square ? 0 : Math.min(Theme.radius, 5)
-            width: Theme.fs(64)
-            height: Theme.fs(34)
-
-            // Glass: a tinted ground for the frost to sit on
-            Rectangle {
-                visible: ya.v === "glass"
-                anchors.fill: parent
-                radius: ya.r
-                color: Theme.barTone
-            }
-            // Channel: one grooved band round both chips
-            Item {
-                visible: ya.v === "channel"
-                x: 2; y: (ya.height - height) / 2
-                width: ya.width - 4; height: ya.ch + 10
-                Channel { radius: ya.r + 4 }
-            }
-            // Ubuntu: the top bar the chips sit in, the dock's edge down the left
-            Rectangle {
-                visible: ya.v === "ubuntu"
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width; height: ya.ch + 8
-                color: Theme.bar
-                Rectangle { width: Theme.fs(5); height: parent.height; color: Theme.surface }
-            }
-
-            Row {
-                anchors.centerIn: parent
-                spacing: Theme.fs(6)
-                Repeater {
-                    model: [false, true]
-                    Item {
-                        id: chip
-                        required property bool modelData
-                        readonly property bool lit: modelData
-                        width: ya.cw; height: ya.ch
-
-                        Rectangle {
-                            anchors.fill: parent
-                            visible: ["channel", "ubuntu", "rail", "pane", "bevel"].indexOf(ya.v) === -1
-                            radius: ya.r
-                            color: ya.v === "glass" ? (chip.lit ? Theme.alpha(Theme.accent, 0.7) : Qt.rgba(1, 1, 1, 0.08))
-                                : ya.v === "double" ? (chip.lit ? Theme.overlay : Theme.panel)
-                                : chip.lit ? Theme.accent : Theme.surface
-                            border.width: ya.v === "double" || ya.v === "glass" ? 1 : 0
-                            border.color: ya.v === "glass" ? Qt.rgba(1, 1, 1, 0.2)
-                                : chip.lit ? Theme.accent : Theme.border
-
-                            Rectangle {
-                                visible: ya.v === "double"
-                                anchors.fill: parent; anchors.margins: 2
-                                radius: Math.max(0, parent.radius - 2)
-                                color: "transparent"
-                                border.width: 1; border.color: chip.lit ? Theme.muted : Theme.surface
-                            }
-                        }
-                        StyleFrame {
-                            visible: ["rail", "pane", "bevel"].indexOf(ya.v) !== -1
-                            kind: Styles.get(ya.v) ? Styles.get(ya.v).frame : "none"
-                            ground: chip.lit ? Theme.overlay : Theme.surface
-                            stroke: chip.lit ? Theme.accent : Theme.muted
-                            control: true
-                            sunken: chip.lit
-                        }
-                        // Channel's open chip: a fill and an accent ring
-                        Rectangle {
-                            visible: ya.v === "channel" && chip.lit
-                            anchors.fill: parent
-                            radius: ya.r
-                            color: Theme.overlay
-                            border.width: 2; border.color: Theme.accent
-                        }
-                        // Ubuntu's open chip: a light pill, as GNOME's top bar lights it
-                        Rectangle {
-                            visible: ya.v === "ubuntu" && chip.lit
-                            anchors.fill: parent
-                            radius: height / 2
-                            color: Theme.overlay
-                        }
-                        // the icon
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: Theme.fs(8); height: Theme.fs(5)
-                            radius: 1
-                            color: chip.lit && (ya.v === "solid" || ya.v === "glass" || ya.v === "capsule") ? Theme.textOnAccent : Theme.text
-                        }
-                    }
-                }
-            }
-        }
-    }
+    Component { id: styleArt; StyleArt {} }
 }
