@@ -181,9 +181,20 @@ def text_of(content):
     return "\n".join(b.get("text", "") for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
+# the CLI's own wrappers: slash commands, ! commands, caveats, reminders
+NOISE = re.compile(r"\s*<(command-(name|message|args)|local-command-(stdout|stderr|caveat)|bash-(input|stdout|stderr)"
+                   r"|task-notification|system-reminder|user-prompt-submit-hook|ide_\w+)[\s>]")
+# the marks it puts round pasted text
+PASTED = re.compile(r"</?pasted_content\b[^>]*>\n?")
+
+
 def is_noise(text):
-    # the CLI's own wrappers: slash commands, caveats, reminders
-    return text.lstrip().startswith("<")
+    return NOISE.match(text) is not None
+
+
+def written(text):
+    # a message as it was written
+    return PASTED.sub("", text)
 
 
 def sessions(path, root=PROJECTS):
@@ -215,7 +226,7 @@ def sessions(path, root=PROJECTS):
                         txt = text_of((e.get("message") or {}).get("content"))
                         if txt.strip() and not is_noise(txt):
                             turns += 1
-                            first = first or txt
+                            first = first or written(txt)
         except OSError:
             continue
         if turns == 0:
@@ -245,7 +256,7 @@ def history(path, sid, root=PROJECTS):
             if e["type"] == "user":
                 if isinstance(content, str):
                     if content.strip() and not is_noise(content):
-                        rows.append({"kind": "user", "text": content, "timestamp": e.get("timestamp", "")})
+                        rows.append({"kind": "user", "text": written(content), "timestamp": e.get("timestamp", "")})
                     continue
                 for b in content or []:
                     if b.get("type") == "tool_result":
@@ -253,7 +264,7 @@ def history(path, sid, root=PROJECTS):
                                      "content": text_of(b.get("content"))[:RESULT_MAX],
                                      "isError": bool(b.get("is_error"))})
                     elif b.get("type") == "text" and b.get("text", "").strip() and not is_noise(b["text"]):
-                        rows.append({"kind": "user", "text": b["text"], "timestamp": e.get("timestamp", "")})
+                        rows.append({"kind": "user", "text": written(b["text"]), "timestamp": e.get("timestamp", "")})
                     elif b.get("type") == "image":
                         rows.append({"kind": "user", "text": "", "note": "Image", "timestamp": e.get("timestamp", "")})
             else:

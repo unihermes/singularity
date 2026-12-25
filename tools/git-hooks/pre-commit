@@ -38,6 +38,8 @@ check "$host" \
     node --test tools/test-notification-routing.mjs
 check 'quickshell/scripts/ollama-claude\.py$|^tools/test-ollama-claude\.py$' \
     python3 tools/test-ollama-claude.py
+check 'quickshell/scripts/ai\.py$|^tools/test-ai\.py$' \
+    python3 tools/test-ai.py
 check 'quickshell/scripts/calendar-events\.py$|^tools/test-calendar-events\.py$' \
     python3 tools/test-calendar-events.py
 check 'quickshell/scripts/phone-link\.py$|^tools/test-phone-link\.py$' \
