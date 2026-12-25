@@ -59,7 +59,7 @@ Item {
     }
 
     // How the strip is drawn is the style's (Theme.style):
-    //   channel    a channel strip; the chosen one accent in its groove
+    //   channel    a strip with one line round it; the chosen one accent
     //   double     a stroked strip; the chosen one ringed in accent
     //   solid      a sunken track with a raised accent pill
     //   glass      a frosted strip
@@ -130,7 +130,7 @@ Item {
                     ChoiceFace {
                         id: face
                         anchors.fill: parent
-                        anchors.margins: root.loose || root.edge === 0 || root.kind === "solid" || root.kind === "glass" ? 0 : 1
+                        anchors.margins: root.loose || root.edge === 0 || root.kind === "channel" || root.kind === "solid" || root.kind === "glass" ? 0 : 1
                         radius: root.loose ? Theme.radiusSmall : Theme.inside(strip.radius, root.edge + anchors.margins)
                         on: seg.on
                         hot: seg.hot

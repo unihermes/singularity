@@ -1,7 +1,7 @@
 // The Display page's arrangement picture: displays to scale, dragged into
 // place, snapping edge to edge (and to start, centre or end); `moved` hands
 // the page the new position. An off display is dashed and fixed. A click is
-// `picked`; the open display has the lit groove.
+// `picked`; the open display has an accent ring.
 
 import QtQuick
 import Quickshell
@@ -138,14 +138,14 @@ Item {
                 border.width: off ? 0 : Math.max(1, Theme.borderWidth)
                 border.color: Theme.frameStroke
 
-                // the open one: the channel's groove, lit
+                // the open one: an accent ring inside the stroke
                 Rectangle {
                     visible: box.lit
                     anchors.fill: parent
                     anchors.margins: box.off ? 0 : Theme.borderWidth
                     radius: Math.max(0, box.radius - anchors.margins)
                     color: "transparent"
-                    border.width: Theme.channelGrooveWidth
+                    border.width: Theme.borderWidth
                     border.color: Theme.accent
                 }
 

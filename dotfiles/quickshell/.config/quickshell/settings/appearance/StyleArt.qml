@@ -43,15 +43,15 @@ Item {
         border.width: ["solid", "capsule", "rail", "bevel"].indexOf(art.v) === -1 ? 1 : 0
         border.color: art.ink(art.v === "ubuntu" ? 0.22 : 0.38)
 
-        // the inner line: Channel's fainter than its outer, Double's stronger
+        // Double's inner line, the stronger
         Rectangle {
-            visible: art.v === "channel" || art.v === "double"
+            visible: art.v === "double"
             anchors.fill: parent
             anchors.margins: 2
             radius: parent.radius - 2
             color: "transparent"
             border.width: 1
-            border.color: art.ink(art.v === "double" ? 0.55 : 0.18)
+            border.color: art.ink(0.55)
         }
     }
     // Ruled: heavy rules above and below, no sides

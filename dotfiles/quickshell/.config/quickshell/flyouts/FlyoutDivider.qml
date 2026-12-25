@@ -1,6 +1,6 @@
 // A plain rule between groups of rows (FlyoutHeading is the labelled one),
 // bleeding past the column as FlyoutRow's hover does; in a sectioned
-// column it splits the frames instead.
+// column it splits the frames instead, and is drawn where Channel has none.
 
 import QtQuick
 import "../services"
@@ -34,7 +34,7 @@ Item {
         height: Theme.borderWidth
         color: Theme.stroke
         // a sectioned flyout splits into separate frames instead
-        visible: !root.sectioned
+        visible: !root.sectioned || Theme.frameChannel
 
     }
 }

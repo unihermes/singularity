@@ -141,7 +141,7 @@ SettingsPage {
             Item {
                 id: inner
                 anchors.fill: parent
-                anchors.margins: Theme.borderWidth + Theme.channelGrooveWidth
+                anchors.margins: Theme.frameChannel ? Theme.borderWidth : Theme.borderWidth + 1
 
                 Repeater {
                     model: day.bands

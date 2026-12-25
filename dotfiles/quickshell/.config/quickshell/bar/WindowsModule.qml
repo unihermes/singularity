@@ -113,8 +113,7 @@ ModuleFrame {
         readonly property bool framed: grouped || (closedFrame && (Theme.moduleStyle === "outline"
             || (Theme.frameCustom && Theme.moduleStyle !== "bare")))
         readonly property real frameInset: Theme.frameCustom && Theme.frameStyle === "bevel" ? Theme.borderWidth * 1.5
-            : Theme.frameDouble && style !== "tint" ? 2 + Theme.borderWidth
-            : grouped && Theme.frameChannel ? Theme.channelWidth : Theme.borderWidth
+            : Theme.frameDouble && style !== "tint" ? 2 + Theme.borderWidth : Theme.borderWidth
         readonly property bool leftEnd: !grouped || groupEnd(false)
         readonly property bool rightEnd: !grouped || groupEnd(true)
         function groupEnd(reverse) {

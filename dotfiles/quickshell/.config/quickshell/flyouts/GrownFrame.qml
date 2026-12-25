@@ -1,5 +1,5 @@
-// A grown flyout's frame (Theme.flyoutGrown): one channel round the bar
-// group it opened from and the flyout itself, so the group's lines run on
+// A grown flyout's frame (Theme.flyoutGrown): one line round the bar
+// group it opened from and the flyout itself, so the group's line runs on
 // into the panel. Drawn over the bar, with the group's interior left open
 // so its modules still show.
 
@@ -25,7 +25,7 @@ Shape {
         var p = ChannelPath.outline(rects, Theme.channelFillet, d)
         // the fill band's hole is inset a hair at the sides only: the
         // CurveRenderer drops a hole lying exactly on the path
-        var inset = d === Theme.channelWidth ? holeInset : 0
+        var inset = d === bw ? holeInset : 0
         if (hole) p += " " + ChannelPath.roundRect(hole.x0 + inset, hole.y0,
                                                    hole.x1 - inset, hole.y1,
                                                    Math.max(0, hole.r - inset))
@@ -36,27 +36,15 @@ Shape {
     readonly property real holeInset: 0.25
 
     ShapePath {
-        fillColor: Theme.channelOuter
+        fillColor: Theme.frameLine
         strokeWidth: -1
         fillRule: ShapePath.OddEvenFill
         PathSvg { path: root.band(0) }
     }
     ShapePath {
-        fillColor: Theme.channelGroove
-        strokeWidth: -1
-        fillRule: ShapePath.OddEvenFill
-        PathSvg { path: root.band(root.bw) }
-    }
-    ShapePath {
-        fillColor: Theme.channelInner
-        strokeWidth: -1
-        fillRule: ShapePath.OddEvenFill
-        PathSvg { path: root.band(root.bw + Theme.channelGrooveWidth) }
-    }
-    ShapePath {
         fillColor: root.fill
         strokeWidth: -1
         fillRule: ShapePath.OddEvenFill
-        PathSvg { path: root.band(Theme.channelWidth) }
+        PathSvg { path: root.band(root.bw) }
     }
 }

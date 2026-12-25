@@ -1,8 +1,7 @@
 // The one on/off control (named choices are FlyoutSegmented).
 //
 // Each style draws its own (Theme.style):
-//   channel    no knob: a dark well, filled with the accent inside its
-//              groove when on
+//   channel    no knob: a dark well, filled with the accent when on
 //   double     a stroked box with a square knob that turns accent
 //   solid      a fat pill with a white knob
 //   glass      a frosted track, the knob glowing when on
@@ -147,20 +146,10 @@ Item {
         visible: root.kind === "channel"
         anchors.fill: parent
         radius: Math.min(height / 2, Theme.radius)
-        color: root.checked ? Theme.accent : Theme.channelGroove
+        color: root.checked ? Theme.accent : Theme.base
         border.width: Theme.borderWidth
-        border.color: root.hovered ? Theme.subtext : Theme.channelOuter
+        border.color: root.hovered ? Theme.subtext : Theme.channelEdge
         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
-
-        // the inner line when off, a dark groove round the fill when on
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: Theme.borderWidth
-            radius: Math.max(0, parent.radius - Theme.borderWidth)
-            color: "transparent"
-            border.width: root.checked ? Theme.channelGrooveWidth : Theme.borderWidth
-            border.color: root.checked ? Theme.channelGroove : Theme.channelInner
-        }
     }
 
     MouseArea {

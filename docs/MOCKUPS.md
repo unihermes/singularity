@@ -39,8 +39,8 @@ The mock is the shell itself, so the page keeps the shell's dark look.
   `#1a1a1a`, rows `#141414`, overlay `#242424`, border `#303030`, muted `#4d4d4d`,
   subtext `#7a7a7a`, text `#d0e2fa`, bright `#ebebeb`, accent `#5555c8`, mark
   `#7777dd`. Font: UbuntuMono Nerd Font, bold, via `local()` with a mono fallback.
-- **The channel:** a 1px `border` outline with `inset 0 0 0 2px <ground>, inset 0 0 0 3px
-  var(--muted)`: a double line. Bar chips, flyout panels and the rows frame all use it.
+- **The channel:** one 1px `#474747` line round a bar group and the flyout grown from it,
+  as one shape on one ground. Rows inside have no frame; controls have a 1px `#393939` line.
 - **Headings:** `//` in the mark colour, the title, then a 1px rule to the right.
 - **Rows:** 30px, 8px gap, hover fill `overlay`; the current row has a 2px accent tick
   on its left edge and the overlay fill. Readout rows put the value in subtext.

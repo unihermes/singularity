@@ -256,12 +256,12 @@ Scope {
             backgroundtertiary: rgb(Theme.base),
             backgroundfloating: rgb(popup),
         }
-        // the panel frame (PanelFrame): an outer line, a band (a groove in
-        // Channel, a gap in Double) and an inner line
-        var bw = Theme.borderWidth, channel = Theme.frameChannel
+        // the panel frame (PanelFrame): a line, and in Double a gap and
+        // an inner line
+        var bw = Theme.borderWidth
         var edge = Theme.frameStroked ? bw : 0
-        var gutter = channel ? Theme.channelGrooveWidth : Theme.frameDouble ? Theme.frameInset : 0
-        var inner = channel || Theme.frameDouble ? bw : 0
+        var gutter = Theme.frameDouble ? Theme.frameInset : 0
+        var inner = Theme.frameDouble ? bw : 0
         var px = n => n + "px"
         // a colour with its alpha (Glass's strokes are see-through), where
         // hex() would read #aarrggbb's first six as a colour
@@ -305,9 +305,9 @@ Scope {
             "heading-spacing": px(Theme.headingSpacing),
             rule: px(Theme.headingRule ? bw : 0),
             font: '"' + Settings.systemFontFamily + '"',
-            bw: px(bw), edge: css(channel ? Theme.channelOuter : Theme.stroke),
-            "edge-w": px(edge), gutter: px(gutter), "gutter-fill": channel ? hex(Theme.channelGroove) : "transparent",
-            "inner-w": px(inner), inner: css(channel ? Theme.channelInner : Theme.frameStroke),
+            bw: px(bw), edge: css(Theme.frameLine),
+            "edge-w": px(edge), gutter: px(gutter), "gutter-fill": "transparent",
+            "inner-w": px(inner), inner: css(Theme.frameStroke),
             depth: px(edge + gutter + inner),
             gap: px(Theme.spaceS),
             radius: px(Theme.radius), "radius-inner": px(Theme.radiusInner),

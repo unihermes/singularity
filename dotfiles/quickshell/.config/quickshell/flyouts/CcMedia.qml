@@ -27,9 +27,8 @@ Item {
         border.color: Theme.controlStroke(Theme.stroke)
 
         ControlEdge {
-            visible: Theme.controlStyle === "channel" || Theme.controlStyle === "double" || Theme.frameCustom
+            visible: Theme.controlStyle === "double" || Theme.frameCustom
                 stroke: Theme.stroke; radius: outline.radius
-            lit: false
         }
     }
 

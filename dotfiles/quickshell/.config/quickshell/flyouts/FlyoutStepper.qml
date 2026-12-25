@@ -57,8 +57,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: inner.width + inset * 2
         height: Theme.controlSize
-        readonly property int inset: Theme.frameChannel ? Theme.channelWidth
-            : Theme.frameDouble ? Theme.frameInset + Theme.borderWidth : Theme.borderWidth
+        readonly property int inset: Theme.frameDouble ? Theme.frameInset + Theme.borderWidth : Theme.borderWidth
         readonly property color edge: minus.hovered || plus.hovered ? Theme.strokeHover : Theme.stroke
         radius: Theme.radiusInner
         color: Theme.fieldFill

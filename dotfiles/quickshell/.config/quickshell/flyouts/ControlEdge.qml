@@ -1,6 +1,5 @@
 // The frame style inside a control's own stroke: double adds an inset inner
-// stroke; channel a groove (accent and wider when lit); single and none
-// nothing. `sunken` marks a field or a pressed button.
+// stroke; channel, single and none nothing. `sunken` marks a field or a pressed button.
 
 import QtQuick
 import "../services"
@@ -13,8 +12,6 @@ Item {
     property bool sunken: false
     // the host's corner radius, which the inner stroke follows
     property real radius: 0
-    // channel: light the groove
-    property bool lit: Qt.colorEqual(stroke, Theme.strokeFocus) && !Qt.colorEqual(stroke, Theme.stroke)
 
     anchors.fill: parent
 
@@ -24,16 +21,6 @@ Item {
         ground: root.ground
         control: true
         sunken: root.sunken
-    }
-
-    Rectangle {
-        visible: Theme.frameChannel
-        anchors.fill: parent
-        anchors.margins: Theme.borderWidth
-        radius: Math.max(0, root.radius - Theme.borderWidth)
-        color: "transparent"
-        border.width: root.lit ? Theme.channelGrooveWidth : Theme.borderWidth
-        border.color: root.lit ? Theme.accent : Theme.channelGroove
     }
 
     Rectangle {

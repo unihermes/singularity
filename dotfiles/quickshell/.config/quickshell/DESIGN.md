@@ -5,8 +5,8 @@ changing or adding UI, so new pieces match what is already there. Values come
 from `services/Theme.qml`; the colours are the `singularity` look in
 `services/Looks.js`, the rest the style's stock in `services/Styles.js`.
 
-The current design is **Channel** (settled 2026-10-01): grayscale, rounded,
-double-lined, with one indigo accent (`#5555c8`) for marks.
+The current design is **Channel** (settled 2026-10-01, one thin line
+since 2026-12-24): grayscale, rounded, with one indigo accent (`#5555c8`) for marks.
 
 ## Styles
 
@@ -38,7 +38,7 @@ part of its default (see Styles and settings).
 
 | Style | Switch | Slider | Segments | Chip/button | Current row |
 |---|---|---|---|---|---|
-| Channel | no knob; accent fill in the groove | level chip with a marker | channel strip | outer line + groove | tick |
+| Channel | no knob; fills with the accent | level chip with a marker | strip in one line | one line | tick |
 | Double | stroked box, square knob turns accent | stroked well, fill inside | stroked strip, chosen ringed in accent | double-stroked chip | tick |
 | Solid | fat pill, white knob | thick bar | sunken track, raised accent pill | filled block | accent-tinted ground |
 | Glass | frosted track, knob glows | thin line, glowing round thumb | frosted strip | glass chip | tick |
@@ -172,7 +172,7 @@ exceptions sit under Style in Shape and act across the shell: **Plain**
 under Bar), and **Bar chips** (`Settings.barChips`, picked 2026-10-20): Style's own, or the bar's chips Bare (nothing until hover or
 open), Outlined, or one Strip per group, under any style. Whichever it is,
 hover, open and level chips still draw the style's way, and a Strip's frame
-is the style's (a channel, double or single strokes). Theme reads
+is the style's (one line, a double stroke or single strokes). Theme reads
 the derived values through `Styles.resolve()`; the sections below describe
 Channel.
 
@@ -208,7 +208,7 @@ What each style is (Styles.js) and its stock:
 
 | | Channel | Double | Solid | Glass | Ubuntu |
 |---|---|---|---|---|---|
-| Frame | channel (line, groove, line) | double stroke | none, grounds mark edges | one light hairline | single hairline |
+| Frame | one thin line round group and flyout | double stroke | none, grounds mark edges | one light hairline | single hairline |
 | Bar chips | one strip per group | outlined | filled | bare, a frosted wash when open | bare, a light pill when open |
 | Focused window | pill | pill | ground | ground | ground |
 | Shadow | none | none | soft | soft | soft |
@@ -216,7 +216,7 @@ What each style is (Styles.js) and its stock:
 | Flyouts sit | grown from the group | flush on a full bar, else floating | floating | floating | floating |
 | Flyouts open | fade | drop | scale | scale | scale |
 | Corners | Roundness (stock 6) | Roundness (6) | Roundness (10) | Roundness (12) | Roundness (12) |
-| Row frames in panels | yes | yes | yes | yes | no |
+| Row frames in panels | no | yes | yes | yes | no |
 | Current row | tick | tick | tinted ground | tick | tinted ground |
 | Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER | Sentence case | Sentence case |
 | Clock island | on | on | on | off | off |
@@ -252,7 +252,7 @@ How each setting meets the style:
 
 - **Colour tab.** The look, accent and palette roles draw the same in every
   style; Glass alone swaps the Border role for its hairline, and Channel's
-  bands are Muted, Base and Border. Level colour fills meters, sliders and
+  line is mostly Muted over Border. Level colour fills meters, sliders and
   level chips in every style. Border width "Style" is 1px, 2px with Heavy
   lines on a style with strokes.
 - **Shape tab.** Roundness does nothing under Pane and Rail. Shadows does nothing
@@ -293,20 +293,24 @@ How each setting meets the style:
 
 ## The channel
 
-The signature shape. Every frame is three bands, outside in, then the ground:
+The signature shape: one 1px line that runs on round a bar group and the
+flyout grown from it, with a single ground inside. Picked 2026-12-24 from five
+mockups (Carved, Slab, Signal, Hairline, Band) as Hairline, in place of a line,
+groove and line, so Channel no longer reads as Double.
 
-| Band       | Colour            | Width            | Theme token          |
-|------------|-------------------|------------------|----------------------|
-| Outer line | border blended 30% toward muted | 1px | `channelOuter`       |
-| Groove     | base `#0b0b0b`    | 1px              | `channelGroove`      |
-| Inner line | border `#303030`  | 1px              | `channelInner`       |
-| Ground     | depends on element | —               | —                    |
+| Part | Colour | Theme token |
+|---|---|---|
+| Line round a panel or bar group | border blended 80% toward muted | `frameLine` |
+| Line round a control | border blended 30% toward muted | `channelEdge` |
+| Ground | `flyoutFill` for the group and its flyout | |
 
-- `channelWidth` (3px) is the first clear pixel inside the bands.
-- A **lit** channel (open, on, focused, selected) turns the groove accent.
-- Corners are rounded and concentric: each band's radius is the outer radius
-  minus its inset.
-- Draw it with `flyouts/Channel.qml`. A frame joined across shapes (a flyout
+- Never a second line inside the first: a fill (slider, switch, segment)
+  runs up to the line.
+- Rows in a panel have no frame (`Theme.sectionFramed` is off); headings
+  divide them, and a `FlyoutDivider` draws its rule.
+- `channelWidth` (3px) is the room every style keeps inside a frame's edge.
+- Corners are rounded and concentric with what sits inside.
+- Draw it with `PanelFrame`. A frame joined across shapes (a flyout
   grown from its bar group) uses `flyouts/GrownFrame.qml`, which builds the
   path with `services/ChannelPath.js`. Where widths change, inside corners get
   a fillet of `channelFillet` (7px). A flyout keeps its own width unless it's
@@ -349,7 +353,7 @@ Style: `channel` (frame `channel` in `Styles.js`).
   one icon). Only outside corners round off;
   dividers join the frame and occur only between icons. Segmented reuses
   that outline instead of drawing a second track inside it. Fills respect
-  Channel’s inner stroke and the raised edge of Bevel; Tint reaches
+  Channel’s line and the raised edge of Bevel; Tint reaches
   Double’s outer stroke, with the inner stroke drawn above the fill;
   Rail and Pane keep their open rules. Tint follows the same slot shape.
 - **Plain** (Shape, a switch over any style, from a classic text bar):
@@ -391,7 +395,7 @@ Style: `channel` (frame `channel` in `Styles.js`).
   panel scales from the module's edge. Bottom bars mirror the shape upward.
   Fade and None still follow the Motion setting. Plain keeps its flush frame,
   and menus without a bar module keep their usual frame.
-- **Frame:** a channel with a surface ground using the shared panel opacity
+- **Frame:** the style's, with a surface ground using the shared panel opacity
   (Glass and See-through), and radius `panelFrameRadius`
   (15px at Roundness 6).
 - **Sectioned:** each run of rows between headings and dividers sits in its
@@ -399,8 +403,8 @@ Style: `channel` (frame `channel` in `Styles.js`).
   divider lines. The panel's corners are the sections' plus the inset
   to them (`panelFrameRadius`), so the two are concentric; a window's
   inner panels take the sections' radius, inside the window's corner. The frame
-  is the style's: a channel, a double or single stroke, or the ground
-  alone (`SectionRuns`). Settings pages and the System window
+  is the style's: a double or single stroke, or the ground alone
+  (`SectionRuns`); Channel and Ubuntu draw none. Settings pages and the System window
   are sectioned the same way under every style.
   `FlyoutPanel` works out the runs from the column's children. To start a new
   section, put a `FlyoutDivider` (or an item with `isSectionBreak: true`)
@@ -1108,7 +1112,7 @@ Settings') are laid out the same way.
 - **Tabs:** one segmented strip at the top, an icon and a name per tab
   (names elide when tight), replacing the page heading and description.
 - **Sections:** in the windows, open (above); elsewhere each group of rows
-  between headings sits in its own channel (`SectionRuns`).
+  between headings sits in its own frame (`SectionRuns`) where the style has them.
 - **Hints:** one line, eliding if needed. Write them short, at most about 42
   characters ("Frames, chips and dividers"), with no lists of every choice.
 - **Appearance's tabs** (picked 2026-10-30: tabs C, strip A, preview A,
@@ -1219,8 +1223,8 @@ Settings') are laid out the same way.
   menu, Window animation; `ModuleArt` draws the pictures) is a grid of tiles
   (`SettingsTiles`), four across, or three when each tile is a small
   screen; `across` moves to the nearest number that fills every row, so no
-  tile is left alone on the last one. Each tile draws what its value does; the current one has the lit
-  groove. Numbers are sliders, and on/off is a switch.
+  tile is left alone on the last one. Each tile draws what its value does; the current one has an
+  accent ring. Numbers are sliders, and on/off is a switch.
 - **Spot pickers:** a place on the screen (where notification popups
   appear) is a small screen with a spot per choice, drawing the thing
   where it is (`PopupSpot`), on a stage over its rows.
@@ -1301,7 +1305,7 @@ Settings') are laid out the same way.
   Rotation; an off display shows one Status line. With several, the
   ARRANGEMENT picture comes first (every display to scale, one that's off
   dashed to the left; dragging arranges, a click picks whose settings
-  show, the picked one has the lit groove), with Extend / Duplicate,
+  show, the picked one has an accent ring), with Extend / Duplicate,
   Primary and Reset workspaces; the section under it is named after the
   picked display, a segmented strip of names over its settings. Then
   EVERY DISPLAY: Vibrance and Variable refresh. A mode, scale or rotation
@@ -1562,24 +1566,23 @@ back. Always the Nerd glyphs (`Theme.fontIcon`), never a typed `>`.
 
 ## Controls (level-chip style)
 
-Controls are small channels: an outer line plus a groove. They light the
-groove, or fill with the accent, when active.
+As Channel draws them: one line round each, which lights or fills with the
+accent when active.
 
-- **Switch:** no knob. When off it is a dark well with the inner line; when on
-  it fills with the accent inside a dark groove.
-- **Slider:** a 16px level chip. A dark groove holds an accent fill up to the
+- **Switch:** no knob. When off it is a dark well; when on it fills
+  with the accent.
+- **Slider:** a 16px level chip. A dark well holds an accent fill up to the
   value, with a thin white marker at the level.
-- **Segmented:** a channel strip, `rowHeight` tall (taller than chips). The chosen segment fills with the accent
-  inside a 2px dark groove, with white text.
-- **Stepper:** one control, not three: a field frame (outer line and
-  groove) holding −, the value and +, the buttons bare inside it and
+- **Segmented:** a strip, `rowHeight` tall (taller than chips). The chosen segment fills with the accent,
+  with white text.
+- **Stepper:** one control, not three: a field frame holding −, the value and +, the buttons bare inside it and
   filled on hover (`FlyoutStepper`, which every flyout and Settings
   stepper uses). A ring of names (a style) shows ‹ › and wraps.
-- **Chip/button:** surface ground with an outer line and groove. Hover
+- **Chip/button:** surface ground with one line. Hover
   brightens the outer line, and selected fills with the accent. Armed
   (confirm-twice) is the alert fill.
-- **Input:** surface ground with an outer line and groove; when focused, the
-  groove turns into a 2px accent band.
+- **Input:** surface ground with one line; when focused, the
+  line turns accent.
 - Read-only meters (`Meter.qml`) stay thin bars.
 
 ## Type
@@ -1618,7 +1621,7 @@ These are carried over from the 2026-09-27 consistency sweep:
 
 - Reach for the shared components (`FlyoutRow`, `FlyoutHeading`,
   `FlyoutDivider`, `Switch`, `Slider`, `FlyoutSegmented`, `FlyoutChip`,
-  `FlyoutInput`, `PanelFrame`, `Channel`) before drawing your own.
+  `FlyoutInput`, `PanelFrame`) before drawing your own.
 - **No hand-picked colours or sizes:** take every colour, size and duration from
   `Theme`. A control frames itself through `Theme.controlBorder()`,
   `Theme.controlStroke()` and `ControlEdge`, so it follows the frame style. For a

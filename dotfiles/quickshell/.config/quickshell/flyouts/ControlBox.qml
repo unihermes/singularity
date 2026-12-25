@@ -1,5 +1,5 @@
 // A box edged as the style edges its controls: two strokes (Double), a
-// groove (Channel), a rule under it (Rail), a bevel, or its ground alone
+// a rule under it (Rail), a bevel, or its ground alone
 // (Solid). For tiles, cards, keycaps and wells; what's in it goes in as
 // children. `on` is the chosen one, `hot` the one under the pointer; set
 // `edge` or `ground` for any other state.

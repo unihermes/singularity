@@ -178,9 +178,9 @@ OverlayWindow {
         opacity: box.opacity
         rects: !root.grown ? [] : root.atBottom ? [root.grownRect, root.group] : [root.group, root.grownRect]
         hole: !root.grown ? null : ({
-            x0: root.group.x0 + Theme.channelWidth, x1: root.group.x1 - Theme.channelWidth,
-            y0: root.group.y0 + Theme.channelWidth, y1: root.group.y1 - Theme.channelWidth,
-            r: Theme.groupRadius - Theme.channelWidth
+            x0: root.group.x0 + Theme.borderWidth, x1: root.group.x1 - Theme.borderWidth,
+            y0: root.group.y0 + Theme.borderWidth, y1: root.group.y1 - Theme.borderWidth,
+            r: Theme.groupRadius - Theme.borderWidth
         })
     }
 

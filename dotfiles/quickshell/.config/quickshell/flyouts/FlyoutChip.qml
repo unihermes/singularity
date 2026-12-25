@@ -54,9 +54,8 @@ Item {
 
         // a lit chip is a pressed button
         ControlEdge {
-            visible: !root.transparent && (root.kind === "channel" || root.kind === "double" || Theme.frameCustom)
+            visible: !root.transparent && (root.kind === "double" || Theme.frameCustom)
             stroke: box.edge; sunken: root.selected; radius: box.radius
-            lit: false
         }
     }
 

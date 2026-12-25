@@ -1,5 +1,6 @@
 // A frame behind each run of a column's children (ending at a heading,
-// divider or bare spacer), in Theme.frameStyle; none under Flat. Put it
+// divider or bare spacer), in Theme.frameStyle; none where
+// Theme.sectionFramed is off. Put it
 // beside the column, under it, with the column's top as columnY.
 
 import QtQuick
@@ -11,7 +12,7 @@ Item {
     property Item column: null
     // the column's y = 0, in this item's coordinates
     property real columnY: 0
-    // the gap kept between a run's first and last child and its channel
+    // the gap kept between a run's first and last child and its frame
     property int padY: Theme.spaceS
     property real radius: Theme.sectionRadius
     property color fill: Theme.sectionFill
@@ -62,15 +63,9 @@ Item {
                 sunken: Theme.frameStyle === "bevel"
             }
 
-            Channel {
-                visible: Theme.frameChannel
-                radius: root.radius
-                fill: root.fill
-            }
-
             Rectangle {
                 id: plain
-                visible: !Theme.frameChannel && !Theme.frameCustom
+                visible: !Theme.frameCustom
                 anchors.fill: parent
                 radius: root.radius
                 color: root.fill

@@ -283,7 +283,7 @@ Singleton {
     readonly property string frameStyle: resolved.frameStyle
     readonly property bool frameDouble: frameStyle === "double"
     readonly property bool frameNone:   frameStyle === "none"
-    // "channel": outer line, dark groove, inner line (Channel.qml)
+    // "channel": one thin line, run on round a grown flyout (GrownFrame)
     readonly property bool frameChannel: frameStyle === "channel"
     readonly property bool frameCustom: ["ruled", "bevel"].indexOf(frameStyle) !== -1 && !plain
     // "ruled": horizontal rules only, as a typeset table's: heavy ones above
@@ -296,19 +296,19 @@ Singleton {
     // every style but None draws the plain outer stroke
     readonly property bool frameStroked: !frameNone
     // rows inside a panel are framed (SectionRuns) in every style but Ubuntu
-    readonly property bool sectionFramed: style !== "ubuntu" && !plain
+    // and Channel, whose headings alone divide them
+    readonly property bool sectionFramed: style !== "ubuntu" && style !== "channel" && !plain
     // from a section frame's edge in to its ground, past its innermost line
-    readonly property int sectionDepth: frameChannel ? channelWidth
-        : frameDouble ? 2 + borderWidth : frameStroked ? borderWidth : 0
+    readonly property int sectionDepth: frameDouble ? 2 + borderWidth : frameStroked ? borderWidth : 0
     // that innermost line's colour
-    readonly property color sectionLine: frameChannel ? channelInner : frameDouble ? frameStroke : stroke
+    readonly property color sectionLine: frameDouble ? frameStroke : stroke
 
-    // the channel's bands, outside in; channelWidth is all of them
-    readonly property color channelOuter: Qt.tint(border, alpha(muted, 0.3))
-    readonly property color channelGroove: base
-    readonly property color channelInner: border
-    readonly property int channelGrooveWidth: 1
-    readonly property int channelWidth: borderWidth * 2 + channelGrooveWidth
+    // the line round a panel or a bar group: Channel's is brighter than its
+    // controls' (channelEdge), having no second line to lean on
+    readonly property color frameLine: frameChannel ? Qt.tint(border, alpha(muted, 0.8)) : stroke
+    readonly property color channelEdge: Qt.tint(border, alpha(muted, 0.3))
+    // the room every style keeps between a frame's edge and what's in it
+    readonly property int channelWidth: borderWidth * 2 + 1
     // the inside corner where a channel's width changes (grown flyouts)
     readonly property int channelFillet: 7
     // a panel's edge in to its section frames (FlyoutPanel, SectionRuns)
@@ -339,7 +339,7 @@ Singleton {
         return Qt.colorEqual(c, stroke) || Qt.colorEqual(c, "transparent") ? 0 : borderWidth
     }
     function controlStroke(c) {
-        if (frameChannel && Qt.colorEqual(c, stroke)) return channelOuter
+        if (frameChannel && Qt.colorEqual(c, stroke)) return channelEdge
         if (frameChannel && Qt.colorEqual(c, strokeHover)) return subtext
         return c
     }

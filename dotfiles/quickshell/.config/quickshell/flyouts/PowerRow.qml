@@ -48,9 +48,8 @@ Item {
         border.color: Theme.controlStroke(edge)
 
         ControlEdge {
-            visible: Theme.controlStyle === "channel" || Theme.controlStyle === "double" || Theme.frameCustom
+            visible: Theme.controlStyle === "double" || Theme.frameCustom
             stroke: box.edge; radius: box.radius
-            lit: false
         }
     }
 

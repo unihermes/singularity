@@ -48,9 +48,8 @@ Item {
             : Theme.controlStroke(edge)
 
         ControlEdge {
-            visible: root.kind === "channel" || root.kind === "double" || Theme.frameCustom
+            visible: root.kind === "double" || Theme.frameCustom
             stroke: box.edge; radius: box.radius
-            lit: root.lit
         }
     }
 

@@ -26,7 +26,7 @@ SettingsTab {
         base: "The deepest ground: meter tracks, fields", bar: "The bar's ground",
         panel: "Flyouts' and windows' ground", surface: "Cards, chips, a lit tab",
         overlay: "Hover fills, the selected row", border: "Strokes and rules",
-        muted: "Inactive marks, the channel's outer line", subtext: "Hints and secondary text",
+        muted: "Inactive marks, Channel's line", subtext: "Hints and secondary text",
         text: "Body text", bright: "Headings, values, emphasis",
         accent: "Selection, focus, the current item",
         good: "Charging, connected, done", alert: "Critical battery, errors, armed buttons",

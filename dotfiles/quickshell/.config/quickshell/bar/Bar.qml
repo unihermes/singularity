@@ -150,8 +150,9 @@ PanelWindow {
     }
 
     // Grouped modules: one frame round each section's visible modules,
-    // which sit flush inside it: a channel, or the style's own strokes
-    // round a surface ground (Chips set to Strip under another style).
+    // which sit flush inside it: Channel's one line on the
+    // flyouts' ground, or the style's own strokes round a surface ground
+    // (Chips set to Strip under another style).
     Repeater {
         model: Theme.moduleGrouped ? Settings.widgetSections : []
 
@@ -164,16 +165,15 @@ PanelWindow {
             width: rect ? rect.w : 0
             height: rect ? rect.h : 0
 
-            Channel { visible: Theme.frameChannel; radius: Theme.groupRadius }
             StyleFrame { visible: Theme.frameCustom; ground: Theme.surface; section: true }
 
             Rectangle {
-                visible: !Theme.frameChannel && !Theme.frameCustom
+                visible: !Theme.frameCustom
                 anchors.fill: parent
                 radius: Theme.groupRadius
-                color: Theme.glass ? Theme.ink(0.05, 0.06) : Theme.surface
+                color: Theme.glass ? Theme.ink(0.05, 0.06) : Theme.frameChannel ? Theme.flyoutFill : Theme.surface
                 border.width: Theme.frameStroked ? Theme.borderWidth : 0
-                border.color: Theme.stroke
+                border.color: Theme.frameLine
 
                 // the inner stroke of a double frame, faint unless lit
                 Rectangle {
@@ -189,7 +189,7 @@ PanelWindow {
         }
     }
 
-    // A section's channel, in the bar's coordinates; null when the
+    // A section's frame, in the bar's coordinates; null when the
     // section shows nothing
     function groupRect(section) {
         var s = islandSpan(section)

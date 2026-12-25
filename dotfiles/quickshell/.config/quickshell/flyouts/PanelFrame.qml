@@ -1,5 +1,5 @@
 // The panel ground every flyout and window shares, framed per
-// Theme.frameStyle (double, single, none, or channel via Channel.qml).
+// Theme.frameStyle (double, single, channel, none).
 // ModuleFrame is the bar chip's version.
 
 import QtQuick
@@ -13,18 +13,17 @@ Rectangle {
     property bool section: false
     // what the panel is filled with
     property color ground: Theme.panelFill
-    readonly property bool channel: Theme.frameChannel && !bare
 
     radius: Theme.panelFrameRadius
-    color: bare || channel || Theme.frameCustom ? "transparent" : ground
+    color: bare || Theme.frameCustom ? "transparent" : ground
     // Theme.gradient: the same ground, shaded top to bottom
-    gradient: Theme.gradient && !bare && !channel && !Theme.frameCustom ? shading : null
+    gradient: Theme.gradient && !bare && !Theme.frameCustom ? shading : null
     property Gradient shading: Gradient {
         GradientStop { position: 0; color: Theme.shadeTop(root.color) }
         GradientStop { position: 1; color: Theme.shadeBottom(root.color) }
     }
-    border.width: Theme.frameStroked && !bare && !channel && !Theme.frameCustom ? Theme.borderWidth : 0
-    border.color: Theme.stroke
+    border.width: Theme.frameStroked && !bare && !Theme.frameCustom ? Theme.borderWidth : 0
+    border.color: Theme.frameLine
 
     // false for panels inside a window Hyprland already shadows
     property bool shadowed: true
@@ -32,15 +31,6 @@ Rectangle {
     Shadow {
         radius: root.radius
         opaque: root.shadowed && !root.bare && Theme.panelOpacity >= 1
-    }
-
-    Channel {
-        visible: root.channel
-        topLeftRadius: root.topLeftRadius
-        topRightRadius: root.topRightRadius
-        bottomLeftRadius: root.bottomLeftRadius
-        bottomRightRadius: root.bottomRightRadius
-        fill: root.ground
     }
 
     StyleFrame {

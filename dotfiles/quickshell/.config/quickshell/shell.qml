@@ -208,8 +208,7 @@ ShellRoot {
                 text: Theme.text, bright: Theme.bright, accent: Theme.accent, good: Theme.good, alert: Theme.alert,
                 "hover-fill": Theme.hoverFill, "selected-fill": Theme.selectedFill,
                 "selected-stroke": Theme.selectedStroke, "stroke": Theme.stroke,
-                "channel-outer": Theme.channelOuter, "channel-groove": Theme.channelGroove,
-                "channel-inner": Theme.channelInner
+                "frame-line": Theme.frameLine, "channel-edge": Theme.channelEdge
             }
             var px = {
                 "space-xs": Theme.spaceXs, "space-s": Theme.spaceS, "space-m": Theme.spaceM,
@@ -226,7 +225,7 @@ ShellRoot {
                 "font-caption": Theme.fontCaption, "font-small": Theme.fontSmall,
                 "font-body": Theme.fontBody, "font-title": Theme.fontTitle,
                 "font-icon": Theme.fontIconSize, "icon-cell": Theme.iconCell,
-                "control-size": Theme.controlSize, "channel-groove-width": Theme.channelGrooveWidth
+                "control-size": Theme.controlSize
             }
             var out = ":root {\n  --font: \"" + Theme.fontText + "\";\n"
             for (var k in v) out += "  --" + k + ": " + v[k] + ";\n"

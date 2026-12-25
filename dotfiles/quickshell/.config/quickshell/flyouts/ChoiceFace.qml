@@ -25,8 +25,8 @@ Rectangle {
         : ticked ? Theme.selectedFill
         : kind === "double" ? Theme.overlay
         : Theme.isLight ? Qt.rgba(1, 1, 1, 0.7) : Qt.rgba(1, 1, 1, 0.2)
-    border.width: !on ? 0 : kind === "double" ? Theme.borderWidth : kind === "channel" ? Theme.channelGrooveWidth : 0
-    border.color: kind === "channel" ? Theme.channelGroove : Theme.accent
+    border.width: !on ? 0 : kind === "double" ? Theme.borderWidth : 0
+    border.color: Theme.accent
 
     ControlEdge {
         visible: Theme.frameCustom && (root.edged || root.on || root.hot)

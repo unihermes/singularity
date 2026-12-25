@@ -1,5 +1,5 @@
 // Hand-rolled (Controls' Slider brings its own style), drawn per style:
-//   channel    a level chip, the fill in a dark groove, a bright marker
+//   channel    a level chip filled to its edge, a bright marker
 //   double     a stroked well with the fill inside
 //   solid      a thick bar
 //   glass      a thin frosted line with a round accent thumb
@@ -108,19 +108,19 @@ Item {
             }
         }
 
-        // channel: a level chip, filled inside a dark groove, with a bright
-        // marker at the level
+        // channel: a level chip, filled to its edge, with a bright marker at
+        // the level
         Rectangle {
             id: level
             visible: track.kind === "channel"
-            readonly property int pad: Theme.borderWidth + Theme.channelGrooveWidth
+            readonly property int pad: Theme.borderWidth
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: Theme.switchHeight
             radius: Math.min(height / 2, Theme.radius)
-            color: Theme.channelGroove
+            color: Theme.base
             border.width: Theme.borderWidth
-            border.color: track.hot ? Theme.subtext : Theme.channelOuter
+            border.color: track.hot ? Theme.subtext : Theme.channelEdge
             Behavior on border.color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
 
             Rectangle {

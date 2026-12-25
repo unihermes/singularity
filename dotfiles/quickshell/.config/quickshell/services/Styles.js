@@ -44,10 +44,10 @@
 var order = ["channel", "double", "glass", "pane", "ubuntu", "terminal", "solid", "capsule", "rail", "bevel"]
 
 var styles = {
-    // the shell's own: Ubuntu Mono, a groove round each bar group, and the
+    // the shell's own: Ubuntu Mono, one line round each bar group, and the
     // module order Bar Widgets keeps
     channel: {
-        name: "Channel", hint: "Grooved bands; flyouts grow from the bar groups",
+        name: "Channel", hint: "One thin line; flyouts grow from the bar groups",
         frame: "channel", modules: "grouped", mark: "pill",
         shadow: "none", lines: true, attach: "grown", anim: "fade",
         finish: { barSeparator: "none", gradient: false, headingUpper: true, headingRule: true, headingMark: "//", clockIsland: true },

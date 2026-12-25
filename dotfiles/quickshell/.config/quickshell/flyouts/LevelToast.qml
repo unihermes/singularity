@@ -142,8 +142,7 @@ OverlayWindow {
             id: numberFill
             visible: root.number && !root.chatmix
             anchors.fill: parent
-            anchors.margins: Theme.frameChannel ? Theme.channelWidth
-                : Theme.frameDouble ? Theme.frameInset + Theme.borderWidth
+            anchors.margins: Theme.frameDouble ? Theme.frameInset + Theme.borderWidth
                 : Theme.frameCustom ? 2 : box.border.width
 
             GlassLevelFill {
