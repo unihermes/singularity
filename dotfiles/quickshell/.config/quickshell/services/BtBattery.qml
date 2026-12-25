@@ -1,7 +1,8 @@
 // Battery levels of connected Bluetooth devices, for the flyout and the
 // Settings page. BlueZ's Battery1 covers most devices; AirPods only report over
 // Apple's own protocol, read by scripts/airpods-battery.py, which is started
-// for every connected device BlueZ has no battery for.
+// for every connected device BlueZ has no battery for and reopens a channel
+// that goes quiet; the last reading stays meanwhile.
 
 pragma Singleton
 
