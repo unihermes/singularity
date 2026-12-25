@@ -288,7 +288,7 @@ SettingsPage {
                 Text {
                     anchors.centerIn: parent
                     text: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][parent.day]
-                    color: index === 0 ? Theme.textStrong : parent.day === 0 || parent.day === 6 ? Theme.muted : Theme.subtext
+                    color: index === 0 ? Theme.textStrong : Theme.subtext
                     font.family: Theme.textFont(QsWindow.window)
                     font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontCaption

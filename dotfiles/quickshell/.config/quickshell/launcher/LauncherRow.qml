@@ -71,7 +71,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: visible ? Math.max(Theme.fs(34), implicitWidth + Theme.spaceM) : 0
         text: row.number
-        color: row.current ? Theme.text : Theme.textDisabled
+        color: row.current ? Theme.text : Theme.subtext
         font.family: Theme.fontText
         font.pixelSize: Theme.fontCaption
     }

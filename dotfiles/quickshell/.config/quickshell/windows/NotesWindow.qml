@@ -359,7 +359,7 @@ FloatingWindow {
                 Text {
                     visible: editor.length === 0
                     text: "Write something…"
-                    color: Theme.textDisabled
+                    color: Theme.subtext
                     font: editor.font
                 }
 

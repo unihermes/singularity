@@ -412,7 +412,7 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         text: Notifications.ago(other.modelData)
-                        color: Theme.muted
+                        color: Theme.subtext
                         font.family: Theme.textFont(QsWindow.window)
                         font.pixelSize: Theme.fontSmall
                     }
@@ -430,7 +430,7 @@ Item {
             Text {
                 visible: root.others.length > 3
                 text: "+" + (root.others.length - 3) + " more in the history"
-                color: Theme.muted
+                color: Theme.subtext
                 font.family: Theme.textFont(QsWindow.window)
                 font.pixelSize: Theme.fontSmall
             }

@@ -564,13 +564,9 @@ test("Every look has a readable dark and light half, with wallpapers that exist"
     const L = load("Looks.js")
     const images = fs.readdirSync(path.join(services, "../../../../../wallpapers"), { recursive: true })
         .map(file => path.basename(file))
-    const lum = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-        .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
-    const contrast = (a, b) => {
-        const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
-        return (hi + 0.05) / (lo + 0.05)
-    }
+    const C = load("Contrast.js")
+    const rgb = hex => ({ r: parseInt(hex.slice(1, 3), 16) / 255, g: parseInt(hex.slice(3, 5), 16) / 255, b: parseInt(hex.slice(5, 7), 16) / 255 })
+    const lum = hex => C.luminance(rgb(hex)), contrast = (a, b) => C.ratio(rgb(a), rgb(b))
     for (const name of L.order) for (const variant of ["dark", "light"]) {
         const look = L.shade(name, variant), p = look.palette, label = `${name} ${variant}`
         assert.equal(lum(p.base) > lum(p.text), variant === "light", label)
@@ -582,8 +578,28 @@ test("Every look has a readable dark and light half, with wallpapers that exist"
             for (const c of [look.accent, look.good, look.alert])
                 assert.ok(contrast(c, p.panel) >= 3, `${label} ${c}: ${contrast(c, p.panel)}`)
         }
+        // as Theme draws them: main text on every ground, dim text and the
+        // status hues once Theme.readable() has lifted them, marks at 3
+        for (const ground of ["bar", "panel", "surface", "overlay"])
+            assert.ok(contrast(p.text, p[ground]) >= C.text, `${label} text on ${ground}`)
+        const grounds = [rgb(p.bar), rgb(p.panel)]
+        for (const c of [p.subtext, look.good, look.alert]) {
+            const lifted = C.readable(rgb(c), rgb(p.bright), grounds, C.text)
+            for (const g of grounds) assert.ok(C.ratio(lifted, g) >= C.text, `${label} ${c}`)
+        }
+        assert.ok(contrast(look.accent, p.panel) >= 3, `${label} accent`)
         assert.ok(look.wallpaper && images.includes(look.wallpaper), label)
     }
+})
+
+test("A colour is lifted only when it doesn't read", () => {
+    const C = load("Contrast.js")
+    const grey = v => ({ r: v, g: v, b: v }), white = grey(1), black = grey(0)
+    assert.equal(Math.round(C.ratio(white, black)), 21)
+    assert.deepEqual({ ...C.readable(grey(0.8), white, [black], 4.5) }, grey(0.8))
+    const lifted = C.readable(grey(0.3), white, [black], 4.5)
+    assert.ok(C.ratio(lifted, black) >= 4.5 && lifted.r < 0.6)
+    assert.ok(C.ratio(C.readable(grey(0.7), black, [white], 4.5), white) >= 4.5)
 })
 
 test("Every installed font is listed once, by its own name", () => {

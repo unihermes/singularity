@@ -176,7 +176,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: root.pidW
                     text: pr.modelData.pid
-                    color: Theme.muted
+                    color: Theme.subtext
                     font.family: Theme.textFont(QsWindow.window)
                     font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontBody
@@ -210,7 +210,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     text: pr.modelData.user
                     elide: Text.ElideRight
-                    color: pr.mine ? Theme.subtext : Theme.muted
+                    color: Theme.subtext
                     font.family: Theme.textFont(QsWindow.window)
                     font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall

@@ -1042,7 +1042,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: Theme.fontSmall
             font.underline: linkMouse.containsMouse
-            color: linkMouse.containsMouse ? Theme.textStrong : Theme.muted
+            color: linkMouse.containsMouse ? Theme.textStrong : Theme.subtext
             text: root.shortConfPath + (root.linkLine > 0 ? ":" + root.linkLine : "")
 
             MouseArea {

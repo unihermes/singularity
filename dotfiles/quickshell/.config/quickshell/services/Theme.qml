@@ -8,6 +8,7 @@ pragma Singleton
 
 import Quickshell
 import QtQuick
+import "Contrast.js" as Contrast
 import "Looks.js" as Looks
 import "Styles.js" as Styles
 
@@ -65,17 +66,25 @@ Singleton {
     readonly property color muted:   roles.muted
     // under Glass the dim text is drawn over the wallpaper, so it's pulled
     // most of the way to the main text colour to stay legible
-    readonly property color subtext: glass ? Qt.tint(roles.subtext, alpha(text, 0.65))
-        : roles.subtext
+    readonly property color subtext: glass ? Qt.tint(dimText, alpha(text, 0.65)) : dimText
+    readonly property color dimText: Settings.colourMode !== "wallpaper" && Settings.paletteSubtext
+        ? roles.subtext : readable(roles.subtext)
     readonly property color text:    roles.text
     readonly property color bright:  roles.bright
 
     // a light theme overall, told by base's lightness
     readonly property bool isLight: base.hslLightness > 0.5
 
+    // `c`, lifted towards bright if it's too close to the grounds to read as
+    // text (Contrast.js); a colour picked in Appearance is left as picked
+    function readable(c: color): color {
+        var m = Contrast.readable(c, bright, [bar, panel], Contrast.text)
+        return Qt.rgba(m.r, m.g, m.b, 1)
+    }
+
     // status hues never follow the wallpaper, so they always read
-    readonly property color good:    Settings.colourGood || look.good
-    readonly property color alert:   Settings.colourAlert || look.alert
+    readonly property color good:    Settings.colourGood || readable(look.good)
+    readonly property color alert:   Settings.colourAlert || readable(look.alert)
 
     // the look's one hue, for marks (ticks, focus, current item); in
     // wallpaper mode the palette's accent (Muted), or its bright without one

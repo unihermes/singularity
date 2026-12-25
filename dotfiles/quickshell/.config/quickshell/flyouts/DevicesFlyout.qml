@@ -259,7 +259,7 @@ FlyoutPanel {
                             width: parent.width
                             text: [phoneNote.modelData.app, Notifications.ago(phoneNote.modelData)].filter(t => t).join(" · ")
                             elide: Text.ElideRight
-                            color: Theme.muted
+                            color: Theme.subtext
                             font.family: Theme.textFont(QsWindow.window)
                             font.pixelSize: Theme.fontSmall
                             font.weight: Theme.bodyWeight(QsWindow.window)

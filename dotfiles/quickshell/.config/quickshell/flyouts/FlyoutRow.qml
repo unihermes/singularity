@@ -24,6 +24,7 @@ Item {
     // the trailing text is the row's current setting (Top, Grayscale), not
     // a chevron or tick, so it reads like a stepper's value
     property bool trailingIsValue: false
+    readonly property bool trailingGlyph: /[\ue000-\uf8ff\udb80-\udbbf]/.test(trailing)
     // the trailing value is trouble (a battery running low)
     property bool trailingAlert: false
     // a battery's level, 0..100, as a short meter before the trailing text,
@@ -338,10 +339,10 @@ Item {
         color: root.trailingAlert ? Theme.alert
             : root.trailingIsValue ? (root.charging ? Theme.good : Theme.textStrong)
             : root.busy ? Theme.text
-            : root.enabled && !Theme.textBar ? Theme.muted : Theme.textDisabled
+            : root.trailingGlyph ? Theme.textDisabled : Theme.subtext
         // icon glyphs turn up here (the check/ban marks on toggle rows),
         // and only the icon font has them; plain words take the row's own
-        font.family: /[\ue000-\uf8ff\udb80-\udbbf]/.test(root.trailing) ? Theme.fontIcon : Theme.textFont(root.fontWindow)
+        font.family: root.trailingGlyph ? Theme.fontIcon : Theme.textFont(root.fontWindow)
         font.pixelSize: Theme.fontBody
         font.weight: Theme.bodyWeight(root.fontWindow)
         opacity: root.pulse

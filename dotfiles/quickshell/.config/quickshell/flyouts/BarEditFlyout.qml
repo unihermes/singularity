@@ -114,7 +114,7 @@ FlyoutPanel {
             visible: shelf.hiddenKeys.length === 0
             anchors.centerIn: parent
             text: "Nothing hidden"
-            color: Theme.muted
+            color: Theme.subtext
             font.family: Theme.textFont(QsWindow.window)
             font.pixelSize: Theme.fontCaption
         }

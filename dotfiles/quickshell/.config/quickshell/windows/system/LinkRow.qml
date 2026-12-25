@@ -89,7 +89,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         text: root.exists ? root.shortPath : "missing"
         elide: Text.ElideLeft
-        color: root.exists ? Theme.muted : Theme.alert
+        color: root.exists ? Theme.subtext : Theme.alert
         font.family: Theme.textFont(QsWindow.window)
         font.weight: Theme.bodyWeight(QsWindow.window)
         font.pixelSize: Theme.fontSmall

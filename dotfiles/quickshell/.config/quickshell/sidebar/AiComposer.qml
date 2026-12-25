@@ -189,7 +189,7 @@ Column {
                     anchors.rightMargin: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
                     text: queuedMouse.containsMouse ? "Edit" : "Queued"
-                    color: queuedMouse.containsMouse ? Theme.textStrong : Theme.textDisabled
+                    color: queuedMouse.containsMouse ? Theme.textStrong : Theme.subtext
                     font.family: Theme.fontText
                     font.weight: Theme.weightBody
                     font.pixelSize: Theme.fontCaption
@@ -500,7 +500,7 @@ Column {
                         : Ai.hermes(Ai.tab) ? "Ask Hermes…"
                         : Ai.tab === "code" ? (Ai.codex("code") ? "Ask Codex…" : "Ask Claude Code…")
                         : root.session.empty ? (Ai.codex("chat") ? "Ask Codex…" : "Ask Claude…") : "Reply…"
-                    color: Theme.textDisabled
+                    color: Theme.subtext
                     font: input.font
                 }
 

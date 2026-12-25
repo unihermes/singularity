@@ -1604,6 +1604,10 @@ accent when active.
   `#7a7a7a`, text `#d0e2fa`, bright `#ebebeb`.
 - Accent `#5555c8`, for marks only: selection, open and lit states, `//`.
 - Good `#7d9b7d` and alert `#a87676`, desaturated on purpose.
+- **Contrast:** dim text (`subtext`) and the status hues read at 4.5:1 on the bar
+  and panels in every look: `Theme.readable()` lifts one that falls short, unless it
+  was picked in Appearance. `muted` is for lines, marks and what's switched off,
+  never for words that say something.
 
 ## Wording and behaviour
 

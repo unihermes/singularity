@@ -416,7 +416,7 @@ SettingsPage {
             height: Theme.chipHeight
             verticalAlignment: Text.AlignVCenter
             text: page.loaded ? "No installed app handles this" : "Reading apps…"
-            color: Theme.muted
+            color: Theme.subtext
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontSmall

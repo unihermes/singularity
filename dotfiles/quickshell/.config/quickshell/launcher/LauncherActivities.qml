@@ -468,7 +468,7 @@ Item {
                             visible: part.modelData.rows.length === 0
                             x: Theme.spaceL
                             text: part.modelData.empty
-                            color: Theme.textDisabled
+                            color: Theme.subtext
                             font.family: Theme.fontText
                             font.pixelSize: Theme.fontSmall
                         }

@@ -185,7 +185,7 @@ FlyoutPanel {
                 width: calendarFlyout.contentColumn.width / 7
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
-                color: Theme.muted
+                color: Theme.subtext
                 font.family: Theme.textFont(QsWindow.window)
                 font.weight: Theme.bodyWeight(QsWindow.window)
                 font.pixelSize: Theme.fontSmall

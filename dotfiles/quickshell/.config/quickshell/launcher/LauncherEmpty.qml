@@ -12,7 +12,7 @@ Text {
     height: launcher.rowHeight
     verticalAlignment: Text.AlignVCenter
     text: launcher.emptyText
-    color: Theme.textDisabled
+    color: Theme.subtext
     font.family: Theme.fontText
     font.weight: Theme.weightBody
     font.pixelSize: Theme.fontBody

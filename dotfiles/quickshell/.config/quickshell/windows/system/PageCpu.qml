@@ -114,7 +114,7 @@ SystemPage {
                     horizontalAlignment: Text.AlignRight
                     text: SystemStats.coreMhz[index] !== undefined
                         ? (SystemStats.coreMhz[index] / 1000).toFixed(2) + "G" : ""
-                    color: Theme.muted
+                    color: Theme.subtext
                     font.family: Theme.textFont(QsWindow.window)
                     font.weight: Theme.bodyWeight(QsWindow.window)
                     font.pixelSize: Theme.fontSmall
