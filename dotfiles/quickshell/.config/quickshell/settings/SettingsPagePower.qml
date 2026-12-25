@@ -26,7 +26,6 @@ SettingsPage {
     description: Session.hasLid ? "Power profile, charging, idle steps and the lid."
         : "Power profile, charging and idle steps."
 
-
     readonly property string idlePath: Quickshell.env("HOME") + "/.config/hypr/hypridle.conf"
 
     readonly property var glyphs: ({
@@ -498,7 +497,7 @@ SettingsPage {
                 Text {
                     anchors.horizontalCenter: parent.left
                     anchors.bottom: dot.top
-                    anchors.bottomMargin: Theme.spaceS / 2
+                    anchors.bottomMargin: Theme.spaceXs
                     text: page.glyphs[modelData.label] || "•"
                     color: modelData.on ? Theme.textStrong : Theme.muted
                     font.family: Theme.fontIcon
@@ -516,7 +515,7 @@ SettingsPage {
                 Text {
                     anchors.horizontalCenter: parent.left
                     anchors.top: dot.bottom
-                    anchors.topMargin: Theme.spaceS / 2
+                    anchors.topMargin: Theme.spaceXs
                     text: page.timeText(modelData.timeout).replace(" min", "")
                     color: Theme.subtext
                     font.family: Theme.textFont(QsWindow.window)

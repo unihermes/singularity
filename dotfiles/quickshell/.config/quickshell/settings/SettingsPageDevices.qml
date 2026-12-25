@@ -49,7 +49,7 @@ SettingsPage {
 
         Row {
             anchors.right: parent.right
-            spacing: Theme.sp(10)
+            spacing: Theme.spaceL
 
             Slider {
                 width: Theme.fit(220)
@@ -414,7 +414,7 @@ SettingsPage {
 
                 Row {
                     anchors.right: parent.right
-                    spacing: Theme.sp(10)
+                    spacing: Theme.spaceL
 
                     Slider {
                         width: Theme.fit(220)

@@ -131,8 +131,8 @@ Item {
         }
         Row {
             anchors.verticalCenter: parent.verticalCenter
-            x: searchBtn.box ? Theme.sp(12) : Math.round((parent.width - width) / 2)
-            spacing: Theme.sp(10)
+            x: searchBtn.box ? Theme.spaceXl : Math.round((parent.width - width) / 2)
+            spacing: Theme.spaceL
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰍉"
@@ -144,7 +144,7 @@ Item {
                 id: boxText
                 visible: searchBtn.box
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, searchBtn.width - Theme.sp(12) * 2 - Theme.iconSize - Theme.sp(10) - caret.width)
+                width: Math.min(implicitWidth, searchBtn.width - Theme.spaceXl * 2 - Theme.iconSize - Theme.spaceL - caret.width)
                 elide: Text.ElideLeft
                 text: searchBtn.typing && screenScope.searchQuery !== "" ? screenScope.searchQuery : "Type here to search"
                 color: searchBtn.typing && screenScope.searchQuery !== "" ? Theme.base : Qt.lighter(Theme.base, 2.2)
@@ -157,8 +157,8 @@ Item {
             id: caret
             visible: searchBtn.typing
             x: searchBtn.typing && screenScope.searchQuery !== ""
-                ? Theme.sp(12) + Theme.iconSize + Theme.sp(10) + boxText.width + 1
-                : Theme.sp(12) + Theme.iconSize + Theme.sp(10) - 1
+                ? Theme.spaceXl + Theme.iconSize + Theme.spaceL + boxText.width + 1
+                : Theme.spaceXl + Theme.iconSize + Theme.spaceL - 1
             anchors.verticalCenter: parent.verticalCenter
             width: 1
             height: Theme.barLabelSize + Theme.spaceS
@@ -468,7 +468,6 @@ Item {
         }
     }
 
-
     // While recording: a red dot and the time, a click stops it. While a
     // replay is held for a game: the replay glyph, a click saves it.
     BarModule {
@@ -557,7 +556,7 @@ Item {
         // fades, whatever the animation settings
         property bool slideX: false
 
-        implicitWidth: Theme.sp(8)
+        implicitWidth: Theme.spaceL
         implicitHeight: Theme.barHeight
 
         Rectangle {

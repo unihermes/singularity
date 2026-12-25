@@ -85,7 +85,7 @@ SettingsPage {
         readonly property bool ready: live.length > 0
         readonly property bool muted: ready && live.every(n => n.audio.muted)
 
-        spacing: Theme.sp(10)
+        spacing: Theme.spaceL
 
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
@@ -179,7 +179,6 @@ SettingsPage {
         label: "No outputs found"
     }
 
-
     // --- input -------------------------------------------------------------------
 
     Item { width: 1; height: Theme.spaceM }
@@ -205,7 +204,6 @@ SettingsPage {
         label: "No inputs found"
     }
 
-
     // --- channels ------------------------------------------------------------------
 
     Item { width: 1; height: Theme.spaceM; visible: Channels.sinks.length > 0 }
@@ -230,7 +228,7 @@ SettingsPage {
         Row {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.sp(10)
+            spacing: Theme.spaceL
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "󰊴"
@@ -278,7 +276,7 @@ SettingsPage {
 
         Row {
             anchors.right: parent.right
-            spacing: Theme.sp(10)
+            spacing: Theme.spaceL
 
             Item {
                 width: Theme.fit(220)

@@ -28,8 +28,6 @@ SystemPage {
     }
     readonly property bool wifi: SystemStats.connType === "Wi-Fi"
 
-
-
     // the link in use: its name, how fast it's moving, how good the signal
     // is, its minute, and the way to change it
     HeadCard {

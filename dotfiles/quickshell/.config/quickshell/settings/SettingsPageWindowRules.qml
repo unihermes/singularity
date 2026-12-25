@@ -21,7 +21,6 @@ SettingsPage {
     title: "Window Rules"
     description: "How each app's windows open, and each workspace's layout."
 
-
     readonly property string rulesPath: Settings.stateDir + "/window-rules.json"
     readonly property string defaultsPath:
         (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/singularity/window-rules.defaults.json"
@@ -832,7 +831,6 @@ SettingsPage {
                         && (entry.opensAs === "float" || entry.opensAs === "pin")
                     text: "Pixels, or a percentage of the screen: 1000 × 70%"
                 }
-
 
             }
         }

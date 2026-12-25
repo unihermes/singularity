@@ -253,7 +253,6 @@ Singleton {
         }).join("")
     }
 
-
     // --- shape -----------------------------------------------------------------
 
     readonly property int radius:      resolved.radius

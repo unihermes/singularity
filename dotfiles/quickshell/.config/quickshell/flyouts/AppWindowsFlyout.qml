@@ -96,7 +96,6 @@ FlyoutPanel {
 
     readonly property bool single: windows.length === 1
 
-
     FlyoutHeading {
         text: root.app ? root.app.name.toUpperCase() : ""
         hints: root.windows.length > 1 ? [root.windows.length + " windows · "
@@ -189,7 +188,7 @@ FlyoutPanel {
                 visible: entry.expanded
                 x: entry.indent + Theme.iconCell
                 width: parent.width - x
-                spacing: 2
+                spacing: Theme.spaceXs
                 bottomPadding: Theme.spaceXs
 
                 Repeater {
@@ -292,7 +291,7 @@ FlyoutPanel {
             Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
+                spacing: Theme.spaceXs
 
                 Repeater {
                     model: Settings.workspaceCount

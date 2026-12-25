@@ -20,8 +20,6 @@ SystemPage {
     readonly property var win: QsWindow.window
     function go(id) { if (win) win.select(id) }
 
-
-
     // the total large, the clocks and the heat beside it, and its minute at
     // the card's right
     HeadCard {

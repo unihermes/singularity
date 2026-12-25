@@ -84,7 +84,6 @@ Item {
         ? Theme.textStrong
         : (dimmed ? Theme.textDisabled : Theme.text)
 
-
     implicitWidth: frame.implicitWidth
     implicitHeight: Theme.barHeight
 

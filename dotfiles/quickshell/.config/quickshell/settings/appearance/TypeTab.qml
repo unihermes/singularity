@@ -115,7 +115,6 @@ SettingsTab {
         Choices { key: "headingSize" }
     }
 
-
     Item { width: 1; height: Theme.spaceM }
     FlyoutHeading { text: "APPS" }
 

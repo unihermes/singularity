@@ -29,8 +29,6 @@ SystemPage {
     // the largest by memory, on the memory page
     Component.onCompleted: SystemStats.procSort = "mem"
 
-
-
     // in use against what's installed, and what the kernel could hand out;
     // its minute at the right
     HeadCard {

@@ -269,7 +269,7 @@ Item {
                 MouseArea {
                     id: markHover
                     anchors.fill: parent
-                    anchors.margins: -Theme.spaceS / 2
+                    anchors.margins: -Theme.spaceXs
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {

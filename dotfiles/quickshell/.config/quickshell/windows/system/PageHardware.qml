@@ -25,8 +25,6 @@ SystemPage {
 
     // --- identity -----------------------------------------------------------
 
-
-
     // what it is in two lines, and the one action worth having here
     HeadCard {
         glyph: /laptop|notebook|portable/i.test(SystemSpecs.chassis) ? "󰌢" : "󰇄"

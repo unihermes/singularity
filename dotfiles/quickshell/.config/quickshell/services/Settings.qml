@@ -1076,7 +1076,6 @@ Singleton {
         applyValues(defaults)
     }
 
-
     // Validate hand-edited values after folding legacy spellings.
     function normalizeStored() {
         for (var key in Values.defaults) {

@@ -106,7 +106,7 @@ Column {
             }
         }
 
-        ScrollBar { flickable: detailFlick; anchors.right: parent.right; anchors.rightMargin: 2 }
+        ScrollBar { flickable: detailFlick; anchors.right: parent.right; anchors.rightMargin: Theme.spaceXs }
     }
 
     // AskUserQuestion: each question with its options as chips

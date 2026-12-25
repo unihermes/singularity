@@ -223,7 +223,7 @@ SettingsPage {
 
         Row {
             anchors.right: parent.right
-            spacing: Theme.sp(10)
+            spacing: Theme.spaceL
 
             Item {
                 width: Theme.fit(220)

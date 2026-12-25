@@ -100,7 +100,7 @@ Item {
                     width: parent.width
                     height: parent.height - Theme.spaceM * 2
                     clip: true
-                    spacing: 2
+                    spacing: Theme.spaceXs
                     boundsBehavior: Flickable.StopAtBounds
                     model: view.recents ? [] : view.rows
                     onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)

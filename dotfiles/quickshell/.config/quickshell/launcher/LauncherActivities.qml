@@ -354,7 +354,7 @@ Item {
                             x: Theme.panelPad
                             y: Theme.panelPad
                             width: parent.width - Theme.panelPad * 2
-                            spacing: 2
+                            spacing: Theme.spaceXs
 
                             Repeater {
                                 model: group.modelData.rows
@@ -452,7 +452,7 @@ Item {
                         id: part
                         required property var modelData
                         width: (parent.width - parent.spacing) / 2
-                        spacing: 2
+                        spacing: Theme.spaceXs
 
                         Text {
                 color: Theme.subtext
@@ -474,7 +474,7 @@ Item {
                         }
                         Repeater {
                             model: Math.max(0, Math.min(4, Math.floor((area.height - grid.height - Theme.fs(80))
-                                / (view.launcher.rowHeight + 2))))
+                                / (view.launcher.rowHeight + part.spacing))))
 
                             LauncherRow {
                                 required property int index

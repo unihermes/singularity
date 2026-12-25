@@ -18,7 +18,7 @@ Row {
     readonly property int change: muted ? 0 : level - from
     readonly property color fill: muted ? Theme.muted : Theme.meterFill
 
-    spacing: Theme.sp(10)
+    spacing: Theme.spaceL
 
     // the widest each figure gets, so nothing moves as they change
     TextMetrics {
@@ -42,7 +42,7 @@ Row {
 
     Row {
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
+        spacing: Theme.spaceXs
 
         Repeater {
             model: 20

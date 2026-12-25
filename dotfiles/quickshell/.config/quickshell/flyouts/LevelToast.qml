@@ -229,7 +229,7 @@ OverlayWindow {
             anchors.verticalCenter: parent.verticalCenter
             x: Theme.spaceXl
             width: parent.width - Theme.spaceXl * 2
-            spacing: Theme.sp(10)
+            spacing: Theme.spaceL
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter

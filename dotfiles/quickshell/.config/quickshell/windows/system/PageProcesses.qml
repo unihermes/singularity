@@ -17,8 +17,6 @@ SystemPage {
 
     subtitle: "Sampled every 3 seconds"
 
-
-
     // the totals the table sits under: threads and what's runnable, then
     // the machine's CPU, memory and load
     HeadCard {

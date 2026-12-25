@@ -47,8 +47,6 @@ SystemPage {
     readonly property real drivesTotal: SystemSpecs.storage.reduce((a, d) => a + d.size, 0)
     readonly property real drivesFree: SystemSpecs.storage.reduce((a, d) => a + page.roomOn(d).free, 0)
 
-
-
     // room on / first, then what the disks are doing, its minute at the right
     HeadCard {
         glyph: "󰋊"

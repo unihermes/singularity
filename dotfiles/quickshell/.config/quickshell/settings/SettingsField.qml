@@ -216,7 +216,7 @@ Item {
                 MouseArea {
                     id: resetMouse
                     anchors.fill: parent
-                    anchors.margins: -4
+                    anchors.margins: -Theme.spaceS
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Settings.resetKey(root.defaultKey)

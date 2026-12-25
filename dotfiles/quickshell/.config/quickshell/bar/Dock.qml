@@ -46,15 +46,15 @@ PanelWindow {
     color: "transparent"
 
     readonly property int iconSize: ubuntu ? Theme.sp(44) : Theme.sp(46)
-    readonly property int gap: ubuntu ? Theme.sp(6) : Math.round(iconSize * 0.3)
-    readonly property int pad: ubuntu ? Theme.sp(10) : Theme.sp(8)
-    readonly property int margin: panel ? 0 : Theme.sp(8)
+    readonly property int gap: ubuntu ? Theme.spaceM : Math.round(iconSize * 0.3)
+    readonly property int pad: ubuntu ? Theme.panelPad : Theme.spaceL
+    readonly property int margin: panel ? 0 : Theme.spaceL
     // room beside the pill for the name label
     readonly property int headroom: vertical ? Theme.sp(220) : Theme.sp(56)
     // how far the pointer's pull reaches (it names the icon pointed at)
     readonly property real reach: iconSize * 1.1
     // the pill across the edge, and along it
-    readonly property int thickness: iconSize + pad * 2 + (ubuntu ? 0 : Theme.sp(6))
+    readonly property int thickness: iconSize + pad * 2 + (ubuntu ? 0 : Theme.spaceM)
     readonly property int step: iconSize + gap
     // its own length, and what it takes: Panel mode the whole edge
     readonly property int runLength: pad * 2 + items.length * step - gap + (ubuntu ? step + gap : 0)
@@ -89,7 +89,7 @@ PanelWindow {
 
     implicitWidth: vertical ? thickness + margin + headroom : runLength
     implicitHeight: vertical ? runLength : thickness + margin + headroom
-    exclusiveZone: Settings.dockAutohide ? 0 : thickness + margin + (panel ? 0 : Theme.sp(4))
+    exclusiveZone: Settings.dockAutohide ? 0 : thickness + margin + (panel ? 0 : Theme.spaceS)
     // the strip it keeps from the desktop's widgets
     readonly property int reserve: visible ? exclusiveZone : 0
     // the strip the Dock reserves reaches Hyprland, then the windows re-tile
@@ -234,11 +234,11 @@ PanelWindow {
         // opens away from the screen edge the Dock is on
         anchor.edges: dock.side === "left" ? Edges.Right : dock.side === "right" ? Edges.Left : Edges.Top
         anchor.gravity: anchor.edges
-        anchor.margins.top: dock.side === "bottom" ? Theme.sp(10) : 0
-        anchor.margins.right: dock.side === "left" ? Theme.sp(10) : 0
-        anchor.margins.left: dock.side === "right" ? Theme.sp(10) : 0
+        anchor.margins.top: dock.side === "bottom" ? Theme.spaceL : 0
+        anchor.margins.right: dock.side === "left" ? Theme.spaceL : 0
+        anchor.margins.left: dock.side === "right" ? Theme.spaceL : 0
         implicitWidth: Theme.sp(250)
-        implicitHeight: menuColumn.height + Theme.sp(12)
+        implicitHeight: menuColumn.height + Theme.spaceXl
         color: "transparent"
         onVisibleChanged: if (!visible) { dock.confirmKill = false; leave.restart() }
 
@@ -269,9 +269,9 @@ PanelWindow {
 
             Column {
                 id: menuColumn
-                x: Theme.sp(6)
-                y: Theme.sp(6)
-                width: parent.width - Theme.sp(12)
+                x: Theme.spaceM
+                y: Theme.spaceM
+                width: parent.width - Theme.spaceXl
 
                 Repeater {
                     model: dock.menuRows
@@ -286,8 +286,8 @@ PanelWindow {
                         Rectangle {
                             visible: row.modelData.kind === "rule"
                             anchors.verticalCenter: parent.verticalCenter
-                            x: Theme.sp(6)
-                            width: parent.width - Theme.sp(12)
+                            x: Theme.spaceM
+                            width: parent.width - Theme.spaceXl
                             height: 1
                             color: Theme.stroke
                         }
@@ -296,8 +296,8 @@ PanelWindow {
                         Row {
                             visible: row.modelData.kind === "header"
                             anchors.verticalCenter: parent.verticalCenter
-                            x: Theme.sp(10)
-                            spacing: Theme.sp(8)
+                            x: Theme.panelPad
+                            spacing: Theme.spaceL
                             IconImage {
                                 visible: !!row.modelData.source
                                 anchors.verticalCenter: parent.verticalCenter
@@ -325,7 +325,7 @@ PanelWindow {
 
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                x: Theme.sp(10)
+                                x: Theme.panelPad
                                 width: Theme.sp(18)
                                 text: row.modelData.checked ? "󰄬" : row.modelData.icon || ""
                                 color: rowMouse.containsMouse ? Theme.textOnAccent : row.modelData.alert ? Theme.alert : Theme.subtext
@@ -334,8 +334,8 @@ PanelWindow {
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                x: Theme.sp(36)
-                                width: parent.width - Theme.sp(46)
+                                x: Theme.panelPad + Theme.sp(18) + Theme.spaceL
+                                width: parent.width - x - Theme.panelPad
                                 elide: Text.ElideRight
                                 text: row.modelData.label || ""
                                 color: rowMouse.containsMouse ? Theme.textOnAccent : row.modelData.alert ? Theme.alert : Theme.text
@@ -369,7 +369,7 @@ PanelWindow {
     }
     Item {
         id: edge
-        readonly property int t: Theme.sp(4)
+        readonly property int t: Theme.spaceS
         x: dock.side === "right" ? dock.width - t : 0
         y: dock.side === "bottom" ? dock.height - t : 0
         width: dock.vertical ? t : dock.width
@@ -381,7 +381,7 @@ PanelWindow {
     Rectangle {
         id: pill
         // how far it has slid off the edge
-        property real away: dock.shown ? 0 : dock.thickness + dock.margin + Theme.sp(12)
+        property real away: dock.shown ? 0 : dock.thickness + dock.margin + Theme.spaceXl
         Behavior on away {
             NumberAnimation { duration: Theme.durMedium; easing.type: Theme.ease }
         }
@@ -392,7 +392,7 @@ PanelWindow {
             : Math.round((dock.width - width) / 2)
         y: dock.side === "bottom" ? dock.height - dock.margin - height + away
             : Math.round((dock.height - height) / 2)
-        radius: dock.panel ? 0 : Theme.radius + Theme.sp(6)
+        radius: dock.panel ? 0 : Theme.radius + Theme.spaceM
         color: dock.unblurred ? Qt.alpha(Theme.unfrostedTone(Theme.barTone), Theme.unfrosted(Theme.barOpacity))
             : Theme.alpha(Theme.barTone, Theme.barOpacity)
         border.width: dock.panel ? 0 : 1
@@ -458,10 +458,10 @@ PanelWindow {
                     // a hairline between the pinned apps and the others
                     Rectangle {
                         visible: slot.lead
-                        x: dock.vertical ? Theme.sp(4) : -dock.gap / 2 - width / 2
-                        y: dock.vertical ? -dock.gap / 2 - height / 2 : Theme.sp(4)
-                        width: dock.vertical ? parent.width - Theme.sp(8) : 1
-                        height: dock.vertical ? 1 : parent.height - Theme.sp(8)
+                        x: dock.vertical ? Theme.spaceS : -dock.gap / 2 - width / 2
+                        y: dock.vertical ? -dock.gap / 2 - height / 2 : Theme.spaceS
+                        width: dock.vertical ? parent.width - Theme.spaceL : 1
+                        height: dock.vertical ? 1 : parent.height - Theme.spaceL
                         color: Theme.stroke
                     }
 
@@ -596,10 +596,10 @@ PanelWindow {
             // a hairline between it and the apps, unless the Panel's gap parts them
             Rectangle {
                 visible: !dock.panel && dock.items.length > 0
-                x: dock.vertical ? Theme.sp(4) : -dock.gap - width / 2
-                y: dock.vertical ? -dock.gap - height / 2 : Theme.sp(4)
-                width: dock.vertical ? parent.width - Theme.sp(8) : 1
-                height: dock.vertical ? 1 : parent.height - Theme.sp(8)
+                x: dock.vertical ? Theme.spaceS : -dock.gap - width / 2
+                y: dock.vertical ? -dock.gap - height / 2 : Theme.spaceS
+                width: dock.vertical ? parent.width - Theme.spaceL : 1
+                height: dock.vertical ? 1 : parent.height - Theme.spaceL
                 color: Theme.stroke
             }
             Rectangle {

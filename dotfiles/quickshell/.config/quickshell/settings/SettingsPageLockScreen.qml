@@ -28,7 +28,6 @@ SettingsPage {
     description: Platform.has("fingerprint") ? "Appearance, fingerprint unlock and password grace period."
         : "Appearance and password grace period."
 
-
     readonly property string hyprDir: Quickshell.env("HOME") + "/.config/hypr"
     readonly property string lockPath: hyprDir + "/hyprlock.conf"
     readonly property string idlePath: hyprDir + "/hypridle.conf"

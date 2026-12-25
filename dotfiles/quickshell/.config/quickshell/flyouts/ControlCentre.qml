@@ -174,7 +174,7 @@ FlyoutPanel {
     // the note at the right of a page's title
     readonly property var pageHints: controlCentre.page === "appearance"
             ? (Settings.diffs.length > 0 ? [Settings.diffs.length + " changed"] : [])
-            : controlCentre.page === "widgets" 
+            : controlCentre.page === "widgets"
             ? [controlCentre.widgetHover !== ""
                 ? (Settings.widgetMeta[controlCentre.widgetHover] || {}).label
                 : controlCentre.widgetsShown + " of " + controlCentre.widgetKeys.length]

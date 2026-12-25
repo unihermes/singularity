@@ -371,7 +371,7 @@ ModuleFrame {
         MouseArea {
             id: drawerMouse
             anchors.fill: parent
-            anchors.margins: -4
+            anchors.margins: -Theme.spaceS
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: trayFrame.drawerOpen = !trayFrame.drawerOpen

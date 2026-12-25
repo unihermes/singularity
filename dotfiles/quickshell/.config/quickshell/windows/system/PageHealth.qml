@@ -44,8 +44,6 @@ SystemPage {
         return c.more.filter(m => !m.id.startsWith("log-fix:") || Health.repoPath !== "")
     }
 
-
-
     // the answer first: a tick or the count, when the checks ran, and the
     // one button that runs them again
     HeadCard {

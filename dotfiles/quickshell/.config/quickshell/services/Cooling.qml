@@ -27,7 +27,6 @@ Singleton {
                                                || Settings.deskSidebar)
     readonly property bool available: wanted && (cpuC >= 0 || gpuC >= 0 || fans.length > 0)
 
-
     property real cpuC: -1
     property real gpuC: -1          // the NVIDIA card, else the first amdgpu
     property real driveC: -1        // the hottest NVMe drive

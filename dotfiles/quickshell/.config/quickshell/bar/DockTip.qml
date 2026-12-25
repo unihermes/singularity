@@ -10,10 +10,10 @@ Rectangle {
     x: side === "left" ? parent.width + Theme.sp(14)
         : side === "right" ? -width - Theme.sp(14)
         : (parent.width - width) / 2
-    y: side === "bottom" ? -height - Theme.sp(8) : (parent.height - height) / 2
+    y: side === "bottom" ? -height - Theme.spaceL : (parent.height - height) / 2
     z: 20
-    width: tipText.implicitWidth + Theme.sp(16)
-    height: tipText.implicitHeight + Theme.sp(8)
+    width: tipText.implicitWidth + Theme.spaceXxl
+    height: tipText.implicitHeight + Theme.spaceL
     radius: Theme.radius
     color: Theme.alpha(Theme.bar, Math.min(1, Theme.barOpacity + 0.25))
     border.width: 1

@@ -1351,7 +1351,7 @@ Column {
                                 Label {
                                     id: pState
                                     anchors.right: pEdit.left
-                                    anchors.rightMargin: Theme.sp(10)
+                                    anchors.rightMargin: Theme.spaceL
                                     anchors.verticalCenter: parent.verticalCenter
                                     // capped, so a long "taken by" doesn't
                                     // squeeze the rest out of the line

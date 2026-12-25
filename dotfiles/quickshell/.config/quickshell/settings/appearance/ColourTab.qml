@@ -119,7 +119,7 @@ SettingsTab {
                 readonly property bool picked: settable && colourTab.role === modelData
                 readonly property color shade: Theme[modelData]
                 width: ramp.cell + (index === colourTab.greys.length ? ramp.gapAfterGreys : 0)
-                spacing: 2
+                spacing: Theme.spaceXs
 
                 Rectangle {
                     x: sw.index === colourTab.greys.length ? ramp.gapAfterGreys : 0
@@ -134,7 +134,7 @@ SettingsTab {
                         visible: sw.settable && colourTab.changed(sw.modelData)
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        anchors.margins: Theme.spaceXs + 1
+                        anchors.margins: Theme.spaceXs
                         width: Theme.fs(7)
                         height: width
                         radius: Theme.pill(width)

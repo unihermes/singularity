@@ -190,7 +190,7 @@ Item {
 
         ScrollBar {
             anchors.right: parent.right
-            anchors.rightMargin: 2
+            anchors.rightMargin: Theme.spaceXs
             flickable: list
         }
     }

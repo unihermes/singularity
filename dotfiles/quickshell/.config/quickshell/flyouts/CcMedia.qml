@@ -14,7 +14,7 @@ Item {
 
     visible: playing
     width: parent ? parent.width : 0
-    height: Theme.rowHeightTall + (framed ? Theme.spaceM + 4 : 0)
+    height: Theme.rowHeightTall + (framed ? Theme.spaceM * 2 : 0)
 
     // the player's own outline
     Rectangle {
@@ -36,7 +36,7 @@ Item {
     Rectangle {
         id: noteGlyph
         anchors.left: parent.left
-        anchors.leftMargin: root.framed ? Theme.spaceS + 2 : 0
+        anchors.leftMargin: root.framed ? Theme.spaceM : 0
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.rowHeightTall
         height: width

@@ -973,7 +973,6 @@ Scope {
         onExited: if (again) { again = false; root.renderGtk() }
     }
 
-
     // Repo configs re-rendered in the current colours; watched, so editing
     // one regenerates its copy.
     component Template: FileView {
@@ -1026,7 +1025,6 @@ Scope {
     ProfileSource { id: floorpChrome; path: Quickshell.env("HOME") + "/.config/floorp/singularity/userChrome.css" }
     // Discord's layout sheet, the same way
     ProfileSource { id: discordSheet; path: Quickshell.env("HOME") + "/.config/singularity/discord.css" }
-
 
     // Hyprland's state files, read by shared.lua and looks.lua: file name ->
     // its one line. Changes are coalesced (steppers fire once per step) and

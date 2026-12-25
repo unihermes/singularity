@@ -108,7 +108,6 @@ FlyoutPanel {
     readonly property real weekLo: Weather.forecast.reduce((m, d) => Math.min(m, Weather.metric ? d.loC : d.loF), Infinity)
     readonly property real weekHi: Weather.forecast.reduce((m, d) => Math.max(m, Weather.metric ? d.hiC : d.hiF), -Infinity)
 
-
     // hi and lo each get a column as wide as the widest reading, so the
     // figures line up down the list whatever their digit count
     TextMetrics {

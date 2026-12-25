@@ -576,7 +576,7 @@ Column {
             }
         }
 
-        ScrollBar { flickable: flick; anchors.right: parent.right; anchors.rightMargin: 2 }
+        ScrollBar { flickable: flick; anchors.right: parent.right; anchors.rightMargin: Theme.spaceXs }
     }
 
     // attach, model, reasoning, mode, send or stop

@@ -246,7 +246,6 @@ FlyoutPanel {
             // position ticks once a second; easing each step reads as lag
             animated: false
 
-
             MouseArea {
                 anchors.fill: parent
                 anchors.topMargin: -Theme.spaceM

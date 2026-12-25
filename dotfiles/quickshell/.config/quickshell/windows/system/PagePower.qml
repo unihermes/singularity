@@ -22,8 +22,6 @@ SystemPage {
              ? "  ·  " + Format.duration(SystemStats.batHours * 3600)
                + (SystemStats.batCharging ? " to full" : " remaining") : "")
 
-
-
     // the charge and what it's doing, with how long it lasts at this draw
     HeadCard {
         glyph: !page.present ? "󰚥"

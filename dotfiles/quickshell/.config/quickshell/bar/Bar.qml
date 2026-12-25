@@ -119,7 +119,7 @@ PanelWindow {
             visible: Theme.opt(modelData.opt) && span.w > 0
             x: span.x - 2
             width: span.w + 4
-            height: Theme.barHeight - Theme.sp(8)
+            height: Theme.barHeight - Theme.spaceL
             y: barBody.y + (Theme.barHeight - height) / 2
             radius: height / 2
             color: pillHover.hovered ? Theme.border : Theme.overlay
@@ -699,7 +699,6 @@ PanelWindow {
         height: Theme.frameRuled ? Theme.borderWidth * 2 : Theme.borderWidth
         color: Theme.frameRuled ? Theme.ruleHeavy : Theme.stroke
     }
-
 
     // --- left: workspaces -------------------------------------
     Item {
