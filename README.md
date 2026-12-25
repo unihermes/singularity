@@ -60,6 +60,8 @@ installs packages that were added. It says when
 changes of its own it also commits them and pushes what is ahead; `git config
 singularity.autoCommit false` and `git config singularity.autoPush false` turn that off.
 
+Versions are major.minor.bugfix: [what each one brought](docs/VERSIONS.md).
+
 ## Your settings
 
 The repo holds the stock setup. What you change is kept apart from it:

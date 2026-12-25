@@ -56,6 +56,8 @@ check '^(update\.sh|scripts/(lib|pending)\.sh|tools/test-update\.py)$' \
     python3 tools/test-update.py
 check '^(packages/|scripts/(install|apps)/)|^(scripts/(hardware|lib|choices)\.sh|scripts/wanted\.awk|install\.sh|link\.sh|update\.sh|tools/test-platform\.py)$|singularity/(platform\.sh|profiles/)|hypr/platform\.lua$' \
     python3 tools/test-platform.py
+check '^(VERSION|scripts/version\.sh|tools/test-version\.py)$' \
+    python3 tools/test-version.py
 check '^(wallpapers/|install\.sh$|scripts/(choices|install/wallpapers)\.sh$|tools/test-wallpapers\.py$)|hypr/wallpaper\.sh$' \
     python3 tools/test-wallpapers.py
 check '^tools/(context|check-syntax|check-unused|test-tools)\.py$' \

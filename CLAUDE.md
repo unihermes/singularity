@@ -91,6 +91,9 @@ Keep it up briefly: a workspace the user switches to meanwhile can open on it.
 - Sizes and colours come from `Theme`; reuse the shared components.
 - Comments describe the code as it is, briefly. History and reasons go in commit messages.
 - Commit messages: `Area: what changed, in plain words`.
+- Versions are `X.YY.ZZ` (`docs/VERSIONS.md`). Bug fixes and small changes count themselves: do nothing.
+  A commit that adds a feature (a page, module, style, layout) also runs `scripts/version.sh minor` and
+  adds a row to `docs/VERSIONS.md`; related commits of one feature share one bump. `major` only when the user asks.
 
 ## Shipped defaults
 

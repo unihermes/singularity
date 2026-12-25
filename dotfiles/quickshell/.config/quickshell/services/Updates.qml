@@ -40,6 +40,8 @@ Singleton {
     // "ok", "fetch" (counted against the last fetch), "noupstream", "none"
     property string repoState: ""
     property string repoUpstream: ""
+    // Singularity's version, X.YY.ZZ (scripts/version.sh)
+    property string repoVersion: ""
     property int repoBehind: 0
     property int repoAhead: 0
     // [{ hash, time, subject }], newest first
@@ -74,7 +76,7 @@ Singleton {
         cache.save({
             found: root.found,
             lastChecked: root.lastChecked ? root.lastChecked.toISOString() : null,
-            repo: { path: root.repoPath, state: root.repoState, upstream: root.repoUpstream,
+            repo: { path: root.repoPath, state: root.repoState, upstream: root.repoUpstream, version: root.repoVersion,
                 behind: root.repoBehind, ahead: root.repoAhead, commits: root.repoCommits,
                 newPackages: root.repoNewPackages },
         })
@@ -184,7 +186,7 @@ Singleton {
     }
 
     // fetches, then one line each:
-    //   PATH <clone>  STATE <state>  UPSTREAM origin/main  COUNT <ahead> <behind>
+    //   PATH <clone>  VERSION <X.YY.ZZ>  STATE <state>  UPSTREAM origin/main  COUNT <ahead> <behind>
     //   COMMIT <hash> <unix time> <subject>  NEW <package>
     Process {
         id: repoProc
@@ -192,6 +194,7 @@ Singleton {
             "p=$(readlink -f \"$HOME/.config/quickshell/shell.qml\" 2>/dev/null); "
             + "case \"$p\" in */dotfiles/*) r=${p%%/dotfiles/*} ;; *) echo 'STATE none'; exit ;; esac; "
             + "echo \"PATH $r\"; cd \"$r\" || exit; "
+            + "echo \"VERSION $(bash scripts/version.sh 2>/dev/null)\"; "
             + "u=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) || { echo 'STATE noupstream'; exit; }; "
             + "echo \"UPSTREAM $u\"; "
             + "if GIT_TERMINAL_PROMPT=0 timeout 60 git fetch --quiet 2>/dev/null; then echo 'STATE ok'; else echo 'STATE fetch'; fi; "
@@ -202,12 +205,13 @@ Singleton {
             + "| xargs -r pacman -T | sed 's/^/NEW /'"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var path = "", state = "", upstream = "", ahead = 0, behind = 0, commits = [], fresh = []
+                var path = "", version = "", state = "", upstream = "", ahead = 0, behind = 0, commits = [], fresh = []
                 text.split("\n").forEach(line => {
                     var m = /^(\S+) ?(.*)$/.exec(line)
                     if (!m) return
                     var v = m[2]
                     if (m[1] === "PATH") path = v
+                    else if (m[1] === "VERSION") version = v
                     else if (m[1] === "STATE") state = v
                     else if (m[1] === "UPSTREAM") upstream = v
                     else if (m[1] === "COUNT") {
@@ -220,6 +224,7 @@ Singleton {
                     } else if (m[1] === "NEW") fresh.push(v)
                 })
                 root.repoPath = path
+                root.repoVersion = version
                 root.repoState = state
                 root.repoUpstream = upstream
                 root.repoAhead = ahead
@@ -286,6 +291,7 @@ Singleton {
                 root.repoPath = r.path || ""
                 root.repoState = r.state || ""
                 root.repoUpstream = r.upstream || ""
+                root.repoVersion = r.version || ""
                 root.repoBehind = r.behind || 0
                 root.repoAhead = r.ahead || 0
                 root.repoCommits = Array.isArray(r.commits) ? r.commits : []

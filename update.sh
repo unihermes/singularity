@@ -157,7 +157,9 @@ main() {
     yay -S --needed --answerclean None $(aur_names "${new[@]}")
   fi
 
-  log "done"
+  local version
+  version=$(./scripts/version.sh 2>/dev/null) || version=
+  log "done${version:+, on version $version}"
   # what only you can do: setup needs sudo and a while, and a login ends sessions
   local text
   while IFS=$'\t' read -r _ text; do warn "still to do: $text"; done < <(./scripts/pending.sh)

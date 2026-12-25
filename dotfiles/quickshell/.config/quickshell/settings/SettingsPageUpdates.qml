@@ -61,7 +61,7 @@ SettingsPage {
         return from + "  →  " + to.slice(0, i) + "<font color=\"" + Theme.textStrong + "\">" + to.slice(i) + "</font>"
     }
 
-    // "3 commits behind origin/main · 1 local commit, kept on top"
+    // "Version 3.01.04 · 3 commits behind origin/main · 1 local commit, kept on top"
     readonly property string repoHint: {
         var behind = Updates.repoBehind, ahead = Updates.repoAhead
         if (Updates.repoState === "") return Updates.repoChecking ? "Checking…" : "Not checked yet"
@@ -69,6 +69,7 @@ SettingsPage {
         if (Updates.repoState === "noupstream") return "The branch tracks no remote branch"
         var parts = [behind === 0 ? "Up to date with " + Updates.repoUpstream
             : behind + (behind === 1 ? " commit" : " commits") + " behind " + Updates.repoUpstream]
+        if (Updates.repoVersion !== "") parts.unshift("Version " + Updates.repoVersion)
         if (ahead > 0)
             parts.push(ahead + (ahead === 1 ? " local commit" : " local commits")
                 + (behind > 0 ? ", kept on top" : " not pushed"))
