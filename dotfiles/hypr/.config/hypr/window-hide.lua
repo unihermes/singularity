@@ -141,7 +141,7 @@ local function minimizeWindow(win, instant)
     -- Hyprland's side only, and gets it back when it returns
     local fullscreen = win.fullscreen
     if not tiled and fullscreen == 2 then
-        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = win.fullscreen_client, window = addr }))
+        W.suspendFullscreen(win)
         win = hl.get_window(addr) or win
     end
     local r = { x = math.floor(win.at.x), y = math.floor(win.at.y),

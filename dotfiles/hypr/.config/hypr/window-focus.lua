@@ -104,8 +104,7 @@ function W.yieldFullscreen()
                 return
             end
             stateOf(w.address).yieldedFullscreen = { client = w.fullscreen_client }
-            hl.dispatch(hl.dsp.window.fullscreen_state({
-                internal = 0, client = w.fullscreen_client, window = "address:" .. w.address }))
+            W.suspendFullscreen(w)
             hl.dispatch(hl.dsp.window.bring_to_top())
         end
     end

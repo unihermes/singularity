@@ -67,7 +67,12 @@ local commands = {
         elseif a.action == "set" then w.fullscreen = a.mode == "maximized" and 1 or 2
         else w.fullscreen = w.fullscreen == 0 and 1 or 0 end
     end,
-    fullscreen_state = function(w, a) w.fullscreen, w.fullscreen_client = a.internal, a.client end,
+    -- unequal states turn sync_fullscreen off, as in Hyprland
+    fullscreen_state = function(w, a)
+        w.fullscreen, w.fullscreen_client = a.internal, a.client
+        w.sync_fullscreen = a.internal == a.client
+    end,
+    set_prop = function(w, a) if a.prop == "sync_fullscreen" then w.sync_fullscreen = a.value == "1" end end,
 }
 
 function H.load()

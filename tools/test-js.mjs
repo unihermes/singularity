@@ -1097,6 +1097,7 @@ end
 focus(w)
 focus(other)
 assert(w.fullscreen == 0 and H.has(w, "filled"), "gives way, still filled")
+assert(w.fullscreen_client == 2 and w.sync_fullscreen, "the app's own fullscreen still counts")
 focus(w)
 assert(w.fullscreen == 2 and H.has(w, "filled"), "fullscreen again, still filled")
 w.fullscreen, w.at, w.size = 0, { x = area.x, y = area.y }, { x = area.w, y = area.h }
@@ -1115,6 +1116,7 @@ for _, press in ipairs({ toggleMinimize, singularityShowDesktop }) do
     press()
     H.flush()
     assert(w.at.y > H.mon.height / H.mon.scale, "off the screen")
+    assert(w.sync_fullscreen, "the app's own fullscreen still counts")
     press()
     H.flush()
     assert(w.fullscreen == 2 and not W.stateOf("full").minimized, "back, and fullscreen again")

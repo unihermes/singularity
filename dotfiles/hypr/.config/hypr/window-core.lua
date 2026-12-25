@@ -73,6 +73,15 @@ function W.setProp(addr, prop, value)
 end
 local setProp = W.setProp
 
+-- Takes a fullscreen window's fullscreen away on Hyprland's side only: the app
+-- still thinks it has it. Unequal states also turn the window's sync_fullscreen
+-- off, and with it off the app's next fullscreen would stay under the bar.
+function W.suspendFullscreen(win)
+    local addr = "address:" .. win.address
+    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = win.fullscreen_client, window = addr }))
+    setProp(addr, "sync_fullscreen", "1")
+end
+
 -- WHAT A WINDOW IS ----------------------------------------------------------
 -- A popout (a dialog, prompt or popup) stays over the window it came from,
 -- outside the layout. A menu is an X11 app's. A window with a "rule-float" or
