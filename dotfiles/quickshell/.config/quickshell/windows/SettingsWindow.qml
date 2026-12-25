@@ -70,7 +70,7 @@ FloatingWindow {
     // the compositor closing it has to clear visible, or the next open()
     // would be a no-op
     onClosed: visible = false
-    onVisibleChanged: if (visible) { chrome.keySink.forceActiveFocus(); Platform.refresh() }
+    onVisibleChanged: if (visible) { chrome.keySink.forceActiveFocus(); Platform.refresh(); Updates.readVersion() }
 
     // the sidebar's groups, in order: how the desktop looks first, the
     // machine itself (the keys beside the keyboard), connections, apps, then
@@ -289,6 +289,7 @@ FloatingWindow {
         window: root
         title: "Settings"
         subtitle: root.crumbs
+        note: Updates.repoVersion !== "" ? "Singularity " + Updates.repoVersion : ""
         linked: !!root.subpages[root.currentPage]
         onBack: root.select(root.subpages[root.currentPage])
     }

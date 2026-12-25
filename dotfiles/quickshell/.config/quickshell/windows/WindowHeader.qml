@@ -1,5 +1,5 @@
 // The standalone windows' one-line title bar: accent bar, name and subtitle,
-// `slot` (Settings' search), Close; drags the window. While `linked` (a page
+// `slot` (Settings' search), `note` in small text, Close; drags the window. While `linked` (a page
 // is open), the name is a link `back` to Home.
 
 import QtQuick
@@ -14,6 +14,7 @@ Item {
     required property var window
     property string title: ""
     property string subtitle: ""
+    property string note: ""
     property bool linked: false
     // the space between the title and Close, for a search field
     readonly property alias slot: slot
@@ -63,7 +64,7 @@ Item {
         anchors.leftMargin: Theme.spaceM
         anchors.baseline: titleText.baseline
         // as much as fits beside a search field, all of it without one
-        width: Math.min(implicitWidth, slot.children.length > 0 ? Theme.fit(280) : closeBtn.x - x - Theme.spaceL)
+        width: Math.min(implicitWidth, slot.children.length > 0 ? Theme.fit(280) : noteText.x - x - Theme.spaceL)
         elide: Text.ElideRight
         text: root.subtitle
         color: Theme.subtext
@@ -76,9 +77,21 @@ Item {
         id: slot
         anchors.left: subtitleText.right
         anchors.leftMargin: Theme.spaceXl
+        anchors.right: noteText.left
+        anchors.rightMargin: noteText.width > 0 ? Theme.spaceL : 0
+        height: parent.height
+    }
+
+    Text {
+        id: noteText
         anchors.right: closeBtn.left
         anchors.rightMargin: Theme.spaceL
-        height: parent.height
+        anchors.baseline: titleText.baseline
+        text: root.note
+        color: Theme.subtext
+        font.family: Theme.textFont(QsWindow.window)
+        font.weight: Theme.bodyWeight(QsWindow.window)
+        font.pixelSize: Theme.fontCaption
     }
 
     FlyoutChip {

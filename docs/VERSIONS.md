@@ -16,7 +16,7 @@ number each reached.
 
 | Version | Last | Date | Commit | What's new |
 |---|---|---|---|---|
-| 3.01.00 | | 2026-12-25 | | Version numbers, in Settings › Software Update |
+| 3.01.00 | | 2026-12-25 | | Version numbers, at the top of Settings |
 | 3.00.00 | 3.00.16 | 2026-12-24 | `905236d9` | Welcome card on first login |
 | 2.15.00 | 2.15.22 | 2026-12-24 | `2fbbd5cf` | Wallpaper series, picked in the installer |
 | 2.14.00 | 2.14.03 | 2026-12-24 | `8fe4deb7` | A light half for every look |
