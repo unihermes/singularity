@@ -191,7 +191,7 @@ Item {
             height: place.h * k
             x: dragged ? root.overview.dragPoint.x - width / 2 : place.x + (spotX - place.x) * root.progress
             y: dragged ? root.overview.dragPoint.y - height / 2 : place.y + (spotY - place.y) * root.progress
-            z: dragged ? 10000 : place.stack
+            z: dragged || root.overview.picked === modelData ? 10000 : place.stack
             // a hidden window isn't on screen to glide from
             opacity: dragged ? 0.85 : place.hidden ? root.progress : 1
 

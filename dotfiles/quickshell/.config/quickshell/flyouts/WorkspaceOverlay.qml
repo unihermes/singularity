@@ -89,6 +89,8 @@ OverlayWindow {
     onOpenChanged: {
         if (open) {
             leave.stop()
+            settled.stop()
+            picked = null
             // fresh positions each time it opens
             Hyprland.refreshMonitors()
             Hyprland.refreshToplevels()
@@ -97,11 +99,15 @@ OverlayWindow {
             dragging = null
             dropTarget = null
             if (spread && Theme.durGlide > 0) leave.restart()
-            else shown = false
+            else gone()
         }
     }
+    function gone() {
+        shown = false
+        if (picked) settled.restart()
+    }
     Component.onCompleted: if (open) shown = true
-    Timer { id: leave; interval: Theme.durGlide; onTriggered: root.shown = false }
+    Timer { id: leave; interval: Theme.durGlide; onTriggered: root.gone() }
 
     // the window being dragged, the pointer with it, and the target of the
     // miniature it's over, so that can light; null for none
@@ -114,10 +120,22 @@ OverlayWindow {
         if (typeof target === "number") Hyprland.dispatch("hl.dsp.focus({workspace=" + target + "})")
         else Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + String(target).replace(/^special:/, "") + "\")")
     }
+    // The window clicked, focused and raised. Hyprland hands focus back to
+    // the window before as the overlay lets go of the keyboard and again as
+    // it goes, so it's asked for after each.
+    property var picked: null
     function focusWindow(tl) {
-        Hyprland.dispatch("hl.dsp.focus({window=\"address:0x" + tl.address + "\"})")
+        picked = tl
         requestClose()
+        Qt.callLater(raisePicked)
     }
+    function raisePicked() {
+        if (!picked) return
+        const addr = "address:0x" + picked.address
+        Hyprland.dispatch("hl.dsp.focus({window=\"" + addr + "\"})")
+        Hyprland.dispatch("hl.dsp.window.alter_zorder({mode=\"top\", window=\"" + addr + "\"})")
+    }
+    Timer { id: settled; interval: 60; onTriggered: { root.raisePicked(); root.picked = null } }
     // the dragged window, not whatever happens to be focused
     function moveWindow(tl, target) {
         const number = typeof target === "number"
