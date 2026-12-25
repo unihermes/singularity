@@ -98,6 +98,20 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
     }
 })
 
+test('A removed Code folder stays off the list until it is opened again', () => {
+    const list = source('Ai.qml').split('readonly property var projects: {')[1].split('\n    }')[0]
+    const s = functions(source('Ai.qml'), { home: '/home/u', hosted: false,
+        pinnedDirs: ['/home/u/pinned'], hiddenDirs: [], recentProjects: [{ path: '/home/u/recent' }, { path: '/home/u/pinned' }] })
+    const paths = () => Array.from(vm.runInContext(`(() => {${list}})()`, s), r => r.path)
+    s.removeDir('/home/u/pinned')
+    assert.deepEqual(paths(), ['/home/u/recent'])
+    s.removeDir('/home/u/recent')
+    assert.deepEqual(paths(), [])
+    s.pinDir('~/recent')
+    assert.deepEqual(paths(), ['/home/u/recent'])
+    assert.deepEqual(Array.from(s.hiddenDirs), ['/home/u/pinned'])
+})
+
 function writer() {
     const files = new Map(), results = [], sent = []
     const reader = { path: '', reload() {}, waitForJob() {}, text() { return files.get(this.path) || '' } }

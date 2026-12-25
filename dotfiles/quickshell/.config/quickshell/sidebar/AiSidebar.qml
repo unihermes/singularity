@@ -458,6 +458,13 @@ PanelWindow {
                         boundsBehavior: Flickable.StopAtBounds
                         // the folders the text completes to while typing, else the usual ones
                         model: dirInput.typing ? Ai.dirMatches : Ai.projects
+                        // the new model starts the list at its top: go back to where it was
+                        function remove(path) {
+                            var y = contentY
+                            Ai.removeDir(path)
+                            forceLayout()
+                            contentY = Math.max(0, Math.min(y, contentHeight - height))
+                        }
                         delegate: FlyoutRow {
                             required property var modelData
                             required property int index
@@ -466,6 +473,8 @@ PanelWindow {
                             label: modelData.name
                             note: modelData.path.indexOf(Ai.home) === 0 ? "~" + modelData.path.slice(Ai.home.length) : modelData.path
                             highlighted: dirInput.typing ? index === dirInput.pick : modelData.path === Ai.codeDir
+                            actionText: dirInput.typing ? "" : "Remove"
+                            onAction: projList.remove(modelData.path)
                             onActivated: { Ai.pinDir(modelData.path); Ai.setCodeDir(modelData.path); dirInput.text = ""; root.view = "talk" }
                         }
                         ScrollBar { flickable: projList; anchors.right: parent.right }

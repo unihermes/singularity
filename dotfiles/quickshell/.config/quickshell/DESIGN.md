@@ -757,7 +757,8 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   Claude Code's token; Codex's app server) every two minutes while
   the sidebar shows, and after each reply's rate-limit event.
 - **Code's folder** as a row (a click lists the folders in its place,
-  with a field for any other).
+  with a field for any other). Remove, on a listed folder's hover, takes it off the
+  list until it's opened again; the folder and its conversations stay.
 - **The conversation** takes the rest: what you sent in a field with its
   screenshots small under it and a YOU caption. A rule with the prompt's time separates
   turns. Live reasoning, when the engine provides it, sits in smaller muted

@@ -446,6 +446,8 @@ Singleton {
 
     // folders added by hand, kept until the state file is cleared
     property var pinnedDirs: [home + "/Git/LBSZUI"]
+    // folders taken off the list, until opened again
+    property var hiddenDirs: []
     // the folders Claude Code has worked in: [{ path, name, used }]
     property var recentProjects: []
     // pinned folders first, then the recent ones
@@ -455,7 +457,7 @@ Singleton {
             seen[p] = true
             rows.push({ path: p, name: p.split("/").pop() || p, used: 0, pinned: true })
         })
-        recentProjects.forEach(r => { if (!seen[r.path]) rows.push(r) })
+        recentProjects.forEach(r => { if (!seen[r.path] && hiddenDirs.indexOf(r.path) === -1) rows.push(r) })
         return rows
     }
 
@@ -526,7 +528,15 @@ Singleton {
     function pinDir(dir) {
         dir = expandDir(dir)
         if (dir === "" || pinnedDirs.indexOf(dir) !== -1) return
+        hiddenDirs = hiddenDirs.filter(p => p !== dir)
         pinnedDirs = pinnedDirs.concat([dir])
+        save()
+    }
+
+    // off the list only: the folder and its conversations stay
+    function removeDir(dir) {
+        pinnedDirs = pinnedDirs.filter(p => p !== dir)
+        if (hiddenDirs.indexOf(dir) === -1) hiddenDirs = hiddenDirs.concat([dir])
         save()
     }
 
@@ -876,7 +886,7 @@ Singleton {
 
     function writeState() {
         view.setText(JSON.stringify({
-            tab: root.tab, codeDir: root.codeDir, pinnedDirs: root.pinnedDirs, models: root.models, reasoning: root.reasoning, codeMode: root.codeMode,
+            tab: root.tab, codeDir: root.codeDir, pinnedDirs: root.pinnedDirs, hiddenDirs: root.hiddenDirs, models: root.models, reasoning: root.reasoning, codeMode: root.codeMode,
             engines: root.engines, commandHistory: root.commandHistory, shown: root.shown, screen: root.screen ? root.screen.name : "",
             sessions: { chat: root.chat.sessionId, code: root.code.sessionId,
                         chatCodex: root.chatCodex.sessionId, codeCodex: root.codeCodex.sessionId,
@@ -923,6 +933,8 @@ Singleton {
             if (typeof d.codeDir === "string" && d.codeDir !== "") root.codeDir = d.codeDir
             if (Array.isArray(d.pinnedDirs))
                 root.pinnedDirs = d.pinnedDirs.filter(p => typeof p === "string" && p !== "")
+            if (Array.isArray(d.hiddenDirs))
+                root.hiddenDirs = d.hiddenDirs.filter(p => typeof p === "string" && p !== "")
             if (Array.isArray(d.commandHistory))
                 root.commandHistory = d.commandHistory.filter(c => typeof c === "string" && c.trim() !== "").slice(0, 100)
             if (d.models && typeof d.models === "object")
