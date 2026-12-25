@@ -243,6 +243,10 @@ ShellRoot {
     IpcHandler {
         target: "overlay"
         function toggle(): void { root.workspaceOverlayToggled() }
+        function close(): void {
+            for (const s of screens.instances)
+                if (s.openFlyout === "workspaceoverlay") s.openFlyout = ""
+        }
     }
 
     // SUPER+M, from windows.lua: `qs ipc call layout <mode>`. Toasted on
