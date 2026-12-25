@@ -256,11 +256,13 @@ ModuleFrame {
                     readonly property bool pipsShown: pillMark || morePips
                     // the window count on the icon's corner
                     readonly property bool badged: multi && lift
-                    // a mark per window, up to four, in whole pixels within
-                    // the icon's width
+                    // a mark per window, up to four, within the icon's width
+                    // and as odd or even as it, so they centre on whole pixels
                     readonly property int segCount: Math.min(4, winCount)
-                    readonly property int segW: Math.floor((strip.iconSize - (segCount - 1)) / segCount)
-                    readonly property int segX: glyphBox.x + Math.floor((strip.iconSize - segCount * (segW + 1) + 1) / 2)
+                    readonly property int segGap: segCount % 2 === 0 && strip.iconSize % 2 === 0 ? 2 : 1
+                    readonly property int segW: evenly(Math.floor((strip.iconSize - (segCount - 1) * segGap) / segCount))
+                    readonly property int segX: glyphBox.x + (strip.iconSize - segCount * (segW + segGap) + segGap) / 2
+                    function evenly(w) { return segCount % 2 && (strip.iconSize - w) % 2 ? w - 1 : w }
                     readonly property int shownSeg: Math.min(segCount - 1, shownIndex)
                     readonly property bool notched: glide && multi
                     readonly property int smallIconPx: Math.round(Theme.windowIconSize * 0.75)
@@ -422,7 +424,9 @@ ModuleFrame {
                         width: tile.width
                         height: tile.height
                         radius: tile.radius
-                        color: Theme.surface
+                        // no icon to take colours from: greys
+                        color: winIcon.modelData.source !== "" ? Theme.surface
+                            : winIcon.focused ? Theme.muted : winIcon.hovered ? Theme.overlay : Theme.surface
                     }
                     Item {
                         id: tileMask
@@ -441,17 +445,19 @@ ModuleFrame {
                     Item {
                         id: markMask
                         anchors.fill: parent
-                        visible: false
-                        layer.enabled: winIcon.multi && (winIcon.tint || winIcon.pages)
+                        // drawn as it is, in grey, for a window with no icon
+                        visible: winIcon.modelData.source === ""
+                        layer.enabled: winIcon.multi && (winIcon.tint || winIcon.pages) && !visible
                         Repeater {
                             model: !winIcon.multi ? 0 : winIcon.pages ? winIcon.edgeCount : winIcon.tint ? winIcon.segCount : 0
                             Rectangle {
                                 required property int index
-                                x: winIcon.pages ? winIcon.extraX + index * 3 : winIcon.segX + index * (winIcon.segW + 1)
+                                x: winIcon.pages ? winIcon.extraX + index * 3 : winIcon.segX + index * (winIcon.segW + winIcon.segGap)
                                 y: winIcon.pages ? (parent.height - height) / 2
                                     : strip.atBottom ? tile.y + tile.height - height : tile.y
                                 width: winIcon.pages ? 2 : winIcon.segW
                                 height: winIcon.pages ? strip.iconSize - 2 - index * 4 : 2
+                                color: Theme.subtext
                                 // tint's shown window
                                 opacity: winIcon.tint && winIcon.focused && index !== winIcon.shownSeg ? 0.55 : 1
                             }
@@ -469,7 +475,7 @@ ModuleFrame {
                         Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
                     }
                     Wash {
-                        visible: markMask.layer.enabled && winIcon.modelData.source !== ""
+                        visible: markMask.layer.enabled
                         anchors.fill: parent
                         mask: markMask
                         lift: 0.35
@@ -535,7 +541,8 @@ ModuleFrame {
 
                         TintedIcon {
                             anchors.centerIn: parent
-                            width: Math.round(parent.width * Theme.appIconFill)
+                            // grown by the same whole pixels on each side
+                            width: parent.width + 2 * Math.round(parent.width * (Theme.appIconFill - 1) / 2)
                             height: width
                             visible: winIcon.modelData.source !== ""
                             source: winIcon.modelData.source
@@ -547,19 +554,20 @@ ModuleFrame {
                         // an app's icon does and the gaps either side match
                         Text {
                             id: winGlyph
-                            readonly property rect ink: glyphInk.tightBoundingRect
-                            x: Math.round((parent.width - ink.width) / 2 - ink.x)
-                            y: Math.round((parent.height - ink.height) / 2 - ink.y - glyphFont.ascent)
+                            readonly property rect box: glyphBase.tightBoundingRect
+                            readonly property real part: font.pixelSize / glyphBase.font.pixelSize
+                            x: (parent.width - box.width * part) / 2 - box.x * part
+                            y: (parent.height - box.height * part) / 2 - box.y * part - baselineOffset
+                            // native text would snap to whole pixels, half of one off centre
+                            renderType: Text.CurveRendering
                             visible: winIcon.modelData.source === ""
                             text: winIcon.modelData.glyph
                             color: winIcon.onAccent ? Theme.textOnAccent : winIcon.focused ? Theme.textStrong : Theme.text
                             font.family: Theme.fontIcon
-                            font.pixelSize: Math.max(1, Math.round(parent.height * 100
-                                / Math.max(1, glyphBase.tightBoundingRect.width, glyphBase.tightBoundingRect.height)))
-                            // the ink at 100px, then at the size that gives
-                            TextMetrics { id: glyphBase; font.family: Theme.fontIcon; font.pixelSize: 100; text: winGlyph.text }
-                            TextMetrics { id: glyphInk; font: winGlyph.font; text: winGlyph.text }
-                            FontMetrics { id: glyphFont; font: winGlyph.font }
+                            font.pixelSize: Math.max(1, Math.round(parent.height * glyphBase.font.pixelSize
+                                / Math.max(1, box.width, box.height)))
+                            // the ink, measured large
+                            TextMetrics { id: glyphBase; font.family: Theme.fontIcon; font.pixelSize: 200; text: winGlyph.text }
                         }
                     }
 
@@ -612,7 +620,7 @@ ModuleFrame {
                             : strip.atBottom ? glyphBox.y + glyphBox.height + gap
                             : glyphBox.y - gap - height
                         anchors.horizontalCenter: glyphBox.horizontalCenter
-                        spacing: 1
+                        spacing: winIcon.segGap
                         Repeater {
                             model: pip.segs
                             Rectangle {
@@ -621,8 +629,8 @@ ModuleFrame {
                                 height: Theme.indicatorWidth
                                 radius: Theme.pill(height)
                                 width: !pip.split ? (winIcon.focused && winIcon.slotted ? winIcon.width
-                                        : winIcon.focused || winIcon.slotted ? glyphBox.width - 2 : Theme.barFs(6))
-                                    : Math.max(2, (winIcon.focused ? winIcon.segW : Math.min(3, winIcon.segW)) - (modelData.popout ? 1 : 0))
+                                        : winIcon.focused || winIcon.slotted ? glyphBox.width - 2 : winIcon.evenly(Theme.barFs(6)))
+                                    : Math.max(2, (winIcon.focused ? winIcon.segW : winIcon.evenly(Math.min(3, winIcon.segW))) - (modelData.popout ? 1 : 0))
                                 color: winIcon.focused && (!pip.split || index === Math.min(3, winIcon.shownIndex)) ? Theme.accent
                                     : winIcon.focused || winIcon.hovered ? Theme.subtext : Theme.muted
                                 Behavior on width {
@@ -639,7 +647,7 @@ ModuleFrame {
                         visible: winIcon.notched
                         x: winIcon.segX
                         y: strip.markY
-                        spacing: 1
+                        spacing: winIcon.segGap
                         Repeater {
                             model: winIcon.notched ? winIcon.segCount : 0
                             Rectangle {
@@ -747,7 +755,7 @@ ModuleFrame {
             id: slider
             readonly property Item target: strip.style === "glide" ? strip.focusItem : null
             visible: target !== null
-            x: target ? stripRow.x + target.x + (target.notched ? target.segX + target.shownSeg * (target.segW + 1) : target.padX) : 0
+            x: target ? stripRow.x + target.x + (target.notched ? target.segX + target.shownSeg * (target.segW + target.segGap) : target.padX) : 0
             y: strip.markY
             width: target ? (target.notched ? target.segW : target.iconPx) : 0
             z: 2
