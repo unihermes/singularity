@@ -20,7 +20,7 @@ SettingsTab {
 
     FlyoutHeading { text: "STYLE" }
 
-    Tiles { key: "style"; label: "Style"; hint: Styles.get(Settings.style).hint; art: styleArt; columns: 5; tileHeight: Theme.fs(90) }
+    Tiles { key: "style"; label: "Style"; hint: Styles.get(Settings.style).hint; art: styleArt; columns: 5; tileHeight: Theme.fs(80) }
 
     NumberSlider {
         label: "Roundness"; key: "radius"; suffix: " px"

@@ -1154,9 +1154,10 @@ Settings') are laid out the same way.
   are sliders with their value at the end (`SlideControl`, via
   `NumberSlider`, `HyprInt`, `HyprPercent`), written when the
   drag ends. STYLE: the style tiles
-  (`StyleArt`: a corner of the screen in each style's stock look, its bar
-  with the volume open under it, in solid palette colours so the page's own
-  style and see-through don't change it), Roundness, then
+  (`StyleArt`, picked 2026-12-24 over modules, a module with its flyout and
+  controls: each style's own panel, its frame, heading mark and slider, in
+  washes of the text colour and the accent with no ground behind, so they
+  read on any page), Roundness, then
   Finish as toggle chips at the row's end (`StyleChips`: the
   style's own options that change how it draws, the shared Shadows, Shaded
   grounds and Heavy lines it can use, Plain last).
