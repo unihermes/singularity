@@ -1,14 +1,12 @@
-// SUPER+W: a miniature of every workspace, its windows drawn where they sit
-// on its monitor with the app's icon in each. Click a miniature to jump, a
-// window to focus it, drag a window onto another miniature to move it.
-// Specials with windows get one too. Centred, not a FlyoutPanel;
-// Theme.overviewLayout styles it; its backdrop is shell.qml's, on every
-// screen.
+// SUPER+W: every workspace and its windows. Click one to jump, a window to
+// focus it, drag a window onto another workspace to move it. Specials with
+// windows get one too. Theme.overviewLayout picks who draws it:
+// OverviewSpread over the whole screen, or OverviewGrid as a panel, its
+// backdrop shell.qml's, on every screen.
 
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Widgets
 import QtQuick
 import "../services"
 
@@ -16,6 +14,7 @@ OverlayWindow {
     id: root
 
     readonly property bool open: scope.openFlyout === "workspaceoverlay"
+    readonly property bool spread: Theme.overviewLayout === "spread"
 
     function requestClose() { scope.openFlyout = "" }
 
@@ -58,26 +57,76 @@ OverlayWindow {
         return { x: o.x, y: o.y, w: w, h: h }
     }
 
-    // fresh positions each time it opens
-    onOpenChanged: if (open) {
-        Hyprland.refreshMonitors()
-        Hyprland.refreshToplevels()
+    // where a window sits on monitor box `mon`: a hidden (SUPER+C, SUPER+D)
+    // or parked one is below the screen, its place kept in a tag
+    // (window-hide.lua). `stack`: which is over which
+    function placeOf(tl, mon) {
+        const ipc = tl.lastIpcObject || {}
+        const tag = (ipc.tags || []).map(t => String(t).match(/^(parked|minimized)_(-?\d+)_(-?\d+)_(\d+)_(\d+)/)).find(m => m)
+        const at = tag ? [Number(tag[2]), Number(tag[3])] : ipc.at || [mon.x, mon.y]
+        const size = tag ? [Number(tag[4]), Number(tag[5])] : ipc.size || [mon.w, mon.h]
+        const hidden = !!tag && tag[1] === "minimized"
+        return {
+            x: at[0] - mon.x, y: at[1] - mon.y, w: Math.max(1, size[0]), h: Math.max(1, size[1]), hidden: hidden,
+            stack: hidden ? 0 : (ipc.floating ? 2000 : 1000) - Math.min(900, ipc.focusHistoryID || 0)
+        }
     }
 
-    // the window being dragged, for the ghost under the pointer
+    // the workspace on this screen, as a card's target; a special over it wins
+    readonly property var showing: {
+        const o = monitor && monitor.lastIpcObject
+        const special = o && o.specialWorkspace ? o.specialWorkspace.name : ""
+        if (special && cards.some(c => c.target === special)) return special
+        return monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 1
+    }
+    function isFocused(card) {
+        return Hyprland.focusedWorkspace !== null
+            && Hyprland.focusedWorkspace.id === (card.ws ? card.ws.id : card.target)
+    }
+
+    // up a moment longer than `open`, for Spread to glide back
+    property bool shown: false
+    onOpenChanged: {
+        if (open) {
+            leave.stop()
+            // fresh positions each time it opens
+            Hyprland.refreshMonitors()
+            Hyprland.refreshToplevels()
+            shown = true
+        } else {
+            dragging = null
+            dropTarget = null
+            if (spread && Theme.durGlide > 0) leave.restart()
+            else shown = false
+        }
+    }
+    Component.onCompleted: if (open) shown = true
+    Timer { id: leave; interval: Theme.durGlide; onTriggered: root.shown = false }
+
+    // the window being dragged, the pointer with it, and the target of the
+    // miniature it's over, so that can light; null for none
     property var dragging: null
     property point dragPoint: Qt.point(0, 0)
+    property var dropTarget: null
+    function targetAt(p) { return view.item ? view.item.targetAt(p) : null }
 
     function jump(target) {
         if (typeof target === "number") Hyprland.dispatch("hl.dsp.focus({workspace=" + target + "})")
         else Hyprland.dispatch("hl.dsp.workspace.toggle_special(\"" + String(target).replace(/^special:/, "") + "\")")
+    }
+    function focusWindow(tl) {
+        Hyprland.dispatch("hl.dsp.focus({window=\"address:0x" + tl.address + "\"})")
         requestClose()
     }
+    // the dragged window, not whatever happens to be focused
+    function moveWindow(tl, target) {
+        const number = typeof target === "number"
+        Hyprland.dispatch("hl.dsp.window.move({window=\"address:0x" + tl.address + "\", workspace="
+            + (number ? target : "\"" + target + "\"") + (number && !spread ? "" : ", follow=false") + "})")
+        Hyprland.refreshToplevels()
+    }
 
-    // The drop target a drag is over, so it can light; null for none.
-    property var dropTarget: null
-
-    visible: open
+    visible: shown
     // Exclusive, not OnDemand: Escape has to work without clicking into the
     // overlay first, and it is transient, so focus returns when it closes.
     focusMode: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -97,244 +146,25 @@ OverlayWindow {
         focus: true
 
         Keys.onEscapePressed: root.requestClose()
-        // Number keys jump straight to a workspace, matching SUPER+<n>.
+        // Number keys pick a workspace, matching SUPER+<n>.
         Keys.onPressed: event => {
-            if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
-                const id = event.key - Qt.Key_0
-                if (id <= root.workspaceCount) {
-                    Hyprland.dispatch("hl.dsp.focus({workspace=" + id + "})")
-                    root.requestClose()
-                    event.accepted = true
-                }
-            }
+            const id = event.key - Qt.Key_0
+            if (id < 1 || id > 9 || id > root.workspaceCount || !view.item) return
+            view.item.pick(id)
+            event.accepted = true
         }
     }
 
-    // laid out as the launcher is: a heading with the key hints, then the body
-    PanelFrame {
-        anchors.centerIn: parent
-        width: body.implicitWidth + Theme.panelPad * 4
-        height: body.implicitHeight + Theme.panelPad * 4
-
-        Absorber {}
-
-        Column {
-            id: body
-            x: Theme.panelPad * 2
-            y: Theme.panelPad * 2
-            spacing: Theme.spaceL
-
-            FlyoutHeading {
-                width: grid.width
-                text: "WORKSPACES"
-                hints: ["1-" + Math.min(9, root.workspaceCount) + " jump", "Drag a window to move it", "Esc close"]
-            }
-
-            Grid {
-                id: grid
-                columns: Theme.overviewLayout === "strip" ? root.cards.length : Math.min(3, root.cards.length)
-                spacing: Theme.spaceL
-
-                // the miniature under a point in the grid, as its target
-                function targetAt(p) {
-                    const c = childAt(p.x, p.y)
-                    return c && c.card !== undefined ? c.card.target : null
-                }
-
-                Repeater {
-                    model: root.cards
-
-                    Column {
-                        id: cell
-                        required property var modelData
-                        readonly property var card: modelData
-                        readonly property var mon: root.monitorBox(card.ws)
-                        readonly property bool isFocused: Hyprland.focusedWorkspace !== null
-                            && Hyprland.focusedWorkspace.id === (card.ws ? card.ws.id : card.target)
-                        readonly property bool isDropTarget: root.dropTarget !== null && root.dropTarget === card.target
-                        // a row of every miniature has to fit the screen
-                        readonly property real shrink: Theme.overviewLayout === "strip"
-                            ? Math.min(1, (root.width * 0.9 / root.cards.length - grid.spacing) / Theme.fs(260)) : 1
-                        spacing: Theme.spaceS
-
-                        ClippingRectangle {
-                            id: shot
-                            width: Math.round(Theme.fs(260) * cell.shrink)
-                            height: Math.round(width * cell.mon.h / cell.mon.w)
-                            radius: Theme.radiusInner
-                            color: Theme.base
-                            readonly property real k: width / cell.mon.w
-
-                            // the wallpaper, quietened, so the windows read over it
-                            Image {
-                                anchors.fill: parent
-                                source: Wallpaper.current !== "" ? "file://" + Wallpaper.current : ""
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                sourceSize.width: 320
-                                opacity: 0.35
-                            }
-
-                            // jump here; behind the windows, so a click on
-                            // one focuses it instead
-                            MouseArea {
-                                id: wsMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.jump(cell.card.target)
-                            }
-
-                            Repeater {
-                                model: cell.card.windows
-
-                                Rectangle {
-                                    id: win
-                                    required property var modelData
-                                    readonly property var ipc: modelData.lastIpcObject || {}
-                                    readonly property string cls: ipc.class || ""
-                                    readonly property string iconPath: Apps.iconForClass(cls)
-                                    readonly property var at: ipc.at || [cell.mon.x, cell.mon.y]
-                                    readonly property var size: ipc.size || [cell.mon.w, cell.mon.h]
-                                    x: Math.round((at[0] - cell.mon.x) * shot.k)
-                                    y: Math.round((at[1] - cell.mon.y) * shot.k)
-                                    width: Math.max(Theme.fs(18), Math.round(size[0] * shot.k))
-                                    height: Math.max(Theme.fs(18), Math.round(size[1] * shot.k))
-                                    z: ipc.floating ? 1 : 0
-                                    radius: Theme.radiusSmall
-                                    opacity: root.dragging === modelData ? 0.4 : 1
-                                    color: winDrag.containsMouse ? Theme.overlay : Theme.surface
-                                    border.width: Theme.borderWidth
-                                    border.color: winDrag.containsMouse ? Theme.strokeHover : Theme.stroke
-
-                                    Item {
-                                        anchors.centerIn: parent
-                                        width: Theme.fontTitle
-                                        height: Theme.fontTitle
-
-                                        IconImage {
-                                            anchors.fill: parent
-                                            visible: win.iconPath !== ""
-                                            source: win.iconPath
-                                        }
-                                        Text {
-                                            anchors.centerIn: parent
-                                            visible: win.iconPath === ""
-                                            text: Apps.glyphForWindow(win.cls, win.modelData.title)
-                                            color: Theme.subtext
-                                            font.family: Theme.fontIcon
-                                            font.pixelSize: Theme.fontIconSize
-                                        }
-                                    }
-
-                                    // click focuses; drag onto a miniature moves
-                                    // (hand-rolled)
-                                    MouseArea {
-                                        id: winDrag
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        preventStealing: true
-                                        cursorShape: root.dragging === win.modelData ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-
-                                        property real pressX: 0
-                                        property real pressY: 0
-
-                                        function targetAt(mouse) {
-                                            return grid.targetAt(mapToItem(grid, mouse.x, mouse.y))
-                                        }
-
-                                        onPressed: mouse => {
-                                            pressX = mouse.x
-                                            pressY = mouse.y
-                                        }
-
-                                        onPositionChanged: mouse => {
-                                            if (!pressed) return
-                                            // A few pixels of slop so a click with a
-                                            // shaky hand stays a click.
-                                            if (root.dragging === null
-                                                && Math.abs(mouse.x - pressX) < 6
-                                                && Math.abs(mouse.y - pressY) < 6) return
-                                            root.dragging = win.modelData
-                                            root.dragPoint = mapToItem(null, mouse.x, mouse.y)
-                                            const target = targetAt(mouse)
-                                            root.dropTarget = target === cell.card.target ? null : target
-                                        }
-
-                                        onReleased: mouse => {
-                                            const dragged = root.dragging === win.modelData
-                                            const target = dragged ? targetAt(mouse) : null
-                                            const addr = "address:0x" + win.modelData.address
-                                            root.dropTarget = null
-                                            root.dragging = null
-
-                                            if (!dragged) {
-                                                Hyprland.dispatch("hl.dsp.focus({window=\"" + addr + "\"})")
-                                                root.requestClose()
-                                            } else if (target !== null && target !== cell.card.target) {
-                                                // Move the dragged window, not
-                                                // whatever happens to be focused.
-                                                Hyprland.dispatch("hl.dsp.window.move({window=\"" + addr + "\", workspace="
-                                                    + (typeof target === "number" ? target : "\"" + target + "\", follow=false") + "})")
-                                                Hyprland.refreshToplevels()
-                                            }
-                                        }
-
-                                        onCanceled: {
-                                            root.dragging = null
-                                            root.dropTarget = null
-                                        }
-                                    }
-                                }
-                            }
-
-                            // the current one and a drop target light; hover outlines
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: shot.radius
-                                color: "transparent"
-                                border.width: cell.isDropTarget || cell.isFocused ? 2 : Theme.borderWidth
-                                border.color: cell.isDropTarget ? Theme.accent
-                                    : cell.isFocused ? Theme.selectedStroke
-                                    : wsMouse.containsMouse ? Theme.strokeHover : Theme.border
-                            }
-                        }
-
-                        // the name and how many windows, under it
-                        Text {
-                            width: shot.width
-                            elide: Text.ElideRight
-                            text: cell.card.title + (cell.card.windows.length > 0
-                                ? " · " + cell.card.windows.length + (cell.card.windows.length === 1 ? " window" : " windows") : "")
-                            color: cell.isFocused ? Theme.textStrong : cell.card.windows.length > 0 ? Theme.text : Theme.subtext
-                            font.family: Theme.textFont(QsWindow.window)
-                            font.weight: cell.isFocused ? Theme.strongWeight(QsWindow.window) : Theme.bodyWeight(QsWindow.window)
-                            font.pixelSize: Theme.fontSmall
-                        }
-                    }
-                }
-            }
-        }
+    Loader {
+        id: view
+        anchors.fill: parent
+        active: root.shown
+        sourceComponent: root.spread ? spreadView : gridView
     }
-
-    // the dragged window's icon under the pointer
-    Rectangle {
-        visible: root.dragging !== null
-        x: root.dragPoint.x - width / 2
-        y: root.dragPoint.y - height / 2
-        width: Theme.fontTitle * 2
-        height: width
-        radius: Theme.radiusInner
-        color: Theme.surface
-        border.width: Theme.borderWidth
-        border.color: Theme.accent
-        readonly property string cls: root.dragging && root.dragging.lastIpcObject ? root.dragging.lastIpcObject.class || "" : ""
-
-        IconImage {
-            anchors.centerIn: parent
-            width: Theme.fontTitle
-            height: width
-            source: Apps.iconForClass(parent.cls)
-        }
-    }
+    Component { id: spreadView; OverviewSpread { overview: root } }
+    Component { id: gridView; Item {
+        function targetAt(p) { return panel.targetAt(p) }
+        function pick(target) { panel.pick(target) }
+        OverviewGrid { id: panel; overview: root }
+    } }
 }

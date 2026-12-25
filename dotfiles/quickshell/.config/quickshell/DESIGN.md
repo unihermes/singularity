@@ -1201,6 +1201,16 @@ Settings') are laid out the same way.
   tiles (`LauncherArt`, three across) over the picture, then position (for
   the layouts without their own place), Launcher details, Rows shown. OVERLAYS: Window switcher, Switcher windows, Workspace
   overview, Power menu, Backdrop, Overlay dimming (with Dim).
+- **Workspace overview, Spread** (picked 2026-12-25, after macOS's Mission
+  Control; no style's stock): the whole screen, over the blurred wallpaper
+  whatever Backdrop says. Every workspace is a picture in a row along the
+  top, all of them and the scratchpad while it has a window; under it the
+  current one's windows, their real pictures, glide from where they sit to
+  side by side (`OverviewSpread`, placed by `Spread.js`), and glide back on
+  the way out, at Window speed. The pictures are stills from when it opens.
+  Names show on hover. A window hidden with SUPER+C or SUPER+D is there too.
+  Clicking a workspace spreads it and stays; clicking it again, a window or
+  the ground leaves. Grid and One row stay a panel (`OverviewGrid`).
   DESKTOP WIDGETS: each widget as a switch, Sidebar, Placement.
 - **Motion tab** (picked 2026-10-31, B "timeline" for both sections):
   SPEED is the Animations dial (Off, Fast, Normal marks). ANIMATIONS is a

@@ -427,6 +427,9 @@ Singleton {
     readonly property int durFast:   dur(100)
     readonly property int durMedium: dur(150)
     readonly property int durSlow:   dur(200)
+    // the overview's windows gliding out and back: windows moving, so on
+    // Window speed and not Shell speed
+    readonly property int durGlide:  Math.round(280 * look.motion * Settings.animTime / 100 * Settings.animWindows / 100)
     // the busy pulse's half-cycle; not scaled, it's a status signal
     readonly property int durPulse:  600
 

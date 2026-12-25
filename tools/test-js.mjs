@@ -1582,3 +1582,26 @@ test("fastfetch's logo is swapped in its config, and is as tall as the info", ()
     const drawn = spawnSync("node", [path.join(path.dirname(fileURLToPath(import.meta.url)), "contour-logo.mjs"), "js=1"], { encoding: "utf8" })
     assert.deepEqual(drawn.stdout.match(/[\u2800-\u28ff]{2,}/g), [...Logos.logos.contours])
 })
+
+test("Spread puts windows side by side, inside the area, at one scale", () => {
+    const S = load("Spread.js")
+    const area = { x: 50, y: 200, w: 1800, h: 900 }
+    assert.equal(S.layout([], area, 40, 0.8).length, 0)
+    const boxes = [
+        { x: 0, y: 0, w: 1920, h: 1200 }, { x: 0, y: 0, w: 1920, h: 1200 }, { x: 900, y: 40, w: 600, h: 900 },
+        { x: 100, y: 700, w: 800, h: 300 }, { x: 1400, y: 600, w: 300, h: 500 },
+    ]
+    for (let n = 1; n <= boxes.length; n++) {
+        const at = S.layout(boxes.slice(0, n), area, 40, 0.8)
+            .map((s, i) => ({ ...s, r: s.x + boxes[i].w * s.k, b: s.y + boxes[i].h * s.k }))
+        assert.equal(at.length, n)
+        at.forEach((a, i) => {
+            assert.ok(a.k === at[0].k && a.k <= 0.8)
+            assert.ok(a.x >= 49.9 && a.y >= 199.9 && a.r <= 1850.1 && a.b <= 1100.1)
+            at.slice(i + 1).forEach(b => assert.ok(a.r <= b.x || b.r <= a.x || a.b <= b.y || b.b <= a.y))
+        })
+    }
+    // left stays left
+    const two = S.layout([{ x: 960, y: 0, w: 900, h: 1000 }, { x: 0, y: 0, w: 900, h: 1000 }], area, 40, 0.8)
+    assert.ok(two[1].x < two[0].x)
+})

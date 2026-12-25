@@ -181,7 +181,7 @@ var choices = {
         levelStyle:   ["pill", "edge", "number"],
         powerStyle:   ["row", "list", "full"],
         overviewBackdrop: ["dim", "clear", "solid"],
-        overviewLayout: ["grid", "strip"],
+        overviewLayout: ["grid", "strip", "spread"],
         altTabStyle:  ["icons", "titled", "previews"],
         altTabScope:  ["workspace", "all"],
         aiPlacement: ["sidebar", "center"],

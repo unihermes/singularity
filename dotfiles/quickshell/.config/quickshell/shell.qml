@@ -512,7 +512,10 @@ ShellRoot {
             onOpenFlyoutChanged: {
                 if (openFlyout !== "launcher") launcherLayout = ""
                 if (openFlyout !== "") root.closeFlyouts(screenScope)
-                if (root.backdropFlyouts.indexOf(openFlyout) !== -1) root.backdropScope = screenScope
+                if (root.backdropFlyouts.indexOf(openFlyout) !== -1
+                        // Spread has a ground of its own
+                        && !(openFlyout === "workspaceoverlay" && Theme.overviewLayout === "spread"))
+                    root.backdropScope = screenScope
                 else if (root.backdropScope === screenScope) root.backdropScope = null
             }
 
