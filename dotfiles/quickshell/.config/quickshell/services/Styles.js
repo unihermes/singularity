@@ -58,7 +58,7 @@ var styles = {
     },
     // an instrument panel: narrow Iosevka, the readouts (workspaces, the
     // clock to the second, weather) at the left, the open windows centred
-    // in viewfinder brackets
+    // on an accent block
     double: {
         name: "Double", hint: "Outlined chips, a stroke inside each; the open windows centred",
         layout: "order",
@@ -70,7 +70,7 @@ var styles = {
         },
         settings: {
             fontFamily: "Iosevka Nerd Font", fontSize: 19, barHeight: 34, barIconSize: 17, modulePad: 7,
-            workspaceStyle: "blocks", windowStyle: "viewfinder", clockStyle: "seconds", vizStyle: "rise",
+            workspaceStyle: "blocks", windowStyle: "block", clockStyle: "seconds", vizStyle: "rise",
             notifStyle: "compact", powerStyle: "list", levelStyle: "edge", launcherLayout: "home",
             windowAnim: "fold",
         },

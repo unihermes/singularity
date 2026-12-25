@@ -96,19 +96,20 @@ Item {
                     : art.value === "rings" ? Theme.fs(9) : Theme.fs(11)
                 anchors.verticalCenter: parent.verticalCenter
                 width: wnRow.width + (art.value === "segmented" || art.value === "liquid" ? Theme.fs(8)
-                    : art.value === "rings" || art.value === "viewfinder" || art.value === "tint" ? Theme.fs(6) : 0)
+                    : art.value === "rings" || art.value === "block" || art.value === "tint" ? Theme.fs(6) : 0)
                 height: Theme.fs(22)
 
-                // a ground: inset's well, the lit segment, liquid's blob
+                // a ground: inset's well, the lit segment, block's fill, liquid's blob
                 Rectangle {
                     anchors.fill: parent
-                    visible: wn.foc && ["inset", "segmented", "liquid"].indexOf(art.value) !== -1
+                    visible: wn.foc && ["inset", "segmented", "block", "liquid"].indexOf(art.value) !== -1
                     radius: art.value === "liquid" ? height / 2 : Theme.radiusSmall
                     topLeftRadius: art.value === "segmented" && wn.index > 0 ? 0 : radius
                     bottomLeftRadius: topLeftRadius
                     topRightRadius: art.value === "segmented" && wn.index < 2 ? 0 : radius
                     bottomRightRadius: topRightRadius
                     color: art.value === "inset" ? Theme.base
+                        : art.value === "block" ? Theme.accent
                         : Qt.alpha(Theme.accent, art.value === "liquid" ? 0.45 : 0.3)
                     border.width: art.value === "inset" ? 1 : 0
                     border.color: Theme.stroke
@@ -131,22 +132,6 @@ Item {
                     color: art.value === "tint" ? Qt.alpha(wn.appColour, wn.foc ? 0.55 : 0.18) : "transparent"
                     border.width: art.value === "rings" ? 1.5 : 0
                     border.color: Theme.accent
-                }
-
-                // viewfinder's corners round the focused icon
-                Repeater {
-                    model: art.value === "viewfinder" && wn.foc ? 4 : 0
-                    Item {
-                        required property int index
-                        readonly property bool east: index % 2 === 1
-                        readonly property bool south: index > 1
-                        x: east ? wn.width - width : 0
-                        y: (wn.height - wn.width) / 2 + (south ? wn.width - height : 0)
-                        width: Theme.fs(4)
-                        height: width
-                        Rectangle { y: parent.south ? parent.height - height : 0; width: parent.width; height: 1.5; color: Theme.accent }
-                        Rectangle { x: parent.east ? parent.width - width : 0; width: 1.5; height: parent.height; color: Theme.accent }
-                    }
                 }
 
                 Row {

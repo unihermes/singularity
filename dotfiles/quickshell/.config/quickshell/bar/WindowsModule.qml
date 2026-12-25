@@ -1,9 +1,9 @@
 // The open windows after the workspaces, in one frame: the focused
 // workspace's or every workspace's (Theme.windowScope), drawn per
 // Theme.windowStyle (icons, glide, lift, inset, segmented, rings, fade,
-// viewfinder, tint, liquid), never with text. An app with several windows
-// shows it in each style: pips, segments, a count, arcs, ghost copies,
-// ticks or stacked edges.
+// block, tint, liquid), never with titles. An app with several windows
+// shows it in each style: pips, segments, a count, arcs, ghost copies
+// or stacked edges.
 // The icons sit dead centre; every mark goes on the screen edge's side of
 // them, above on a top bar and below on a bottom one.
 
@@ -26,27 +26,6 @@ ModuleFrame {
     // End slots keep half the extra module padding beyond their own icon padding.
     padH: Math.max(0, Math.floor((Theme.modulePadH
         - (strip.wideSlots && !Theme.moduleTaskbar ? Theme.windowIconPadding : 0)) / 2))
-
-    // four corner brackets round a box, viewfinder's mark
-    component Corners: Item {
-        property color ink: Theme.accent
-        readonly property int arm: 5
-        readonly property int stroke: 2
-        Repeater {
-            model: 4
-            Item {
-                required property int index
-                readonly property bool east: index % 2 === 1
-                readonly property bool south: index > 1
-                x: east ? parent.width - width : 0
-                y: south ? parent.height - height : 0
-                width: parent.arm
-                height: parent.arm
-                Rectangle { y: parent.south ? parent.height - height : 0; width: parent.width; height: parent.parent.stroke; color: parent.parent.ink }
-                Rectangle { x: parent.east ? parent.width - width : 0; width: parent.parent.stroke; height: parent.height; color: parent.parent.ink }
-            }
-        }
-    }
 
     // tint's wash: the app's own icon blown up and blurred to its colours,
     // seen through `mask` (an Item of the wash's size, drawn in white)
@@ -91,7 +70,7 @@ ModuleFrame {
         implicitHeight: Theme.moduleHeight
 
         readonly property string style: Theme.windowStyle
-        readonly property bool wideSlots: ["icons", "glide", "lift", "rings", "fade", "viewfinder", "tint", "liquid"]
+        readonly property bool wideSlots: ["icons", "glide", "lift", "rings", "fade", "block", "tint", "liquid"]
             .indexOf(style) >= 0
         // the focused window's place in the strip, -1 when it isn't in it
         readonly property int focusIndex: {
@@ -227,7 +206,9 @@ ModuleFrame {
                     readonly property bool lift: style === "lift"
                     readonly property bool rings: style === "rings"
                     readonly property bool fade: style === "fade"
-                    readonly property bool finder: style === "viewfinder"
+                    readonly property bool block: style === "block"
+                    // on an accent fill: block's own, or Terminal's under an open module
+                    readonly property bool onAccent: block && (focused || Theme.textBar && opened)
                     readonly property bool tint: style === "tint"
                     readonly property bool liquid: style === "liquid"
                     // Theme.windowMark, for the icons style
@@ -274,7 +255,7 @@ ModuleFrame {
                     readonly property bool last: index === iconRepeater.count - 1
                     readonly property real fillX: first ? -(strip.leftEnd ? strip.endBleed : strip.framed ? windowsModule.padH : 0) : 0
                     readonly property real fillWidth: width - fillX + (last ? (strip.rightEnd ? strip.endBleed : strip.framed ? windowsModule.padH : 0) : 0)
-                    // viewfinder's and tint's box round the icon
+                    // tint's box round the icon
                     readonly property int boxPx: Theme.windowIconSize + 6
 
                     // Pane's taskbar: a pinned icon can be dragged along the pinned ones
@@ -300,7 +281,7 @@ ModuleFrame {
                     anchors.verticalCenter: parent.verticalCenter
                     // a little wider than the icon, so neighbours' pips
                     // don't run together and each is a comfortable target
-                    implicitWidth: slotW + padX * 2
+                    implicitWidth: slotW + padX * 2 + (block && multi ? countText.implicitWidth + 2 : 0)
                     implicitHeight: Theme.moduleHeight
 
                     // the rule between one workspace's windows and the next's,
@@ -332,7 +313,8 @@ ModuleFrame {
                     // hover of their own (and Flat's focused taskbar slot)
                     Rectangle {
                         visible: (winIcon.hovered || winIcon.slotLit) && !winIcon.seg && !winIcon.inset
-                            && !winIcon.rings && !winIcon.fade && !winIcon.finder && !winIcon.tint
+                            && !winIcon.rings && !winIcon.fade && !winIcon.tint
+                            && !(winIcon.block && winIcon.focused)
                             && !(winIcon.liquid && winIcon.focused) && winIcon.mark !== "ground"
                         x: winIcon.fillX
                         anchors.verticalCenter: parent.verticalCenter
@@ -365,6 +347,21 @@ ModuleFrame {
                         color: winIcon.focused ? Qt.alpha(Theme.accent, 0.3)
                             : winIcon.hovered ? Theme.overlay : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
+                    }
+
+                    // block: the accent under the focused icon and its count
+                    Rectangle {
+                        visible: winIcon.block && winIcon.focused
+                        x: winIcon.fillX
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: winIcon.fillWidth
+                        height: strip.fillHeight
+                        radius: Theme.radiusSmall
+                        topLeftRadius: strip.framed ? (winIcon.first && strip.leftEnd ? strip.fillRadius : 0) : radius
+                        bottomLeftRadius: topLeftRadius
+                        topRightRadius: strip.framed ? (winIcon.last && strip.rightEnd ? strip.fillRadius : 0) : radius
+                        bottomRightRadius: topRightRadius
+                        color: Theme.accent
                     }
 
                     // inset: the well the focused icon sits in, its inner
@@ -555,16 +552,6 @@ ModuleFrame {
                         }
                     }
 
-                    // viewfinder: grey corners round a hovered icon (the
-                    // focused one's travel with it, below the strip)
-                    Corners {
-                        visible: winIcon.finder && winIcon.hovered && !winIcon.focused
-                        anchors.centerIn: glyphBox
-                        width: winIcon.boxPx
-                        height: width
-                        ink: Theme.subtext
-                    }
-
                     // fade: one or two ghost copies of the icon behind it,
                     // stepping toward the screen's edge, for an app with
                     // several windows
@@ -593,7 +580,7 @@ ModuleFrame {
                         height: winIcon.iconPx
                         opacity: winIcon.lift ? (winIcon.lit ? 1 : 0.8)
                             : winIcon.fade ? (winIcon.focused ? 1 : winIcon.hovered ? 0.85 : 0.42)
-                            : winIcon.lit || winIcon.rings || winIcon.finder || winIcon.tint || winIcon.liquid ? 1 : 0.55
+                            : winIcon.lit || winIcon.rings || winIcon.tint || winIcon.liquid ? 1 : 0.55
                         Behavior on opacity { NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
                         Behavior on width {
                             enabled: winIcon.lift
@@ -602,6 +589,16 @@ ModuleFrame {
                         Behavior on height {
                             enabled: winIcon.lift
                             NumberAnimation { duration: Theme.durMedium; easing.type: Theme.ease }
+                        }
+
+                        // a dark edge, so an icon near the accent's colour
+                        // stands off block's fill
+                        layer.enabled: winIcon.onAccent
+                        layer.effect: MultiEffect {
+                            shadowEnabled: true
+                            shadowColor: "black"
+                            shadowBlur: 0.25
+                            blurMax: 8
                         }
 
                         TintedIcon {
@@ -623,7 +620,7 @@ ModuleFrame {
                             y: Math.round((parent.height - ink.height) / 2 - ink.y - glyphFont.ascent)
                             visible: winIcon.modelData.source === ""
                             text: winIcon.modelData.glyph
-                            color: winIcon.focused ? Theme.textStrong : Theme.text
+                            color: winIcon.onAccent ? Theme.textOnAccent : winIcon.focused ? Theme.textStrong : Theme.text
                             font.family: Theme.fontIcon
                             font.pixelSize: Math.max(1, Math.round(parent.height * 100
                                 / Math.max(1, glyphBase.tightBoundingRect.width, glyphBase.tightBoundingRect.height)))
@@ -632,6 +629,19 @@ ModuleFrame {
                             TextMetrics { id: glyphInk; font: winGlyph.font; text: winGlyph.text }
                             FontMetrics { id: glyphFont; font: winGlyph.font }
                         }
+                    }
+
+                    // block: the window count after the icon
+                    Text {
+                        id: countText
+                        visible: winIcon.block && winIcon.multi
+                        x: winIcon.padX + winIcon.slotW + 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: winIcon.winCount
+                        color: winIcon.onAccent ? Theme.textOnAccent : winIcon.hovered ? Theme.text : Theme.subtext
+                        font.family: Theme.fontText
+                        font.weight: Theme.weightStrong
+                        font.pixelSize: Theme.barLabelSize
                     }
 
                     // lift: the window count on the icon's corner
@@ -690,28 +700,6 @@ ModuleFrame {
                                     NumberAnimation { duration: Theme.durFast; easing.type: Theme.ease }
                                 }
                                 Behavior on color { ColorAnimation { duration: Theme.durFast; easing.type: Theme.ease } }
-                            }
-                        }
-                    }
-
-                    // viewfinder: a tick per window (up to four) along the
-                    // frame's edge side between its corners, the shown one
-                    // longer
-                    Row {
-                        visible: winIcon.finder && winIcon.multi
-                        anchors.horizontalCenter: glyphBox.horizontalCenter
-                        y: strip.atBottom ? glyphBox.y + glyphBox.height / 2 + winIcon.boxPx / 2 - height
-                            : glyphBox.y + glyphBox.height / 2 - winIcon.boxPx / 2
-                        spacing: 2
-                        Repeater {
-                            model: winIcon.finder && winIcon.multi ? Math.min(4, winIcon.winCount) : 0
-                            Rectangle {
-                                required property int index
-                                readonly property bool on: index === Math.min(3, winIcon.shownIndex)
-                                width: winIcon.focused && on ? 4 : 2
-                                height: 2
-                                color: winIcon.focused ? (on ? Theme.accent : Qt.alpha(Theme.accent, 0.45))
-                                    : winIcon.hovered ? Theme.subtext : Theme.muted
                             }
                         }
                     }
@@ -840,24 +828,6 @@ ModuleFrame {
             color: Theme.accent
             Behavior on x {
                 enabled: slider.visible
-                NumberAnimation { duration: Theme.durSlow; easing.type: Theme.ease }
-            }
-        }
-
-        // viewfinder: the focused icon's corners, sweeping to the next
-        // focused one
-        Corners {
-            id: finder
-            readonly property Item target: strip.style === "viewfinder" ? strip.focusItem : null
-            visible: target !== null
-            width: target ? target.boxPx : 0
-            height: width
-            x: target ? stripRow.x + target.x + target.padX + target.slotW / 2 - width / 2 : 0
-            anchors.verticalCenter: parent.verticalCenter
-            z: 1
-            ink: Theme.accent
-            Behavior on x {
-                enabled: finder.visible
                 NumberAnimation { duration: Theme.durSlow; easing.type: Theme.ease }
             }
         }

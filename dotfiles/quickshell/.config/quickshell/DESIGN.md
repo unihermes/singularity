@@ -64,7 +64,7 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 32px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 17, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
 
 Double (Iosevka 19, 34px, readouts left and the open windows centred in
-Viewfinder brackets, seconds on the clock, Home launcher) and Solid (Geist
+Block, seconds on the clock, Home launcher) and Solid (Geist
 Mono 17, 38px, roomy, App workspaces, the time alone in the centre, banner
 notifications) differ from the stock the same way. Every style but Channel,
 macOS, Windows and Ubuntu has an `order` option: its `bar` arrangement
@@ -348,7 +348,10 @@ Style: `channel` (frame `channel` in `Styles.js`).
   Appearance > Bar > Open windows has Window icon size and Window icon
   padding controls; icons are capped to the bar's height. Lift keeps
   its smaller inactive icons relative to that size; Rings fits the icon
-  inside its ring. In a closed chip or group frame, slot backgrounds reach
+  inside its ring. Block (2026-12-24, in Viewfinder's place) puts the focused
+  icon on the accent, as Terminal marks the current workspace, with an app's
+  window count after its icon; a dark edge keeps an icon near the accent's
+  colour readable. In a closed chip or group frame, slot backgrounds reach
   the inner border, including the first/last icon's padding (both ends for
   one icon). Only outside corners round off;
   dividers join the frame and occur only between icons. Segmented reuses

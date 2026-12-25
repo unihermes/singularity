@@ -251,7 +251,7 @@ Singleton {
         "stamp": "Time + date", "time": "Time", "seconds": "Seconds", "day": "Day + time",
         "long": "Full date", "iso": "ISO date", "stack": "Stacked", "custom": "Custom", "icons": "Icons",
         "titled": "With titles", "tabs": "Tabs", "previews": "Previews", "glide": "Glide",
-        "inset": "Inset", "segmented": "Segmented", "rings": "Rings", "viewfinder": "Viewfinder",
+        "inset": "Inset", "segmented": "Segmented", "rings": "Rings", "block": "Block",
         "tint": "Tint", "liquid": "Liquid",
         "workspace": "This workspace", "all": "All workspaces", "dot": "Dot", "colour": "Colour",
         "mono": "Mono", "mirror": "Mirrored", "line": "Line", "lift": "Lift", "edge": "Screen edge",
