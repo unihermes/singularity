@@ -58,7 +58,7 @@ var styles = {
     },
     // an instrument panel: narrow Iosevka, the readouts (workspaces, the
     // clock to the second, weather) at the left, the open windows centred
-    // on an accent block
+    // as joined cells that meet the frame
     double: {
         name: "Double", hint: "Outlined chips, a stroke inside each; the open windows centred",
         layout: "order",
@@ -70,7 +70,7 @@ var styles = {
         },
         settings: {
             fontFamily: "Iosevka Nerd Font", fontSize: 19, barHeight: 34, barIconSize: 17, modulePad: 7,
-            workspaceStyle: "blocks", windowStyle: "block", clockStyle: "seconds", vizStyle: "rise",
+            workspaceStyle: "blocks", windowStyle: "segmented", clockStyle: "seconds", vizStyle: "rise",
             notifStyle: "compact", powerStyle: "list", levelStyle: "edge", launcherLayout: "home",
             windowAnim: "fold",
         },
@@ -191,7 +191,7 @@ var styles = {
         settings: {
             radius: 4, fontFamily: "Terminess Nerd Font", fontSize: 20, headingSize: "same", controlIcon: "terminal",
             barHeight: 30, barIconSize: 15, modulePad: 8, windowIconSize: 16, spacing: 80, rowScale: 100, flyoutWidth: 115,
-            workspaceStyle: "numbers", windowStyle: "icons", clockStyle: "iso", vizStyle: "dots",
+            workspaceStyle: "numbers", windowStyle: "block", clockStyle: "iso", vizStyle: "dots",
             launcherLayout: "preview", notifStyle: "compact", powerStyle: "list", levelStyle: "number",
             overviewBackdrop: "solid", windowAnim: "none", animShell: 25,
         },
@@ -224,7 +224,7 @@ var styles = {
         },
         frame: "none", modules: "filled", mark: "ground",
         shadow: "soft", lines: false, attach: "floating", anim: "scale",
-        finish: { barSeparator: "none", headingUpper: true, headingRule: false, headingMark: "", clockIsland: true },
+        finish: { barSeparator: "none", headingUpper: true, headingRule: false, headingMark: "shape-bar", clockIsland: true },
         options: [
             { id: "order", bar: true, label: "Its own module order", hint: "The time alone in the middle, music and weather at the right", on: true },
             { key: "shadows", label: "Shadows", hint: "Soft shadows under chips and panels", on: true },
@@ -353,7 +353,7 @@ var stock = {
     workspaceStyle: "pills",
     controlIcon: "arch",
     clockStyle: "stamp",
-    windowStyle: "icons",
+    windowStyle: "pages",
     windowScope: "workspace",
     iconTint: "colour",
     vizStyle: "mirror",

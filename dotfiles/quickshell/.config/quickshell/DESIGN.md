@@ -59,12 +59,12 @@ roundness and slider thumb. Plain suppresses the custom frame treatment.
 |---|---|---|---|---|---|
 | Rail | typeset rules, no sides: heavy above and below a panel and under the bar, a hairline above each section; flyouts flush under a full bar | underlined chips; masthead order (date and weather left, workspaces centred, windows right) | title case, `§`, rule | fade | square corners; Space Mono 17, menu button, Roman workspaces, Glide windows, long clock, Drawer launcher, number level popup, fade windows |
 | Pane | the Windows 10 take: hairline panels, flush on a bottom taskbar | taskbar slots, 44px | sentence case, no mark or rule | drop | square corners; Noto Sans, Windows button, stacked time over date, 28px task icons |
-| Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall, short of the bar's edges (`Theme.textBar`, `Theme.blockHeight`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | Roundness 4, the same corner on every part (`evenCorners`); Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, icon windows, dots visualizer, Preview launcher, number level popup, no window animation |
+| Terminal | single hairline, no shadow | bare modules, 30px, no frames; the volume, brightness, battery levels in words over a fill up to the level (`VOL 21%`, `LUX 50%`, `BAT 53%`); the current workspace and an open module on an accent block; every filled background 20px tall, short of the bar's edges (`Theme.textBar`, `Theme.blockHeight`); a status line's order (session left, ISO date and time last) | UPPER, `[brackets]`, rule | none | Roundness 4, the same corner on every part (`evenCorners`); Terminus 20 (18 in the bar), compact spacing, flyouts 115% wide, terminal button, numbered workspaces, Block windows, dots visualizer, Preview launcher, number level popup, no window animation |
 | Capsule | rounded grounds, soft shadow | independent islands, chips bare on them, 36px; music and weather left, workspaces and windows centred, clock right | title case, no mark or rule | scale | Roundness 14, roomy spacing; Cascadia Code 17, Dots, Liquid windows, day clock, Mosaic launcher, banner notifications |
 | Bevel | raised outer edge / recessed sections, hard offset shadow | raised chips, 32px; task buttons by the menu, workspaces centred, clock in the status at the right | upper, `::`, rule | drop | Roundness 2, tighter spacing; IBM Plex Mono 17, menu button, Blocks, Inset windows, Rising visualizer, In-the-bar launcher |
 
 Double (Iosevka 19, 34px, readouts left and the open windows centred in
-Block, seconds on the clock, Home launcher) and Solid (Geist
+Segmented, seconds on the clock, Home launcher) and Solid (Geist
 Mono 17, 38px, roomy, App workspaces, the time alone in the centre, banner
 notifications) differ from the stock the same way. Every style but Channel,
 macOS, Windows and Ubuntu has an `order` option: its `bar` arrangement
@@ -218,7 +218,7 @@ What each style is (Styles.js) and its stock:
 | Corners | Roundness (stock 6) | Roundness (6) | Roundness (10) | Roundness (12) | Roundness (12) |
 | Row frames in panels | no | yes | yes | yes | no |
 | Current row | tick | tick | tinted ground | tick | tinted ground |
-| Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER | Sentence case | Sentence case |
+| Headings | UPPER, rule, `//` | UPPER, rule, `//` (option) | UPPER, accent bar | Sentence case | Sentence case |
 | Clock island | on | on | on | off | off |
 | Windows' opacity (focused / unfocused) | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 |
 | Own options (stock) | none | Inner stroke always lit (off), Heavy lines (off), `//` before headings (on) | Shadows (on), Accent-tinted chips (off), Shaded grounds (off) | Heavy blur (on), Accent-tinted glass (off), Glow on accents (on) | Top bar layout (on), Dock (on), Panel mode (on), Auto-hide dock (off), Shadows (on) |
@@ -229,7 +229,7 @@ Each style also starts the Bar, Panels and Motion tabs its own way (its
 | | Channel | Double | Solid | Glass | Ubuntu |
 |---|---|---|---|---|---|
 | Workspaces | Pills | Blocks | | Dots | Dots |
-| Open windows | Icons | Segmented | Lift | Icons | Icons |
+| Open windows | Pages | Segmented | Lift | Icons | Icons |
 | Clock | Time + date | Day + time | Time | Time | Day + time |
 | Visualizer | Mirrored | Rising | Rising | | One line |
 | Launcher | List | | Grid | Grid | Grid, full screen |

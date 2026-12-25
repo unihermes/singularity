@@ -53,7 +53,7 @@ var defaults = {
     workspaceStyle: "pills",
     controlIcon: "arch",
     clockStyle: "stamp",
-    windowStyle: "icons",
+    windowStyle: "pages",
     windowScope: "workspace",
     windowIconSize: 18,
     windowIconPadding: 3,
