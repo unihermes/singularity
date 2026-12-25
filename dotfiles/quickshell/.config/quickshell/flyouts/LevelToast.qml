@@ -1,7 +1,7 @@
 // Volume/brightness OSD on every screen (both are system-wide), fading on
 // its own, per Theme.levelStyle: a bar under the bar, a vertical bar at the
-// right edge, or the number over a box that fills with the level. The
-// ChatMix dial too, as Game against Chat.
+// right edge, or the number over a box that fills with the level (Terminal's
+// is LevelBlocks). The ChatMix dial too, as Game against Chat.
 
 import Quickshell
 import QtQuick
@@ -35,7 +35,28 @@ OverlayWindow {
     property bool ready: false
     Timer { interval: 1500; running: true; onTriggered: root.ready = true }
 
+    // where the level stood when this run of changes began, for LevelBlocks;
+    // another output's level isn't a change of this one's
+    property int from: 0
+    property int lastVolume: 0
+    property int lastBrightness: 0
+    property var lastSink: null
+
+    function track(which) {
+        var fresh = !root.active || root.mode !== which
+        if (which === "brightness") {
+            if (fresh) root.from = root.lastBrightness
+        } else if (which === "volume") {
+            var sink = Audio.ready ? Audio.sink : null
+            if (!sink || sink !== root.lastSink) root.from = Audio.percent
+            else if (fresh) root.from = root.lastVolume
+            root.lastSink = sink
+            root.lastVolume = Audio.percent
+        }
+    }
+
     function show(which) {
+        root.track(which)
         // the clock island shows these itself
         if (!root.ready || Settings.islandActive) return
         root.mode = which
@@ -57,6 +78,8 @@ OverlayWindow {
     Connections {
         target: Brightness
         function onAdjusted() { root.show("brightness") }
+        // after adjusted, and for the quiet changes that don't send it
+        function onLevelChanged() { root.lastBrightness = Brightness.level }
     }
 
     Timer {
@@ -67,6 +90,7 @@ OverlayWindow {
 
     readonly property bool edge: Theme.levelStyle === "edge"
     readonly property bool number: Theme.levelStyle === "number"
+    readonly property bool blocks: number && Theme.textBar && !chatmix
 
     PanelFrame {
         id: box
@@ -77,9 +101,11 @@ OverlayWindow {
             : Theme.barPosition === "bottom" ? root.height - Theme.barExtent - height - Theme.spaceL
             : Theme.barExtent + Theme.spaceL
 
-        width: root.edge ? Theme.fs(44) : root.number ? Math.max(Theme.fit(130), numberRow.implicitWidth + Theme.spaceXl * 2)
+        width: root.edge ? Theme.fs(44) : root.blocks ? blockRow.implicitWidth + Theme.spaceXl * 2
+            : root.number ? Math.max(Theme.fit(130), numberRow.implicitWidth + Theme.spaceXl * 2)
             : Theme.fit(220)
-        height: root.edge ? Theme.fs(220) : root.number ? numberRow.implicitHeight + Theme.spaceL
+        height: root.edge ? Theme.fs(220) : root.blocks ? blockRow.implicitHeight + Theme.spaceXl
+            : root.number ? numberRow.implicitHeight + Theme.spaceL
             : row.implicitHeight + Theme.sp(18)
 
         // the edge: the icon over a level that fills upward
@@ -136,11 +162,21 @@ OverlayWindow {
             }
         }
 
+        LevelBlocks {
+            id: blockRow
+            visible: root.blocks
+            anchors.centerIn: parent
+            icon: root.icon
+            level: root.level
+            from: root.from
+            muted: root.mode === "volume" && Audio.muted
+        }
+
         // the number: the icon and the level as a figure, the box filled
         // behind them up to the level, inside its frame
         Item {
             id: numberFill
-            visible: root.number && !root.chatmix
+            visible: root.number && !root.blocks && !root.chatmix
             anchors.fill: parent
             anchors.margins: Theme.frameDouble ? Theme.frameInset + Theme.borderWidth
                 : Theme.frameCustom ? 2 : box.border.width
@@ -159,7 +195,7 @@ OverlayWindow {
 
         Row {
             id: numberRow
-            visible: root.number
+            visible: root.number && !root.blocks
             anchors.centerIn: parent
             spacing: Theme.spaceM
 

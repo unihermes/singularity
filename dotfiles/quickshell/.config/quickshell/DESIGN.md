@@ -286,7 +286,10 @@ How each setting meets the style:
 - **Panels tab.** Launcher, notification, switcher, overview, power and
   level popup styles start at the style's and any works under any style;
   their frames, controls and grounds are always the style's. The number
-  level popup's box fills behind its figure up to the level.
+  level popup's box fills behind its figure up to the level. Terminal draws
+  it as twenty 5% blocks beside the figure (`LevelBlocks`, picked
+  2026-12-25): this run's change as `+10` and in lighter blocks, or dim ones
+  going down; muted keeps the level in grey.
 - **Motion tab.** Window animation and the speeds start at the style's.
   Flyouts open "Style" uses the style's (first table); any other choice
   holds under every style.

@@ -144,7 +144,7 @@ ClippingRectangle {
                 }
             }
             Ground {
-                visible: !Settings.islandActive && Settings.levelStyle === "number"
+                visible: !Settings.islandActive && Settings.levelStyle === "number" && !Theme.textBar
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 10 * art.u
@@ -163,6 +163,38 @@ ClippingRectangle {
                     font.family: Theme.fontText
                     font.weight: Theme.weightStrong
                     font.pixelSize: 13 * art.u
+                }
+            }
+            // the number as Terminal draws it (LevelBlocks)
+            Ground {
+                visible: !Settings.islandActive && Settings.levelStyle === "number" && Theme.textBar
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 10 * art.u
+                width: blockArt.width + 10 * art.u
+                height: 16 * art.u
+                Row {
+                    id: blockArt
+                    anchors.centerIn: parent
+                    spacing: art.u
+                    Repeater {
+                        model: 10
+                        Rectangle {
+                            required property int index
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 4 * art.u; height: 9 * art.u; radius: art.u
+                            color: index < 6 ? Theme.accent : Theme.meterTrack
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        leftPadding: 3 * art.u
+                        text: "60"
+                        color: Theme.textStrong
+                        font.family: Theme.fontText
+                        font.weight: Theme.weightStrong
+                        font.pixelSize: 10 * art.u
+                    }
                 }
             }
         }
