@@ -50,6 +50,9 @@ TCP_PORTS = range(1716, 1765)
 PAYLOAD_PORTS = range(1739, 1765)
 PROTOCOL = 8
 PAIR_TIMEOUT = 30
+# how long a phone has to start taking a file, and how long one may stall on the way
+TAKE_TIMEOUT = 120
+STALL_TIMEOUT = 60
 MAX_NOTIFICATIONS = 50
 CARRY_FOR = 300
 # quiet seconds after the last notification a reconnected phone resends,
@@ -631,21 +634,24 @@ class Daemon:
     async def send_file(self, link, path):
         """A file to the phone: a port opened for it, named in the packet, and served once."""
         size = os.path.getsize(path)
+        taken = asyncio.Event()
         done = asyncio.get_running_loop().create_future()
 
         async def serve(reader, writer):
-            if writer.get_extra_info("peername")[0] != link.addr or done.done():
+            if writer.get_extra_info("peername")[0] != link.addr or taken.is_set() or done.done():
                 writer.close()
                 return
+            taken.set()
             try:
                 with open(path, "rb") as f:
                     while chunk := f.read(1 << 16):
                         writer.write(chunk)
-                        await writer.drain()
-                writer.close()
+                        await asyncio.wait_for(writer.drain(), STALL_TIMEOUT)
                 done.set_result(True)
-            except (OSError, ssl.SSLError):
+            except (OSError, asyncio.TimeoutError):
                 done.set_result(False)
+            finally:
+                writer.close()
 
         server = None
         for port in PAYLOAD_PORTS:
@@ -660,8 +666,10 @@ class Daemon:
         link.send("kdeconnect.share.request", {"filename": os.path.basename(path)},
                   {"payloadSize": size, "payloadTransferInfo": {"port": port}})
         try:
-            ok = await asyncio.wait_for(done, 120)
+            await asyncio.wait_for(taken.wait(), TAKE_TIMEOUT)
+            ok = await done
         except asyncio.TimeoutError:
+            done.cancel()
             ok = False
         server.close()
         if not ok:

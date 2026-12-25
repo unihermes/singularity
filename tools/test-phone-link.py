@@ -84,5 +84,37 @@ class PayloadTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(Path(str(path) + '.part').exists())
 
 
+class SendTests(unittest.IsolatedAsyncioTestCase):
+    async def send(self, client):
+        daemon = phone.Daemon.__new__(phone.Daemon)
+        daemon.me = SimpleNamespace(server_tls=lambda: None)
+        tasks = []
+
+        def announce(kind, body, extra):
+            tasks.append(asyncio.create_task(client(extra['payloadTransferInfo']['port'])))
+        link = SimpleNamespace(addr='127.0.0.1', name='Phone', send=announce)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'file'
+            path.write_bytes(b'x' * (8 << 20))
+            with patch.object(phone, 'notify') as notify, patch.object(phone, 'TAKE_TIMEOUT', 0.2):
+                await daemon.send_file(link, str(path))
+        return notify, await tasks[0]
+
+    async def test_transfer_may_outlast_the_wait_for_it_to_start(self):
+        async def slow(port):
+            reader, writer = await asyncio.open_connection('127.0.0.1', port)
+            await asyncio.sleep(0.5)
+            data = await reader.read(-1)
+            writer.close()
+            return len(data)
+        notify, size = await self.send(slow)
+        notify.assert_not_called()
+        self.assertEqual(size, 8 << 20)
+
+    async def test_a_phone_that_never_connects_is_reported(self):
+        notify, _ = await self.send(lambda port: asyncio.sleep(0))
+        notify.assert_called_once()
+
+
 if __name__ == '__main__':
     unittest.main()
