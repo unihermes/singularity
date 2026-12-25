@@ -802,6 +802,12 @@ lit; specials with windows get one too, under them the name and the
 window count. Click a miniature to jump, a window to focus it; drag a
 window onto another miniature to move it (its icon follows the pointer).
 
+### Welcome
+
+Picked 2026-12-24. Shown once, at a first login (`Settings.fresh`): a centred card in
+three steps, LOOK (every look as a tile, and Shade, applied at once), KEYS (four, read
+from binds.lua) and NEXT (rows into Settings). Nothing opens it again.
+
 ### Brightness flyout
 
 Each bar's brightness module is the monitor under it: over DDC/CI when the

@@ -346,6 +346,26 @@ ShellRoot {
         function clear(): void { Notifications.clearAll() }
     }
 
+    // The first login's welcome, once the screens are up. The marker says it
+    // has been shown, for a login that saves no setting.
+    FileView {
+        id: welcomed
+        path: Paths.stateDir + "/welcomed"
+        blockLoading: true
+        printErrors: false
+    }
+    Timer {
+        interval: 1500
+        running: Settings.fresh
+        onTriggered: {
+            if (welcomed.text() !== "") return
+            const s = screens.instances.find(s => s.isFocusedScreen()) || screens.instances[0]
+            if (!s) { restart(); return }
+            s.openFlyout = "welcome"
+            welcomed.setText("shown\n")
+        }
+    }
+
     // A bar module's flyout on the focused screen, for a bind:
     // `qs ipc call flyout toggle controlcentre`
     signal flyoutToggled(string name)
@@ -841,6 +861,9 @@ ShellRoot {
 
         // battery
         LazyFlyout { name: "battery"; scope: screenScope; BatteryFlyout { scope: screenScope } }
+
+        // the first login's welcome
+        LazyFlyout { name: "welcome"; scope: screenScope; Welcome { scope: screenScope } }
 
         // CTRL+SPACE: the launcher, centred like the workspace grid
         LazyFlyout { name: "launcher"; scope: screenScope; Launcher { scope: screenScope } }

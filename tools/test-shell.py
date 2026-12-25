@@ -2,6 +2,7 @@
 """A second copy of the shell on a virtual screen, away from the user's.
 
     tools/test-shell.py start [STYLE]       copy qs/ as it is now and run it (again: restart)
+    tools/test-shell.py fresh               as start, with no saved settings: a first login
     tools/test-shell.py ipc t go NAME [PAGE]    toggle a flyout (controlcentre, network, ...)
     tools/test-shell.py ipc t win NAME [PAGE]   a window: settings, system, notes, keybinds
     tools/test-shell.py ipc t shut          close them
@@ -91,7 +92,7 @@ def patch(name, *edits):
     path.write_text(text)
 
 
-def build():
+def build(fresh):
     BASE.mkdir(mode=0o700, exist_ok=True)
     for part in (HOME, BIN):
         shutil.rmtree(part, ignore_errors=True)
@@ -107,7 +108,7 @@ def build():
         # shell is this checkout's, which may be a worktree
         shutil.copytree(DOTS / "quickshell/.config/quickshell" if name == "quickshell" else real / ".config" / name, HOME / ".config" / name, ignore_dangling_symlinks=True)
     state = real / ".local/state/singularity"
-    if state.exists():
+    if state.exists() and not fresh:
         shutil.copytree(state, HOME / ".local/state/singularity", symlinks=True)
     for name in ("icons", "fonts", "applications"):
         if (real / ".local/share" / name).exists():
@@ -130,6 +131,9 @@ def build():
     # keys by IPC, as the open flyout or window would get them
     patch("flyouts/KeyNav.qml", ("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n"),
           ("    // --- moving", KEYS + "    // --- moving"))
+    # it would take the user's keyboard
+    patch("flyouts/Welcome.qml", ("focusMode: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None",
+                                  "focusMode: WlrKeyboardFocus.None"))
     # its focus grab would take the user's clicks
     patch("flyouts/DismissGrab.qml", ("active: panel.open", "active: false"))
     # the windows as layers on the virtual screen: a toplevel opens on the user's
@@ -226,9 +230,9 @@ def nested(config):
     sys.exit("test-shell: the nested Hyprland didn't start")
 
 
-def start(style=""):
+def start(style="", fresh=False):
     kill()
-    build()
+    build(fresh)
     open_screen()
     env = {k: v for k, v in os.environ.items() if k not in ("XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME")}
     env.update(HOME=str(HOME), PATH=f"{BIN}:{env['PATH']}")
@@ -286,7 +290,7 @@ def main():
         done = ipc(*args)
         print((done.stdout + done.stderr).strip())
         sys.exit(done.returncode)
-    actions = {"start": start, "stop": stop, "screen": screen, "nested": nested, "shot": shot, "log": lambda: print(errors() or "no errors")}
+    actions = {"start": start, "fresh": lambda: start(fresh=True), "stop": stop, "screen": screen, "nested": nested, "shot": shot, "log": lambda: print(errors() or "no errors")}
     if command not in actions:
         sys.exit(__doc__)
     actions[command](*args)

@@ -1088,6 +1088,8 @@ Singleton {
     // Writes wait for the first read: the adapter's declared defaults would
     // otherwise be saved over the file at startup.
     property bool ready: false
+    // no settings were saved when the shell started: a first login
+    property bool fresh: false
 
     // writes are coalesced: a burst (reset) becomes one write, which also
     // keeps watchChanges from reloading a half-written state
@@ -1126,7 +1128,10 @@ Singleton {
             root.foldLedger()
             root.normalizeStored()
         }
-        onLoadFailed: root.ready = true
+        onLoadFailed: error => {
+            if (!root.ready && error === FileViewError.FileNotFound) root.fresh = true
+            root.ready = true
+        }
 
         onFileChanged: reload()
         onAdapterUpdated: if (root.ready) saveTimer.restart()
