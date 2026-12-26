@@ -258,6 +258,7 @@ PanelWindow {
         AiPicker {
             visible: root.choosingEngine && root.canSwitchEngine
             target: engineHeading.labelItem
+            edge: engineHeading.iconItem
             menuWidth: Theme.fit(150)
             choices: root.engineChoices.map(e => ({ value: e, text: root.engineNames[e], icon: Qt.resolvedUrl("icons/" + e + ".svg") }))
             current: Ai.engines[Ai.tab]

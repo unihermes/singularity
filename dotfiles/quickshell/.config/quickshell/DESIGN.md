@@ -756,8 +756,8 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   (`scripts/hermes-models.py`), with the provider; the chip shows the model alone.
 - **Heading** CLAUDE, CODEX, OLLAMA, HERMES or ANTIGRAVITY, with Reload, Pin, Center/Dock and × for the sidebar. Chat
   and Code follow as a segmented strip, a ● on a tab with something unread.
-  Provider, model and reasoning choices open in floating, styled menus by their controls; the
-  model's lines up with the message box's left edge.
+  Provider, model and reasoning choices open in floating, styled menus by their controls,
+  left edge to left edge (the provider's with the heading's icon).
   New and History sit above the composer. Reload saves state and reloads the
   sidebar when all sessions are idle.
 - **Usage** under the tabs: a meter each for the

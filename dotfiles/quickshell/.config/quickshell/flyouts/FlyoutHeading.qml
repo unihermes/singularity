@@ -34,6 +34,7 @@ Item {
     // the label's size, the shell's heading size unless told otherwise
     property int textSize: Theme.fontHeadingSize
     readonly property alias labelItem: label
+    readonly property alias iconItem: headingIcon
     // Move the heading's contents within its reserved row.
     property real centerOffset: 0
 

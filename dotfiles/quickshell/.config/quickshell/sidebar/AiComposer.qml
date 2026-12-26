@@ -362,7 +362,6 @@ Column {
         parent: root.popupLayer
         visible: root.choosingModel
         target: modelButton
-        edge: root
         above: true
         menuWidth: Theme.fit(Ai.hermes(Ai.tab) ? 300 : 230)
         choices: Ai.modelChoicesFor(Ai.tab)
