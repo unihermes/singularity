@@ -65,9 +65,9 @@ Singleton {
     // the engines a tab can switch to, as they're installed
     function enginesFor(t) {
         return ["claude"].concat(codexAvailable ? ["codex"] : [])
+            .concat(antigravityAvailable ? ["antigravity"] : [])
             .concat(probe.found && ollamaCommand.found ? ["ollama"] : [])
             .concat(hermesAvailable ? ["hermes"] : [])
-            .concat(antigravityAvailable ? ["antigravity"] : [])
     }
     onCodexAvailableChanged: if (hosted && codexAvailable && shown) readUsage()
     onAntigravityAvailableChanged: if (hosted && antigravityAvailable) {
