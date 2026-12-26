@@ -70,6 +70,7 @@ Singleton {
             .concat(hermesAvailable ? ["hermes"] : [])
     }
     onCodexAvailableChanged: if (hosted && codexAvailable && shown) readUsage()
+    onHermesAvailableChanged: if (hosted && tabs.some(t => hermes(t))) refreshHermes()
     onAntigravityAvailableChanged: if (hosted && antigravityAvailable) {
         refreshAntigravity()
         if (shown) readUsage()
@@ -242,6 +243,24 @@ Singleton {
             }
         }
     }
+    // Hermes's models: [{ value, text, short }]. The local ones join them when
+    // Hermes is set up for a server of the user's own.
+    property var hermesModels: []
+    readonly property var hermesChoices: hermesModels.concat(!hermesModels.some(m => m.value.indexOf("custom:") === 0) ? []
+        : ollamaModels.map(m => ({ value: "custom:" + m.value, text: "Ollama · " + m.text, short: m.text }))
+            .filter(m => !hermesModels.some(h => h.value === m.value)))
+    function refreshHermes() { if (hermesAvailable && !hermesModelsProc.running) hermesModelsProc.running = true }
+    Process {
+        id: hermesModelsProc
+        command: ["python3", Quickshell.shellPath("scripts/hermes-models.py"), root.codeHermes.command]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var list
+                try { list = JSON.parse(text) } catch (e) { return }
+                if (list.length > 0) root.hermesModels = list
+            }
+        }
+    }
     // Antigravity's models: [{ value, text, levels }]
     property var antigravityModels: []
     function refreshAntigravity() { if (antigravityAvailable && !antigravityModelsProc.running) antigravityModelsProc.running = true }
@@ -259,7 +278,8 @@ Singleton {
     // the engine's lists, on the way to a tab that uses it
     function refreshModels(e) {
         if (e === "ollama" || e === "hermes") refreshOllama()
-        else if (e === "antigravity") refreshAntigravity()
+        if (e === "hermes") refreshHermes()
+        if (e === "antigravity") refreshAntigravity()
     }
     // the reasoning levels a tab can pick; "" is the default
     function reasoningFor(t) {
@@ -273,7 +293,7 @@ Singleton {
     function modelKey(t) { return antigravity(t) ? t + "Antigravity" : hermes(t) ? t + "Hermes" : ollama(t) ? t + "Ollama" : codex(t) ? t + "Codex" : t }
     function modelChoicesFor(t) {
         return antigravity(t) ? [{ value: "", text: "Default" }].concat(antigravityModels)
-            : hermes(t) ? [{ value: "", text: "Default" }].concat(ollamaModels)
+            : hermes(t) ? [{ value: "", text: "Default" }].concat(hermesChoices)
             : ollama(t) ? ollamaModels : codex(t) ? [{ value: "", text: "Default" }].concat(codexModels) : modelChoices
     }
 
@@ -356,9 +376,13 @@ Singleton {
     // ("claude-opus-5-5" reads "Opus 5.5"), else Default till it starts
     function modelText(t) {
         var pick = models[modelKey(t)] || ""
+        if (hermes(t)) {
+            var id = pick || sessionFor(t).modelName
+            var known = hermesChoices.find(c => c.value === id)
+            return known ? known.short : id.slice(id.indexOf(":") + 1) || "Default"
+        }
         if (pick !== "") return label(modelChoicesFor(t), pick)
         if (ollama(t)) return sessionFor(t).modelName || (ollamaModels.length ? ollamaModels[0].text : "No local models")
-        if (hermes(t)) return sessionFor(t).modelName || "Default"
         if (antigravity(t)) return label(antigravityModels, sessionFor(t).modelName) || "Default"
         if (codex(t)) {
             var running = sessionFor(t).modelName

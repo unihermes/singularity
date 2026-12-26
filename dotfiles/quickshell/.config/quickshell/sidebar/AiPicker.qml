@@ -7,6 +7,8 @@ Item {
     id: root
 
     required property Item target
+    // whose left edge the menu lines up with
+    property Item edge: target
     property var choices: []
     property string current: ""
     property real menuWidth: Theme.fit(180)
@@ -15,7 +17,7 @@ Item {
     signal dismissed()
     property point origin: Qt.point(0, 0)
 
-    function place() { if (visible && target) origin = target.mapToItem(root, 0, 0) }
+    function place() { if (visible && target) origin = Qt.point(edge.mapToItem(root, 0, 0).x, target.mapToItem(root, 0, 0).y) }
     function showCurrent() {
         var i = choices.findIndex(choice => choice.value === current)
         if (i >= 0) list.positionViewAtIndex(i, ListView.Contain)

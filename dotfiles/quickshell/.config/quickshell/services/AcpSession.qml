@@ -96,6 +96,8 @@ RpcSession {
     }
 
     function clearThread() {
+        firstModel = ""
+        firstEffort = ""
         granted = {}
         replaying = false
         skipping = false
@@ -156,6 +158,9 @@ RpcSession {
     // what "Allow for this session" covers, for an agent that doesn't keep
     // that itself: an ask's grant -> true
     property var granted: ({})
+    // what the conversation opened with, for a pick put back to Default
+    property string firstModel: ""
+    property string firstEffort: ""
     // toolCallId -> row
     property var callRows: ({})
     // the row text chunks go into while they keep coming, and its kind

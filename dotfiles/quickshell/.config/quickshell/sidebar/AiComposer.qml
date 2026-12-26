@@ -47,7 +47,7 @@ Column {
         { name: "clear", hint: "Start a new conversation" },
         { name: "new", hint: "Start a new conversation" },
         { name: "model", hint: Ai.antigravity(Ai.tab) ? Ai.antigravityModels.map(c => c.value).concat(["default"]).join(", ")
-            : Ai.hermes(Ai.tab) ? Ai.ollamaModels.map(c => c.value).concat(["default"]).join(", ")
+            : Ai.hermes(Ai.tab) ? Ai.hermesChoices.map(c => c.short).concat(["default"]).join(", ")
             : Ai.ollama(Ai.tab) ? Ai.ollamaModels.map(c => c.value).join(", ") : Ai.codex(Ai.tab) ? Ai.codexModels.map(c => c.value).concat(["default"]).join(", ")
             : "opus, sonnet, haiku or default", takes: true },
         { name: "mode", hint: "ask, edits, plan or auto", takes: true, tab: "code" },
@@ -110,9 +110,9 @@ Column {
             return
         }
         if (cmd === "model") {
-            // Claude's aliases, or one of Codex's or Antigravity's by slug or name
+            // Claude's aliases, or one of the others' by slug or name
             var pick = Ai.antigravity(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.antigravityModels.find(c => c.value.toLowerCase() === arg || c.text.toLowerCase() === arg))
-                : Ai.hermes(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.ollamaModels.find(c => c.value.toLowerCase() === arg))
+                : Ai.hermes(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.hermesChoices.find(c => c.value.toLowerCase() === arg || c.short.toLowerCase() === arg))
                 : Ai.ollama(Ai.tab) ? Ai.ollamaModels.find(c => c.value.toLowerCase() === arg) : Ai.codex(Ai.tab)
                 ? (arg === "default" ? { value: "" } : Ai.codexModels.find(c => c.value.toLowerCase() === arg || c.text.toLowerCase() === arg))
                 : (arg in modelWords ? { value: modelWords[arg] } : null)
@@ -362,8 +362,9 @@ Column {
         parent: root.popupLayer
         visible: root.choosingModel
         target: modelButton
+        edge: root
         above: true
-        menuWidth: Theme.fit(230)
+        menuWidth: Theme.fit(Ai.hermes(Ai.tab) ? 300 : 230)
         choices: Ai.modelChoicesFor(Ai.tab)
         current: Ai.models[Ai.modelKey(Ai.tab)] || ""
         onDismissed: { root.choosingModel = false; root.focusInput() }

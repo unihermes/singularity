@@ -12,6 +12,7 @@ most of them on every push. To run one by hand:
 | `node --test tools/test-settings.mjs` | settings setters, stored-value repair, layout defaults |
 | `node --test tools/test-processes.mjs` | write queue, AI lifecycle order; an offscreen QML smoke test when `qs` is installed |
 | `node --test tools/test-notification-routing.mjs` | sidebar and desktop notification routing |
+| `python3 tools/test-hermes-models.py` | the sidebar's list of Hermes's models |
 | `python3 tools/test-antigravity.py` | the sidebar's Antigravity helper: settings, models, limits |
 | `python3 tools/test-ai-host.py` | sidebar host startup and command routing |
 | `python3 tools/test-platform.py`, `tools/check-hardware.sh` | profiles, hardware gates, package lists, the installer's defaults and app fixes |

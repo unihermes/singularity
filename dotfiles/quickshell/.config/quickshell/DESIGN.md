@@ -752,9 +752,12 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   the folder, except files that run or unlock things (`.git`, `.ssh`, shell startup files).
   A plan shows as a reply. `sudo` in its commands asks for the password in a window
   (`scripts/sudo/sudo`, then `sudo-askpass`), except in Auto, whose sandbox rules sudo out.
+- **Hermes** (`services/HermesSession.qml`, `hermes acp`): its model menu lists what Hermes offers
+  (`scripts/hermes-models.py`), with the provider; the chip shows the model alone.
 - **Heading** CLAUDE, CODEX, OLLAMA, HERMES or ANTIGRAVITY, with Reload, Pin, Center/Dock and × for the sidebar. Chat
   and Code follow as a segmented strip, a ● on a tab with something unread.
-  Provider, model and reasoning choices open in floating, styled menus beside their controls.
+  Provider, model and reasoning choices open in floating, styled menus by their controls; the
+  model's lines up with the message box's left edge.
   New and History sit above the composer. Reload saves state and reloads the
   sidebar when all sessions are idle.
 - **Usage** under the tabs: a meter each for the

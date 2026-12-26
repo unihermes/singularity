@@ -8,7 +8,7 @@
 // commands in Antigravity's sandbox, where sudo can't work.
 //
 // The model and reasoning picked here are set before each message; without a
-// pick, what the first session started with.
+// pick, what the conversation opened with.
 
 import Quickshell
 import QtQuick
@@ -25,10 +25,8 @@ AcpSession {
     readonly property string agentMode: mode === "acceptEdits" ? "accept-edits" : mode
     onAgentModeChanged: if (threadReady) setMode(() => {})
 
-    // what the session runs with, and what it started with
+    // the reasoning level the session runs with
     property string effort: ""
-    property string firstModel: ""
-    property string firstEffort: ""
 
     function parts(text, fresh) { return text !== "" ? [text] : [] }
 

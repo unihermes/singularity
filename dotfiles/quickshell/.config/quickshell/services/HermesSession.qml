@@ -5,8 +5,9 @@
 // before edits, acceptEdits allows workspace edits, auto allows all but
 // sensitive paths. Hermes asks for risky commands in every mode.
 //
-// The model comes from ~/.hermes/config.yaml unless one is picked here; a
-// pick switches the running session to that Ollama model.
+// The model comes from ~/.hermes/config.yaml unless one is picked here, by
+// Hermes's own name for it ("provider:model"); a pick switches the running
+// session.
 
 import Quickshell
 import QtQuick
@@ -38,17 +39,29 @@ AcpSession {
     // a session's answer: its model, then this tab's mode and model set on it
     // before f, since Hermes runs requests concurrently
     function opening(r, f) {
-        var m = r && r.models
-        if (m && m.currentModelId) modelName = shortModel(m.currentModelId)
+        var m = (r && r.models) || {}, now = m.currentModelId || ""
+        if (now.indexOf("auto:") === 0) {
+            // its default, which it can only be put back to by the full name
+            autoModel = now
+            var full = (m.availableModels || []).map(o => o.modelId)
+                .find(id => id !== now && id.slice(id.indexOf(":")) === now.slice(4))
+            autoFull = full || now
+        }
+        if (now !== "") modelName = fullModel(now)
+        if (firstModel === "") firstModel = modelName
         var then = () => applyModel(f)
         if (hermesMode === "default") then()
         else call("session/set_mode", { sessionId: sessionId, modeId: hermesMode }, then, then)
     }
+    property string autoModel: ""
+    property string autoFull: ""
+    function fullModel(id) { return id === autoModel ? autoFull : id }
+
     function applyModel(f) {
         f = f || (() => {})
-        if (modelPick === "" || modelPick === modelName) { f(); return }
-        var pick = modelPick
-        call("session/set_model", { sessionId: sessionId, modelId: "custom:" + pick }, () => {
+        var pick = modelPick || firstModel
+        if (pick === "" || pick === modelName) { f(); return }
+        call("session/set_model", { sessionId: sessionId, modelId: pick }, () => {
             modelName = pick
             f()
         }, e => {
@@ -56,10 +69,9 @@ AcpSession {
             f()
         })
     }
-    function shortModel(id) { return String(id).replace(/^custom:/, "") }
     function optioned(options) {
         var model = options.find(o => o.category === "model" || o.id === "model")
-        if (model && model.currentValue) modelName = shortModel(model.currentValue)
+        if (model && model.currentValue) modelName = fullModel(model.currentValue)
     }
 
     function askFor(q) {

@@ -150,6 +150,8 @@ class HookTests(unittest.TestCase):
                 "tools/test-calendar-events.py": {"test-calendar-events.py", "check-syntax.py"},
                 "VERSION": {"test-version.py"},
                 "scripts/version.sh": {"test-version.py", "check-syntax.py"},
+                qs + "scripts/hermes-models.py": {"test-hermes-models.py", "check-syntax.py"},
+                "tools/test-hermes-models.py": {"test-hermes-models.py", "check-syntax.py"},
                 qs + "scripts/antigravity.py": {"test-antigravity.py", "check-syntax.py"},
                 "tools/test-antigravity.py": {"test-antigravity.py", "check-syntax.py"},
                 qs + "scripts/ai.py": {"test-ai.py", "check-syntax.py"},
@@ -165,7 +167,7 @@ class HookTests(unittest.TestCase):
                                                "test-js.mjs", "test-settings.mjs", "test-processes.mjs", "test-ai-host.py",
                                                "test-notification-routing.mjs", "test-state-paths.py", "check-hardware.sh",
                                                "test-tools.py", "test-platform.py", "test-ollama-claude.py",
-                                               "test-ollama-status.py", "test-calendar-events.py", "test-phone-link.py", "test-ai.py", "test-antigravity.py", "test-version.py",
+                                               "test-ollama-status.py", "test-calendar-events.py", "test-phone-link.py", "test-ai.py", "test-antigravity.py", "test-hermes-models.py", "test-version.py",
                                                "test-viz-capture.py", "test-update.py", "test-wallpapers.py", "check-syntax.py"},
             }
             for staged, expected in cases.items():

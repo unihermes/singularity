@@ -234,7 +234,7 @@ function session(engine) {
         readyNotice: engine === 'Codex' ? 'initialized' : '',
         signInHint: '', sessionMeta: null, granted: {}, agentMode: 'default', effort: '', firstModel: '', firstEffort: '',
         ownFiles: '/home/me/.gemini/antigravity-cli/brain/', guarded: new RegExp(source('AntigravitySession.qml').match(/guarded: \/(.+)\/\n/)[1]),
-        hermesMode: 'default', replaying: false, skipping: false, callRows: {}, textRow: -1, textKind: '', turnStart: 0,
+        hermesMode: 'default', autoModel: '', autoFull: '', replaying: false, skipping: false, callRows: {}, textRow: -1, textKind: '', turnStart: 0,
         kindNames: { execute: 'Bash', edit: 'Edit' },
         approval: 'never', sandbox: 'workspace-write', sandboxPolicy: {}, instructions: '',
         turnEnded: () => events.push('end'), rateLimit: () => events.push('limit'), asked: () => events.push('ask'),
@@ -574,7 +574,7 @@ test('Native Quickshell loads the adapters and completes chained atomic writes',
 const say = o => console.log(JSON.stringify(o))
 const answers = {
     initialize: {}, 'thread/start': { thread: { id: 't' }, model: 'm' }, 'turn/start': { turn: { id: 'u' } },
-    'session/new': { sessionId: 't', models: { currentModelId: 'custom:m' }, configOptions: [{ id: 'model', currentValue: 'm' }] }
+    'session/new': { sessionId: 't', models: { currentModelId: 'm' }, configOptions: [{ id: 'model', currentValue: 'm' }] }
 }
 for await (const line of readline.createInterface({ input: process.stdin })) {
     const m = JSON.parse(line)
@@ -693,6 +693,26 @@ test('Hermes replays a past session, drops what a reset interrupts and declines 
     assert.deepEqual(c.data.map(row => [row.text, row.final]), [['fresh', false], ['reply', true]])
     assert.equal(c.s.busy, false)
     assert.deepEqual(c.events, ['end'])
+})
+
+test('Hermes goes back to its default model by the name it can switch to', () => {
+    const c = session('Hermes')
+    const answer = result => c.read({ id: c.writes.at(-1).id, result })
+    c.s.send('hi')
+    c.started()
+    answer({})
+    answer({ sessionId: 't', models: { currentModelId: 'auto:nous/x', availableModels: [
+        { modelId: 'auto:nous/x' }, { modelId: 'other:y' }, { modelId: 'nous:nous/x' }] } })
+    assert.equal(c.writes.at(-1).method, 'session/prompt')
+    c.s.modelPick = 'other:y'
+    c.s.applyModel()
+    assert.equal(c.writes.at(-1).params.modelId, 'other:y')
+    answer({})
+    c.s.modelPick = ''
+    c.s.applyModel()
+    assert.equal(c.writes.at(-1).params.modelId, 'nous:nous/x')
+    c.s.clearThread()
+    assert.equal(c.s.firstModel, '')
 })
 
 test('Antigravity sets its picks before a message and asks for edits only where its mode does not cover them', () => {
