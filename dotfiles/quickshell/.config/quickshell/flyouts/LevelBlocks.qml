@@ -64,7 +64,7 @@ Row {
                     width: Math.round(parent.width * block.fraction)
                     height: parent.height
                     radius: parent.radius
-                    color: block.gained ? Qt.tint(root.fill, Qt.alpha(Theme.textStrong, 0.45)) : root.fill
+                    color: block.gained ? Qt.tint(root.fill, Qt.alpha(Theme.textStrong, 0.25)) : root.fill
                 }
             }
         }
