@@ -1,5 +1,5 @@
 // A conversation with an agent kept running as a server that speaks
-// JSON-RPC, a line each way (CodexSession, HermesSession). It holds the
+// JSON-RPC, a line each way (CodexSession, AcpSession). It holds the
 // process, the requests waiting for an answer and the end of a turn. The
 // server starts on the first whenReady().
 //
@@ -19,6 +19,8 @@ AiSession {
 
     // the agent's name, for messages
     property string label: ""
+    // said when it answers that nobody is signed in (ACP's -32000)
+    property string signInHint: ""
     property var program: []
     // initialize's params
     property var initParams: ({})
@@ -170,7 +172,7 @@ AiSession {
         unseen = false
     }
 
-    function errorText(e) { return (e && (e.data && e.data.details || e.message)) || "" }
+    function errorText(e) { return signInHint !== "" && e && e.code === -32000 ? signInHint : (e && (e.data && e.data.details || e.message)) || "" }
 
     function fail(e) {
         resuming = false

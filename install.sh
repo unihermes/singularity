@@ -86,6 +86,7 @@ build_choices() {
     choice_add AI step:ollama-model "Starter Ollama model" "downloads ${OLLAMA_MODEL:-qwen3.5:4b} when Ollama is installed and has no model yet" "" optin
   fi
   choice_add AI step:codex "Codex CLI" "npm's @openai/codex, for the sidebar's Codex tab" "" optin
+  choice_add AI step:antigravity "Antigravity CLI" "Google's agy from the AUR, for the sidebar's Antigravity tab" "" optin
 
   choice_add Boot step:quiet-boot "Quiet boot" "kernel messages and systemd's [ OK ] lines hidden while booting"
   choice_add Boot step:boot-menu "Hidden boot menu" "systemd-boot's menu stays hidden; hold Space while booting to show it" "" optin
@@ -200,6 +201,7 @@ refresh_caches
 if step_on default-apps; then set_default_apps; fi
 if step_on app-fixes; then fix_apps; fi
 install_codex
+install_antigravity
 
 stage "Boot and hardware"
 boot_detect

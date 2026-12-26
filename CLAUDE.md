@@ -30,7 +30,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `qs/AiHost.qml`: separate sidebar process (`scripts/ai_host.py`), no file watching, so
   restart it to apply sidebar changes (after its active turns finish).
 - `qs/sidebar/`: the Claude sidebar (SUPER+I): `services/Ai.qml`, `ClaudeSession.qml` (Ollama too) on
-  `AiSession.qml`; `CodexSession.qml` / `HermesSession.qml` (ACP) on `RpcSession.qml`, which is on it too; helpers in `scripts/ai.py`.
+  `AiSession.qml`; `CodexSession.qml` on `RpcSession.qml`, which is on it too;
+  `HermesSession.qml` / `AntigravitySession.qml` on `AcpSession.qml`, on `RpcSession.qml`; helpers in `scripts/ai.py`, `scripts/antigravity.py`.
 - `dotfiles/hypr/.config/hypr/`: `hyprland.lua` requires one module per concern; `windows`
   runs the `window-*.lua` modules (`window-core` shares state and helpers; `-layout`, `-popouts`,
   `-dialogs`, `-focus`, `-hide`, `-sizes`, `-apps`, `-tabs`, `-keys`, plus `-rules` and `-geometry`)

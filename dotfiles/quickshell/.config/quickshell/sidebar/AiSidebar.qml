@@ -109,14 +109,14 @@ PanelWindow {
     property bool choosingEngine: false
     readonly property var engineChoices: Ai.enginesFor(Ai.tab)
     readonly property bool canSwitchEngine: engineChoices.length > 1
-    readonly property var engineNames: ({ claude: "Claude", codex: "Codex", ollama: "Ollama", hermes: "Hermes" })
+    readonly property var engineNames: ({ claude: "Claude", codex: "Codex", ollama: "Ollama", hermes: "Hermes", antigravity: "Antigravity" })
     readonly property string engine: engineNames[Ai.engines[Ai.tab]] ? Ai.engines[Ai.tab] : "claude"
     function stepEngine(d) {
         if (session.busy) return
         var n = engineChoices.length
         var e = engineChoices[(engineChoices.indexOf(Ai.engines[Ai.tab]) + d + n) % n]
         Ai.setEngine(Ai.tab, e)
-        if (e === "ollama" || e === "hermes") Ai.refreshOllama()
+        Ai.refreshModels(e)
     }
     onViewChanged: {
         if (view === "past") Ai.listPast()
@@ -265,7 +265,7 @@ PanelWindow {
             onPicked: value => {
                 root.choosingEngine = false
                 Ai.setEngine(Ai.tab, value)
-                if (value === "ollama" || value === "hermes") Ai.refreshOllama()
+                Ai.refreshModels(value)
             }
         }
 
@@ -338,8 +338,8 @@ PanelWindow {
 
             FlyoutSegmented {
                 model: [
-                    { value: "chat", text: "Chat" + ((Ai.chat.unseen || Ai.chatCodex.unseen || Ai.chatOllama.unseen || Ai.chatHermes.unseen) && Ai.tab !== "chat" ? " ●" : "") },
-                    { value: "code", text: "Code" + ((Ai.code.unseen || Ai.codeCodex.unseen || Ai.codeOllama.unseen || Ai.codeHermes.unseen) && Ai.tab !== "code" ? " ●" : "") }]
+                    { value: "chat", text: "Chat" + ((Ai.chat.unseen || Ai.chatCodex.unseen || Ai.chatOllama.unseen || Ai.chatHermes.unseen || Ai.chatAntigravity.unseen) && Ai.tab !== "chat" ? " ●" : "") },
+                    { value: "code", text: "Code" + ((Ai.code.unseen || Ai.codeCodex.unseen || Ai.codeOllama.unseen || Ai.codeHermes.unseen || Ai.codeAntigravity.unseen) && Ai.tab !== "code" ? " ●" : "") }]
                 current: Ai.tab
                 onPicked: v => Ai.setTab(v)
             }

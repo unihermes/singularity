@@ -85,6 +85,17 @@ fix_apps() {
   return 0
 }
 
+# The sidebar's Antigravity tab. The AUR's by name: CachyOS's repository has
+# one too, whose server answers with a web page when its list is out of date.
+install_antigravity() {
+  if ! $setup_only && step_on antigravity && ! command -v agy &>/dev/null; then
+    log "installing the Antigravity CLI"
+    quiet yay -S --needed --noconfirm --answerclean None --answerdiff None aur/antigravity-cli \
+      || warn "could not install the Antigravity CLI (yay -S aur/antigravity-cli)"
+  fi
+  return 0
+}
+
 # The sidebar's Codex tab.
 install_codex() {
   # npm's package is the maintained one

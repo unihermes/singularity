@@ -61,7 +61,7 @@ class PlatformTests(unittest.TestCase):
                 for name in ('steam', 'linux-cachyos', 'coolercontrol', 'ollama', 'ollama-cuda', 'spotify',
                              'equicord', 'vscodium-bin', 'thunderbird', 'wireguard-tools'):
                     self.assertNotIn(name, packages)
-                for step in ('hibernation', 'boot-menu', 'tpm', 'dual-boot', 'codex', 'webcam-off'):
+                for step in ('hibernation', 'boot-menu', 'tpm', 'dual-boot', 'codex', 'antigravity', 'webcam-off'):
                     self.assertNotIn(step, plan['Setup steps on'])
                 self.assertIn('app-fixes', plan['Setup steps on'])
 

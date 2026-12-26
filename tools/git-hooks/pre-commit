@@ -29,7 +29,7 @@ check 'quickshell/services/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$
     node --test tools/test-js.mjs
 check 'services/(Settings\.qml|SettingsValues\.js)$|tools/(test-settings|qml-harness)\.mjs$' \
     node --test tools/test-settings.mjs
-check 'quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$|services/(AtomicFileWrite|Files|Ai|AiSession|RpcSession|ClaudeSession|CodexSession|HermesSession)\.qml$|tools/(test-processes|qml-harness)\.mjs$' \
+check 'quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$|services/(AtomicFileWrite|Files|Ai|AiSession|RpcSession|ClaudeSession|CodexSession|AcpSession|HermesSession|AntigravitySession)\.qml$|tools/(test-processes|qml-harness)\.mjs$' \
     node --test tools/test-processes.mjs
 host='quickshell/(scripts/ai_host\.py|AiHost\.qml|services/(Ai|Notifications)\.qml)$|^tools/test-(ai-host\.py|notification-routing\.mjs)$'
 check "$host" \
@@ -38,6 +38,8 @@ check "$host" \
     node --test tools/test-notification-routing.mjs
 check 'quickshell/scripts/ollama-claude\.py$|^tools/test-ollama-claude\.py$' \
     python3 tools/test-ollama-claude.py
+check 'quickshell/scripts/antigravity\.py$|^tools/test-antigravity\.py$' \
+    python3 tools/test-antigravity.py
 check 'quickshell/scripts/ai\.py$|^tools/test-ai\.py$' \
     python3 tools/test-ai.py
 check 'quickshell/scripts/calendar-events\.py$|^tools/test-calendar-events\.py$' \

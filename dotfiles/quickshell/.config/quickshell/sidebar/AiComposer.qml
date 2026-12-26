@@ -33,7 +33,7 @@ Column {
     onSessionChanged: { choosingModel = false; choosingReasoning = false }
 
     function modelValues() { return Ai.modelChoicesFor(Ai.tab).map(c => c.value) }
-    function reasoningValues() { return Ai.codex(Ai.tab) ? ["", "low", "medium", "high", "xhigh", "max", "ultra"] : ["", "low", "medium", "high", "xhigh", "max"] }
+    function reasoningValues() { return Ai.reasoningFor(Ai.tab) }
     function focusInput() { input.forceActiveFocus() }
     // typing that started elsewhere in the sidebar lands here
     function typeInto(text) {
@@ -46,7 +46,8 @@ Column {
     readonly property var ownCommands: [
         { name: "clear", hint: "Start a new conversation" },
         { name: "new", hint: "Start a new conversation" },
-        { name: "model", hint: Ai.hermes(Ai.tab) ? Ai.ollamaModels.map(c => c.value).concat(["default"]).join(", ")
+        { name: "model", hint: Ai.antigravity(Ai.tab) ? Ai.antigravityModels.map(c => c.value).concat(["default"]).join(", ")
+            : Ai.hermes(Ai.tab) ? Ai.ollamaModels.map(c => c.value).concat(["default"]).join(", ")
             : Ai.ollama(Ai.tab) ? Ai.ollamaModels.map(c => c.value).join(", ") : Ai.codex(Ai.tab) ? Ai.codexModels.map(c => c.value).concat(["default"]).join(", ")
             : "opus, sonnet, haiku or default", takes: true },
         { name: "mode", hint: "ask, edits, plan or auto", takes: true, tab: "code" },
@@ -55,7 +56,7 @@ Column {
     ].filter(c => !c.tab || c.tab === Ai.tab)
     readonly property var commands: ownCommands.concat(root.session.slashCommands
         .filter(n => !ownCommands.some(c => c.name === n))
-        .map(n => ({ name: n, hint: Ai.hermes(Ai.tab) ? "Hermes" : "Claude Code" })))
+        .map(n => ({ name: n, hint: Ai.antigravity(Ai.tab) ? "Antigravity" : Ai.hermes(Ai.tab) ? "Hermes" : "Claude Code" })))
     // what's typed after a lone /, while there's no space yet; null otherwise
     readonly property var query: {
         var m = input.text.match(/^\/(\S*)$/)
@@ -109,8 +110,9 @@ Column {
             return
         }
         if (cmd === "model") {
-            // Claude's aliases, or one of Codex's by slug or name
-            var pick = Ai.hermes(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.ollamaModels.find(c => c.value.toLowerCase() === arg))
+            // Claude's aliases, or one of Codex's or Antigravity's by slug or name
+            var pick = Ai.antigravity(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.antigravityModels.find(c => c.value.toLowerCase() === arg || c.text.toLowerCase() === arg))
+                : Ai.hermes(Ai.tab) ? (arg === "default" ? { value: "" } : Ai.ollamaModels.find(c => c.value.toLowerCase() === arg))
                 : Ai.ollama(Ai.tab) ? Ai.ollamaModels.find(c => c.value.toLowerCase() === arg) : Ai.codex(Ai.tab)
                 ? (arg === "default" ? { value: "" } : Ai.codexModels.find(c => c.value.toLowerCase() === arg || c.text.toLowerCase() === arg))
                 : (arg in modelWords ? { value: modelWords[arg] } : null)
@@ -498,6 +500,7 @@ Column {
                     text: root.session.busy ? "Queue a message…"
                         : Ai.ollama(Ai.tab) ? "Ask Ollama…"
                         : Ai.hermes(Ai.tab) ? "Ask Hermes…"
+                        : Ai.antigravity(Ai.tab) ? "Ask Antigravity…"
                         : Ai.tab === "code" ? (Ai.codex("code") ? "Ask Codex…" : "Ask Claude Code…")
                         : root.session.empty ? (Ai.codex("chat") ? "Ask Codex…" : "Ask Claude…") : "Reply…"
                     color: Theme.subtext
@@ -600,7 +603,7 @@ Column {
                 id: modelButton
                 width: Math.min(implicitWidth, composerControls.width)
                 text: Ai.modelText(Ai.tab) + (root.choosingModel ? " ▴" : " ▾")
-                onClicked: { if (Ai.ollama(Ai.tab) || Ai.hermes(Ai.tab)) Ai.refreshOllama(); root.choosingModel = !root.choosingModel; root.choosingReasoning = false; root.focusInput() }
+                onClicked: { Ai.refreshModels(Ai.engines[Ai.tab]); root.choosingModel = !root.choosingModel; root.choosingReasoning = false; root.focusInput() }
             }
             FlyoutChip {
                 id: reasoningButton

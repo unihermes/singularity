@@ -3,8 +3,8 @@
 //   Chat     in a folder of its own, asking before it acts
 //   Code     Claude Code in a project folder, in the mode its chip sets
 // Either can run on Codex (CodexSession), on a local Ollama model (Claude Code
-// again, apart from the account and its limits) or on Hermes Agent
-// (HermesSession) instead, the engine chip, each engine keeping its own
+// again, apart from the account and its limits), on Hermes Agent
+// (HermesSession) or on Google Antigravity (AntigravitySession) instead, the engine chip, each engine keeping its own
 // conversation.
 // Screenshots, the clipboard, the selection and files dropped on the
 // sidebar ride along with a message.
@@ -25,7 +25,7 @@ Singleton {
     // inherits the variable, a shell restarted from one included.
     readonly property bool hosted: Quickshell.env("SINGULARITY_AI_HOST") === String(Quickshell.processId)
     property var hostStatus: ({})
-    readonly property bool available: hermes(tab) ? hermesAvailable : codex(tab) ? codexAvailable : probe.found
+    readonly property bool available: antigravity(tab) ? antigravityAvailable : hermes(tab) ? hermesAvailable : codex(tab) ? codexAvailable : probe.found
 
     // the sidebar: on which screen, and whether it's out
     property bool shown: false
@@ -44,31 +44,43 @@ Singleton {
     readonly property var current: sessionFor(tab)
     function sessionFor(t) {
         if (hermes(t)) return t === "code" ? codeHermes : chatHermes
+        if (antigravity(t)) return t === "code" ? codeAntigravity : chatAntigravity
         return ollama(t) ? (t === "code" ? codeOllama : chatOllama)
             : t === "code" ? (codex(t) ? codeCodex : code) : (codex(t) ? chatCodex : chat)
     }
-    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama, chatHermes, codeHermes]
+    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama, chatHermes, codeHermes, chatAntigravity, codeAntigravity]
 
-    // Each tab chooses Claude, Codex, the local Ollama provider or Hermes.
+    // Each tab chooses Claude, Codex, the local Ollama provider, Hermes or
+    // Antigravity.
     property var engines: ({ chat: "claude", code: "claude" })
     function codex(t) { return engines[t] === "codex" }
     function ollama(t) { return engines[t] === "ollama" }
     function hermes(t) { return engines[t] === "hermes" }
+    function antigravity(t) { return engines[t] === "antigravity" }
+    // the ones that list and load their own past conversations
+    function ownPast(t) { return codex(t) || hermes(t) || antigravity(t) }
     readonly property bool codexAvailable: codexProbe.found
     readonly property bool hermesAvailable: hermesProbe.found
+    readonly property bool antigravityAvailable: antigravityProbe.found
     // the engines a tab can switch to, as they're installed
     function enginesFor(t) {
         return ["claude"].concat(codexAvailable ? ["codex"] : [])
             .concat(probe.found && ollamaCommand.found ? ["ollama"] : [])
             .concat(hermesAvailable ? ["hermes"] : [])
+            .concat(antigravityAvailable ? ["antigravity"] : [])
     }
     onCodexAvailableChanged: if (hosted && codexAvailable && shown) readUsage()
+    onAntigravityAvailableChanged: if (hosted && antigravityAvailable) {
+        refreshAntigravity()
+        if (shown) readUsage()
+    }
     function setEngine(t, e) {
         if (!(t in engines) || enginesFor(t).indexOf(e) === -1) return
         var o = Object.assign({}, engines)
         o[t] = e
         engines = o
         current.unseen = false
+        if (hosted && e === "antigravity") readUsage()
         save()
     }
 
@@ -86,10 +98,25 @@ Singleton {
     property int sevenDayResets: 0
     // Codex's primary and secondary windows, or null until read
     property var codexUsage: null
+    // Antigravity's limits: [{ label, used, resets }]
+    property var antigravityUsage: []
 
     function readUsage() {
         if (!usageProc.running) usageProc.running = true
         if (codexAvailable && !codexUsageProc.running) codexUsageProc.running = true
+        // only while a tab is on it, since agy starts up for each reading
+        if (antigravityAvailable && tabs.some(t => antigravity(t)) && !antigravityUsageProc.running) antigravityUsageProc.running = true
+    }
+    Process {
+        id: antigravityUsageProc
+        command: ["python3", root.agy, "usage"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var rows
+                try { rows = JSON.parse(text) } catch (e) { return }
+                if (rows.length > 0) root.antigravityUsage = rows
+            }
+        }
     }
     Process {
         id: usageProc
@@ -146,6 +173,7 @@ Singleton {
     readonly property string home: Quickshell.env("HOME")
     readonly property string chatDir: Paths.chatDir
     readonly property string py: Quickshell.shellPath("scripts/ai.py")
+    readonly property string agy: Quickshell.shellPath("scripts/antigravity.py")
 
     // saved; models by tab, and by tab + "Codex" for Codex's
     property string codeDir: home
@@ -166,7 +194,7 @@ Singleton {
     readonly property var modeChoices: [
         { value: "default", text: "Ask first" }, { value: "acceptEdits", text: "Accept edits" },
         { value: "plan", text: "Plan" }, { value: "auto", text: "Auto" }]
-    // Codex has no plan mode
+    // Codex and Hermes have no plan mode
     readonly property var codexModeChoices: modeChoices.filter(c => c.value !== "plan")
     function modesFor(t) {
         return ollama(t) ? modeChoices.filter(c => c.value !== "plan" && c.value !== "auto")
@@ -214,9 +242,38 @@ Singleton {
             }
         }
     }
-    function modelKey(t) { return hermes(t) ? t + "Hermes" : ollama(t) ? t + "Ollama" : codex(t) ? t + "Codex" : t }
+    // Antigravity's models: [{ value, text, levels }]
+    property var antigravityModels: []
+    function refreshAntigravity() { if (antigravityAvailable && !antigravityModelsProc.running) antigravityModelsProc.running = true }
+    Process {
+        id: antigravityModelsProc
+        command: ["python3", root.agy, "models"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var list
+                try { list = JSON.parse(text) } catch (e) { return }
+                if (list.length > 0) root.antigravityModels = list
+            }
+        }
+    }
+    // the engine's lists, on the way to a tab that uses it
+    function refreshModels(e) {
+        if (e === "ollama" || e === "hermes") refreshOllama()
+        else if (e === "antigravity") refreshAntigravity()
+    }
+    // the reasoning levels a tab can pick; "" is the default
+    function reasoningFor(t) {
+        if (antigravity(t)) {
+            var pick = models[modelKey(t)] || sessionFor(t).modelName
+            var m = antigravityModels.find(c => c.value === pick) || antigravityModels[0]
+            return [""].concat(m ? m.levels : [])
+        }
+        return ["", "low", "medium", "high", "xhigh", "max"].concat(codex(t) ? ["ultra"] : [])
+    }
+    function modelKey(t) { return antigravity(t) ? t + "Antigravity" : hermes(t) ? t + "Hermes" : ollama(t) ? t + "Ollama" : codex(t) ? t + "Codex" : t }
     function modelChoicesFor(t) {
-        return hermes(t) ? [{ value: "", text: "Default" }].concat(ollamaModels)
+        return antigravity(t) ? [{ value: "", text: "Default" }].concat(antigravityModels)
+            : hermes(t) ? [{ value: "", text: "Default" }].concat(ollamaModels)
             : ollama(t) ? ollamaModels : codex(t) ? [{ value: "", text: "Default" }].concat(codexModels) : modelChoices
     }
 
@@ -302,6 +359,7 @@ Singleton {
         if (pick !== "") return label(modelChoicesFor(t), pick)
         if (ollama(t)) return sessionFor(t).modelName || (ollamaModels.length ? ollamaModels[0].text : "No local models")
         if (hermes(t)) return sessionFor(t).modelName || "Default"
+        if (antigravity(t)) return label(antigravityModels, sessionFor(t).modelName) || "Default"
         if (codex(t)) {
             var running = sessionFor(t).modelName
             return running !== "" ? label(codexModels, running) : "Default"
@@ -410,7 +468,7 @@ Singleton {
 
     function listPast() {
         pastLoading = true
-        if (codex(tab) || hermes(tab)) { past = []; current.listPast(); return }
+        if (ownPast(tab)) { past = []; current.listPast(); return }
         pastProc.command = [py, "sessions", current.cwd].concat(current.local ? ["local"] : [])
         pastProc.running = true
     }
@@ -420,7 +478,7 @@ Singleton {
     }
 
     function resume(id) {
-        if (codex(tab) || hermes(tab)) current.resume(id)
+        if (ownPast(tab)) current.resume(id)
         else resumeIn(current, id)
     }
 
@@ -559,6 +617,7 @@ Singleton {
         codeCodex.reset()
         codeOllama.reset()
         codeHermes.reset()
+        codeAntigravity.reset()
         codeDir = dir
         save()
     }
@@ -742,6 +801,37 @@ Singleton {
         onListed: rows => root.tookPast(rows)
     }
 
+    // Antigravity reads AGENTS.md itself, and not CLAUDE.md
+    readonly property string antigravityPrompt: " sudo works in a command: it asks the user for the password in a "
+        + "window, so give such a command time to finish. In Auto mode commands run in a sandbox where sudo "
+        + "can't work; ask the user to switch the mode to Accept edits for it."
+    AntigravitySession {
+        id: chatAntigravitySession
+        cwd: root.chatDir
+        modelPick: root.models.chatAntigravity || ""
+        reasoningPick: root.reasoning.chatAntigravity || ""
+        instructions: "You are the chat in the sidebar of the user's Linux desktop (Arch, Hyprland, "
+            + "a Quickshell shell called Singularity). Permission requests appear as cards. Your "
+            + "replies are rendered as markdown in a narrow panel, so keep tables small. "
+            + "Screenshots, the clipboard or the selected text may come attached to a message."
+            + root.antigravityPrompt + root.artifactPrompt + root.mockupPrompt
+        onListed: rows => root.tookPast(rows)
+        onTurnEnded: root.readUsage()
+    }
+    AntigravitySession {
+        id: codeAntigravitySession
+        cwd: root.codeDir
+        mode: root.codeMode
+        modelPick: root.models.codeAntigravity || ""
+        reasoningPick: root.reasoning.codeAntigravity || ""
+        instructions: "You are running in the Code tab of a sidebar on the user's desktop, a narrow "
+            + "panel that renders markdown. Permission requests appear there as cards. If the project has "
+            + "a CLAUDE.md, read it before your first change and follow it as you would AGENTS.md."
+            + root.antigravityPrompt + root.artifactPrompt + root.mockupPrompt
+        onListed: rows => root.tookPast(rows)
+        onTurnEnded: root.readUsage()
+    }
+
     // Codex's own limit, as it reports it after each reply
     function noteCodexLimit(r) {
         function window(w) {
@@ -756,6 +846,8 @@ Singleton {
     readonly property alias codeOllama: codeOllamaSession
     readonly property alias chatHermes: chatHermesSession
     readonly property alias codeHermes: codeHermesSession
+    readonly property alias chatAntigravity: chatAntigravitySession
+    readonly property alias codeAntigravity: codeAntigravitySession
     readonly property alias chatCodex: chatCodexSession
     readonly property alias codeCodex: codeCodexSession
     readonly property alias chat: chatSession
@@ -764,6 +856,7 @@ Singleton {
     CommandProbe { id: probe; name: "claude" }
     CommandProbe { id: codexProbe; name: "codex" }
     CommandProbe { id: ollamaCommand; name: "ollama" }
+    CommandProbe { id: antigravityProbe; name: "agy" }
     // installed per user, off the shell's PATH
     CommandProbe { id: hermesProbe; name: root.codeHermes.command }
 
@@ -778,6 +871,8 @@ Singleton {
         if (ids.codeCodex) codeCodex.resume(ids.codeCodex)
         if (ids.chatHermes) chatHermes.resume(ids.chatHermes)
         if (ids.codeHermes) codeHermes.resume(ids.codeHermes)
+        if (ids.chatAntigravity) chatAntigravity.resume(ids.chatAntigravity)
+        if (ids.codeAntigravity) codeAntigravity.resume(ids.codeAntigravity)
     }
 
     Component.onCompleted: {
@@ -818,7 +913,7 @@ Singleton {
         if (body.length > 160) body = body.slice(0, 157) + "…"
         p.running = false
         p.engine = engine
-        const service = ({ ollama: "Ollama", codex: "Codex", hermes: "Hermes" })[engine] || "Claude"
+        const service = ({ ollama: "Ollama", codex: "Codex", hermes: "Hermes", antigravity: "Antigravity" })[engine] || "Claude"
         const icon = Quickshell.shellPath("sidebar/icons/" + engine + ".svg")
         p.command = ["notify-send", "-a", service, "-i", icon, "-A", "default=Open",
                      "-h", "string:desktop-entry:singularity-sidebar-" + t + "-" + engine,
@@ -887,6 +982,18 @@ Singleton {
         function onAsked(title) { root.notify("code", "hermes", "waiting for you", title) }
         function onSessionIdChanged() { root.save() }
     }
+    Connections {
+        target: root.chatAntigravity
+        function onTurnEnded() { root.notify("chat", "antigravity", "replied", root.chatAntigravity.lastReply()) }
+        function onAsked(title) { root.notify("chat", "antigravity", "waiting for you", title) }
+        function onSessionIdChanged() { root.save() }
+    }
+    Connections {
+        target: root.codeAntigravity
+        function onTurnEnded() { root.notify("code", "antigravity", "done", root.codeAntigravity.lastReply()) }
+        function onAsked(title) { root.notify("code", "antigravity", "waiting for you", title) }
+        function onSessionIdChanged() { root.save() }
+    }
     Connections { target: root.chat; function onSessionIdChanged() { root.save() } }
     Connections { target: root.code; function onSessionIdChanged() { root.save() } }
 
@@ -901,7 +1008,8 @@ Singleton {
             sessions: { chat: root.chat.sessionId, code: root.code.sessionId,
                         chatCodex: root.chatCodex.sessionId, codeCodex: root.codeCodex.sessionId,
                         chatOllama: root.chatOllama.sessionId, codeOllama: root.codeOllama.sessionId,
-                        chatHermes: root.chatHermes.sessionId, codeHermes: root.codeHermes.sessionId }
+                        chatHermes: root.chatHermes.sessionId, codeHermes: root.codeHermes.sessionId,
+                        chatAntigravity: root.chatAntigravity.sessionId, codeAntigravity: root.codeAntigravity.sessionId }
         }, null, 2) + "\n")
     }
 

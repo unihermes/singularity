@@ -18,7 +18,7 @@ function context() {
 }
 
 test('sidebar cards and actions open their saved tab and engine without raising a desktop app', () => {
-    for (const tab of ['chat', 'code']) for (const engine of ['claude', 'codex']) {
+    for (const tab of ['chat', 'code']) for (const engine of ['claude', 'codex', 'antigravity']) {
         for (const action of [false, true]) {
             const { ctx, opened, raised } = context()
             const entry = { desktopEntry: `singularity-sidebar-${tab}-${engine}`, live: null }

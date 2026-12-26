@@ -1,0 +1,6 @@
+#!/bin/sh
+# sudo for an agent that runs commands in a terminal of its own, where nobody
+# can type: the password is asked for in a window. scripts/antigravity.py puts
+# this folder first on PATH.
+export SUDO_ASKPASS="${SUDO_ASKPASS:-$HOME/.local/bin/sudo-askpass}"
+exec /usr/bin/sudo -A "$@"

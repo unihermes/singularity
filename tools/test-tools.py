@@ -139,6 +139,8 @@ class HookTests(unittest.TestCase):
                 qs + "services/RpcSession.qml": {"check-unused.py", "test-processes.mjs"},
                 qs + "services/CodexSession.qml": {"check-unused.py", "test-processes.mjs"},
                 qs + "services/HermesSession.qml": {"check-unused.py", "test-processes.mjs"},
+                qs + "services/AcpSession.qml": {"check-unused.py", "test-processes.mjs"},
+                qs + "services/AntigravitySession.qml": {"check-unused.py", "test-processes.mjs"},
                 "tools/qml-harness.mjs": {"test-settings.mjs", "test-processes.mjs"},
                 qs + "scripts/ollama-claude.py": {"test-ollama-claude.py", "check-syntax.py"},
                 "tools/test-ollama-claude.py": {"test-ollama-claude.py", "check-syntax.py"},
@@ -148,6 +150,8 @@ class HookTests(unittest.TestCase):
                 "tools/test-calendar-events.py": {"test-calendar-events.py", "check-syntax.py"},
                 "VERSION": {"test-version.py"},
                 "scripts/version.sh": {"test-version.py", "check-syntax.py"},
+                qs + "scripts/antigravity.py": {"test-antigravity.py", "check-syntax.py"},
+                "tools/test-antigravity.py": {"test-antigravity.py", "check-syntax.py"},
                 qs + "scripts/ai.py": {"test-ai.py", "check-syntax.py"},
                 "tools/test-ai.py": {"test-ai.py", "check-syntax.py"},
                 qs + "scripts/phone-link.py": {"test-phone-link.py", "check-syntax.py"},
@@ -161,7 +165,7 @@ class HookTests(unittest.TestCase):
                                                "test-js.mjs", "test-settings.mjs", "test-processes.mjs", "test-ai-host.py",
                                                "test-notification-routing.mjs", "test-state-paths.py", "check-hardware.sh",
                                                "test-tools.py", "test-platform.py", "test-ollama-claude.py",
-                                               "test-ollama-status.py", "test-calendar-events.py", "test-phone-link.py", "test-ai.py", "test-version.py",
+                                               "test-ollama-status.py", "test-calendar-events.py", "test-phone-link.py", "test-ai.py", "test-antigravity.py", "test-version.py",
                                                "test-viz-capture.py", "test-update.py", "test-wallpapers.py", "check-syntax.py"},
             }
             for staged, expected in cases.items():

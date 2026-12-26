@@ -745,16 +745,23 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   Code has the same prompt cards, with Ask first and Accept edits: Auto's safety check runs
   only on Anthropic's servers. A model that repeats the same
   command three times is told to stop.
-- **Heading** CLAUDE, CODEX or OLLAMA, with Reload, Pin, Center/Dock and × for the sidebar. Chat
+- **Antigravity** (`services/AntigravitySession.qml`, Google's `agy acp` through
+  `scripts/antigravity.py`) has the same transcript, attachments, cards, model, reasoning, plan
+  mode, usage and past conversations. It runs with settings of its own that ask before every
+  edit (`agy` in a terminal keeps the user's); Accept edits and Auto accept the ones inside
+  the folder, except files that run or unlock things (`.git`, `.ssh`, shell startup files).
+  A plan shows as a reply. `sudo` in its commands asks for the password in a window
+  (`scripts/sudo/sudo`, then `sudo-askpass`), except in Auto, whose sandbox rules sudo out.
+- **Heading** CLAUDE, CODEX, OLLAMA, HERMES or ANTIGRAVITY, with Reload, Pin, Center/Dock and × for the sidebar. Chat
   and Code follow as a segmented strip, a ● on a tab with something unread.
   Provider, model and reasoning choices open in floating, styled menus beside their controls.
   New and History sit above the composer. Reload saves state and reloads the
   sidebar when all sessions are idle.
 - **Usage** under the tabs: a meter each for the
-  five-hour and weekly windows of the tab's engine (Claude's or Codex's), used % and when it
+  five-hour and weekly windows of the tab's engine (Claude's, Codex's or Antigravity's), used % and when it
   resets (the time today, the weekday this week, else the date); alert
   colour from 90%. Read by `ai.py usage` (Claude's usage endpoint with
-  Claude Code's token; Codex's app server) every two minutes while
+  Claude Code's token; Codex's app server; `agy usage`) every two minutes while
   the sidebar shows, and after each reply's rate-limit event.
 - **Code's folder** as a row (a click lists the folders in its place,
   with a field for any other). Remove, on a listed folder's hover, takes it off the

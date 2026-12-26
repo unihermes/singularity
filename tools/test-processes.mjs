@@ -71,6 +71,7 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
             chat: { sessionId: 'chat' }, code: { sessionId: 'code' },
             chatCodex: { sessionId: 'chatCodex' }, codeCodex: { sessionId: 'codeCodex' },
             chatOllama: { sessionId: 'chatOllama' }, codeOllama: { sessionId: 'codeOllama' }, chatHermes: { sessionId: 'chatHermes' }, codeHermes: { sessionId: 'codeHermes' },
+            chatAntigravity: { sessionId: 'chatAntigravity' }, codeAntigravity: { sessionId: 'codeAntigravity' },
             saveTimer: { stop() { events.push('stop timer') } },
             view: {
                 waitForJob() { events.push('wait') },
@@ -93,7 +94,8 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
             assert.equal(saved.shown, true)
             assert.equal(saved.screen, 'DP-1')
             assert.equal(saved.models.codeCodex, 'gpt-6-astra')
-            assert.deepEqual(saved.sessions, { chat: 'chat', code: 'code', chatCodex: 'chatCodex', codeCodex: 'codeCodex', chatOllama: 'chatOllama', codeOllama: 'codeOllama', chatHermes: 'chatHermes', codeHermes: 'codeHermes' })
+            assert.deepEqual(saved.sessions, { chat: 'chat', code: 'code', chatCodex: 'chatCodex', codeCodex: 'codeCodex', chatOllama: 'chatOllama', codeOllama: 'codeOllama', chatHermes: 'chatHermes', codeHermes: 'codeHermes',
+                chatAntigravity: 'chatAntigravity', codeAntigravity: 'codeAntigravity' })
         }
     }
 })
@@ -214,9 +216,10 @@ function session(engine) {
             return data[i]
         }, setProperty: (i, key, value) => { rows.get(i)[key] = value } }
     const proc = { running: false, ready: false, write: line => writes.push(JSON.parse(line)), signal: n => signals.push(n) }
-    // Codex and Hermes keep their process in RpcSession
+    // the others keep their process in RpcSession
     const server = source(engine === 'Claude' ? 'ClaudeSession.qml' : 'RpcSession.qml')
-    const s = functions([source('AiSession.qml'), server, source(`${engine}Session.qml`)].join('\n'), {
+    const acp = ['Hermes', 'Antigravity'].includes(engine)
+    const s = functions([source('AiSession.qml'), server, acp ? source('AcpSession.qml') : '', source(`${engine}Session.qml`)].join('\n'), {
         rows, transcript: rows, proc, errors: { text: '' }, console: { warn() {} },
         queue: [], killing: false, stopping: false, initialized: false, resuming: false, threadReady: false,
         pending: {}, waiting: [], itemRows: {}, reasoningSource: {}, toolRows: {}, streamed: {}, streamIndex: {}, streamMsg: '', thinkingRows: [],
@@ -227,10 +230,12 @@ function session(engine) {
         tools: null, appendPrompt: '', extraArgs: [], nextId: 0, nextRequest: 0, cliMode: '',
         commandRunning: false, commandRow: -1, commandOutput: '', commandStopped: false, shellContext: '', generation: 0,
         commandProc: { running: false }, restartDue: false,
-        label: engine, envelope: engine === 'Hermes' ? { jsonrpc: '2.0' } : {}, initParams: {},
+        label: engine, envelope: acp ? { jsonrpc: '2.0' } : {}, initParams: {},
         readyNotice: engine === 'Codex' ? 'initialized' : '',
+        signInHint: '', sessionMeta: null, granted: {}, agentMode: 'default', effort: '', firstModel: '', firstEffort: '',
+        ownFiles: '/home/me/.gemini/antigravity-cli/brain/', guarded: new RegExp(source('AntigravitySession.qml').match(/guarded: \/(.+)\/\n/)[1]),
         hermesMode: 'default', replaying: false, skipping: false, callRows: {}, textRow: -1, textKind: '', turnStart: 0,
-        kindNames: { execute: 'Bash' },
+        kindNames: { execute: 'Bash', edit: 'Edit' },
         approval: 'never', sandbox: 'workspace-write', sandboxPolicy: {}, instructions: '',
         turnEnded: () => events.push('end'), rateLimit: () => events.push('limit'), asked: () => events.push('ask'),
     })
@@ -552,14 +557,15 @@ test('Native Quickshell loads the adapters and completes chained atomic writes',
 }, () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'singularity-qml-'))
     try {
-        for (const name of ['AiSession.qml', 'RpcSession.qml', 'ClaudeSession.qml', 'CodexSession.qml', 'HermesSession.qml',
-            'AtomicFileWrite.qml']) {
+        for (const name of ['AiSession.qml', 'RpcSession.qml', 'ClaudeSession.qml', 'CodexSession.qml', 'AcpSession.qml', 'HermesSession.qml',
+            'AntigravitySession.qml', 'AtomicFileWrite.qml']) {
             fs.writeFileSync(path.join(dir, name), source(name))
         }
         fs.writeFileSync(path.join(dir, 'qmldir'), [
             'singleton AtomicFileWrite 1.0 AtomicFileWrite.qml',
             'AiSession 1.0 AiSession.qml', 'ClaudeSession 1.0 ClaudeSession.qml',
             'RpcSession 1.0 RpcSession.qml',
+            'AcpSession 1.0 AcpSession.qml', 'AntigravitySession 1.0 AntigravitySession.qml',
             'CodexSession 1.0 CodexSession.qml', 'HermesSession 1.0 HermesSession.qml', ''
         ].join('\n'))
         const target = JSON.stringify(path.join(dir, 'config')), agent = JSON.stringify(path.join(dir, 'agent.mjs'))
@@ -568,7 +574,7 @@ test('Native Quickshell loads the adapters and completes chained atomic writes',
 const say = o => console.log(JSON.stringify(o))
 const answers = {
     initialize: {}, 'thread/start': { thread: { id: 't' }, model: 'm' }, 'turn/start': { turn: { id: 'u' } },
-    'session/new': { sessionId: 't', models: { currentModelId: 'custom:m' } }
+    'session/new': { sessionId: 't', models: { currentModelId: 'custom:m' }, configOptions: [{ id: 'model', currentValue: 'm' }] }
 }
 for await (const line of readline.createInterface({ input: process.stdin })) {
     const m = JSON.parse(line)
@@ -592,18 +598,20 @@ ShellRoot {
     function check(s) {
         var last = s.transcript.get(s.transcript.count - 1)
         if (last.text !== "hello" || !last.final || s.sessionId !== "t" || s.modelName !== "m") throw Error(s.label + " turn: " + JSON.stringify(last))
-        if (++ended === 2) console.log("NATIVE_AGENT_CHECK_PASSED")
+        if (++ended === 3) console.log("NATIVE_AGENT_CHECK_PASSED")
         finish()
     }
-    function finish() { if (ended === 2 && written) Qt.quit() }
+    function finish() { if (ended === 3 && written) Qt.quit() }
     CodexSession { id: codex; cwd: "/"; program: ["node", ${agent}]; onTurnEnded: shell.check(codex) }
     HermesSession { id: hermes; cwd: "/"; program: ["node", ${agent}]; onTurnEnded: shell.check(hermes) }
+    AntigravitySession { id: antigravity; cwd: "/"; program: ["node", ${agent}]; onTurnEnded: shell.check(antigravity) }
     Component.onCompleted: {
         claude.resume("saved", [{kind: "assistant", text: "history"}])
         if (claude.transcript.count !== 1) throw Error("resume failed")
         codex.reset()
         codex.send("hi")
         hermes.send("hi")
+        antigravity.send("hi")
         AtomicFileWrite.write({path: ${target}, transform: t => "one", done: (status, detail) => {
             if (status !== "ok") throw Error(status + detail)
             AtomicFileWrite.write({path: ${target}, transform: t => t + " two", done: status => {
@@ -687,8 +695,65 @@ test('Hermes replays a past session, drops what a reset interrupts and declines 
     assert.deepEqual(c.events, ['end'])
 })
 
+test('Antigravity sets its picks before a message and asks for edits only where its mode does not cover them', () => {
+    const c = session('Antigravity')
+    const answer = result => c.read({ id: c.writes.at(-1).id, result })
+    const options = (model, level) => ({ configOptions: [{ id: 'model', currentValue: model }, { id: 'thought_level', currentValue: level }] })
+    c.s.modelPick = 'hydrogen'
+    c.s.send('hi')
+    c.started()
+    answer({})
+    answer({ sessionId: 't', ...options('helium', 'high') })
+    assert.deepEqual([c.writes.at(-1).params.configId, c.writes.at(-1).params.value], ['model', 'hydrogen'])
+    // the new model came with another level: back to the one it started with
+    answer(options('hydrogen', 'low'))
+    assert.deepEqual([c.writes.at(-1).params.configId, c.writes.at(-1).params.value], ['thought_level', 'high'])
+    answer(options('hydrogen', 'high'))
+    assert.equal(c.writes.at(-1).method, 'session/prompt')
+
+    let id = 100
+    const ask = toolCall => {
+        c.read({ id: ++id, method: 'session/request_permission', params: { sessionId: 't', toolCall,
+            options: [{ optionId: 'yes', kind: 'allow_once' }, { optionId: 'no', kind: 'reject_once' }] } })
+        const last = c.writes.at(-1)
+        return last.id === id ? last.result.outcome.optionId : 'asked'
+    }
+    const edit = path => ask({ kind: 'edit', locations: [{ path }], content: [] })
+    const run = CommandLine => ask({ kind: 'execute', rawInput: { CommandLine } })
+    assert.equal(edit('/home/me/.gemini/antigravity-cli/brain/t/plan.md'), 'yes')
+    assert.equal(edit('/project/a.txt'), 'asked')
+    c.s.answer(id, 'always')
+    assert.equal(c.writes.at(-1).result.outcome.optionId, 'yes')
+    assert.equal(edit('/project/b.txt'), 'yes')
+    for (const path of ['/etc/hosts', '/project/../x', '/project/.git/hooks/pre-commit', '/projects/a', '/project/.bashrc'])
+        assert.equal(edit(path), 'asked', path)
+    assert.equal(run('ls'), 'asked')
+    assert.equal(c.s.asks.at(-1).title, 'ls')
+    c.s.answer(id, 'always')
+    assert.equal(run('ls'), 'yes')
+    assert.equal(run('ls; rm x'), 'asked')
+
+    c.s.asks = []
+    c.s.clearThread()
+    assert.equal(edit('/project/a.txt'), 'asked')
+    c.s.mode = 'acceptEdits'
+    assert.equal(edit('/project/a.txt'), 'yes')
+    assert.equal(run('ls'), 'asked')
+})
+
+test('Antigravity says how to sign in', () => {
+    const c = session('Antigravity')
+    c.s.signInHint = 'sign in'
+    c.s.send('hi')
+    c.started()
+    c.read({ id: c.writes.at(-1).id, result: {} })
+    c.read({ id: c.writes.at(-1).id, error: { code: -32000, message: 'Authentication required' } })
+    assert.equal(c.data.at(-1).text, 'sign in')
+    assert.equal(c.s.busy, false)
+})
+
 test('An agent that dies in a turn ends it with an error', () => {
-    for (const engine of ['Codex', 'Hermes']) {
+    for (const engine of ['Codex', 'Hermes', 'Antigravity']) {
         const c = session(engine)
         c.s.send('hi')
         c.started()

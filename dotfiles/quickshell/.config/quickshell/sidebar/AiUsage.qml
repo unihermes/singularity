@@ -1,5 +1,5 @@
 // The plan's limits under the sidebar's heading, for the engine on this
-// tab (Claude or Codex): the five-hour and weekly windows, each a meter with
+// tab (Claude, Codex or Antigravity): the five-hour and weekly windows, each a meter with
 // how much is used and when it resets. A limit with no reading is left out.
 
 import QtQuick
@@ -23,13 +23,14 @@ Column {
         return Qt.formatDate(d, "d MMM")
     }
 
-    // the engine on this tab: Codex's windows or Claude's
+    // the engine on this tab: Antigravity's limits, Codex's windows or Claude's
+    readonly property bool antigravity: Ai.antigravity(Ai.tab)
     readonly property var codexLimits: Ai.codexUsage || ({})
     readonly property bool codex: Ai.codex(Ai.tab)
-    readonly property bool hasReading: !Ai.ollama(Ai.tab) && !Ai.hermes(Ai.tab) && (codex ? Ai.codexUsage !== null : Ai.fiveHour >= 0 || Ai.sevenDay >= 0)
+    readonly property bool hasReading: !Ai.ollama(Ai.tab) && !Ai.hermes(Ai.tab) && (antigravity ? Ai.antigravityUsage.length > 0 : codex ? Ai.codexUsage !== null : Ai.fiveHour >= 0 || Ai.sevenDay >= 0)
 
     Repeater {
-        model: root.codex ? [
+        model: root.antigravity ? Ai.antigravityUsage : root.codex ? [
             { label: "5 hours", used: root.codexLimits.primary ? root.codexLimits.primary.used : -1,
               resets: root.codexLimits.primary ? root.codexLimits.primary.resets : 0 },
             { label: "Week", used: root.codexLimits.secondary ? root.codexLimits.secondary.used : -1,
