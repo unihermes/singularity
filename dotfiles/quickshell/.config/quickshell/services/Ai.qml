@@ -116,28 +116,29 @@ Singleton {
         // only while a tab is on it, since agy starts up for each reading
         if (antigravityAvailable && tabs.some(t => antigravity(t)) && !antigravityUsageProc.running) antigravityUsageProc.running = true
     }
-    // a helper that prints one JSON value; nothing is taken from a failed one
-    component JsonProcess: Process {
-        signal got(var value)
+    // a helper's output, null when it isn't JSON
+    function parsed(text) {
+        try { return JSON.parse(text) } catch (e) { return null }
+    }
+    Process {
+        id: antigravityUsageProc
+        command: ["python3", root.agy, "usage"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var value
-                try { value = JSON.parse(text) } catch (e) { return }
-                got(value)
+                var rows = root.parsed(text)
+                if (rows && rows.length > 0) root.antigravityUsage = rows
             }
         }
     }
-    JsonProcess {
-        id: antigravityUsageProc
-        command: ["python3", root.agy, "usage"]
-        onGot: rows => { if (rows.length > 0) root.antigravityUsage = rows }
-    }
-    JsonProcess {
+    Process {
         id: usageProc
         command: [root.py, "usage"]
-        onGot: u => {
-            if (u.five_hour) { root.fiveHour = u.five_hour.used; root.fiveHourResets = u.five_hour.resets }
-            if (u.seven_day) { root.sevenDay = u.seven_day.used; root.sevenDayResets = u.seven_day.resets }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var u = root.parsed(text) || {}
+                if (u.five_hour) { root.fiveHour = u.five_hour.used; root.fiveHourResets = u.five_hour.resets }
+                if (u.seven_day) { root.sevenDay = u.seven_day.used; root.sevenDayResets = u.seven_day.resets }
+            }
         }
     }
     Process {
@@ -259,18 +260,28 @@ Singleton {
         : ollamaModels.map(m => ({ value: "custom:" + m.value, text: "Ollama · " + m.text, short: m.text }))
             .filter(m => !hermesModels.some(h => h.value === m.value)))
     function refreshHermes() { if (hermesAvailable && !hermesModelsProc.running) hermesModelsProc.running = true }
-    JsonProcess {
+    Process {
         id: hermesModelsProc
         command: ["python3", Quickshell.shellPath("scripts/hermes-models.py"), root.sessions.codeHermes.command]
-        onGot: list => { if (list.length > 0) root.hermesModels = list }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var list = root.parsed(text)
+                if (list && list.length > 0) root.hermesModels = list
+            }
+        }
     }
     // Antigravity's models: [{ value, text, levels }]
     property var antigravityModels: []
     function refreshAntigravity() { if (antigravityAvailable && !antigravityModelsProc.running) antigravityModelsProc.running = true }
-    JsonProcess {
+    Process {
         id: antigravityModelsProc
         command: ["python3", root.agy, "models"]
-        onGot: list => { if (list.length > 0) root.antigravityModels = list }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var list = root.parsed(text)
+                if (list && list.length > 0) root.antigravityModels = list
+            }
+        }
     }
     // the engine's lists, on the way to a tab that uses it
     function refreshModels(e) {
@@ -926,16 +937,17 @@ Singleton {
                      service + " · " + tabNames[t] + ": " + title, body]
         p.running = true
     }
-    component Note: Process {
-        id: note
-        property string tab
+    function openFromNote(t, engine, text) { if (text.trim() === "default") openConversation(t, engine) }
+    Process {
+        id: chatNote
         property string engine: "claude"
-        stdout: StdioCollector {
-            onStreamFinished: if (text.trim() === "default") root.openConversation(note.tab, note.engine)
-        }
+        stdout: StdioCollector { onStreamFinished: root.openFromNote("chat", chatNote.engine, text) }
     }
-    Note { id: chatNote; tab: "chat" }
-    Note { id: codeNote; tab: "code" }
+    Process {
+        id: codeNote
+        property string engine: "claude"
+        stdout: StdioCollector { onStreamFinished: root.openFromNote("code", codeNote.engine, text) }
+    }
 
     Instantiator {
         model: [].concat(...root.tabs.map(t => Object.keys(root.engineNames).map(e => ({ tab: t, engine: e }))))
