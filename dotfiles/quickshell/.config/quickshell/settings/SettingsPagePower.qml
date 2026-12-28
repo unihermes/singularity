@@ -110,7 +110,7 @@ SettingsPage {
         var parts = [st === UPowerDeviceState.Charging ? "Charging"
             : st === UPowerDeviceState.Discharging ? "On battery"
             : st === UPowerDeviceState.FullyCharged ? "Full"
-            : "Not charging"]
+            : Battery.pluggedIn ? "Plugged in, not charging" : "Not charging"]
         if (st === UPowerDeviceState.Discharging && d.timeToEmpty > 0) parts.push(Format.duration(d.timeToEmpty) + " left")
         if (st === UPowerDeviceState.Charging && d.timeToFull > 0) parts.push(Format.duration(d.timeToFull) + " to full")
         if (ChargeLimits.mode === "Custom") parts.push("kept " + ChargeLimits.start + "–" + ChargeLimits.stop + "%")
@@ -279,7 +279,7 @@ SettingsPage {
     HeadCard {
         visible: Battery.present
         glyph: Battery.present && Battery.device.state === UPowerDeviceState.Charging
-            ? page.glyphs.charging : page.batteryGlyph(Battery.percent)
+            ? page.glyphs.charging : Battery.pluggedIn ? page.glyphs.plug : page.batteryGlyph(Battery.percent)
         title: Battery.percent + "%"
         lines: [page.batteryLine()]
     }

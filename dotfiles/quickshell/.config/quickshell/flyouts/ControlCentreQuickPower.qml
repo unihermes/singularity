@@ -18,7 +18,7 @@ Column {
 
     QuickRow {
         visible: Battery.present
-        icon: Battery.charging ? "󰂄" : "󰁹"
+        icon: Battery.glyph
         label: "Battery"
         trailing: Battery.percent + "%"
     }

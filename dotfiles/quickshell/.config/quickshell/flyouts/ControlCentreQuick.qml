@@ -39,7 +39,7 @@ Column {
                 spacing: Theme.spaceS
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Battery.charging ? "󰂄" : "󰁹"
+                    text: Battery.glyph
                     color: Theme.textStrong
                     font.family: Theme.fontIcon
                     font.pixelSize: Theme.fontIconSize

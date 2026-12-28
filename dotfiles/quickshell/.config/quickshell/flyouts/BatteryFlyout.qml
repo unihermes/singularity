@@ -21,7 +21,7 @@ FlyoutPanel {
     readonly property string stateWords: chargeState === UPowerDeviceState.Charging ? "Charging"
         : chargeState === UPowerDeviceState.Discharging ? "On battery"
         : chargeState === UPowerDeviceState.FullyCharged ? "Full"
-        : "Not charging"
+        : Battery.pluggedIn ? "Plugged in, not charging" : "Not charging"
     readonly property string timeWords: {
         var d = Battery.device
         if (chargeState === UPowerDeviceState.Discharging && d.timeToEmpty > 0)

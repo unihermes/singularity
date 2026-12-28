@@ -267,10 +267,10 @@ Item {
         id: battBtn
         fixedWidth: Theme.levelChipWidth
         visible: Battery.present && Settings.widgetVisible("battery")
-        // charging is all the glyph still needs to say; the
+        // the glyph (or word) says charging, plugged in or on battery; the
         // level is the bar's job
-        icon: Battery.charging ? "󰂄" : "󰁹"
-        word: "BAT"
+        icon: Battery.glyph
+        word: Battery.pluggedIn ? "AC" : "BAT"
         fillValue: Battery.percent / 100
         // Charging wins over the low warning on purpose: at 8%
         // and plugged in, the useful fact is that it's recovering.

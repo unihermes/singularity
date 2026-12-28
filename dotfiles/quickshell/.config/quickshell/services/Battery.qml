@@ -96,6 +96,11 @@ Singleton {
     // any USB-C port reports a supply, even while the battery drains. Full,
     // or held at the charge limit, is neither charging nor discharging.
     readonly property bool charging: present && device.state === UPowerDeviceState.Charging
+    // on the charger with nothing going in: full, or held at the charge limit
+    readonly property bool pluggedIn: present && (device.state === UPowerDeviceState.FullyCharged
+        || device.state === UPowerDeviceState.PendingCharge)
+    // bolt while charging, plug while only plugged in, plain on battery
+    readonly property string glyph: charging ? "󰂄" : pluggedIn ? "󰚥" : "󰁹"
 
     function sample() {
         if (!present || !historyFile.loadedOnce) return
