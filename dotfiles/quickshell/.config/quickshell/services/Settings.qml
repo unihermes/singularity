@@ -487,21 +487,6 @@ Singleton {
         if (["top", "bottom"].indexOf(y) >= 0) adapter.notifPositionY = y
     }
 
-    // Media and the visualizer are one Music module now, under the
-    // visualizer's key: a saved layout that still lists media drops it, and
-    // the module stays shown if either of the two was.
-    function foldMedia() {
-        var lay = adapter.barLayout || {}
-        var has = ["left", "centre", "right"].some(sec => (lay[sec] || []).indexOf("media") !== -1)
-        if (!has) return
-        var hidden = adapter.barHidden || []
-        var shown = hidden.indexOf("media") === -1 || hidden.indexOf("visualizer") === -1
-        adapter.barHidden = hidden.filter(k => k !== "media" && (k !== "visualizer" || !shown))
-        var out = {}
-        for (var sec in lay) out[sec] = (lay[sec] || []).filter(k => k !== "media")
-        adapter.barLayout = out
-    }
-
     // --- Bar Widgets ---------------------------------------------------
     // Order and visibility of the bar's modules, stored as what the user
     // changed and read through widgetOrder()/widgetVisible(), which merge in
@@ -1005,48 +990,6 @@ Singleton {
         adapter.plain = on
     }
 
-    // Plain was a bar shape, then Solid's option: either becomes the Plain
-    // switch, in the settings and the saved defaults
-    function foldPlain() {
-        var opts = adapter.styleOptions.split(",")
-        if (adapter.barStyle === "plain" || opts.indexOf("plain") !== -1) {
-            if (adapter.barStyle === "plain") adapter.barStyle = "full"
-            adapter.styleOptions = opts.filter(x => x !== "" && x !== "plain").join(",")
-            adapter.plain = true
-        }
-        var u = adapter.userDefaults || {}, all = {}, moved = false
-        for (var st in u) {
-            var d = Object.assign({}, u[st])
-            var o = (d.styleOptions || "").split(",")
-            if (d.barStyle === "plain" || o.indexOf("plain") !== -1) {
-                if (d.barStyle === "plain") d.barStyle = "full"
-                d.styleOptions = o.filter(x => x !== "" && x !== "plain").join(",")
-                d.plain = true
-                moved = true
-            }
-            all[st] = d
-        }
-        if (moved) adapter.userDefaults = all
-    }
-
-    // Ledger became Pane: the style, its saved default and its bar layout move over
-    function foldLedger() {
-        if (adapter.style === "ledger") adapter.style = "pane"
-        var u = adapter.userDefaults || {}, l = adapter.styleLayouts || {}
-        if (u.ledger !== undefined) {
-            var all = Object.assign({}, u)
-            if (all.pane === undefined) all.pane = all.ledger
-            delete all.ledger
-            adapter.userDefaults = all
-        }
-        if (l.ledger !== undefined) {
-            var lay = Object.assign({}, l)
-            if (lay.pane === undefined) lay.pane = lay.ledger
-            delete lay.ledger
-            adapter.styleLayouts = lay
-        }
-    }
-
     // A bar shape arrives with its edge gap: the default's when it's the
     // default's shape, the shape's usual one otherwise.
     function setBarStyle(v) {
@@ -1076,7 +1019,7 @@ Singleton {
         applyValues(defaults)
     }
 
-    // Validate hand-edited values after folding legacy spellings.
+    // Validate hand-edited values.
     function normalizeStored() {
         for (var key in Values.defaults) {
             var value = Values.stored(key, adapter[key])
@@ -1120,11 +1063,7 @@ Singleton {
             // code, which would take a newer choice for a bad value.
             if (Quickshell.env("SINGULARITY_AI_HOST") === String(Quickshell.processId)) return
             if (!Looks.looks[adapter.look]) adapter.look = Looks.fallback
-            // Flat gave way to Ubuntu
-            if (!Styles.get(adapter.style)) root.setStyle(adapter.style === "flat" ? "ubuntu" : Values.defaults.style)
-            root.foldMedia()
-            root.foldPlain()
-            root.foldLedger()
+            if (!Styles.get(adapter.style)) root.setStyle(Values.defaults.style)
             root.normalizeStored()
         }
         onLoadFailed: error => {
