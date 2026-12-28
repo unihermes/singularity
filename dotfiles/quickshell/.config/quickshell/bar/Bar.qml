@@ -95,8 +95,7 @@ PanelWindow {
         border.color: Theme.stroke
     }
 
-    // Ubuntu's pills: a rounded ground behind the status icons, and one
-    // behind the clock, each following its modules' span
+    // {x, w} from the first to the last visible one of these modules
     function keysSpan(keys) {
         var lo = Infinity, hi = -Infinity
         for (var i = 0; i < keys.length; i++) {
@@ -107,6 +106,8 @@ PanelWindow {
         }
         return hi < lo ? { x: 0, w: 0 } : { x: lo, w: hi - lo }
     }
+    // Ubuntu's pills: a rounded ground behind the status icons, and one
+    // behind the clock, each following its modules' span
     Repeater {
         model: [
             { opt: "statuspill", keys: ["bluetooth", "network", "volume", "brightness", "battery"] },
@@ -213,15 +214,7 @@ PanelWindow {
     function islandSpan(section) {
         if (section === "left") return { x: leftSlots.x, w: leftSlots.width }
         if (section === "right") return { x: rightSlots.x, w: rightSlots.width }
-        var lo = Infinity, hi = -Infinity
-        var o = centreSlots.order
-        for (var i = 0; i < o.length; i++) {
-            var it = slotItem(o[i])
-            if (!it || !it.visible) continue
-            lo = Math.min(lo, it.x)
-            hi = Math.max(hi, it.x + it.width)
-        }
-        return hi < lo ? { x: 0, w: 0 } : { x: centreSlots.x + lo, w: hi - lo }
+        return keysSpan(centreSlots.order)
     }
 
     // adapter.state (BlueZ's PowerState signals), not `enabled`, which
@@ -443,30 +436,20 @@ PanelWindow {
     // { source, glyph }, or null
     function workspaceApp(id) {
         var entryCount = DesktopEntries.applications.values.length
-        var wss = Hyprland.workspaces.values
-        for (var i = 0; i < wss.length; i++) {
-            if (wss[i].id !== id) continue
-            var tls = wss[i].toplevels.values
-            for (var j = 0; j < tls.length; j++) {
-                var ipc = tls[j].lastIpcObject
-                if (!ipc || !ipc.class || Apps.isShellWindow(tls[j])) continue
-                return { source: entryCount > 0 ? Apps.iconForClass(ipc.class) : "",
-                         glyph: Apps.glyphForWindow(ipc.class, ipc.title) }
-            }
-        }
-        return null
+        var win = workspaceToplevels(id).find(t => t.lastIpcObject && t.lastIpcObject.class && !Apps.isShellWindow(t))
+        if (!win) return null
+        var ipc = win.lastIpcObject
+        return { source: entryCount > 0 ? Apps.iconForClass(ipc.class) : "",
+                 glyph: Apps.glyphForWindow(ipc.class, ipc.title) }
     }
 
     function workspaceHasWindows(id) {
-        var wss = Hyprland.workspaces.values
-        for (var i = 0; i < wss.length; i++) {
-            if (wss[i].id !== id) continue
-            var tls = wss[i].toplevels.values
-            for (var j = 0; j < tls.length; j++)
-                if (!Apps.isShellWindow(tls[j])) return true
-            return false
-        }
-        return false
+        return workspaceToplevels(id).some(t => !Apps.isShellWindow(t))
+    }
+
+    function workspaceToplevels(id) {
+        var ws = Hyprland.workspaces.values.find(w => w.id === id)
+        return ws ? ws.toplevels.values : []
     }
 
     // every window on every workspace, for the workspace flyout
