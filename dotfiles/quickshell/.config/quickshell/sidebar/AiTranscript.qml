@@ -53,26 +53,6 @@ Item {
         font.pixelSize: Theme.fontSmall
     }
 
-    // a line of the transcript's own words: labels, times, buttons
-    component Caption: Text {
-        color: Theme.subtext
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
-        font.pixelSize: Theme.fontCaption
-    }
-    // text a drag selects
-    component Selectable: TextEdit {
-        readOnly: true
-        selectByMouse: true
-        wrapMode: TextEdit.Wrap
-        color: Theme.text
-        selectionColor: Theme.selectedStroke
-        selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-        font.family: Theme.fontText
-        font.weight: Theme.weightBody
-        font.pixelSize: Theme.fontBody
-    }
-
     // the colours the markdown's rich text is drawn in
     readonly property var ink: ({
         text: String(Theme.text), strong: String(Theme.textStrong), muted: String(Theme.subtext),
@@ -83,7 +63,7 @@ Item {
     // a reply's prose
     Component {
         id: textPart
-        Selectable {
+        AiSelectable {
             textFormat: TextEdit.RichText
             text: Markdown.html(parent.part.text, root.ink)
             onLinkActivated: link => Qt.openUrlExternally(link)
@@ -109,12 +89,12 @@ Item {
                 id: codeHead
                 width: parent.width
                 height: Theme.rowHeightDense
-                Caption {
+                AiCaption {
                     x: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
                     text: block.part.lang || "code"
                 }
-                Caption {
+                AiCaption {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
@@ -146,7 +126,7 @@ Item {
                 }
             }
 
-            Selectable {
+            AiSelectable {
                 id: codeText
                 x: Theme.spaceM
                 y: codeHead.height + Theme.spaceS
@@ -189,7 +169,7 @@ Item {
                 font.family: Theme.fontIcon
                 font.pixelSize: Theme.fontBody
             }
-            Caption {
+            AiCaption {
                 anchors.left: kindGlyph.right
                 anchors.leftMargin: Theme.spaceS
                 anchors.right: parent.right
@@ -203,7 +183,7 @@ Item {
                 font.pixelSize: Theme.fontBody
             }
 
-            Caption {
+            AiCaption {
                 x: Theme.spaceM
                 y: Theme.spaceM + Theme.rowHeightDense + Theme.spaceS
                 height: Theme.rowHeightDense
@@ -224,7 +204,7 @@ Item {
                         { label: "󰖟 Browser", act: "browser" },
                         { label: card.copied ? "󰄬 Copied" : "󰆏 Copy", act: "copy" }
                     ]
-                    Caption {
+                    AiCaption {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
@@ -334,7 +314,7 @@ Item {
                     height: Theme.sp(1)
                     color: Theme.strokeHover
                 }
-                Caption {
+                AiCaption {
                     id: dividerText
                     anchors.centerIn: parent
                     text: {
@@ -370,11 +350,11 @@ Item {
                         width: parent.width - Theme.spaceL * 2
                         spacing: Theme.spaceS
 
-                        Caption {
+                        AiCaption {
                             text: "YOU"
                         }
 
-                        Selectable {
+                        AiSelectable {
                             visible: entry.text !== ""
                             width: parent.width
                             text: entry.text
@@ -398,7 +378,7 @@ Item {
                             }
                         }
 
-                        Caption {
+                        AiCaption {
                             visible: entry.note !== ""
                             width: parent.width
                             elide: Text.ElideRight
@@ -414,7 +394,7 @@ Item {
                     width: loader.width
                     spacing: Theme.spaceS
 
-                    Caption {
+                    AiCaption {
                         text: "THINKING"
                     }
 
@@ -427,7 +407,7 @@ Item {
                             height: parent.height
                             color: Theme.muted
                         }
-                        Selectable {
+                        AiSelectable {
                             id: reasoningText
                             x: Theme.spaceL
                             width: parent.width - x
@@ -445,7 +425,7 @@ Item {
                     width: loader.width
                     spacing: Theme.spaceS
 
-                    Caption {
+                    AiCaption {
                         visible: !entry.final
                         text: "WORKING"
                     }
@@ -510,7 +490,7 @@ Item {
                             font.pixelSize: Theme.fontSmall
                         }
 
-                        Caption {
+                        AiCaption {
                             anchors.left: stateGlyph.right
                             anchors.right: chev.left
                             anchors.rightMargin: Theme.spaceS
@@ -560,7 +540,7 @@ Item {
                         radius: Theme.radiusInner
                         color: Theme.fieldFill
 
-                        Selectable {
+                        AiSelectable {
                             id: detailText
                             x: Theme.spaceM
                             y: Theme.spaceM
@@ -576,7 +556,7 @@ Item {
 
             Component {
                 id: noteRow
-                Caption {
+                AiCaption {
                     width: loader.width
                     wrapMode: Text.Wrap
                     horizontalAlignment: entry.kind === "note" ? Text.AlignHCenter : Text.AlignLeft
