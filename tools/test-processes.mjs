@@ -68,10 +68,7 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
             stateWriteFailed: false,
             tab: 'code', codeDir: '/project', models: { codeCodex: 'gpt-6-astra' }, reasoning: {},
             codeMode: 'auto', engines: { code: 'codex' }, shown: true, screen: { name: 'DP-1' },
-            chat: { sessionId: 'chat' }, code: { sessionId: 'code' },
-            chatCodex: { sessionId: 'chatCodex' }, codeCodex: { sessionId: 'codeCodex' },
-            chatOllama: { sessionId: 'chatOllama' }, codeOllama: { sessionId: 'codeOllama' }, chatHermes: { sessionId: 'chatHermes' }, codeHermes: { sessionId: 'codeHermes' },
-            chatAntigravity: { sessionId: 'chatAntigravity' }, codeAntigravity: { sessionId: 'codeAntigravity' },
+            sessions: { chat: { sessionId: 'chat' }, codeCodex: { sessionId: 'codeCodex' } },
             saveTimer: { stop() { events.push('stop timer') } },
             view: {
                 waitForJob() { events.push('wait') },
@@ -94,10 +91,29 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
             assert.equal(saved.shown, true)
             assert.equal(saved.screen, 'DP-1')
             assert.equal(saved.models.codeCodex, 'gpt-6-astra')
-            assert.deepEqual(saved.sessions, { chat: 'chat', code: 'code', chatCodex: 'chatCodex', codeCodex: 'codeCodex', chatOllama: 'chatOllama', codeOllama: 'codeOllama', chatHermes: 'chatHermes', codeHermes: 'codeHermes',
-                chatAntigravity: 'chatAntigravity', codeAntigravity: 'codeAntigravity' })
+            assert.deepEqual(saved.sessions, { chat: 'chat', codeCodex: 'codeCodex' })
         }
     }
+})
+
+test('Each tab and engine keeps a session, model and saved id under its own key', () => {
+    const text = source('Ai.qml')
+    const table = name => vm.runInNewContext('(' + text.split(`readonly property var ${name}: (`)[1].split(/\)\n/)[0] + ')',
+        new Proxy({}, { has: () => true, get: (_, id) => typeof id === 'string' ? { id, resumed: [], resume(v) { this.resumed.push(v) } } : undefined }))
+    const engineNames = table('engineNames'), sessions = table('sessions'), tabs = ['chat', 'code'], loaded = []
+    const s = functions(text, { engineNames, sessions, tabs, engines: {}, ownPastEngines: ['codex', 'hermes', 'antigravity'] })
+    const seen = new Set()
+    for (const t of tabs) for (const e of Object.keys(engineNames)) {
+        s.engines = { [t]: e }
+        const found = s.sessionFor(t)
+        assert.ok(found.id.toLowerCase().startsWith(t + (e === 'claude' ? '' : e)), `${t} ${e}: ${found.id}`)
+        seen.add(found.id)
+    }
+    assert.equal(seen.size, 10)
+    s.resumeIn = (target, id) => loaded.push([target.id, id])
+    s.restore({ chat: 'a', codeOllama: 'b', chatCodex: 'c', codeAntigravity: 'd' })
+    assert.deepEqual(loaded, [['chatSession', 'a'], ['codeOllamaSession', 'b']])
+    assert.deepEqual([sessions.chatCodex.resumed, sessions.codeAntigravity.resumed, sessions.codeHermes.resumed], [['c'], ['d'], []])
 })
 
 test('A removed Code folder stays off the list until it is opened again', () => {

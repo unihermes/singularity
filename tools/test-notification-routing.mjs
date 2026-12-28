@@ -10,7 +10,7 @@ function context() {
         Ai: { openConversation: (...args) => opened.push(args) },
         hidePopup: entry => hidden.push(entry),
         raiser: { restart: () => raised.push(true) } })
-    for (const name of ['openSidebar', 'activate', 'invoke']) {
+    for (const name of ['sidebarMatch', 'openSidebar', 'activate', 'invoke']) {
         const body = source.match(new RegExp('    function ' + name + '\\([^]*?\\n    }'))[0]
         vm.runInContext(body, ctx)
     }
@@ -48,7 +48,7 @@ test('sidebar completion notifications use the source service and retain their r
     for (const engine of ['claude', 'codex']) {
         const note = {}
         const ctx = vm.createContext({ shown: false, chatNote: note, codeNote: note,
-            tabNames: { chat: 'Chat', code: 'Code' },
+            tabNames: { chat: 'Chat', code: 'Code' }, engineNames: { claude: 'Claude', codex: 'Codex' },
             Quickshell: { shellPath: p => `/shell/${p}` } })
         vm.runInContext(ai.match(/    function notify\([^]*?\n    }/)[0], ctx)
         ctx.notify('code', engine, 'done', 'Finished')
@@ -64,7 +64,7 @@ test('sidebar completion notifications use the source service and retain their r
 test('Claude and Codex sidebar logos occupy the app icon slot, never the body image', () => {
     const ctx = vm.createContext({ Quickshell: { shellPath: p => `/shell/${p}` },
         pictureFor: n => n.image, desktopFor: () => null, isClaude: () => false })
-    for (const name of ['sidebarIcon', 'iconOf', 'pictureOf'])
+    for (const name of ['sidebarMatch', 'sidebarIcon', 'iconOf', 'pictureOf'])
         vm.runInContext(source.match(new RegExp('    function ' + name + '\\([^]*?\\n    }'))[0], ctx)
     for (const engine of ['claude', 'codex']) {
         for (const live of [null, { tracked: true, image: `file:///shell/sidebar/icons/${engine}.svg` }]) {

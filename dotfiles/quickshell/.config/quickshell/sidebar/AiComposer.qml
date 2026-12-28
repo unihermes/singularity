@@ -498,11 +498,9 @@ Column {
                     width: parent.width
                     elide: Text.ElideRight
                     text: root.session.busy ? "Queue a message…"
-                        : Ai.ollama(Ai.tab) ? "Ask Ollama…"
-                        : Ai.hermes(Ai.tab) ? "Ask Hermes…"
-                        : Ai.antigravity(Ai.tab) ? "Ask Antigravity…"
-                        : Ai.tab === "code" ? (Ai.codex("code") ? "Ask Codex…" : "Ask Claude Code…")
-                        : root.session.empty ? (Ai.codex("chat") ? "Ask Codex…" : "Ask Claude…") : "Reply…"
+                        : Ai.tab === "chat" && !root.session.empty && (Ai.codex("chat") || Ai.engines.chat === "claude") ? "Reply…"
+                        : Ai.tab === "code" && Ai.engines.code === "claude" ? "Ask Claude Code…"
+                        : "Ask " + Ai.engineNames[Ai.engines[Ai.tab]] + "…"
                     color: Theme.subtext
                     font: input.font
                 }

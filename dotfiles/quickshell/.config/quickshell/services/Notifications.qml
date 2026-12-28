@@ -234,10 +234,15 @@ Singleton {
 
     // --- a click: open what it's about ----------------------------------------
 
+    // [, tab, engine] of the sidebar's own notification (Ai.notify); null for any other
+    function sidebarMatch(entry) {
+        return entry.phone ? null : /^singularity-sidebar-(chat|code)-([a-z]+)$/.exec(entry.desktopEntry || "")
+    }
+
     // The sidebar's own notification opens its conversation there
     function openSidebar(entry) {
-        const match = /^singularity-sidebar-(chat|code)-(claude|codex|ollama|hermes|antigravity)$/.exec(entry.desktopEntry || "")
-        if (!match || entry.phone) return false
+        const match = sidebarMatch(entry)
+        if (!match) return false
         shown = false
         Ai.openConversation(match[1], match[2])
         return true
@@ -388,8 +393,7 @@ Singleton {
     // its app, else an installed app's going by its name, else Claude's for
     // Claude Code's through the terminal; "" for none
     function sidebarIcon(entry) {
-        if (entry.phone) return ""
-        const match = /^singularity-sidebar-(chat|code)-(claude|codex|ollama|hermes|antigravity)$/.exec(entry.desktopEntry || "")
+        const match = sidebarMatch(entry)
         return match ? "file://" + Quickshell.shellPath("sidebar/icons/" + match[2] + ".svg") : ""
     }
 

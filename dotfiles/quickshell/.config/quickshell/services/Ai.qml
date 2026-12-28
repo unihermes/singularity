@@ -42,23 +42,31 @@ Singleton {
     property string tab: "chat"
     readonly property var tabs: ["chat", "code"]
     readonly property var current: sessionFor(tab)
-    function sessionFor(t) {
-        if (hermes(t)) return t === "code" ? codeHermes : chatHermes
-        if (antigravity(t)) return t === "code" ? codeAntigravity : chatAntigravity
-        return ollama(t) ? (t === "code" ? codeOllama : chatOllama)
-            : t === "code" ? (codex(t) ? codeCodex : code) : (codex(t) ? chatCodex : chat)
-    }
-    readonly property var all: [chat, code, chatCodex, codeCodex, chatOllama, codeOllama, chatHermes, codeHermes, chatAntigravity, codeAntigravity]
+    // Every tab's conversation on every engine, by modelKey(). The keys are
+    // ai.json's too, for the models, reasoning and session ids.
+    readonly property var sessions: ({
+        chat: chatSession, code: codeSession,
+        chatCodex: chatCodexSession, codeCodex: codeCodexSession,
+        chatOllama: chatOllamaSession, codeOllama: codeOllamaSession,
+        chatHermes: chatHermesSession, codeHermes: codeHermesSession,
+        chatAntigravity: chatAntigravitySession, codeAntigravity: codeAntigravitySession,
+    })
+    readonly property var all: Object.values(sessions)
+    function keyFor(t, engine) { return engine === "claude" ? t : t + engineNames[engine] }
+    function modelKey(t) { return keyFor(t, engines[t]) }
+    function sessionFor(t) { return sessions[modelKey(t)] }
+    function unseenIn(t) { return Object.keys(engineNames).some(e => sessions[keyFor(t, e)].unseen) }
 
-    // Each tab chooses Claude, Codex, the local Ollama provider, Hermes or
-    // Antigravity.
+    // the engine each tab runs on
+    readonly property var engineNames: ({ claude: "Claude", codex: "Codex", ollama: "Ollama", hermes: "Hermes", antigravity: "Antigravity" })
     property var engines: ({ chat: "claude", code: "claude" })
     function codex(t) { return engines[t] === "codex" }
     function ollama(t) { return engines[t] === "ollama" }
     function hermes(t) { return engines[t] === "hermes" }
     function antigravity(t) { return engines[t] === "antigravity" }
     // the ones that list and load their own past conversations
-    function ownPast(t) { return codex(t) || hermes(t) || antigravity(t) }
+    readonly property var ownPastEngines: ["codex", "hermes", "antigravity"]
+    function ownPast(t) { return ownPastEngines.indexOf(engines[t]) !== -1 }
     readonly property bool codexAvailable: codexProbe.found
     readonly property bool hermesAvailable: hermesProbe.found
     readonly property bool antigravityAvailable: antigravityProbe.found
@@ -108,27 +116,28 @@ Singleton {
         // only while a tab is on it, since agy starts up for each reading
         if (antigravityAvailable && tabs.some(t => antigravity(t)) && !antigravityUsageProc.running) antigravityUsageProc.running = true
     }
-    Process {
-        id: antigravityUsageProc
-        command: ["python3", root.agy, "usage"]
+    // a helper that prints one JSON value; nothing is taken from a failed one
+    component JsonProcess: Process {
+        signal got(var value)
         stdout: StdioCollector {
             onStreamFinished: {
-                var rows
-                try { rows = JSON.parse(text) } catch (e) { return }
-                if (rows.length > 0) root.antigravityUsage = rows
+                var value
+                try { value = JSON.parse(text) } catch (e) { return }
+                got(value)
             }
         }
     }
-    Process {
+    JsonProcess {
+        id: antigravityUsageProc
+        command: ["python3", root.agy, "usage"]
+        onGot: rows => { if (rows.length > 0) root.antigravityUsage = rows }
+    }
+    JsonProcess {
         id: usageProc
         command: [root.py, "usage"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var u
-                try { u = JSON.parse(text) } catch (e) { return }
-                if (u.five_hour) { root.fiveHour = u.five_hour.used; root.fiveHourResets = u.five_hour.resets }
-                if (u.seven_day) { root.sevenDay = u.seven_day.used; root.sevenDayResets = u.seven_day.resets }
-            }
+        onGot: u => {
+            if (u.five_hour) { root.fiveHour = u.five_hour.used; root.fiveHourResets = u.five_hour.resets }
+            if (u.seven_day) { root.sevenDay = u.seven_day.used; root.sevenDayResets = u.seven_day.resets }
         }
     }
     Process {
@@ -176,10 +185,10 @@ Singleton {
     readonly property string py: Quickshell.shellPath("scripts/ai.py")
     readonly property string agy: Quickshell.shellPath("scripts/antigravity.py")
 
-    // saved; models by tab, and by tab + "Codex" for Codex's
+    // saved; models and reasoning by modelKey()
     property string codeDir: home
-    property var models: ({ chat: "", code: "", chatCodex: "", codeCodex: "" })
-    property var reasoning: ({ chat: "", code: "", chatCodex: "", codeCodex: "" })
+    property var models: ({})
+    property var reasoning: ({})
     function setReasoning(k, value) {
         var choices = Object.assign({}, reasoning)
         choices[k] = value
@@ -250,30 +259,18 @@ Singleton {
         : ollamaModels.map(m => ({ value: "custom:" + m.value, text: "Ollama · " + m.text, short: m.text }))
             .filter(m => !hermesModels.some(h => h.value === m.value)))
     function refreshHermes() { if (hermesAvailable && !hermesModelsProc.running) hermesModelsProc.running = true }
-    Process {
+    JsonProcess {
         id: hermesModelsProc
-        command: ["python3", Quickshell.shellPath("scripts/hermes-models.py"), root.codeHermes.command]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var list
-                try { list = JSON.parse(text) } catch (e) { return }
-                if (list.length > 0) root.hermesModels = list
-            }
-        }
+        command: ["python3", Quickshell.shellPath("scripts/hermes-models.py"), root.sessions.codeHermes.command]
+        onGot: list => { if (list.length > 0) root.hermesModels = list }
     }
     // Antigravity's models: [{ value, text, levels }]
     property var antigravityModels: []
     function refreshAntigravity() { if (antigravityAvailable && !antigravityModelsProc.running) antigravityModelsProc.running = true }
-    Process {
+    JsonProcess {
         id: antigravityModelsProc
         command: ["python3", root.agy, "models"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var list
-                try { list = JSON.parse(text) } catch (e) { return }
-                if (list.length > 0) root.antigravityModels = list
-            }
-        }
+        onGot: list => { if (list.length > 0) root.antigravityModels = list }
     }
     // the engine's lists, on the way to a tab that uses it
     function refreshModels(e) {
@@ -290,11 +287,15 @@ Singleton {
         }
         return ["", "low", "medium", "high", "xhigh", "max"].concat(codex(t) ? ["ultra"] : [])
     }
-    function modelKey(t) { return antigravity(t) ? t + "Antigravity" : hermes(t) ? t + "Hermes" : ollama(t) ? t + "Ollama" : codex(t) ? t + "Codex" : t }
     function modelChoicesFor(t) {
-        return antigravity(t) ? [{ value: "", text: "Default" }].concat(antigravityModels)
-            : hermes(t) ? [{ value: "", text: "Default" }].concat(hermesChoices)
-            : ollama(t) ? ollamaModels : codex(t) ? [{ value: "", text: "Default" }].concat(codexModels) : modelChoices
+        if (ollama(t)) return ollamaModels
+        var own = antigravity(t) ? antigravityModels : hermes(t) ? hermesChoices : codex(t) ? codexModels : null
+        return own ? [{ value: "", text: "Default" }].concat(own) : modelChoices
+    }
+
+    // the sidebar's own process (AiHost.qml), started when it isn't running
+    function callHost(...args) {
+        Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/ai_host.py"), Quickshell.shellPath("AiHost.qml"), ...args])
     }
 
     property real dismissedAt: 0
@@ -306,7 +307,7 @@ Singleton {
     function toggle(screen) {
         if (!hosted) {
             Notifications.shown = false
-            Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/ai_host.py"), Quickshell.shellPath("AiHost.qml"), "toggle", screen ? screen.name : ""])
+            callHost("toggle", screen ? screen.name : "")
             return
         }
         if (capturing) {
@@ -331,7 +332,7 @@ Singleton {
         if (tabs.indexOf(t) === -1) return
         if (!hosted) {
             Notifications.shown = false
-            Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/ai_host.py"), Quickshell.shellPath("AiHost.qml"), "open", t, engine])
+            callHost("open", t, engine)
             return
         }
         setEngine(t, engine)
@@ -344,7 +345,7 @@ Singleton {
 
     function close() {
         if (hosted) shown = false
-        else if (shown) Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/ai_host.py"), Quickshell.shellPath("AiHost.qml"), "close"])
+        else if (shown) callHost("close")
     }
 
     function setTab(t) {
@@ -368,7 +369,7 @@ Singleton {
     }
     // Code's mode, shared by both engines (Codex reads plan as Ask first)
     function setCodeMode(m) {
-        code.mode = m
+        sessions.code.mode = m
         if (codeMode !== m) { codeMode = m; save() }
     }
 
@@ -637,11 +638,7 @@ Singleton {
     function setCodeDir(dir) {
         dir = expandDir(dir)
         if (dir === "" || dir === codeDir) return
-        code.reset()
-        codeCodex.reset()
-        codeOllama.reset()
-        codeHermes.reset()
-        codeAntigravity.reset()
+        for (var e in engineNames) sessions[keyFor("code", e)].reset()
         codeDir = dir
         save()
     }
@@ -866,43 +863,30 @@ Singleton {
         if (primary || secondary) codexUsage = { primary: primary, secondary: secondary }
     }
 
-    readonly property alias chatOllama: chatOllamaSession
-    readonly property alias codeOllama: codeOllamaSession
-    readonly property alias chatHermes: chatHermesSession
-    readonly property alias codeHermes: codeHermesSession
-    readonly property alias chatAntigravity: chatAntigravitySession
-    readonly property alias codeAntigravity: codeAntigravitySession
-    readonly property alias chatCodex: chatCodexSession
-    readonly property alias codeCodex: codeCodexSession
-    readonly property alias chat: chatSession
-    readonly property alias code: codeSession
-
     CommandProbe { id: probe; name: "claude" }
     CommandProbe { id: codexProbe; name: "codex" }
     CommandProbe { id: ollamaCommand; name: "ollama" }
     CommandProbe { id: antigravityProbe; name: "agy" }
     // installed per user, off the shell's PATH
-    CommandProbe { id: hermesProbe; name: root.codeHermes.command }
+    CommandProbe { id: hermesProbe; name: root.sessions.codeHermes.command }
 
     // each tab's conversation is picked up again after a reload or restart
     function restore(ids) {
-        if (ids.chat) resumeIn(chat, ids.chat)
-        if (ids.code) resumeIn(code, ids.code)
-        if (ids.chatOllama) resumeIn(chatOllama, ids.chatOllama)
-        if (ids.codeOllama) resumeIn(codeOllama, ids.codeOllama)
-        // Codex's come back through its own app-server, started for it
-        if (ids.chatCodex) chatCodex.resume(ids.chatCodex)
-        if (ids.codeCodex) codeCodex.resume(ids.codeCodex)
-        if (ids.chatHermes) chatHermes.resume(ids.chatHermes)
-        if (ids.codeHermes) codeHermes.resume(ids.codeHermes)
-        if (ids.chatAntigravity) chatAntigravity.resume(ids.chatAntigravity)
-        if (ids.codeAntigravity) codeAntigravity.resume(ids.codeAntigravity)
+        for (var e in engineNames) {
+            for (var t of tabs) {
+                var key = keyFor(t, e)
+                if (!ids[key]) continue
+                // Claude Code's rows are read here, the others load their own
+                if (ownPastEngines.indexOf(e) === -1) resumeIn(sessions[key], ids[key])
+                else sessions[key].resume(ids[key])
+            }
+        }
     }
 
     Component.onCompleted: {
         Quickshell.execDetached(["mkdir", "-p", chatDir])
         if (hosted) refreshOllama()
-        if (!hosted) Quickshell.execDetached(["python3", Quickshell.shellPath("scripts/ai_host.py"), Quickshell.shellPath("AiHost.qml")])
+        else callHost()
     }
     FileView {
         path: root.hosted ? "" : Quickshell.env("XDG_RUNTIME_DIR") + "/singularity-ai-status.json"
@@ -924,10 +908,8 @@ Singleton {
     // a newer one takes over its Open.
     readonly property var tabNames: ({ chat: "Chat", code: "Code" })
     function notify(t, engine, title, body) {
-        if (shown) {
-            // you're looking at it: no popup, no sound
-            return
-        }
+        // you're looking at it: no popup, no sound
+        if (shown) return
         var p = t === "code" ? codeNote : chatNote
         // the prose only (no code or tables), markdown marks and line
         // breaks out, a couple of lines kept
@@ -937,103 +919,46 @@ Singleton {
         if (body.length > 160) body = body.slice(0, 157) + "…"
         p.running = false
         p.engine = engine
-        const service = ({ ollama: "Ollama", codex: "Codex", hermes: "Hermes", antigravity: "Antigravity" })[engine] || "Claude"
+        const service = engineNames[engine]
         const icon = Quickshell.shellPath("sidebar/icons/" + engine + ".svg")
         p.command = ["notify-send", "-a", service, "-i", icon, "-A", "default=Open",
                      "-h", "string:desktop-entry:singularity-sidebar-" + t + "-" + engine,
                      service + " · " + tabNames[t] + ": " + title, body]
         p.running = true
     }
-    function openFromNote(t, engine, text) {
-        if (text.trim() !== "default") return
-        openConversation(t, engine)
-    }
-    Process {
-        id: chatNote
+    component Note: Process {
+        id: note
+        property string tab
         property string engine: "claude"
-        stdout: StdioCollector { onStreamFinished: root.openFromNote("chat", chatNote.engine, text) }
+        stdout: StdioCollector {
+            onStreamFinished: if (text.trim() === "default") root.openConversation(note.tab, note.engine)
+        }
     }
-    Process {
-        id: codeNote
-        property string engine: "claude"
-        stdout: StdioCollector { onStreamFinished: root.openFromNote("code", codeNote.engine, text) }
-    }
-    Connections {
-        target: root.chat
-        function onTurnEnded() { root.notify("chat", "claude", "replied", root.chat.lastReply()) }
-        function onAsked(title) { root.notify("chat", "claude", "waiting for you", title) }
-    }
-    Connections {
-        target: root.code
-        function onTurnEnded() { root.notify("code", "claude", "done", root.code.lastReply()) }
-        function onAsked(title) { root.notify("code", "claude", "waiting for you", title) }
-    }
+    Note { id: chatNote; tab: "chat" }
+    Note { id: codeNote; tab: "code" }
 
-    Connections {
-        target: root.chatCodex
-        function onTurnEnded() { root.notify("chat", "codex", "replied", root.chatCodex.lastReply()) }
-        function onAsked(title) { root.notify("chat", "codex", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
+    Instantiator {
+        model: [].concat(...root.tabs.map(t => Object.keys(root.engineNames).map(e => ({ tab: t, engine: e }))))
+        Connections {
+            required property var modelData
+            target: root.sessions[root.keyFor(modelData.tab, modelData.engine)]
+            function onTurnEnded() { root.notify(modelData.tab, modelData.engine, modelData.tab === "chat" ? "replied" : "done", target.lastReply()) }
+            function onAsked(title) { root.notify(modelData.tab, modelData.engine, "waiting for you", title) }
+            function onSessionIdChanged() { root.save() }
+        }
     }
-    Connections {
-        target: root.codeCodex
-        function onTurnEnded() { root.notify("code", "codex", "done", root.codeCodex.lastReply()) }
-        function onAsked(title) { root.notify("code", "codex", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-
-    Connections {
-        target: root.chatOllama
-        function onTurnEnded() { root.notify("chat", "ollama", "replied", root.chatOllama.lastReply()) }
-        function onAsked(title) { root.notify("chat", "ollama", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-    Connections {
-        target: root.codeOllama
-        function onTurnEnded() { root.notify("code", "ollama", "done", root.codeOllama.lastReply()) }
-        function onAsked(title) { root.notify("code", "ollama", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-    Connections {
-        target: root.chatHermes
-        function onTurnEnded() { root.notify("chat", "hermes", "replied", root.chatHermes.lastReply()) }
-        function onAsked(title) { root.notify("chat", "hermes", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-    Connections {
-        target: root.codeHermes
-        function onTurnEnded() { root.notify("code", "hermes", "done", root.codeHermes.lastReply()) }
-        function onAsked(title) { root.notify("code", "hermes", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-    Connections {
-        target: root.chatAntigravity
-        function onTurnEnded() { root.notify("chat", "antigravity", "replied", root.chatAntigravity.lastReply()) }
-        function onAsked(title) { root.notify("chat", "antigravity", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-    Connections {
-        target: root.codeAntigravity
-        function onTurnEnded() { root.notify("code", "antigravity", "done", root.codeAntigravity.lastReply()) }
-        function onAsked(title) { root.notify("code", "antigravity", "waiting for you", title) }
-        function onSessionIdChanged() { root.save() }
-    }
-    Connections { target: root.chat; function onSessionIdChanged() { root.save() } }
-    Connections { target: root.code; function onSessionIdChanged() { root.save() } }
 
     // --- ai.json -------------------------------------------------------
 
     function save() { if (hosted) saveTimer.restart() }
 
     function writeState() {
+        var ids = {}
+        for (var key in sessions) ids[key] = sessions[key].sessionId
         view.setText(JSON.stringify({
             tab: root.tab, codeDir: root.codeDir, pinnedDirs: root.pinnedDirs, hiddenDirs: root.hiddenDirs, models: root.models, reasoning: root.reasoning, codeMode: root.codeMode,
             engines: root.engines, commandHistory: root.commandHistory, shown: root.shown, screen: root.screen ? root.screen.name : "",
-            sessions: { chat: root.chat.sessionId, code: root.code.sessionId,
-                        chatCodex: root.chatCodex.sessionId, codeCodex: root.codeCodex.sessionId,
-                        chatOllama: root.chatOllama.sessionId, codeOllama: root.codeOllama.sessionId,
-                        chatHermes: root.chatHermes.sessionId, codeHermes: root.codeHermes.sessionId,
-                        chatAntigravity: root.chatAntigravity.sessionId, codeAntigravity: root.codeAntigravity.sessionId }
+            sessions: ids
         }, null, 2) + "\n")
     }
 
@@ -1079,12 +1004,11 @@ Singleton {
                 root.hiddenDirs = d.hiddenDirs.filter(p => typeof p === "string" && p !== "")
             if (Array.isArray(d.commandHistory))
                 root.commandHistory = d.commandHistory.filter(c => typeof c === "string" && c.trim() !== "").slice(0, 100)
-            if (d.models && typeof d.models === "object")
-                root.models = Object.assign({ chat: "", code: "", chatCodex: "", codeCodex: "" }, d.models)
-            if (d.reasoning && typeof d.reasoning === "object")
-                root.reasoning = Object.assign({ chat: "", code: "", chatCodex: "", codeCodex: "" }, d.reasoning)
-            if (d.engines && typeof d.engines === "object")
-                root.engines = Object.assign({ chat: "claude", code: "claude" }, d.engines)
+            if (d.models && typeof d.models === "object") root.models = d.models
+            if (d.reasoning && typeof d.reasoning === "object") root.reasoning = d.reasoning
+            var on = d.engines || {}
+            root.engines = { chat: on.chat in root.engineNames ? on.chat : "claude",
+                             code: on.code in root.engineNames ? on.code : "claude" }
             if (root.modeChoices.some(c => c.value === d.codeMode)) root.codeMode = d.codeMode
             if (d.sessions && typeof d.sessions === "object") root.restore(d.sessions)
             if (d.shown === true) {
