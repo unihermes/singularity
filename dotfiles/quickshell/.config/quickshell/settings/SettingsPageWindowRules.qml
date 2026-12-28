@@ -118,22 +118,27 @@ SettingsPage {
     // The popup switches, as { block, over, remember }, each on unless false.
     readonly property string popupsPath: Settings.stateDir + "/popups.json"
     property var popupOpts: ({ block: true, over: true, remember: true })
-    function setPopupOpt(key, on) {
+    function setPopupOpt(key, on) { patchState(popupsFile, cur => { cur[key] = on }, "") }
+
+    // Change one of the state files that hold an object, on top of what's
+    // in it when the write runs, so an edit by hand isn't lost.
+    function patchState(file, change, message) {
+        var path = String(file.path)
         AtomicFileWrite.write({
-            path: popupsPath,
+            path: path,
             transform: text => {
-                var cur = {}
-                try { cur = text.trim() === "" ? {} : JSON.parse(text) } catch (e) { return null }
-                if (typeof cur !== "object" || Array.isArray(cur)) return null
-                cur[key] = on
+                var cur = text.trim() === "" ? {} : JSON.parse(text)
+                if (typeof cur !== "object" || cur === null || Array.isArray(cur)) return null
+                change(cur)
                 return JSON.stringify(cur, null, 2) + "\n"
             },
-            refusal: "popups.json isn't valid JSON; fix it by hand first",
+            refusal: path.split("/").pop() + " isn't valid JSON; fix it by hand first",
             after: "hyprctl reload config-only >/dev/null",
             done: (status, detail) => {
                 if (status !== "ok" && status !== "unchanged")
-                    page.say(status === "refused" ? detail : "Couldn't write " + page.popupsPath, true)
-                popupsFile.reload()
+                    page.say(status === "refused" ? detail : "Couldn't write " + path, true)
+                else if (message !== "") page.say(message, false)
+                file.reload()
             }
         })
     }
@@ -142,30 +147,13 @@ SettingsPage {
     readonly property string layoutsPath: Settings.stateDir + "/workspace-layouts.json"
     property var layouts: ({})
 
-    // Set one workspace's pin ("" to unpin) on top of whatever the file
-    // holds when the write runs, so a pin set by hand isn't lost.
+    // Set one workspace's pin ("" to unpin)
     function setLayout(ws, mode) {
-        var key = String(ws)
-        AtomicFileWrite.write({
-            path: layoutsPath,
-            transform: text => {
-                var cur = {}
-                try { cur = text.trim() === "" ? {} : JSON.parse(text) } catch (e) { return null }
-                if (typeof cur !== "object" || Array.isArray(cur)) return null
-                if (mode === "") delete cur[key]
-                else cur[key] = mode
-                return JSON.stringify(cur, null, 2) + "\n"
-            },
-            refusal: "workspace-layouts.json isn't valid JSON; fix it by hand first",
-            after: "hyprctl reload config-only >/dev/null",
-            done: (status, detail) => {
-                if (status === "ok" || status === "unchanged")
-                    page.say("Workspace " + key + (mode === "" ? " follows SUPER+M"
-                        : " pinned to " + (mode === "monocle" ? "monocle" : "tiled")), false)
-                else page.say(status === "refused" ? detail : "Couldn't write " + page.layoutsPath, true)
-                layoutsFile.reload()
-            }
-        })
+        patchState(layoutsFile, cur => {
+            if (mode === "") delete cur[ws]
+            else cur[ws] = mode
+        }, "Workspace " + ws + (mode === "" ? " follows SUPER+M"
+            : " pinned to " + (mode === "monocle" ? "monocle" : "tiled")))
     }
 
     readonly property string typed: classInput.text.trim()
@@ -357,10 +345,7 @@ SettingsPage {
             page.rules = parsed || []
             if (parsed === null) page.say("window-rules.json isn't valid JSON, so no rules are shown", true)
         }
-        onLoadFailed: {
-            var parsed = page.parseRules(defaultsFile.text())
-            page.rules = parsed || []
-        }
+        onLoadFailed: page.rules = page.parseRules(defaultsFile.text()) || []
     }
 
     FileView {
