@@ -85,9 +85,9 @@ Singleton {
     // status hues never follow the wallpaper, so they always read
     readonly property color good:    Settings.colourGood || readable(look.good)
     readonly property color alert:   Settings.colourAlert || readable(look.alert)
-    // the battery's level while plugged in but not charging: amber, apart
+    // the battery's level while plugged in but not charging: cyan, apart
     // from good (charging) and alert (low)
-    readonly property color plugged: readable("#b08d4f")
+    readonly property color plugged: readable("#3f9fbf")
 
     // the look's one hue, for marks (ticks, focus, current item); in
     // wallpaper mode the palette's accent (Muted), or its bright without one
