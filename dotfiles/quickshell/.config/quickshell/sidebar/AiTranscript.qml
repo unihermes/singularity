@@ -53,6 +53,26 @@ Item {
         font.pixelSize: Theme.fontSmall
     }
 
+    // a line of the transcript's own words: labels, times, buttons
+    component Caption: Text {
+        color: Theme.subtext
+        font.family: Theme.fontText
+        font.weight: Theme.weightBody
+        font.pixelSize: Theme.fontCaption
+    }
+    // text a drag selects
+    component Selectable: TextEdit {
+        readOnly: true
+        selectByMouse: true
+        wrapMode: TextEdit.Wrap
+        color: Theme.text
+        selectionColor: Theme.selectedStroke
+        selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
+        font.family: Theme.fontText
+        font.weight: Theme.weightBody
+        font.pixelSize: Theme.fontBody
+    }
+
     // the colours the markdown's rich text is drawn in
     readonly property var ink: ({
         text: String(Theme.text), strong: String(Theme.textStrong), muted: String(Theme.subtext),
@@ -63,18 +83,9 @@ Item {
     // a reply's prose
     Component {
         id: textPart
-        TextEdit {
-            readOnly: true
-            selectByMouse: true
-            wrapMode: TextEdit.Wrap
+        Selectable {
             textFormat: TextEdit.RichText
             text: Markdown.html(parent.part.text, root.ink)
-            color: Theme.text
-            selectionColor: Theme.selectedStroke
-            selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-            font.family: Theme.fontText
-            font.weight: Theme.weightBody
-            font.pixelSize: Theme.fontBody
             onLinkActivated: link => Qt.openUrlExternally(link)
 
             HoverHandler {
@@ -98,24 +109,17 @@ Item {
                 id: codeHead
                 width: parent.width
                 height: Theme.rowHeightDense
-                Text {
+                Caption {
                     x: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
                     text: block.part.lang || "code"
-                    color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
-                    font.pixelSize: Theme.fontCaption
                 }
-                Text {
+                Caption {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
                     text: block.copied ? "󰄬 Copied" : "󰆏 Copy"
                     color: copyMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
-                    font.pixelSize: Theme.fontCaption
                     MouseArea {
                         id: copyMouse
                         anchors.fill: parent
@@ -142,21 +146,15 @@ Item {
                 }
             }
 
-            TextEdit {
+            Selectable {
                 id: codeText
                 x: Theme.spaceM
                 y: codeHead.height + Theme.spaceS
                 width: parent.width - Theme.spaceM * 2
-                readOnly: true
-                selectByMouse: true
                 wrapMode: TextEdit.WrapAnywhere
                 textFormat: TextEdit.PlainText
                 text: block.part.code
                 color: Theme.textStrong
-                selectionColor: Theme.selectedStroke
-                selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
                 font.pixelSize: Theme.fontSmall
             }
         }
@@ -191,7 +189,7 @@ Item {
                 font.family: Theme.fontIcon
                 font.pixelSize: Theme.fontBody
             }
-            Text {
+            Caption {
                 anchors.left: kindGlyph.right
                 anchors.leftMargin: Theme.spaceS
                 anchors.right: parent.right
@@ -202,21 +200,15 @@ Item {
                 elide: Text.ElideRight
                 text: card.part.title || "Artifact"
                 color: Theme.textStrong
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
                 font.pixelSize: Theme.fontBody
             }
 
-            Text {
+            Caption {
                 x: Theme.spaceM
                 y: Theme.spaceM + Theme.rowHeightDense + Theme.spaceS
                 height: Theme.rowHeightDense
                 verticalAlignment: Text.AlignVCenter
                 text: card.part.done ? card.kind[1] : card.kind[1] + " · Writing…"
-                color: Theme.subtext
-                font.family: Theme.fontText
-                font.weight: Theme.weightBody
-                font.pixelSize: Theme.fontCaption
             }
             Row {
                 anchors.right: parent.right
@@ -232,14 +224,11 @@ Item {
                         { label: "󰖟 Browser", act: "browser" },
                         { label: card.copied ? "󰄬 Copied" : "󰆏 Copy", act: "copy" }
                     ]
-                    Text {
+                    Caption {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
                         color: actMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
-                        font.pixelSize: Theme.fontCaption
                         MouseArea {
                             id: actMouse
                             anchors.fill: parent
@@ -345,7 +334,7 @@ Item {
                     height: Theme.sp(1)
                     color: Theme.strokeHover
                 }
-                Text {
+                Caption {
                     id: dividerText
                     anchors.centerIn: parent
                     text: {
@@ -353,10 +342,6 @@ Item {
                         var time = new Date(entry.timestamp)
                         return isNaN(time.getTime()) ? "" : Qt.formatTime(time, "h:mm AP")
                     }
-                    color: Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
-                    font.pixelSize: Theme.fontCaption
                 }
             }
 
@@ -385,27 +370,15 @@ Item {
                         width: parent.width - Theme.spaceL * 2
                         spacing: Theme.spaceS
 
-                        Text {
+                        Caption {
                             text: "YOU"
-                            color: Theme.subtext
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
-                            font.pixelSize: Theme.fontCaption
                         }
 
-                        TextEdit {
+                        Selectable {
                             visible: entry.text !== ""
                             width: parent.width
-                            readOnly: true
-                            selectByMouse: true
-                            wrapMode: TextEdit.Wrap
                             text: entry.text
                             color: Theme.textStrong
-                            selectionColor: Theme.selectedStroke
-                            selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
-                            font.pixelSize: Theme.fontBody
                         }
 
                         Row {
@@ -425,15 +398,11 @@ Item {
                             }
                         }
 
-                        Text {
+                        Caption {
                             visible: entry.note !== ""
                             width: parent.width
                             elide: Text.ElideRight
                             text: "󰁦 " + entry.note
-                            color: Theme.subtext
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
-                            font.pixelSize: Theme.fontCaption
                         }
                     }
                 }
@@ -445,12 +414,8 @@ Item {
                     width: loader.width
                     spacing: Theme.spaceS
 
-                    Text {
+                    Caption {
                         text: "THINKING"
-                        color: Theme.subtext
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
-                        font.pixelSize: Theme.fontCaption
                     }
 
                     Item {
@@ -462,20 +427,12 @@ Item {
                             height: parent.height
                             color: Theme.muted
                         }
-                        TextEdit {
+                        Selectable {
                             id: reasoningText
                             x: Theme.spaceL
                             width: parent.width - x
-                            readOnly: true
-                            selectByMouse: true
-                            wrapMode: TextEdit.Wrap
                             textFormat: TextEdit.PlainText
                             text: entry.text
-                            color: Theme.text
-                            selectionColor: Theme.selectedStroke
-                            selectedTextColor: Theme.hasAccent ? Theme.textOnAccent : Theme.textStrong
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
                             font.pixelSize: Theme.fontSmall
                         }
                     }
@@ -488,13 +445,9 @@ Item {
                     width: loader.width
                     spacing: Theme.spaceS
 
-                    Text {
+                    Caption {
                         visible: !entry.final
                         text: "WORKING"
-                        color: Theme.subtext
-                        font.family: Theme.fontText
-                        font.weight: Theme.weightBody
-                        font.pixelSize: Theme.fontCaption
                     }
 
                     Item {
@@ -557,7 +510,7 @@ Item {
                             font.pixelSize: Theme.fontSmall
                         }
 
-                        Text {
+                        Caption {
                             anchors.left: stateGlyph.right
                             anchors.right: chev.left
                             anchors.rightMargin: Theme.spaceS
@@ -565,8 +518,6 @@ Item {
                             elide: Text.ElideMiddle
                             text: root.session.oneLine(entry.detail)
                             color: toolMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
                             font.pixelSize: Theme.fontSmall
                         }
 
@@ -609,20 +560,14 @@ Item {
                         radius: Theme.radiusInner
                         color: Theme.fieldFill
 
-                        TextEdit {
+                        Selectable {
                             id: detailText
                             x: Theme.spaceM
                             y: Theme.spaceM
                             width: parent.width - Theme.spaceM * 2
-                            readOnly: true
-                            selectByMouse: true
                             wrapMode: TextEdit.WrapAnywhere
                             textFormat: TextEdit.RichText
                             text: entry.open ? root.styled(entry.body, entry.result) : ""
-                            color: Theme.text
-                            selectionColor: Theme.selectedStroke
-                            font.family: Theme.fontText
-                            font.weight: Theme.weightBody
                             font.pixelSize: Theme.fontCaption
                         }
                     }
@@ -631,14 +576,12 @@ Item {
 
             Component {
                 id: noteRow
-                Text {
+                Caption {
                     width: loader.width
                     wrapMode: Text.Wrap
                     horizontalAlignment: entry.kind === "note" ? Text.AlignHCenter : Text.AlignLeft
                     text: (entry.kind === "error" ? "󰀦  " : "") + entry.text
                     color: entry.kind === "error" ? Theme.alert : Theme.subtext
-                    font.family: Theme.fontText
-                    font.weight: Theme.weightBody
                     font.pixelSize: Theme.fontSmall
                 }
             }
