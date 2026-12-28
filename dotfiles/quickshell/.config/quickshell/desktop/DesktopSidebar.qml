@@ -360,7 +360,7 @@ PanelWindow {
             visible: Battery.present
             title: "BATTERY"
             Bar {
-                label: Battery.charging ? "Charging" : "On battery"
+                label: Battery.charging ? "Charging" : Battery.discharging ? "On battery" : "Plugged in"
                 frac: Battery.percent / 100
             }
         }

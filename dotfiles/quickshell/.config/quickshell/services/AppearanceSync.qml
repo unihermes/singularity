@@ -494,7 +494,7 @@ Scope {
         if (Settings.lockNotifs && Notifications.unread > 0)
             out.push("󰂚  " + Notifications.unread + " unread")
         if (Settings.lockBattery && Battery.present)
-            out.push((Battery.discharging ? "󰁹  " : "󰂄  ") + Battery.percent + "%")
+            out.push((Battery.charging ? "󰂄  " : "󰁹  ") + Battery.percent + "%")
         return out.join("\n")
     }
     onLockInfoChanged: lockInfoWrite.restart()

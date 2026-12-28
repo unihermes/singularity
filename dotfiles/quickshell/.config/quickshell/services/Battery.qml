@@ -92,8 +92,10 @@ Singleton {
         }
         return history.slice(start)
     }
-    readonly property bool charging: present && (device.state === UPowerDeviceState.Charging
-        || device.state === UPowerDeviceState.FullyCharged || device.state === UPowerDeviceState.PendingCharge)
+    // The battery's own state, not UPower.onBattery: that is false whenever
+    // any USB-C port reports a supply, even while the battery drains. Full,
+    // or held at the charge limit, is neither charging nor discharging.
+    readonly property bool charging: present && device.state === UPowerDeviceState.Charging
 
     function sample() {
         if (!present || !historyFile.loadedOnce) return

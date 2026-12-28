@@ -7,7 +7,6 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Bluetooth
 import Quickshell.Widgets
-import Quickshell.Services.UPower
 import QtQuick
 import "../services"
 import "../flyouts"
@@ -270,13 +269,13 @@ Item {
         visible: Battery.present && Settings.widgetVisible("battery")
         // charging is all the glyph still needs to say; the
         // level is the bar's job
-        icon: UPower.onBattery ? "󰁹" : "󰂄"
+        icon: Battery.charging ? "󰂄" : "󰁹"
         word: "BAT"
         fillValue: Battery.percent / 100
         // Charging wins over the low warning on purpose: at 8%
         // and plugged in, the useful fact is that it's recovering.
         fillColor: {
-            if (!UPower.onBattery) return Theme.good
+            if (Battery.charging) return Theme.good
             if (Battery.percent <= 20) return Theme.alert
             return Theme.gaugeFill
         }

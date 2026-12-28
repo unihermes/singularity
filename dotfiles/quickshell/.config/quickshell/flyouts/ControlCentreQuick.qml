@@ -5,7 +5,6 @@
 
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Services.UPower
 import QtQuick
 import "../services"
 
@@ -40,7 +39,7 @@ Column {
                 spacing: Theme.spaceS
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: UPower.onBattery ? "󰁹" : "󰂄"
+                    text: Battery.charging ? "󰂄" : "󰁹"
                     color: Theme.textStrong
                     font.family: Theme.fontIcon
                     font.pixelSize: Theme.fontIconSize
