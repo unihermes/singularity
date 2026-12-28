@@ -236,13 +236,17 @@ ShellRoot {
 
     AppearanceSync {}
 
-    // SUPER+W (`qs ipc call overlay toggle`). A signal, because the overlays
-    // live per screen inside Variants; only the focused screen's acts.
-    signal workspaceOverlayToggled()
+    // The scope of the screen with keyboard focus, null while there is none:
+    // what a keybind opens goes there.
+    function focusedScope() { return screens.instances.find(s => s.isFocusedScreen()) || null }
+    function toggleOverlay() { focusedScope()?.toggle("workspaceoverlay") }
+    function toggleLauncher(mode) { focusedScope()?.toggleLauncher(mode) }
+    function toast(icon, text) { focusedScope()?.showModeToast(icon, text) }
 
+    // SUPER+W (`qs ipc call overlay toggle`)
     IpcHandler {
         target: "overlay"
-        function toggle(): void { root.workspaceOverlayToggled() }
+        function toggle(): void { root.toggleOverlay() }
         function close(): void {
             for (const s of screens.instances)
                 if (s.openFlyout === "workspaceoverlay") s.openFlyout = ""
@@ -251,27 +255,31 @@ ShellRoot {
 
     // SUPER+M, from windows.lua: `qs ipc call layout <mode>`. Toasted on
     // the focused screen.
-    signal layoutModeChanged(string mode)
-
     IpcHandler {
         target: "layout"
-        function set(mode: string): void { root.layoutModeChanged(mode) }
+        function set(mode: string): void {
+            const monocle = mode === "monocle"
+            root.toast(monocle ? "󰊓" : "󰕴", monocle ? "MONOCLE" : "DWINDLE")
+        }
     }
 
     // Caps/Num Lock, from binds.lua: `qs ipc call locks changed caps|num`.
     // The bind fires on press, before xkb updates, so the shell flips its
     // own copy and toasts it; the real state is read back at startup and
     // a second after the last toggle, correcting any drift.
-    signal lockKeyChanged(string key, bool on)
-
     property var lockState: ({ caps: false, num: false })
+
+    function toastLock(key) {
+        toast(key === "caps" ? "󰘲" : "󰎠",
+            (key === "caps" ? "CAPS LOCK " : "NUM LOCK ") + (lockState[key] ? "ON" : "OFF"))
+    }
 
     IpcHandler {
         target: "locks"
         function changed(key: string): void {
             if (key !== "caps" && key !== "num") return
             root.lockState[key] = !root.lockState[key]
-            root.lockKeyChanged(key, root.lockState[key])
+            root.toastLock(key)
             lockResync.restart()
         }
     }
@@ -298,7 +306,7 @@ ShellRoot {
                 for (const key of ["caps", "num"]) {
                     if (real[key] === root.lockState[key]) continue
                     root.lockState[key] = real[key]
-                    if (lockProbe.primed) root.lockKeyChanged(key, real[key])
+                    if (lockProbe.primed) root.toastLock(key)
                 }
                 lockProbe.primed = true
             }
@@ -306,22 +314,19 @@ ShellRoot {
     }
 
     // The lid, from lid.sh after its debounce: `qs ipc call lid changed closed|open`
-    signal lidChanged(bool closed)
-
     IpcHandler {
         target: "lid"
         function changed(state: string): void {
             if (state !== "closed" && state !== "open") return
-            root.lidChanged(state === "closed")
+            const closed = state === "closed"
+            root.toast(closed ? "󰛧" : "󰌢", closed ? "LID CLOSED" : "LID OPEN")
         }
     }
 
     // The launcher: `qs ipc call launcher toggle apps|clipboard`
-    signal launcherToggled(string mode)
-
     IpcHandler {
         target: "launcher"
-        function toggle(mode: string): void { root.launcherToggled(mode) }
+        function toggle(mode: string): void { root.toggleLauncher(mode) }
     }
 
     // The Claude sidebar on the focused screen: `qs ipc call claude toggle`
@@ -363,7 +368,7 @@ ShellRoot {
         running: Settings.fresh
         onTriggered: {
             if (welcomed.text() !== "") return
-            const s = screens.instances.find(s => s.isFocusedScreen()) || screens.instances[0]
+            const s = root.focusedScope() || screens.instances[0]
             if (!s) { restart(); return }
             s.openFlyout = "welcome"
             welcomed.setText("shown\n")
@@ -372,36 +377,42 @@ ShellRoot {
 
     // A bar module's flyout on the focused screen, for a bind:
     // `qs ipc call flyout toggle controlcentre`
-    signal flyoutToggled(string name)
-
     IpcHandler {
         target: "flyout"
-        function toggle(name: string): void { root.flyoutToggled(name) }
+        function toggle(name: string): void {
+            const scope = root.focusedScope()
+            if (scope) scope.toggleFlyout(name, scope.barWindow.widgetItem(name))
+        }
     }
 
     // Edit mode on the focused screen's bar: `qs ipc call bar edit`
-    signal barEditRequested()
-
     IpcHandler {
         target: "bar"
-        function edit(): void { root.barEditRequested() }
+        function edit(): void { root.focusedScope()?.editBar() }
     }
 
     // Edit mode for the focused screen's desktop widgets, on or off:
     // `qs ipc call widgets edit`
-    signal widgetEditRequested()
-
     IpcHandler {
         target: "widgets"
-        function edit(): void { root.widgetEditRequested() }
+        function edit(): void { root.focusedScope()?.toggle("widgetedit") }
     }
 
     // The power menu (SUPER+SHIFT+E)
-    signal powerMenuToggled()
-
     IpcHandler {
         target: "power"
-        function menu(): void { root.powerMenuToggled() }
+        function menu(): void { root.focusedScope()?.toggle("powermenu") }
+    }
+
+    Connections {
+        target: Recorder
+        function onToast(icon, text) { root.toast(icon, text.toUpperCase()) }
+    }
+
+    // a card's Notification settings
+    Connections {
+        target: Notifications
+        function onSettingsRequested() { root.focusedScope()?.openSettings("notifications") }
     }
 
     // The media keys: Media.keyPlayer, never a browser's tab
@@ -547,6 +558,9 @@ ShellRoot {
                 settingsWindow.open(page)
             }
 
+            // one that hangs off no module
+            function toggle(name) { openFlyout = openFlyout === name ? "" : name }
+
             function toggleFlyout(name, item) {
                 if (screenScope.openFlyout === name) {
                     screenScope.openFlyout = ""
@@ -566,51 +580,8 @@ ShellRoot {
                 screenScope.openFlyout = "baredit"
             }
 
-            Connections {
-                target: root
-                function onBarEditRequested() {
-                    if (screenScope.isFocusedScreen()) screenScope.editBar()
-                }
-            }
-
-            Connections {
-                target: root
-                function onFlyoutToggled(name) {
-                    if (screenScope.isFocusedScreen()) screenScope.toggleFlyout(name, screenScope.barWindow.widgetItem(name))
-                }
-            }
-
             // the desktop widgets' edit mode, over everything on this screen
             function editWidgets() { screenScope.openFlyout = "widgetedit" }
-
-            Connections {
-                target: root
-                function onWidgetEditRequested() {
-                    if (!screenScope.isFocusedScreen()) return
-                    if (screenScope.openFlyout === "widgetedit") screenScope.openFlyout = ""
-                    else screenScope.editWidgets()
-                }
-            }
-
-            // SUPER+W: the workspace grid on the focused monitor
-            Connections {
-                target: root
-                function onWorkspaceOverlayToggled() {
-                    if (!screenScope.isFocusedScreen()) return
-                    screenScope.openFlyout =
-                        screenScope.openFlyout === "workspaceoverlay" ? "" : "workspaceoverlay"
-                }
-            }
-
-            // SUPER+SHIFT+E: the power menu on the focused monitor
-            Connections {
-                target: root
-                function onPowerMenuToggled() {
-                    if (!screenScope.isFocusedScreen()) return
-                    screenScope.openFlyout =
-                        screenScope.openFlyout === "powermenu" ? "" : "powermenu"
-                }
-            }
 
             // The mode toast (SUPER+M, lock keys, lid). Not a flyout, so it
             // doesn't touch openFlyout; the seq counter restarts it even
@@ -620,57 +591,20 @@ ShellRoot {
             property int modeToastSeq: 0
 
             function showModeToast(icon, text) {
-                if (!screenScope.isFocusedScreen()) return
                 screenScope.modeToastIcon = icon
                 screenScope.modeToastText = text
                 screenScope.modeToastSeq++
             }
 
-            Connections {
-                target: root
-                function onLayoutModeChanged(mode) {
-                    var monocle = mode === "monocle"
-                    screenScope.showModeToast(monocle ? "󰊓" : "󰕴", monocle ? "MONOCLE" : "DWINDLE")
-                }
-                function onLidChanged(closed) {
-                    screenScope.showModeToast(closed ? "󰛧" : "󰌢",
-                        closed ? "LID CLOSED" : "LID OPEN")
-                }
-                function onLockKeyChanged(key, on) {
-                    screenScope.showModeToast(key === "caps" ? "󰘲" : "󰎠",
-                        (key === "caps" ? "CAPS LOCK " : "NUM LOCK ") + (on ? "ON" : "OFF"))
-                }
-            }
-
-            Connections {
-                target: Recorder
-                function onToast(icon, text) { screenScope.showModeToast(icon, text.toUpperCase()) }
-            }
-
-            // The launcher on the focused monitor. Its key again closes it;
+            // The launcher. Its key again closes it;
             // the other mode's key switches mode.
             property string launcherMode: "apps"
 
-            Connections {
-                target: root
-                function onLauncherToggled(mode) {
-                    if (!screenScope.isFocusedScreen()) return
-                    if (screenScope.openFlyout === "launcher" && screenScope.launcherMode === mode) {
-                        screenScope.openFlyout = ""
-                        return
-                    }
-                    screenScope.launcherMode = mode
-                    screenScope.launcherLayout = ""
-                    screenScope.openFlyout = "launcher"
-                }
-            }
-
-            // a card's Notification settings
-            Connections {
-                target: Notifications
-                function onSettingsRequested() {
-                    if (screenScope.isFocusedScreen()) screenScope.openSettings("notifications")
-                }
+            function toggleLauncher(mode) {
+                if (openFlyout === "launcher" && launcherMode === mode) { openFlyout = ""; return }
+                launcherMode = mode
+                launcherLayout = ""
+                openFlyout = "launcher"
             }
 
             // the gesture the open switcher belongs to; -1 when none
@@ -921,8 +855,6 @@ ShellRoot {
 
         // updates
         LazyFlyout { name: "updates"; scope: screenScope; UpdatesFlyout { scope: screenScope } }
-
-        // notification history
 
         // the taskbar's search, typed into the bar's box
         LazyFlyout {

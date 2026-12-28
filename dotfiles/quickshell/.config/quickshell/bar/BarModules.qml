@@ -45,7 +45,7 @@ Item {
         active: screenScope.openFlyout === (Theme.moduleTaskbar ? "launcher" : "controlcentre")
         // the taskbar's Start button opens the Start menu; the Control Centre
         // is its right-click
-        onActivated: if (Theme.moduleTaskbar) barModules.shellRoot.launcherToggled("apps")
+        onActivated: if (Theme.moduleTaskbar) barModules.shellRoot.toggleLauncher("apps")
                      else screenScope.toggleFlyout("controlcentre", ccBtn)
         // straight to Power, or there from whichever page is open
         onRightClicked: {
@@ -97,7 +97,7 @@ Item {
         property bool slideX: false
         signal activated()
         onActivated: {
-            if (!box) barModules.shellRoot.launcherToggled("apps")
+            if (!box) barModules.shellRoot.toggleLauncher("apps")
             else if (!typing) screenScope.toggleFlyout("barsearch", searchBtn)
         }
 
@@ -187,7 +187,7 @@ Item {
         fixedWidth: Theme.buttonWidth
         active: screenScope.openFlyout === "workspaceoverlay"
         tabbable: false
-        onActivated: barModules.shellRoot.workspaceOverlayToggled()
+        onActivated: barModules.shellRoot.toggleOverlay()
     }
 
     // Time and date in one chip, which briefly shows volume, brightness and

@@ -212,7 +212,7 @@ FlyoutPanel {
         ]
         onPicked: act => {
             panel.requestClose()
-            panel.shellRoot.workspaceOverlayToggled()
+            panel.shellRoot.toggleOverlay()
         }
     }
 }
