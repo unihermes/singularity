@@ -422,21 +422,18 @@ function parse(src) {
         // unresolved row
         var loops = call.frames.filter(function(f) { return f.kind === "for" })
         var envs = [{}]
-        if (loops.some(function(f) { return f.var === undefined })) {
-            envs = [{}]
-        } else {
-            for (var li = 0; li < loops.length; li++) {
-                var L = loops[li], next = []
+        if (loops.every(function(f) { return f.var !== undefined })) {
+            loops.forEach(function(L) {
+                var next = []
                 for (var ei = 0; ei < envs.length && next.length < 500; ei++) {
-                    for (var v = L.from; L.step > 0 ? v <= L.to : v >= L.to; v += L.step) {
+                    for (var v = L.from; next.length < 500 && (L.step > 0 ? v <= L.to : v >= L.to); v += L.step) {
                         var env = Object.assign({}, envs[ei])
                         env[L.var] = v
                         next.push(env)
-                        if (next.length >= 500) break
                     }
                 }
                 envs = next
-            }
+            })
         }
 
         var reason = ""
