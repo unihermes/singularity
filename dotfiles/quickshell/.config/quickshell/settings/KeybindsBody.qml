@@ -92,9 +92,9 @@ Column {
     // presets, and the packs opened to their binds (by name)
     property bool hideBound: true
     property var openPacks: ({})
-    // id -> preset, for the ones ticked
+    // id -> true, for the ones ticked
     property var selection: ({})
-    property int selectionCount: 0
+    readonly property int selectionCount: Object.keys(selection).length
     // set once the "some of these combos are taken" warning has been shown
     property bool presetAck: false
     // binaries a preset asked for that are actually installed
@@ -160,41 +160,28 @@ Column {
             say("Already in your config" + (item.other ? " on line " + item.other.line : ""), false)
             return
         }
-        var next = {}
-        for (var k in selection) if (k !== item.id) next[k] = selection[k]
-        if (selection[item.id] !== true) next[item.id] = true
-        selection = next
-        selectionCount = Object.keys(next).length
-        presetAck = false
+        select([item], selection[item.id] !== true)
     }
 
-    function selectPack(group, on) {
-        var next = {}
-        for (var k in selection) next[k] = selection[k]
-        group.items.forEach(it => {
-            if (it.state === "bound") return
+    function select(items, on) {
+        var next = Object.assign({}, selection)
+        items.forEach(it => {
             if (on) next[it.id] = true
             else delete next[it.id]
         })
         selection = next
-        selectionCount = Object.keys(next).length
         presetAck = false
     }
 
+    // a pack's presets that aren't in the config yet
+    function addable(group) { return group.items.filter(it => it.state !== "bound") }
     function packFullySelected(group) {
-        var any = false
-        for (var i = 0; i < group.items.length; i++) {
-            var it = group.items[i]
-            if (it.state === "bound") continue
-            any = true
-            if (selection[it.id] !== true) return false
-        }
-        return any
+        var items = addable(group)
+        return items.length > 0 && items.every(it => selection[it.id] === true)
     }
 
     function clearSelection() {
         selection = ({})
-        selectionCount = 0
         presetAck = false
     }
 
@@ -236,83 +223,55 @@ Column {
 
     // --- editor ----------------------------------------------------------
 
+    // Opens the editor in `slot` on these edit* values, the rest blank; a
+    // second click on what opened it closes it again.
+    function openEditor(slot, values) {
+        var again = editSlot === slot
+        closeEditor()
+        if (again) return
+        captureMods = ""
+        conflictAck = ""
+        editError = ""
+        var blank = { editMode: "", editRow: null, openRow: null, editKeys: "", editCmd: "", editDesc: "",
+            editKind: "exec", editCategory: "", editFocus: "", editOptsSrc: "" }
+        for (var k in blank) root[k] = k in values ? values[k] : blank[k]
+        var o = HyprBinds.readOpts(editOptsSrc)
+        editFlagsSimple = o.simple
+        editFlags = o.flags
+        // last: the slot builds its editor as soon as it matches
+        editSlot = slot
+        if (editMode === "add" && editKeys === "") startCapture()
+    }
+
     // section: the file section it goes in; keys: a combo to start from
     function openAdd(slot, section, keys) {
-        if (editSlot === slot) { closeEditor(); return }
-        resetEditorState()
-        editMode = "add"
-        editSlot = slot
-        editRow = null
-        openRow = null
-        editKeys = keys || ""
-        editCmd = ""
-        editDesc = ""
-        editKind = "exec"
-        editCategory = section !== "" ? section
-            : model && model.categories.length ? model.categories[0].name : ""
-        if (editKeys === "") { editFocus = ""; startCapture() }
-        else editFocus = "cmd"
+        openEditor(slot, {
+            editMode: "add", editKeys: keys, editFocus: keys === "" ? "" : "cmd",
+            editCategory: section !== "" ? section
+                : model && model.categories.length ? model.categories[0].name : "",
+        })
     }
 
     // a bind's row: editable ones open the editor, the rest what they run
     function openBind(row) {
-        var slot = "row:" + row.callStart
-        if (editSlot === slot) { closeEditor(); return }
-        resetEditorState()
-        editSlot = slot
-        if (!row.editable) {
-            editMode = ""
-            editRow = null
-            openRow = row
-            return
-        }
-        openRow = null
-        editMode = "edit"
-        editRow = row
-        editKeys = row.keys
-        editKind = row.isExec ? "exec" : "lua"
-        // a Lua action as the file has it, hl.dsp. and all
-        editCmd = row.isExec ? row.command : row.cmdSrc
-        editDesc = row.comment
-        editCategory = row.category
-        var o = HyprBinds.readOpts(row.optsSrc)
-        editFlagsSimple = o.simple
-        editFlags = o.flags
-        editOptsSrc = row.optsSrc
-        editFocus = "cmd"
+        openEditor("row:" + row.callStart, !row.editable ? { openRow: row } : {
+            editMode: "edit", editRow: row, editKeys: row.keys, editFocus: "cmd",
+            editKind: row.isExec ? "exec" : "lua",
+            // a Lua action as the file has it, hl.dsp. and all
+            editCmd: row.isExec ? row.command : row.cmdSrc,
+            editDesc: row.comment, editCategory: row.category, editOptsSrc: row.optsSrc,
+        })
     }
 
     // a preset, opened in the editor so the combo or command can be changed
     // before it is written
     function openPreset(item) {
-        var slot = "preset:" + item.id
-        if (editSlot === slot) { closeEditor(); return }
         var p = item.preset
-        resetEditorState()
-        editMode = "add"
-        editSlot = slot
-        editRow = null
-        openRow = null
-        editKind = p.lua ? "lua" : "exec"
-        editKeys = p.keys
-        editCmd = p.lua ? p.lua : p.cmd
-        editDesc = p.desc
-        editCategory = p.section
-        var o = HyprBinds.readOpts(p.opts || "")
-        editFlagsSimple = o.simple
-        editFlags = o.flags
-        editOptsSrc = p.opts || ""
-        editFocus = "keys"
-    }
-
-    function resetEditorState() {
-        capturing = false
-        captureMods = ""
-        conflictAck = ""
-        editError = ""
-        editFlags = ({})
-        editFlagsSimple = true
-        editOptsSrc = ""
+        openEditor("preset:" + item.id, {
+            editMode: "add", editKeys: p.keys, editFocus: "keys",
+            editKind: p.lua ? "lua" : "exec", editCmd: p.lua || p.cmd,
+            editDesc: p.desc, editCategory: p.section, editOptsSrc: p.opts || "",
+        })
     }
 
     function closeEditor() {
@@ -324,9 +283,9 @@ Column {
     }
 
     function toggleFlag(name) {
-        var next = {}
-        for (var k in editFlags) if (k !== name) next[k] = editFlags[k]
-        if (editFlags[name] !== true) next[name] = true
+        var next = Object.assign({}, editFlags)
+        if (next[name]) delete next[name]
+        else next[name] = true
         editFlags = next
         editError = ""
     }
@@ -524,7 +483,6 @@ Column {
     // the keycaps column, in both lists
     readonly property int keysWidth: Theme.fit(150)
 
-    // The presets' heading: the name, the rule, a note, and one chip.
     // a field's stand-in while keys are recorded: the held modifiers, or the prompt
     component CaptureBox: ControlBox {
         property string prompt
@@ -569,6 +527,7 @@ Column {
         }
     }
 
+    // The presets' heading: the name, the rule, a note, and one chip.
     component PackHeading: Item {
         id: head
         property string text: ""
@@ -1249,7 +1208,7 @@ Column {
                                 id: packAll
                                 anchors.right: parent.right
                                 text: root.packFullySelected(pack.modelData) ? "Deselect all" : "Select all"
-                                onClicked: root.selectPack(pack.modelData, !root.packFullySelected(pack.modelData))
+                                onClicked: root.select(root.addable(pack.modelData), !root.packFullySelected(pack.modelData))
                             }
                         }
 
