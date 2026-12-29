@@ -2,10 +2,10 @@
 // a scrolling column, and toasts (success fades, errors stay). Pages are
 // built fresh each visit. `highlight` scrolls to and rings a searched field;
 // `tabs` splits the page into isSettingsTab Columns (remembered while the
-// window is open); `sectioned` frames each group of rows (DESIGN.md);
+// window is open); `sectioned` frames each group of rows (docs/design/settings.md);
 // `pinned` sits above the rows while `pinnedVisible`; `footer` floats over
 // the foot of the rows while `footerVisible`.
-// Every page is laid out in cards (DESIGN.md): `status` (with
+// Every page is laid out in cards (docs/design/settings.md): `status` (with
 // `statusDetail`, `statusControl`) as a card on top where the page sets
 // one; then framed sections showing all their rows.
 

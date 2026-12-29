@@ -13,7 +13,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `qs/shell.qml`: entry point, IPC handlers, one `screenScope` per screen holding the
   open flyout (`toggleFlyout`, `openFlyout`).
 - `qs/services/`: `Theme.qml` (every size/colour token), `Settings.qml` (persisted settings),
-  `Looks.js` / `Styles.js` (looks and styles).
+  `Looks.js` / `Styles.js` (looks and styles), `AppearanceSync.qml` (when other apps' themes are written; the
+  text of each is in `themes/`).
 - `qs/bar/`: `Bar.qml` (window, `widgetItem(key)`, `editing`), `BarModules.qml` (every module; the
   big ones in `WorkspacesModule`, `WindowsModule`, `TrayModule`). App menus: `AppMenuModule` +
   `flyouts/AppMenuFlyout.qml`, fed by `services/AppMenus.qml` (D-Bus via `scripts/appmenu.py`,
@@ -26,7 +27,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 - `qs/launcher/`: `Launcher.qml` and one `Launcher*.qml` per layout; Mosaic packing in `services/Mosaic.js`.
 - `qs/settings/`: `SettingsPage*.qml`, `appearance/` tabs. Keep `services/SettingsIndex.js` (search)
   in step with the pages, and list settings that do nothing under a style or choice in `services/SettingsUse.js`
-  (they hide). Keybinds: `services/KeybindGroups.js`, editor `KeybindsBody.qml`.
+  (they hide). Keybinds: `services/KeybindGroups.js`, the page `KeybindsBody.qml`, its editor and
+  presets in `keybinds/`.
 - `qs/desktop/`: desktop widgets, their edit mode and right-click menu; placement in
   `services/WidgetPlacement.js`.
 - `qs/AiHost.qml`: separate sidebar process (`scripts/ai_host.py`), no file watching, so
@@ -50,11 +52,12 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   (`scripts/install/wallpapers.sh`) and the shell. File names are unique across series (Looks.js uses them).
 - `system/`: root-owned files that install.sh's `put` copies to the same path under `/` (`put_new`: only
   when they differ); after an update, `scripts/pending.sh` says when install.sh is due. It `backup`s a file of the system's own before editing it.
-- `qs/DESIGN.md`: UI design reference; grep its `##` headings and read only the section needed.
+- `docs/design/`: UI design reference, one file per area (`README.md` lists them); read only the area's file.
 - `TODO.md`: "add to the to-do" = a new numbered item; remove done items, keep the file when empty.
 
 ## Reference docs (read only when relevant)
 
+- `docs/DECISIONS.md`: what was turned down and why; before proposing a setting, a config format or a merge of parts.
 - `docs/CHECKS.md`: running and adding checks.
 - `docs/INSTALL.md`: installer options, defaults and what it changes; keep it in step with `install.sh`.
 - `docs/HARDWARE.md`: device profiles and `has`/`feature`/`Platform.has()` gating; before device or policy code.

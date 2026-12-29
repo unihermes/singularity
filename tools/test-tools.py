@@ -26,10 +26,10 @@ class ContextTests(unittest.TestCase):
         self.assertIn("more;", result.stdout)
 
     def test_markdown_headings(self):
-        result = self.run_context("qs/DESIGN.md", "--match", "controls")
+        result = self.run_context("docs/design/elements.md", "--match", "controls")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("## Controls", result.stdout)
-        self.assertNotIn("## Styles", result.stdout)
+        self.assertNotIn("## Chevrons", result.stdout)
 
     def test_inventory_filter(self):
         result = self.run_context("qs", "--match", "SERVICES")

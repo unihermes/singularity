@@ -1,5 +1,5 @@
 // A visual picker: one tile per value, each drawing what it does, the
-// current one lit as the style lights a control (DESIGN.md, Visual pickers). Goes
+// current one lit as the style lights a control (docs/design/settings.md, Visual pickers). Goes
 // under a SettingsField that names the choice.
 //
 // `model` is [{ value, text }]. `art` is a Component drawn midway above

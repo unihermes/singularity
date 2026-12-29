@@ -70,7 +70,7 @@ The mock is the shell itself, so the page keeps the shell's dark look.
   `python3 tools/check-unused.py` (removed code leaves unused ids and tokens).
 - Hardware the machine lacks (battery, VPN, failed units) can't be screenshotted: say
   which pieces went unseen.
-- Record the picks in `qs/DESIGN.md` with the date, what changed, what already existed
+- Record the picks in the area's file in `docs/design/` with the date, what changed, what already existed
   and what was left out.
 
 ## Lessons
