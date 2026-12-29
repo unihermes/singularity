@@ -1605,3 +1605,20 @@ test("Spread puts windows side by side, inside the area, at one scale", () => {
     const two = S.layout([{ x: 960, y: 0, w: 900, h: 1000 }, { x: 0, y: 0, w: 900, h: 1000 }], area, 40, 0.8)
     assert.ok(two[1].x < two[0].x)
 })
+
+test("the sidebar's steps run from the first note to the last tool call", () => {
+    const S = load("AiSteps.js")
+    const row = (kind, o = {}) => Object.assign({ kind, toolId: "", final: false, detail: "" }, o)
+    const runs = rows => Array.from(S.find(i => rows[i], rows.length), r => r ? [r.start, r.end, r.steps, r.last, r.done] : null)
+    const turn = [row("user"), row("reasoning"), row("assistant"), row("tool", { toolId: "a", detail: "ls" }),
+        row("reasoning"), row("tool", { toolId: "b", detail: "pwd" })]
+    const working = [2, 5, 3, "pwd", false], done = [2, 5, 3, "pwd", true]
+    assert.deepEqual(runs(turn), [null, null, working, working, working, working])
+    // text after the last call may be the reply: outside until another call follows
+    assert.deepEqual(runs([...turn, row("assistant")])[6], null)
+    assert.deepEqual(runs([...turn, row("reasoning"), row("assistant", { final: true })]), [null, null, done, done, done, done, null, null])
+    // a stopped turn isn't done, whatever the next one brings
+    assert.deepEqual(runs([...turn, row("note"), row("user"), row("assistant", { final: true })])[2], working)
+    // a reply alone, or the user's own command, makes no box
+    assert.deepEqual(runs([row("user"), row("assistant"), row("tool")]), [null, null, null])
+})

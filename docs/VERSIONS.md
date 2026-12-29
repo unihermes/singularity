@@ -16,7 +16,8 @@ number each reached.
 
 | Version | Last | Date | Commit | What's new |
 |---|---|---|---|---|
-| 3.03.00 | | 2026-12-25 | | Sidebar: Google Antigravity |
+| 3.04.00 | | 2026-12-28 | | Sidebar: conversation redrawn, with steps that fold and a searchable History |
+| 3.03.00 | 3.03.22 | 2026-12-25 | `8a097c29` | Sidebar: Google Antigravity |
 | 3.02.00 | 3.02.01 | 2026-12-25 | `d43d10a7` | Workspace overview: Spread, every window side by side |
 | 3.01.00 | 3.01.02 | 2026-12-25 | `0f587974` | Version numbers, at the top of Settings |
 | 3.00.00 | 3.00.16 | 2026-12-24 | `905236d9` | Welcome card on first login |

@@ -722,7 +722,7 @@ It runs in its own Quickshell process
 (`AiHost.qml`), so a shell reload leaves a conversation running and the
 grab can't take the shell's bars in. It slides in from the edge and fades.
 
-The header's Center button moves the sidebar into a centered window; Dock
+The header's Center button (Ctrl+D) moves the sidebar into a centered window; Dock
 returns it to the right edge. The choice is remembered. The centered panel
 uses a 1040px base width, stays within the screen's usable area,
 and fades with a short vertical motion. Both placements keep the same
@@ -754,7 +754,7 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   (`scripts/sudo/sudo`, then `sudo-askpass`), except in Auto, whose sandbox rules sudo out.
 - **Hermes** (`services/HermesSession.qml`, `hermes acp`): its model menu lists what Hermes offers
   (`scripts/hermes-models.py`), with the provider; the chip shows the model alone.
-- **Heading** CLAUDE, CODEX, OLLAMA, HERMES or ANTIGRAVITY, with Reload, Pin, Center/Dock and × for the sidebar. Chat
+- **Heading** CLAUDE, CODEX, OLLAMA, HERMES or ANTIGRAVITY, with Reload, Pin, Center/Dock and × as bare glyphs, each with its name and key on hover (`HoverTip`). Chat
   and Code follow as a segmented strip, a ● on a tab with something unread.
   Provider, model and reasoning choices open in floating, styled menus by their controls,
   left edge to left edge (the provider's with the heading's icon).
@@ -769,12 +769,13 @@ conversation, keyboard shortcuts, pin and click-away behavior.
 - **Code's folder** as a row (a click lists the folders in its place,
   with a field for any other). Remove, on a listed folder's hover, takes it off the
   list until it's opened again; the folder and its conversations stay.
-- **The conversation** takes the rest: what you sent in a field with its
-  screenshots small under it and a YOU caption. A rule with the prompt's time separates
-  turns. Live reasoning, when the engine provides it, sits in smaller muted
-  text under a THINKING caption and quiet rail. Assistant messages during a
-  turn read WORKING with a muted rail; the last message of a completed
-  turn has an accent rail. Replies are markdown you can select
+- **The conversation** takes the rest (redrawn 2026-12-28): what you sent in an accent-tinted
+  bubble at the right, its screenshots small under it. A rule with the prompt's time separates
+  turns. Reasoning, when the engine provides it, is dim italics under a THINKING caption and
+  quiet rail. A turn's notes and tool calls share one box (`services/AiSteps.js`), open while it
+  works and folded to "3 steps · the last one" once the reply is in; a stopped turn's stays
+  open. The reply sits under its engine's icon and name with a rule, brighter than the notes.
+  Replies are markdown you can select
   (`services/Markdown.js`: inline code tinted, tables ruled), each fenced
   block in a darker box of its own with its language and Copy; each
   tool call a quiet line (spinner, tick, ✗; a multi-line command shows
@@ -784,6 +785,9 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   Edit, on the last message sent, puts it and its screenshots back in the box to go out
   as a new message; Copy reply sits under a finished reply.
 - **Shortcuts** (`AiKeys.qml`): Ctrl+/ or /keys lists them in the conversation's place.
+- **History** (`AiPast.qml`) takes the conversation's place: a search over the latest 100, the
+  matches by day, ↑↓ and Enter to open. Delete, on hover, takes two clicks and moves the file to
+  the trash: Claude's and Ollama's only, and not one open in a tab.
 - **Files dropped** anywhere on the panel (from a file manager) attach to
   the next message: an image scaled like a screenshot, text as text,
   anything else as its path; the panel shows "Drop to attach" while one

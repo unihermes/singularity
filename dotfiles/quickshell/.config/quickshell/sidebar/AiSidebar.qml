@@ -38,9 +38,10 @@ PanelWindow {
         takeTimer.restart()
         if (!keepFocus) focusField()
     }
-    // the folder field while the folder list shows, the message box otherwise
+    // the folder or search field while its list shows, the message box otherwise
     function focusField() {
-        if (view !== "projects") composer.focusInput()
+        if (view === "past") past.focusSearch()
+        else if (view !== "projects") composer.focusInput()
         else if (!dirInput.focused) dirInput.forceFocus()
     }
     // Hyprland leaves the keys on a layer when the window clicked is the one
@@ -78,7 +79,7 @@ PanelWindow {
         onTriggered: {
             if (!root.open) return
             if (pressWatch.active) { root.clickPending = true; return }
-            if (root.pointerInside) root.takeKeys(askCard.typing || (transcript.visible && transcript.holdsClick()))
+            if (root.pointerInside) root.takeKeys(askCard.typing || composer.typing || (transcript.visible && transcript.holdsClick()))
             else if (Ai.pinned) root.giveKeysBack()
             else Ai.dismiss()
         }
@@ -125,7 +126,7 @@ PanelWindow {
         Ai.refreshModels(e)
     }
     onViewChanged: {
-        if (view === "past") Ai.listPast()
+        if (view === "past") { past.clear(); Ai.listPast() }
         else if (view === "projects") Ai.listProjects()
         if (holdsKeys) focusField()
     }
@@ -184,13 +185,6 @@ PanelWindow {
         composer.focusInput()
     }
 
-    function ago(t) {
-        var s = Math.max(0, Date.now() / 1000 - t)
-        return s < 3600 ? Math.max(1, Math.round(s / 60)) + "m"
-            : s < 86400 ? Math.round(s / 3600) + "h"
-            : Math.round(s / 86400) + "d"
-    }
-
     PanelFrame {
         id: box
         width: parent.width
@@ -208,7 +202,7 @@ PanelWindow {
         Keys.onEscapePressed: Ai.shown = false
         // typing while a reply holds the focus goes to the message box
         Keys.onPressed: event => {
-            if (root.view === "projects" || event.text.length === 0 || event.text.charCodeAt(0) < 32
+            if (root.view === "projects" || root.view === "past" || event.text.length === 0 || event.text.charCodeAt(0) < 32
                 || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) return
             composer.typeInto(event.text)
             event.accepted = true
@@ -294,6 +288,8 @@ PanelWindow {
             padY: Theme.spaceXs
         }
 
+        HoverTip { id: tip; anchors.fill: parent }
+
         AiPicker {
             visible: root.choosingEngine && root.canSwitchEngine
             target: engineHeading.labelItem
@@ -344,29 +340,26 @@ PanelWindow {
                 id: headControls
                 Row {
                     spacing: Theme.spaceXs
-                    height: Math.max(Theme.chipHeight, Theme.controlSize)
-                    FlyoutChip {
-                        anchors.verticalCenter: parent.verticalCenter
+                    IconButton {
                         icon: "󰑓"
-                        text: "Reload"
                         enabled: !Ai.busy && !Ai.asking
+                        onHoveredChanged: tip.point(this, hovered, "Reload  Ctrl+R")
                         onClicked: Ai.reloadSidebar()
                     }
-                    FlyoutChip {
-                        anchors.verticalCenter: parent.verticalCenter
+                    IconButton {
                         icon: "󰐃"
-                        text: Ai.pinned ? "Pinned" : "Pin"
-                        selected: Ai.pinned
+                        lit: Ai.pinned
+                        onHoveredChanged: tip.point(this, hovered, (Ai.pinned ? "Unpin" : "Pin") + "  Ctrl+P")
                         onClicked: Ai.pinned = !Ai.pinned
                     }
-                    FlyoutChip {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.centered ? "Dock" : "Center"
+                    IconButton {
+                        icon: root.centered ? "󱂫" : "󱂬"
+                        onHoveredChanged: tip.point(this, hovered, (root.centered ? "Dock" : "Center") + "  Ctrl+D")
                         onClicked: root.togglePlacement()
                     }
                     IconButton {
-                        anchors.verticalCenter: parent.verticalCenter
                         icon: "󰅖"
+                        onHoveredChanged: tip.point(this, hovered, "Close  Escape")
                         onClicked: Ai.shown = false
                     }
                 }
@@ -416,32 +409,13 @@ PanelWindow {
                     visible: root.view === "keys"
                 }
 
-                // this tab's earlier conversations
-                ListView {
-                    id: pastList
+                AiPast {
+                    id: past
                     anchors.fill: parent
                     visible: root.view === "past"
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: Ai.past
-                    header: FlyoutRow {
-                        width: pastList.width
-                        visible: Ai.past.length === 0
-                        height: visible ? implicitHeight : 0
-                        label: Ai.pastLoading ? "Looking…" : "No earlier conversations here"
-                        enabled: false
-                    }
-                    delegate: FlyoutRow {
-                        required property var modelData
-                        width: pastList.width - Theme.scrollGutter
-                        label: modelData.title || "Untitled"
-                        note: modelData.turns + (modelData.turns === 1 ? " message" : " messages")
-                        trailing: root.ago(modelData.mtime)
-                        trailingIsValue: true
-                        highlighted: modelData.id === root.session.sessionId
-                        onActivated: { Ai.resume(modelData.id); root.view = "talk" }
-                    }
-                    ScrollBar { flickable: pastList; anchors.right: parent.right }
+                    current: root.session.sessionId
+                    onOpened: id => { Ai.resume(id); root.view = "talk" }
+                    onClosed: root.view = "talk"
                 }
 
                 // Code: the folders it's been used in, or one typed in

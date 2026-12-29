@@ -62,6 +62,7 @@ Column {
         else if (what === "reasoning") Ai.setReasoning(Ai.modelKey(Ai.tab), value)
         else if (what === "mode") Ai.setCodeMode(value)
     }
+    readonly property alias typing: input.activeFocus
     function focusInput() { input.forceActiveFocus() }
     // typing that started elsewhere in the sidebar lands here
     function typeInto(text) {

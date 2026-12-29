@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('ai', ROOT / 'dotfiles/quickshell/.config/quickshell/scripts/ai.py')
@@ -30,6 +31,18 @@ class HistoryTests(unittest.TestCase):
         rows, sessions = self.load('<command-name>/clear</command-name>', '<bash-input>ls</bash-input>',
                                    '<task-notification>\ndone', '<system-reminder>x</system-reminder>')
         self.assertEqual((rows, sessions), ([], []))
+
+    def test_a_deleted_conversation_goes_to_the_trash_with_its_folder(self):
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(ai, 'run') as run:
+            run.return_value.returncode = 0
+            folder = Path(ai.project_dir('/x', root))
+            (folder / 'a-1').mkdir(parents=True)
+            (folder / 'a-1.jsonl').write_text('')
+            self.assertTrue(ai.forget('/x', 'a-1', root))
+            run.assert_called_once_with(['gio', 'trash', str(folder / 'a-1.jsonl'), str(folder / 'a-1')])
+            for sid in ('../a-1', '', 'gone'):
+                self.assertFalse(ai.forget('/x', sid, root))
+            run.assert_called_once()
 
 
 if __name__ == '__main__':

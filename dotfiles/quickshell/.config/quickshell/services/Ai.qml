@@ -518,6 +518,23 @@ Singleton {
         else resumeIn(current, id)
     }
 
+    // Claude Code's conversations are files here, to delete (to the trash)
+    // unless one is open in a tab; the other engines keep their own
+    function canForget(id) { return !ownPast(tab) && !all.some(s => s.sessionId === id) }
+    function forget(id) {
+        if (!canForget(id) || forgetProc.running) return
+        forgetProc.target = id
+        forgetProc.command = [py, "forget", current.cwd, id].concat(current.local ? ["local"] : [])
+        forgetProc.running = true
+    }
+    Process {
+        id: forgetProc
+        property string target: ""
+        stdout: StdioCollector {
+            onStreamFinished: if (root.parsed(text) === true) root.past = root.past.filter(p => p.id !== forgetProc.target)
+        }
+    }
+
     // one at a time: a restart restores every tab at once
     property var resumeQueue: []
     function resumeIn(s, id) {

@@ -13,7 +13,8 @@
 #                                            text, or else just its path
 #   ai.py sessions DIR                       Claude Code's past sessions there
 #   ai.py history DIR ID                     one session as transcript rows
-#                                            (both: "local" last for Ollama's)
+#   ai.py forget DIR ID                      one session to the trash; true if it went
+#                                            (all three: "local" last for Ollama's)
 #   ai.py projects                           the folders Claude Code has run in
 #   ai.py dirs PATH                          whether PATH is a folder, and the
 #                                            folders its last part completes to
@@ -197,6 +198,9 @@ def written(text):
     return PASTED.sub("", text)
 
 
+LISTED = re.compile(r'"type": ?"(user|ai-title|custom-title|last-prompt)"')
+
+
 def sessions(path, root=PROJECTS):
     d = project_dir(path, root)
     if not os.path.isdir(d):
@@ -204,13 +208,16 @@ def sessions(path, root=PROJECTS):
     files = sorted((f for f in os.listdir(d) if f.endswith(".jsonl")),
                    key=lambda f: os.path.getmtime(os.path.join(d, f)), reverse=True)
     rows = []
-    for f in files[:30]:
+    for f in files[:100]:
         p = os.path.join(d, f)
         title = first = last = ""
         turns = 0
         try:
             with open(p) as fh:
                 for line in fh:
+                    # most of a session is replies, which aren't needed here
+                    if not LISTED.search(line):
+                        continue
                     try:
                         e = json.loads(line)
                     except ValueError:
@@ -277,6 +284,16 @@ def history(path, sid, root=PROJECTS):
                         rows.append({"kind": "tool", "toolId": b.get("id", ""), "name": b.get("name", ""),
                                      "input": b.get("input") or {}})
     return rows
+
+
+def forget(path, sid, root=PROJECTS):
+    if not re.fullmatch(r"[A-Za-z0-9-]+", sid):
+        return False
+    p = os.path.join(project_dir(path, root), sid)
+    if not os.path.isfile(p + ".jsonl"):
+        return False
+    # its subagents and long results are in a folder of the same name
+    return run(["gio", "trash", p + ".jsonl"] + ([p] if os.path.isdir(p) else [])).returncode == 0
 
 
 def projects():
@@ -367,6 +384,8 @@ def main():
         out(sessions(a[1], root))
     elif cmd == "history" and len(a) >= 3:
         out(history(a[1], a[2], root))
+    elif cmd == "forget" and len(a) >= 3:
+        out(forget(a[1], a[2], root))
     elif cmd == "projects":
         out(projects())
     elif cmd == "dirs" and len(a) >= 2:

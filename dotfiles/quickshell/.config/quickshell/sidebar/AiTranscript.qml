@@ -1,5 +1,7 @@
-// A conversation's rows (ClaudeSession.entries): what you sent in a field
-// with its attachments under it, Claude's replies as markdown you can
+// A conversation's rows (ClaudeSession.entries): what you sent in a tinted
+// bubble at the right with its attachments under it, thinking in dim italics,
+// the steps of a turn in one box that folds when it's done (AiSteps.js), and
+// under the engine's name its replies as markdown you can
 // select (Markdown.js; fenced code in a box of its own with Copy, an
 // artifact as a card that opens it in a window), each
 // tool call as a line (a click opens what it did), errors and notes.
@@ -9,6 +11,7 @@ import Quickshell
 import QtQuick
 import "../services"
 import "../services/Markdown.js" as Markdown
+import "../services/AiSteps.js" as Steps
 import "../flyouts"
 
 Item {
@@ -19,10 +22,36 @@ Item {
     property string tab: "chat"
     // Edit on the last message sent
     signal editRequested(string text, string images)
+    readonly property int lastStep: {
+        for (var i = runs.length - 1; i >= 0; i--) if (runs[i]) return i
+        return -1
+    }
     readonly property int lastSent: {
         for (var i = root.session.entries.count - 1; i >= 0; i--)
             if (root.session.entries.get(i).kind === "user") return i
         return -1
+    }
+
+    // each row's run of steps, or null (AiSteps.js)
+    property var runs: []
+    // the runs folded or unfolded by hand, by their first row
+    property var folds: ({})
+    function findRuns() { runs = Steps.find(i => root.session.entries.get(i), root.session.entries.count) }
+    function runOpen(run) { return folds[run.start] !== undefined ? folds[run.start] : !run.done }
+    function toggleRun(run) {
+        var f = Object.assign({}, folds)
+        f[run.start] = !runOpen(run)
+        folds = f
+    }
+    onSessionChanged: { folds = ({}); findRuns() }
+    Connections {
+        target: root.session
+        function onBusyChanged() { Qt.callLater(root.findRuns) }
+        function onGenerationChanged() { root.folds = ({}) }
+    }
+    Connections {
+        target: root.session.entries
+        function onCountChanged() { Qt.callLater(root.findRuns) }
     }
 
     // a tool's input and output as styled text, a diff's lines coloured
@@ -66,13 +95,15 @@ Item {
         accent: String(Theme.accent), codeFill: String(Theme.overlay), codeInk: String(Theme.textStrong),
         rule: String(Theme.stroke)
     })
+    // a finished reply's, brighter than the notes on the way to it
+    readonly property var replyInk: Object.assign({}, ink, { text: ink.strong })
 
     // a reply's prose
     Component {
         id: textPart
         AiSelectable {
             textFormat: TextEdit.RichText
-            text: Markdown.html(parent.part.text, root.ink)
+            text: Markdown.html(parent.part.text, parent.bright ? root.replyInk : root.ink)
             onLinkActivated: link => Qt.openUrlExternally(link)
 
             HoverHandler {
@@ -253,13 +284,97 @@ Item {
             required property bool final
             required property bool open
 
+            readonly property var run: root.runs[index] || null
+            readonly property bool opensRun: run !== null && run.start === index
+            readonly property bool closesRun: run !== null && (run.end === index || !shown)
+            readonly property bool shown: run === null || root.runOpen(run)
+            // the last step's room above the box's edge
+            readonly property real foot: run !== null && closesRun ? Theme.spaceM : 0
+
             // a run of tool calls sits close together; anything else gets room
             readonly property real gap: index === 0 ? 0
+                : run !== null && !opensRun && kind !== "tool" ? Theme.spaceM
                 : kind === "tool" && (root.session.entries.get(index - 1) || {}).kind === "tool" ? Theme.spaceXs : Theme.spaceL
             readonly property bool breakBefore: kind === "user" && index > 0
 
             width: list.width - Theme.scrollGutter
-            height: loader.height + gap + turnDivider.height
+            visible: shown || opensRun
+            height: !visible ? 0 : gap + turnDivider.height + (opensRun ? runHead.height : 0)
+                + (shown ? loader.height + foot : 0)
+
+            // this row's part of the box round its run
+            Item {
+                visible: entry.run !== null
+                y: entry.opensRun ? entry.gap : 0
+                width: parent.width
+                height: parent.height - y
+                clip: true
+                Rectangle {
+                    readonly property real past: radius + border.width
+                    y: entry.opensRun ? 0 : -past
+                    width: parent.width
+                    height: parent.height - y + (entry.closesRun ? 0 : past)
+                    radius: Theme.radiusInner
+                    color: "transparent"
+                    border.width: Theme.borderWidth
+                    border.color: Theme.stroke
+                }
+            }
+
+            // the run's line: how many steps and the last one, a click folds it
+            Item {
+                id: runHead
+                visible: entry.opensRun
+                y: entry.gap
+                width: parent.width
+                height: Theme.rowHeightDense + Theme.spaceS
+                readonly property bool live: visible && root.session.busy && !entry.run.done && entry.run.end === root.lastStep
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: Theme.borderWidth
+                    radius: Theme.radiusInner
+                    color: runMouse.containsMouse ? Theme.hoverFill : "transparent"
+                }
+                Text {
+                    id: runGlyph
+                    x: Theme.spaceM
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Theme.iconCell
+                    text: runHead.live ? "󰔟" : "󰄬"
+                    color: runHead.live ? Theme.accent : Theme.subtext
+                    font.family: Theme.fontIcon
+                    font.pixelSize: Theme.fontSmall
+                }
+                AiCaption {
+                    anchors.left: runGlyph.right
+                    anchors.right: runChevron.left
+                    anchors.rightMargin: Theme.spaceS
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    text: !entry.opensRun ? "" : entry.run.steps + (entry.run.steps === 1 ? " step" : " steps")
+                        + (entry.shown || !entry.run.last ? "" : " · " + root.session.oneLine(entry.run.last))
+                    color: runMouse.containsMouse ? Theme.textStrong : Theme.subtext
+                    font.pixelSize: Theme.fontSmall
+                }
+                Text {
+                    id: runChevron
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.spaceM
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: entry.shown ? "󰅀" : "󰅂"
+                    color: Theme.subtext
+                    font.family: Theme.fontIcon
+                    font.pixelSize: Theme.fontSmall
+                }
+                MouseArea {
+                    id: runMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.toggleRun(entry.run)
+                }
+            }
 
             Item {
                 id: turnDivider
@@ -297,8 +412,10 @@ Item {
 
             Loader {
                 id: loader
-                y: entry.gap + turnDivider.height
-                width: parent.width
+                active: entry.shown
+                x: entry.run !== null ? Theme.spaceM : 0
+                y: entry.gap + turnDivider.height + (entry.opensRun ? runHead.height : 0)
+                width: parent.width - x * 2
                 sourceComponent: entry.kind === "user" ? userRow
                     : entry.kind === "reasoning" ? reasoningRow
                     : entry.kind === "assistant" ? replyRow
@@ -308,59 +425,76 @@ Item {
 
             Component {
                 id: userRow
-                ControlBox {
+                Item {
                     width: loader.width
-                    height: userCol.implicitHeight + Theme.spaceM * 2
-                    ground: Theme.fieldFill
+                    height: bubble.height
+                    ControlBox {
+                        id: bubble
+                        anchors.right: parent.right
+                        width: Math.round(parent.width * 0.86)
+                        height: userCol.implicitHeight + Theme.spaceM * 2
+                        ground: Theme.alpha(Theme.accent, 0.2)
+                        edge: Theme.alpha(Theme.accent, 0.6)
 
-                    Column {
-                        id: userCol
-                        x: Theme.spaceL
-                        y: Theme.spaceM
-                        width: parent.width - Theme.spaceL * 2
-                        spacing: Theme.spaceS
-
-                        AiCaption {
-                            text: "YOU"
-                            width: parent.width
-
-                            AiAction {
-                                anchors.right: parent.right
-                                visible: entry.index === root.lastSent && !root.session.busy
-                                label: "󰏫 Edit"
-                                onClicked: root.editRequested(entry.text, entry.images)
-                            }
+                        // the bubble's accent edge
+                        Rectangle {
+                            x: bubble.border.width
+                            y: bubble.radius
+                            width: Theme.indicatorWidth
+                            height: parent.height - bubble.radius * 2
+                            color: Theme.accent
                         }
 
-                        AiSelectable {
-                            visible: entry.text !== ""
-                            width: parent.width
-                            text: entry.text
-                            color: Theme.textStrong
-                        }
-
-                        Row {
-                            visible: entry.images !== ""
+                        Column {
+                            id: userCol
+                            x: Theme.spaceL
+                            y: Theme.spaceM
+                            width: parent.width - Theme.spaceL * 2
                             spacing: Theme.spaceS
-                            Repeater {
-                                model: entry.images === "" ? [] : entry.images.split("\n")
-                                Image {
-                                    required property string modelData
-                                    height: Theme.fit(56)
-                                    width: Math.min(Theme.fit(120), implicitWidth * height / Math.max(1, implicitHeight))
-                                    fillMode: Image.PreserveAspectCrop
-                                    source: "file://" + modelData
-                                    asynchronous: true
-                                    sourceSize.height: Theme.fit(112)
+
+                            AiCaption {
+                                text: "YOU"
+                                color: Theme.headingMarkColor
+                                width: parent.width
+
+                                AiAction {
+                                    anchors.right: parent.right
+                                    visible: entry.index === root.lastSent && !root.session.busy
+                                    label: "󰏫 Edit"
+                                    onClicked: root.editRequested(entry.text, entry.images)
                                 }
                             }
-                        }
 
-                        AiCaption {
-                            visible: entry.note !== ""
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: "󰁦 " + entry.note
+                            AiSelectable {
+                                visible: entry.text !== ""
+                                width: parent.width
+                                text: entry.text
+                                color: Theme.textStrong
+                            }
+
+                            Row {
+                                visible: entry.images !== ""
+                                spacing: Theme.spaceS
+                                Repeater {
+                                    model: entry.images === "" ? [] : entry.images.split("\n")
+                                    Image {
+                                        required property string modelData
+                                        height: Theme.fit(56)
+                                        width: Math.min(Theme.fit(120), implicitWidth * height / Math.max(1, implicitHeight))
+                                        fillMode: Image.PreserveAspectCrop
+                                        source: "file://" + modelData
+                                        asynchronous: true
+                                        sourceSize.height: Theme.fit(112)
+                                    }
+                                }
+                            }
+
+                            AiCaption {
+                                visible: entry.note !== ""
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: "󰁦 " + entry.note
+                            }
                         }
                     }
                 }
@@ -391,6 +525,8 @@ Item {
                             width: parent.width - x
                             textFormat: TextEdit.PlainText
                             text: entry.text
+                            color: Theme.subtext
+                            font.italic: true
                             font.pixelSize: Theme.fontSmall
                         }
                     }
@@ -404,8 +540,39 @@ Item {
                     spacing: Theme.spaceS
 
                     AiCaption {
-                        visible: !entry.final
+                        visible: !entry.final && entry.run === null
                         text: "WORKING"
+                    }
+
+                    // whose reply it is, and a rule where it starts
+                    Item {
+                        visible: entry.final
+                        width: parent.width
+                        height: engineName.implicitHeight
+
+                        Image {
+                            id: engineIcon
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Theme.fontCaption
+                            height: width
+                            sourceSize: Qt.size(width * 2, height * 2)
+                            source: Qt.resolvedUrl("icons/" + Ai.engines[root.tab] + ".svg")
+                        }
+                        AiCaption {
+                            id: engineName
+                            anchors.left: engineIcon.right
+                            anchors.leftMargin: Theme.spaceS
+                            text: Ai.engineNames[Ai.engines[root.tab]].toUpperCase()
+                            color: Theme.textStrong
+                        }
+                        Rectangle {
+                            anchors.left: engineName.right
+                            anchors.leftMargin: Theme.spaceM
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: Theme.borderWidth
+                            color: Theme.strokeHover
+                        }
                     }
 
                     Item {
@@ -413,13 +580,14 @@ Item {
                         height: replyContent.implicitHeight
 
                         Rectangle {
-                            width: entry.final ? Theme.sp(2) : Theme.borderWidth
+                            visible: !entry.final
+                            width: Theme.borderWidth
                             height: parent.height
-                            color: entry.final ? Theme.accent : Theme.muted
+                            color: Theme.muted
                         }
                         Column {
                             id: replyContent
-                            x: Theme.spaceL
+                            x: entry.final ? 0 : Theme.spaceL
                             width: parent.width - x
                             spacing: Theme.spaceM
                             Repeater {
@@ -430,6 +598,7 @@ Item {
                                     sourceComponent: modelData.kind === "code" ? codePart
                                         : modelData.kind === "artifact" ? artifactPart : textPart
                                     property var part: modelData
+                                    property bool bright: entry.final
                                 }
                             }
                         }
@@ -437,7 +606,6 @@ Item {
 
                     AiAction {
                         visible: entry.final
-                        x: Theme.spaceL
                         label: "󰆏 Copy reply"
                         copies: entry.text
                     }
