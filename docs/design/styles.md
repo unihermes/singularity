@@ -170,6 +170,11 @@ Channel.
 
 ## Styles and settings
 
+A setting that changes others with it (Plain, Bar shape, Colours from the wallpaper,
+Shade, a Density) sets aside what they were and puts it back when it's left; one changed
+meanwhile stays (`Settings.setAside`). A style or a look is a whole of its own: picking one
+lands on its default.
+
 Appearance is two halves (2026-10-30). **The look is the colours**:
 `Looks.colourKeys` (the ten palette roles, Good and Alert, Text on the
 accent, the accent, Overlay dimming, Level colour, the heading mark's

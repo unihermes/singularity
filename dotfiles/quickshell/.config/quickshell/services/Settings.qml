@@ -103,8 +103,10 @@ Singleton {
         return "custom"
     }
     function setDensity(name) {
-        var d = Looks.densities[name]
+        var d = Looks.densities[name] || (name === "custom" ? (adapter.setAside || {}).density : null)
         if (!d) return
+        if (density === "custom")
+            setAsideFor("density", { spacing: adapter.spacing, rowScale: adapter.rowScale, barHeight: adapter.barHeight })
         adapter.spacing = d.spacing
         adapter.rowScale = d.rowScale
         adapter.barHeight = d.barHeight
@@ -856,6 +858,18 @@ Singleton {
         reset()
     }
 
+    // What a setting changed besides itself is set aside when it's picked, and
+    // put back when it's left: Plain's separators and workspaces, a bar
+    // shape's edge gap, a palette's see-through, a shade's greys and
+    // wallpaper, the dials a density replaced. A new style or look, and
+    // Reset, start over.
+    function setAsideFor(key, v) {
+        var all = Object.assign({}, adapter.setAside || {})
+        if (v === null) delete all[key]
+        else all[key] = v
+        adapter.setAside = all
+    }
+
     // values into the adapter; See-through stays wallpaper mode's own
     function applyValues(o) {
         for (var k in o) {
@@ -871,19 +885,33 @@ Singleton {
         root.applyLayout(adapter.look, name)
         adapter.look = name
         applyValues(l.settings)
+        setAsideFor("shades", null)
         if (l.wallpaper) Wallpaper.setNamed(l.wallpaper)
     }
 
     // The look's other half: its colours and wallpaper on dark or light
-    // grounds. An accent or border of the user's own stays; a grey picked for
-    // the other grounds can't. The wallpaper palette keeps its image.
+    // grounds. An accent or border of the user's own stays; greys and a
+    // wallpaper picked on one shade wait there for its return. The wallpaper
+    // palette keeps its image.
     function setShade(v) {
         if (choices.colourVariant.indexOf(v) === -1 || v === adapter.colourVariant) return
         var from = Looks.shade(adapter.look, adapter.colourVariant), to = Looks.shade(adapter.look, v)
+        var shades = Object.assign({}, (adapter.setAside || {}).shades || {})
+        var back = shades[v] || { greys: {} }, left = { greys: {} }
+        shades[adapter.colourVariant] = left
         adapter.colourVariant = v
-        for (var k in to.settings)
-            if (k.startsWith("palette") || adapter[k] === from.settings[k]) adapter[k] = to.settings[k]
-        if (to.wallpaper && adapter.colourMode !== "wallpaper") Wallpaper.setNamed(to.wallpaper)
+        for (var k in to.settings) {
+            var grey = k.startsWith("palette")
+            if (grey) left.greys[k] = adapter[k]
+            if (grey) adapter[k] = back.greys[k] !== undefined ? back.greys[k] : to.settings[k]
+            else if (adapter[k] === from.settings[k]) adapter[k] = to.settings[k]
+        }
+        if (adapter.colourMode !== "wallpaper") {
+            left.wallpaper = Wallpaper.current
+            if (Wallpaper.images.indexOf(back.wallpaper) !== -1) Wallpaper.set(back.wallpaper)
+            else if (to.wallpaper) Wallpaper.setNamed(to.wallpaper)
+        }
+        setAsideFor("shades", shades)
     }
 
     // a look's own module layout replaces Bar Widgets', which is set aside
@@ -955,6 +983,7 @@ Singleton {
             var d = (adapter.layoutDefaults || {})[v]
             if (d) adapter.centreAnchor = d.anchor
         }
+        for (var key of ["plain", "gaps", "seeThrough", "density"]) setAsideFor(key, null)
         applyValues(styleDefaultOf(v))
     }
 
@@ -981,25 +1010,36 @@ Singleton {
     }
 
     // Plain starts from a classic text bar's other pieces (line separators,
-    // numbered workspaces); each can be changed after
+    // numbered workspaces); each can be changed after. Turning it off puts
+    // back the ones that weren't.
+    readonly property var plainPieces: ({ barSeparator: "line", workspaceStyle: "numbers" })
     function setPlain(on) {
-        if (on && !adapter.plain) {
-            adapter.barSeparator = "line"
-            adapter.workspaceStyle = "numbers"
+        if (on === adapter.plain) return
+        var was = {}, back = (adapter.setAside || {}).plain || {}
+        for (var k in plainPieces) {
+            was[k] = adapter[k]
+            if (on) adapter[k] = plainPieces[k]
+            else if (back[k] !== undefined && adapter[k] === plainPieces[k]) adapter[k] = back[k]
         }
+        setAsideFor("plain", on ? was : null)
         adapter.plain = on
     }
 
-    // A bar shape arrives with its edge gap: the default's when it's the
-    // default's shape, the shape's usual one otherwise.
+    // A bar shape arrives with its edge gap: the one it was left with, else
+    // the default's when it's the default's shape, else the shape's usual one.
     function setBarStyle(v) {
-        if (choices.barStyle.indexOf(v) === -1) return
+        if (choices.barStyle.indexOf(v) === -1 || v === adapter.barStyle) return
+        var gaps = Object.assign({}, (adapter.setAside || {}).gaps || {})
+        gaps[adapter.barStyle] = adapter.edgeGap
+        setAsideFor("gaps", gaps)
         adapter.barStyle = v
-        adapter.edgeGap = defaults.barStyle === v ? defaults.edgeGap : Styles.edgeGaps[v]
+        adapter.edgeGap = gaps[v] !== undefined ? gaps[v]
+            : defaults.barStyle === v ? defaults.edgeGap : Styles.edgeGaps[v]
     }
 
     // See-through's default per palette: lower on the wallpaper palette, so
-    // it shows through. Switching palette moves to the new one's value.
+    // it shows through. Switching palette moves to the new one's value, or
+    // the one it was left with.
     readonly property var seeThroughDefaults: ({
         grayscale: defaults.seeThrough,
         wallpaper: 85,
@@ -1007,7 +1047,10 @@ Singleton {
 
     function setColourMode(v) {
         if (choices.colourMode.indexOf(v) === -1 || v === adapter.colourMode) return
-        adapter.seeThrough = seeThroughDefaults[v]
+        var see = Object.assign({}, (adapter.setAside || {}).seeThrough || {})
+        see[adapter.colourMode] = adapter.seeThrough
+        setAsideFor("seeThrough", see)
+        adapter.seeThrough = see[v] !== undefined ? see[v] : seeThroughDefaults[v]
         adapter.colourMode = v
     }
 
@@ -1016,6 +1059,7 @@ Singleton {
     // the style's default and the look's colours, every change undone
     function reset() {
         root.applyLayout(adapter.look, defaults.look)
+        adapter.setAside = {}
         applyValues(defaults)
     }
 
@@ -1242,6 +1286,8 @@ Singleton {
             // Bar Widgets' arrangement, held while a look with its own
             // layout is on (applyLayout)
             property var ownLayout: ({})
+            // what a setting changed besides itself (setAsideFor)
+            property var setAside: ({})
             // each style's appearance saved with "Save as default", by
             // style name; a style missing means its stock
             property var userDefaults: ({})

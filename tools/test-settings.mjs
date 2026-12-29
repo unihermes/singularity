@@ -8,7 +8,7 @@ function settings() {
     vm.runInContext(source('SettingsValues.js').replace('.pragma library', ''), V)
     const adapter = { ...V.defaults }
     const ctx = functions(source('Settings.qml'), { adapter, Values: V, limits: V.limits,
-        choices: V.choices, hexKeys: [], headingShapes: [], isFinite,
+        density: 'custom', choices: V.choices, hexKeys: [], headingShapes: [], isFinite,
         Looks: { densities: { compact: { spacing: 85, rowScale: 90, barHeight: 28 } } } })
     return { ctx, adapter }
 }
@@ -107,4 +107,61 @@ test('A module layout saved as default belongs to its style, and Reset returns t
     s.forgetLayoutDefault()
     same(a.layoutDefaults, {})
     assert.match(text, /property var layoutDefaults: \(\{\}\)/)
+})
+
+test('A setting that changes others puts them back when it is left', () => {
+    const { ctx: s, adapter: a } = settings()
+    const looks = { dark: { settings: { paletteBar: '', colourGood: '' }, wallpaper: 'night.jpg' },
+                    light: { settings: { paletteBar: '', colourGood: '' }, wallpaper: 'day.jpg' } }
+    s.Looks = { ...s.Looks, looks: {}, shade: (_, v) => looks[v] }
+    s.Styles = { edgeGaps: { full: 0, floating: 10, islands: 10 } }
+    s.defaults = { barStyle: 'full', edgeGap: 0, seeThrough: 100 }
+    s.seeThroughDefaults = { grayscale: 100, wallpaper: 85 }
+    s.plainPieces = { barSeparator: 'line', workspaceStyle: 'numbers' }
+    const wall = s.Wallpaper = { current: '/w/mine.jpg', images: ['/w/mine.jpg', '/w/night.jpg', '/w/day.jpg'],
+        set(p) { this.current = p }, setNamed(f) { this.current = '/w/' + f } }
+    Object.assign(a, { setAside: {}, look: 'x', colourVariant: 'dark', colourMode: 'grayscale', seeThrough: 65,
+        barStyle: 'full', edgeGap: 4, plain: false, barSeparator: 'dots', workspaceStyle: 'pills',
+        spacing: 77, rowScale: 99, barHeight: 31, paletteBar: '#101010', colourGood: '#00ff00' })
+    const before = { ...a }
+    const same = () => { for (const k in before) if (k !== 'setAside') assert.equal(a[k], before[k], k) }
+
+    s.set('plain', true)
+    assert.equal(a.barSeparator, 'line')
+    s.set('plain', true)
+    s.set('plain', false)
+    same()
+    // one changed while it was on stays as changed
+    s.set('plain', true)
+    a.workspaceStyle = 'dots'
+    s.set('plain', false)
+    assert.equal(a.workspaceStyle, 'dots')
+    a.workspaceStyle = 'pills'
+
+    s.set('barStyle', 'floating')
+    assert.equal(a.edgeGap, 10)
+    a.edgeGap = 14
+    s.set('barStyle', 'full')
+    same()
+    s.set('barStyle', 'floating')
+    assert.equal(a.edgeGap, 14)
+    s.set('barStyle', 'full')
+
+    s.set('colourMode', 'wallpaper')
+    assert.equal(a.seeThrough, 85)
+    s.set('colourMode', 'grayscale')
+    same()
+
+    s.set('colourVariant', 'light')
+    assert.equal(a.paletteBar, '')
+    assert.equal(wall.current, '/w/day.jpg')
+    s.set('colourVariant', 'dark')
+    same()
+    assert.equal(wall.current, '/w/mine.jpg')
+
+    s.density = 'custom'
+    s.set('density', 'compact')
+    s.density = 'compact'
+    s.set('density', 'custom')
+    same()
 })
