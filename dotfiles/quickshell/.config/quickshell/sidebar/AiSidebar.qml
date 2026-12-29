@@ -1,7 +1,8 @@
 // The Claude sidebar (services/Ai.qml): a panel down the right edge of one
 // screen, under the bar. Pinning keeps it open when clicking elsewhere;
 // SUPER+I, its × and Escape still close it. Ctrl+P toggles the pin, Ctrl+R
-// reloads, Ctrl+N starts over, Ctrl+H toggles history and Ctrl+M opens the provider list.
+// reloads, Ctrl+N starts over, Ctrl+H toggles history, Ctrl+M opens the provider list
+// and Ctrl+D moves it between the edge and the centre.
 // Chat and Code are tabs over one shape: Code's folder, the
 // conversation or a list in its place (past sessions, folders), a prompt
 // waiting for an answer, and the composer. Files dropped anywhere on it attach to the next message.
@@ -19,6 +20,7 @@ PanelWindow {
     readonly property bool open: Ai.shown && !Ai.capturing
     readonly property var session: Ai.current
     readonly property bool centered: Settings.aiPlacement === "center"
+    function togglePlacement() { Settings.set("aiPlacement", centered ? "sidebar" : "center") }
     // The keyboard comes on opening and on a press inside, never on hover:
     // exclusively until it arrives (on demand alone waits for the pointer to
     // move), then on demand. A press elsewhere closes the panel, or with the
@@ -241,6 +243,13 @@ PanelWindow {
                 composer.focusInput()
             }
         }
+        // Ctrl+D docks or centers, as the heading's chip
+        Shortcut {
+            sequence: "Ctrl+D"
+            context: Qt.WindowShortcut
+            enabled: root.open
+            onActivated: root.togglePlacement()
+        }
 
         Absorber {}
 
@@ -325,7 +334,7 @@ PanelWindow {
                     FlyoutChip {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.centered ? "Dock" : "Center"
-                        onClicked: Settings.set("aiPlacement", root.centered ? "sidebar" : "center")
+                        onClicked: root.togglePlacement()
                     }
                     IconButton {
                         anchors.verticalCenter: parent.verticalCenter
