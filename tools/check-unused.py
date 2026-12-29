@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Finds what the shell declares and nothing reads: QML files nothing names,
 # and functions, properties, signals and ids named only where declared. A plain
-# text search (qmllint can't resolve the singletons). Run by the pre-commit
-# hook; exits 1 on a find. Intended exceptions go in ALLOW, with the reason.
+# text search (qmllint can't resolve the singletons). Exits 1 on a find. Intended exceptions go in ALLOW, with the reason.
 import collections, os, re, subprocess, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)),

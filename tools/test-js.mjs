@@ -5,8 +5,7 @@
 // load() runs each QML JS module as the engine would: pragma stripped,
 // imports first, own context, a minimal `Qt` stub.
 //
-// Run: node --test tools/test-js.mjs   (the pre-commit hook does, when a
-// services/*.js file is staged)
+// Run: python3 tools/check.py js
 
 import { test } from "node:test"
 import assert from "node:assert/strict"

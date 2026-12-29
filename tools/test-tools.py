@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Regression checks for compact discovery and pre-commit check selection."""
-import os
+"""Regression checks for compact discovery and check selection."""
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -95,100 +97,87 @@ class SyntaxTests(unittest.TestCase):
                     subprocess.run([sys.executable, str(ROOT / 'tools/check-syntax.py'), str(file)], check=True)
 
 
-class HookTests(unittest.TestCase):
-    def test_check_selection(self):
-        # Stub command execution: no checks or user configuration are changed.
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "bin").mkdir()
-            (root / "tools").mkdir()
-            commands = {
-                "bin/git": 'case "$1" in rev-parse) echo "$TEST_ROOT";; diff) cat "$TEST_ROOT/staged";; esac',
-                "bin/python3": 'echo "$1" >> "$TEST_ROOT/calls"',
-                "bin/node": 'echo "$2" >> "$TEST_ROOT/calls"',
-                "tools/check-hardware.sh": 'echo tools/check-hardware.sh >> "$TEST_ROOT/calls"',
-            }
-            for name, body in commands.items():
-                file = root / name
-                file.write_text("#!/bin/sh\n" + body + "\n")
-                file.chmod(0o755)
-            env = dict(os.environ, TEST_ROOT=directory, PATH=str(root / "bin") + ":" + os.environ["PATH"])
-            qs = "dotfiles/quickshell/.config/quickshell/"
-            cases = {
-                qs + "settings/appearance/ShapeTab.qml": {"check-settings-index.py", "check-unused.py"},
-                "tools/check-settings-index.py": {"check-settings-index.py", "check-syntax.py"},
-                "tools/check-unused.py": {"check-unused.py", "test-tools.py", "check-syntax.py"},
-                "dotfiles/hypr/.config/hypr/window-keys.lua": {"test-js.mjs", "check-syntax.py"},
-                "scripts/lib.sh": {"check-hardware.sh", "test-update.py", "test-platform.py", "check-syntax.py"},
-                "scripts/hardware.sh": {"check-hardware.sh", "test-platform.py", "check-syntax.py"},
-                "tools/context.py": {"test-tools.py", "check-syntax.py"},
-                "tools/check-syntax.py": {"test-tools.py", "check-syntax.py"},
-                "system/usr/local/lib/singularity/singularity-charge": {"check-syntax.py"},
-                qs + "services/Ai.qml": {"check-unused.py", "test-processes.mjs", "test-ai-host.py", "test-notification-routing.mjs"},
-                qs + "services/Files.qml": {"check-unused.py", "test-js.mjs", "test-processes.mjs"},
-                qs + "services/Media.qml": {"check-unused.py", "test-js.mjs"},
-                qs + "sidebar/NotificationSidebar.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/Apps.qml": {"check-unused.py", "test-js.mjs"},
-                qs + "AiHost.qml": {"check-unused.py", "test-processes.mjs", "test-ai-host.py", "test-notification-routing.mjs"},
-                qs + "services/SystemStats.qml": {"check-unused.py", "test-js.mjs"},
-                qs + "services/Settings.qml": {"check-unused.py", "test-settings.mjs"},
-                qs + "services/SettingsValues.js": {"check-unused.py", "test-js.mjs", "test-settings.mjs"},
-                qs + "sidebar/AiSidebar.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/AtomicFileWrite.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/ClaudeSession.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/RpcSession.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/CodexSession.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/HermesSession.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/AcpSession.qml": {"check-unused.py", "test-processes.mjs"},
-                qs + "services/AntigravitySession.qml": {"check-unused.py", "test-processes.mjs"},
-                "tools/qml-harness.mjs": {"test-settings.mjs", "test-processes.mjs"},
-                qs + "scripts/ollama-claude.py": {"test-ollama-claude.py", "check-syntax.py"},
-                "tools/test-ollama-claude.py": {"test-ollama-claude.py", "check-syntax.py"},
-                "tools/ollama-status.py": {"test-ollama-status.py", "check-syntax.py"},
-                "tools/test-ollama-status.py": {"test-ollama-status.py", "check-syntax.py"},
-                qs + "scripts/calendar-events.py": {"test-calendar-events.py", "check-syntax.py"},
-                "tools/test-calendar-events.py": {"test-calendar-events.py", "check-syntax.py"},
-                "VERSION": {"test-version.py"},
-                "scripts/version.sh": {"test-version.py", "check-syntax.py"},
-                qs + "scripts/hermes-models.py": {"test-hermes-models.py", "check-syntax.py"},
-                "tools/test-hermes-models.py": {"test-hermes-models.py", "check-syntax.py"},
-                qs + "scripts/antigravity.py": {"test-antigravity.py", "check-syntax.py"},
-                "tools/test-antigravity.py": {"test-antigravity.py", "check-syntax.py"},
-                qs + "scripts/ai.py": {"test-ai.py", "check-syntax.py"},
-                "tools/test-ai.py": {"test-ai.py", "check-syntax.py"},
-                qs + "scripts/phone-link.py": {"test-phone-link.py", "check-syntax.py"},
-                "tools/test-phone-link.py": {"test-phone-link.py", "check-syntax.py"},
-                qs + "scripts/viz-capture.py": {"test-viz-capture.py", "check-syntax.py"},
-                "tools/test-viz-capture.py": {"test-viz-capture.py", "check-syntax.py"},
-                "wallpapers/cities/a.jpg": {"test-js.mjs", "test-wallpapers.py"},
-                "dotfiles/hypr/.config/hypr/wallpaper.sh": {"test-wallpapers.py", "check-syntax.py"},
-                "README.md": set(),
-                "tools/git-hooks/pre-commit": {"check-settings-index.py", "check-unused.py",
-                                               "test-js.mjs", "test-settings.mjs", "test-processes.mjs", "test-ai-host.py",
-                                               "test-notification-routing.mjs", "test-state-paths.py", "check-hardware.sh",
-                                               "test-tools.py", "test-platform.py", "test-ollama-claude.py",
-                                               "test-ollama-status.py", "test-calendar-events.py", "test-phone-link.py", "test-ai.py", "test-antigravity.py", "test-hermes-models.py", "test-version.py",
-                                               "test-viz-capture.py", "test-update.py", "test-wallpapers.py", "check-syntax.py"},
-            }
-            for staged, expected in cases.items():
-                with self.subTest(staged=staged):
-                    (root / "staged").write_text(staged + "\n")
-                    (root / "calls").write_text("")
-                    result = subprocess.run(["bash", str(ROOT / "tools/git-hooks/pre-commit")],
-                                            env=env, capture_output=True, text=True)
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    actual = {Path(p).name for p in (root / "calls").read_text().splitlines()}
-                    self.assertEqual(actual, expected)
+class CheckTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("check", ROOT / "tools/check.py")
+        cls.check = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.check)
 
-            (root / "staged").write_text(qs + "services/Settings.qml\n")
-            (root / "calls").write_text("")
-            (root / "bin/python3").write_text('#!/bin/sh\necho "failure detail" >&2\nexit 7\n')
-            result = subprocess.run(["bash", str(ROOT / "tools/git-hooks/pre-commit")],
-                                    env=env, capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("failure detail", result.stdout)
-            self.assertIn("FAIL python3 tools/check-unused.py", result.stderr)
-            self.assertEqual((root / "calls").read_text(), "")
+    def test_selection(self):
+        qs = "dotfiles/quickshell/.config/quickshell/"
+        cases = {
+            qs + "settings/appearance/ShapeTab.qml": {"settings-index", "unused"},
+            "tools/check-settings-index.py": {"settings-index", "syntax"},
+            "tools/check-unused.py": {"unused", "tools", "syntax"},
+            "dotfiles/hypr/.config/hypr/window-keys.lua": {"js", "syntax"},
+            "scripts/lib.sh": {"hardware", "update", "platform", "syntax"},
+            "scripts/hardware.sh": {"hardware", "platform", "syntax"},
+            "tools/context.py": {"tools", "syntax"},
+            "tools/check-syntax.py": {"tools", "syntax"},
+            "system/usr/local/lib/singularity/singularity-charge": {"syntax"},
+            qs + "services/Ai.qml": {"unused", "processes", "ai-host", "notification-routing"},
+            qs + "services/Files.qml": {"unused", "js", "processes"},
+            qs + "services/Media.qml": {"unused", "js"},
+            qs + "sidebar/NotificationSidebar.qml": {"unused", "processes"},
+            qs + "services/Apps.qml": {"unused", "js"},
+            qs + "AiHost.qml": {"unused", "processes", "ai-host", "notification-routing"},
+            qs + "services/SystemStats.qml": {"unused", "js"},
+            qs + "services/Settings.qml": {"unused", "settings"},
+            qs + "services/SettingsValues.js": {"unused", "js", "settings"},
+            qs + "sidebar/AiSidebar.qml": {"unused", "processes"},
+            qs + "services/AtomicFileWrite.qml": {"unused", "processes"},
+            qs + "services/ClaudeSession.qml": {"unused", "processes"},
+            qs + "services/RpcSession.qml": {"unused", "processes"},
+            qs + "services/CodexSession.qml": {"unused", "processes"},
+            qs + "services/HermesSession.qml": {"unused", "processes"},
+            qs + "services/AcpSession.qml": {"unused", "processes"},
+            qs + "services/AntigravitySession.qml": {"unused", "processes"},
+            "tools/qml-harness.mjs": {"settings", "processes"},
+            qs + "scripts/ollama-claude.py": {"ollama-claude", "syntax"},
+            "tools/test-ollama-claude.py": {"ollama-claude", "syntax"},
+            "tools/ollama-status.py": {"ollama-status", "syntax"},
+            "tools/test-ollama-status.py": {"ollama-status", "syntax"},
+            qs + "scripts/calendar-events.py": {"calendar-events", "syntax"},
+            "tools/test-calendar-events.py": {"calendar-events", "syntax"},
+            "VERSION": {"version"},
+            "scripts/version.sh": {"version", "syntax"},
+            qs + "scripts/hermes-models.py": {"hermes-models", "syntax"},
+            "tools/test-hermes-models.py": {"hermes-models", "syntax"},
+            qs + "scripts/antigravity.py": {"antigravity", "syntax"},
+            "tools/test-antigravity.py": {"antigravity", "syntax"},
+            qs + "scripts/ai.py": {"ai", "syntax"},
+            "tools/test-ai.py": {"ai", "syntax"},
+            qs + "scripts/phone-link.py": {"phone-link", "syntax"},
+            "tools/test-phone-link.py": {"phone-link", "syntax"},
+            qs + "scripts/viz-capture.py": {"viz-capture", "syntax"},
+            "tools/test-viz-capture.py": {"viz-capture", "syntax"},
+            "wallpapers/cities/a.jpg": {"js", "wallpapers"},
+            "dotfiles/hypr/.config/hypr/wallpaper.sh": {"wallpapers", "syntax"},
+            "README.md": set(),
+        }
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(set(self.check.selected([path])), expected)
+        for path in ("tools/check.py", "tools/git-hooks/pre-commit"):
+            self.assertEqual(self.check.selected([path]), list(self.check.CHECKS))
+
+    def test_every_test_is_listed(self):
+        """A test-* or check-* file here is a check, or one of the live tools."""
+        live = {"test-shell.py", "test-sidebar-focus.py", "test-scratchpad-focus.py"}
+        files = {f.name for f in (ROOT / "tools").iterdir() if re.match(r"(test|check)-", f.name)}
+        listed = {Path(command.split()[-1]).name for _, _, command in self.check.CHECKS.values()}
+        self.assertEqual(files - live, listed)
+
+    def test_failure_is_reported(self):
+        checks = {"good": ("", "", "true"), "bad": ("", "", "ls /nonexistent-path")}
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(self.check.run(["good", "bad"], checks), 1)
+            self.assertEqual(self.check.run(["good"], checks), 0)
+        self.assertIn("nonexistent-path", out.getvalue())
+        self.assertIn("PASS good", out.getvalue())
+        self.assertIn("failed: bad", err.getvalue())
 
 
 if __name__ == "__main__":

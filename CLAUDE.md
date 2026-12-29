@@ -53,7 +53,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
 
 ## Reference docs (read only when relevant)
 
-- `docs/CHECKS.md`: check and test commands.
+- `docs/CHECKS.md`: running and adding checks.
 - `docs/INSTALL.md`: installer options, defaults and what it changes; keep it in step with `install.sh`.
 - `docs/HARDWARE.md`: device profiles and `has`/`feature`/`Platform.has()` gating; before device or policy code.
 - `docs/MOCKUPS.md`: before proposing UI changes or making a mockup.
@@ -84,8 +84,8 @@ Keep it up briefly: a workspace the user switches to meanwhile can open on it.
   earlier reloads; check order). `qs ipc show` lists IPC targets.
 - `tools/test-sidebar-focus.py` and `tools/test-scratchpad-focus.py` move the real pointer on
   the user's screens: ask before running either.
-- Before committing: `python3 tools/check-syntax.py` plus the check for what you touched
-  (the pre-commit hook runs them too).
+- Before committing: `python3 tools/check.py` runs the checks your changes call for (the
+  pre-commit hook runs them too).
 
 ## Conventions
 

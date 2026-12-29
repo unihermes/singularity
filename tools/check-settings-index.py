@@ -4,8 +4,7 @@
 #   - an index entry whose label is nowhere on its page (the result opens the
 #     page but highlights nothing, since scrollTo matches the label exactly)
 #
-# Run by the pre-commit hook when a page or the index is staged; exits 1 on
-# drift. Runtime-built labels are skipped; an entry may name a heading.
+# Exits 1 on drift. Runtime-built labels are skipped; an entry may name a heading.
 # Intended exceptions go in ALLOW, with the reason.
 import os, re, sys
 

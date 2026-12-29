@@ -1,5 +1,5 @@
-# The same checks the pre-commit hook runs, on every push and pull request,
-# so a commit made with --no-verify or on another machine is still checked.
+# Every check in tools/check.py, on every push and pull request, so a commit
+# made with --no-verify or on another machine is still checked.
 name: checks
 
 on:
@@ -16,32 +16,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Lua toolchain
-        run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
 
-      - name: Settings search index matches the pages
-        run: python3 tools/check-settings-index.py
+      - name: What the checks need
+        run: |
+          sudo apt-get update && sudo apt-get install -y lua5.4
+          pip install icalendar recurring-ical-events
 
-      - name: Nothing declared and never read
-        run: python3 tools/check-unused.py
-
-      - name: JS module tests
-        run: node --test tools/test-js.mjs
-
-      - name: Sidebar host and notification routing
-        run: python3 tools/test-ai-host.py && node --test tools/test-notification-routing.mjs
-
-      - name: Hardware package consistency
-        run: tools/check-hardware.sh
-
-      - name: Version numbers
-        run: python3 tools/test-version.py
-
-      - name: Wallpaper series
-        run: python3 tools/test-wallpapers.py
-
-      - name: Repository tools
-        run: python3 tools/test-tools.py
-
-      - name: Shell, Python and Lua parse
-        run: python3 tools/check-syntax.py
+      - name: Checks
+        run: python3 tools/check.py --all
