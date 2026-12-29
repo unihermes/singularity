@@ -42,3 +42,5 @@ eval "$(starship init bash)"
 if [[ -r ~/.bashrc.local ]]; then . ~/.bashrc.local; fi
 
 export PATH="$HOME/.local/bin:$PATH"
+
+export PATH=$PATH:/home/giordano/.spicetify
