@@ -203,10 +203,11 @@ hl.layer_rule({
     no_anim = true,
 })
 
--- the launcher appears at once, without the layers' fade
+-- the launcher appears at once, without the layers' fade; the sidebars play
+-- the windows' animation themselves (WindowMotion.qml)
 hl.layer_rule({
     name  = "launcher-instant",
-    match = { namespace = "^(singularity-launcher|unblurred-singularity-launcher)$" },
+    match = { namespace = "^((unblurred-)?singularity-launcher|singularity-sidebar)$" },
     no_anim = true,
 })
 

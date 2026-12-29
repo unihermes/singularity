@@ -68,7 +68,7 @@ SettingsTab {
     SpeedTrack {
         id: windowsTrack
         label: "Window speed"
-        hint: "Open, close, move"
+        hint: "Open, close, move; the sidebars too"
         key: "animWindows"
         base: 200
     }
@@ -99,7 +99,7 @@ SettingsTab {
     }
 
     // each tile plays its animation while the pointer is on it
-    Tiles { key: "windowAnim"; label: "Window animation"; hint: "Open, close, minimize, scratchpad; hover to play"; art: animArt; columns: 4; tileHeight: Theme.fs(64) }
+    Tiles { key: "windowAnim"; label: "Window animation"; hint: "Windows, the scratchpad and the sidebars; hover to play"; art: animArt; columns: 4; tileHeight: Theme.fs(64) }
 
     Component { id: animArt; ModuleArt { kind: "windowAnim" } }
 }

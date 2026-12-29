@@ -156,24 +156,19 @@ PanelWindow {
         : takingKeys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "singularity-sidebar"
 
-    // 0 in, 1 out; slides in from the edge
-    property real reveal: 0
-    visible: open || reveal > 0
-    NumberAnimation on reveal {
-        id: slide
-        running: false
-        duration: Theme.durMedium
-        easing.type: Theme.ease
+    visible: open || motion.reveal > 0
+    WindowMotion {
+        id: motion
+        panel: box
+        open: root.open
+        side: root.centered ? "" : "right"
+        edges: root.centered ? [] : ["right", "top", "bottom"]
     }
     onOpenChanged: {
         if (open) Qt.callLater(takeKeys)
         else giveKeysBack()
-        slide.stop()
-        if (Theme.animFactor <= 0) { reveal = open ? 1 : 0; return }
-        slide.to = open ? 1 : 0
-        slide.start()
     }
-    Component.onCompleted: if (open) { reveal = 1; Qt.callLater(takeKeys) }
+    Component.onCompleted: if (open) Qt.callLater(takeKeys)
 
     readonly property int sectionGap: Theme.sectionInset - Theme.channelWidth
     readonly property int padX: Theme.channelWidth * 2 + sectionGap + Theme.spaceM
@@ -190,11 +185,11 @@ PanelWindow {
         id: box
         width: parent.width
         height: parent.height
-        opacity: Theme.flyoutAnim === "none" ? 1 : root.reveal
-        transform: Translate {
-            x: root.centered ? 0 : (1 - root.reveal) * Theme.sp(24)
-            y: root.centered ? (1 - root.reveal) * Theme.sp(12) : 0
-        }
+        opacity: motion.reveal
+        transform: [motion.grow, motion.shift]
+        // one picture while it moves, so nothing in it fades on its own
+        layer.enabled: motion.moving
+        layer.smooth: true
 
         HoverHandler { onHoveredChanged: root.pointerInside = hovered }
 

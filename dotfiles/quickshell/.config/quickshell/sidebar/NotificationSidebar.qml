@@ -54,17 +54,17 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "singularity-sidebar"
 
-    // 0 in, 1 out; slides in from the edge
-    property real reveal: 0
-    visible: open || reveal > 0
+    visible: open || motion.reveal > 0
     onVisibleChanged: if (!visible && !open) Qt.callLater(() => {
         if (!root.open && !root.visible) Notifications.used = false
     })
-    NumberAnimation on reveal {
-        id: slide
-        running: false
-        duration: Theme.durMedium
-        easing.type: Theme.ease
+    readonly property string barSide: atBottom ? "bottom" : "top"
+    WindowMotion {
+        id: motion
+        panel: box
+        open: root.open
+        side: root.dropped ? root.barSide : "right"
+        edges: root.dropped ? [root.barSide] : ["right", "top", "bottom"]
     }
     onOpenChanged: {
         Notifications.setViewing(open)
@@ -72,15 +72,8 @@ PanelWindow {
             expanded = ""
             list.positionViewAtBeginning()
         }
-        slide.stop()
-        if (Theme.animFactor <= 0) { reveal = open ? 1 : 0; return }
-        slide.to = open ? 1 : 0
-        slide.start()
     }
-    Component.onCompleted: if (open) {
-        reveal = 1
-        Notifications.setViewing(true)
-    }
+    Component.onCompleted: if (open) Notifications.setViewing(true)
 
     readonly property int sectionGap: Theme.sectionInset - Theme.channelWidth
     readonly property int padX: Theme.channelWidth * 2 + sectionGap + Theme.spaceM
@@ -102,11 +95,11 @@ PanelWindow {
         width: parent.width
         height: parent.height
         ground: Theme.flyoutFill
-        opacity: Theme.flyoutAnim === "none" ? 1 : root.reveal
-        transform: Translate {
-            x: root.dropped ? 0 : (1 - root.reveal) * Theme.sp(24)
-            y: root.dropped ? (1 - root.reveal) * Theme.sp(12) * (root.atBottom ? 1 : -1) : 0
-        }
+        opacity: motion.reveal
+        transform: [motion.grow, motion.shift]
+        // one picture while it moves, so nothing in it fades on its own
+        layer.enabled: motion.moving
+        layer.smooth: true
 
         focus: true
         Keys.onEscapePressed: Notifications.shown = false

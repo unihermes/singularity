@@ -1,5 +1,8 @@
 # Sidebars
 
+Both come and go as the windows do (`WindowMotion`): Motion's Window animation and
+Window speed, the slides from the edge they hang on, None at once.
+
 ## Notification sidebar
 
 Built 2026-10-25 (the bell, `sidebar/NotificationSidebar.qml`). The
@@ -29,7 +32,7 @@ Opening the scratchpad or activating another window hands it keyboard focus,
 leaving the sidebar open. Clicking inside the sidebar takes the keyboard back.
 It runs in its own Quickshell process
 (`AiHost.qml`), so a shell reload leaves a conversation running and the
-grab can't take the shell's bars in. It slides in from the edge and fades.
+grab can't take the shell's bars in.
 
 The header's Center button (Ctrl+D) moves the sidebar into a centered window; Dock
 returns it to the right edge. The choice is remembered. The centered panel
