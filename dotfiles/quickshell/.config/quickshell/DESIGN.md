@@ -1283,8 +1283,9 @@ Settings') are laid out the same way.
 - **Which pages are tabbed:** only Appearance. Every other page is one
   page with sections; prefer that over tabs.
 - **Window Rules** (picked 2026-10-18, 1B 2B 3B 4B 5A): the Apps list
-  holds every app with a rule or a remembered size, under three subheads
-  by how it opens: FILLS, FLOATS, OWN SIZE. Its rows carry the app's icon,
+  holds every app with a rule or a remembered size, under two subheads:
+  ALWAYS THE SAME (its rule is Float, Full or On top) and REOPEN AS LEFT
+  (everything else). Its rows carry the app's icon,
   a good-coloured dot while it has a window open, and how it opens in
   words (Filled, Fullscreen, 21% × 43%, Float 960×540). A row opens in
   place: Name (what it matches as the hint, the pencil, Remove rule),

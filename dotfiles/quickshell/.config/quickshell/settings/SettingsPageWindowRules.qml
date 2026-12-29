@@ -1,6 +1,7 @@
 // How each app's windows open, and its popups. Apps: every app with a rule
-// or a remembered size (window-sizes.json), grouped by whether it fills,
-// floats or keeps a size of its own: As left, Float, Fullscreen or On top. Popups and dialogs: popups.json's switches and title rules.
+// or a remembered size (window-sizes.json), grouped by whether it reopens as
+// left or its rule opens it the same way every time (Float, Full, On top).
+// Popups and dialogs: popups.json's switches and title rules.
 // Saved to window-rules.json (until then the shipped defaults show, and the
 // first change copies them in); every change reloads Hyprland and applies
 // to windows as they open. The higher rule wins. Title-regex popout entries
@@ -54,7 +55,7 @@ SettingsPage {
         rename: String.fromCodePoint(0xF03EB),
     })
     readonly property var opensHints: ({
-        left: "How you last left it",
+        left: "How you last left it: filled, fullscreen, or its size and place",
         tiled: "Fills the screen in monocle, tiles in dwindle",
         float: "Floats over the others, always this size",
         full: "Always covers the bar too; monocle only",
@@ -99,19 +100,14 @@ SettingsPage {
         })
         return out
     }
-    // which group an app sits in: it fills (as left and filled, or
-    // fullscreen), floats (float or on top), or keeps a size of its own
-    // (remembered, or its own size before there's one)
+    // which group an app sits in: it reopens as left, or its rule opens it
+    // the same way every time
     function entryKind(e) {
         var r = e.index >= 0 ? rules[e.index] : null
-        if (r && (r.float || r.pin)) return "float"
-        if (r && r.fullscreen) return "fill"
-        var m = memOf(e.cls)
-        if (m) return m.fill || m.fullscreen ? "fill" : "own"
-        return r && !r.own ? "fill" : "own"
+        return r && (r.float || r.fullscreen || r.pin) ? "fixed" : "left"
     }
     readonly property var appGroups: [
-        { kind: "fill", caption: "FILLS" }, { kind: "float", caption: "FLOATS" }, { kind: "own", caption: "OWN SIZE" }]
+        { kind: "fixed", caption: "ALWAYS THE SAME" }, { kind: "left", caption: "REOPEN AS LEFT" }]
 
     readonly property var titleEntries: rules.map((r, i) => ({ index: i, cls: r.class || "" })).filter(e => !!rules[e.index].title)
 
@@ -393,7 +389,7 @@ SettingsPage {
 
     FlyoutHeading { text: "APPS" + "  " + page.appEntries.length }
 
-    SettingsNote { text: "Apps with a rule or a remembered size" }
+    SettingsNote { text: "An app reopens how you last left it, unless its rule always opens it the same way" }
 
     Column {
         width: parent.width
