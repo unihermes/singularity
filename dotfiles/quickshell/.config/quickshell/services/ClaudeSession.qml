@@ -33,6 +33,7 @@ AiSession {
     property var extraArgs: []
     property var env: ({})
     property bool local: false
+    readonly property string name: local ? "Ollama" : "Claude"
     readonly property var rows: transcript
 
     // --- sending ---------------------------------------------------------
@@ -371,8 +372,8 @@ AiSession {
 
     function errorText(subtype) {
         return subtype === "error_max_turns" ? "Stopped at the turn limit"
-            : subtype === "error_during_execution" ? "Claude stopped with an error"
-            : String(subtype || "Claude stopped with an error")
+            : subtype === "error_during_execution" ? name + " stopped with an error"
+            : String(subtype || name + " stopped with an error")
     }
 
     function endTurn() {

@@ -17,6 +17,13 @@ Item {
     required property var session
     property bool available: true
     property string tab: "chat"
+    // Edit on the last message sent
+    signal editRequested(string text, string images)
+    readonly property int lastSent: {
+        for (var i = root.session.entries.count - 1; i >= 0; i--)
+            if (root.session.entries.get(i).kind === "user") return i
+        return -1
+    }
 
     // a tool's input and output as styled text, a diff's lines coloured
     function styled(body, result) {
@@ -36,7 +43,7 @@ Item {
     readonly property string emptyText: !available ? (Ai.antigravity(tab) ? "Antigravity's CLI isn't installed. Install it (the antigravity-cli package) and sign in with `agy login`."
             : Ai.hermes(tab) ? "Hermes Agent isn't installed (~/.local/bin/hermes)."
             : Ai.codex(tab) ? "Codex is required for this engine." : "Claude Code isn't installed. Install it (the claude-code package) and sign in with `claude` once.")
-        : tab === "chat" ? (Ai.engines.chat === "claude" ? "Ask anything" : "Ask " + Ai.engineNames[Ai.engines.chat] + " anything") + ". Attach a screenshot, the clipboard or the selected text with 󰐕 below."
+        : tab === "chat" ? (Ai.engines.chat === "claude" ? "Ask anything" : "Ask " + Ai.engineNames[Ai.engines.chat] + " anything") + ". Attach a screenshot, the clipboard or the selected text with 󰐕 below. Ctrl+/ lists the shortcuts."
         : Ai.hermes("code") ? "Hermes Agent in the folder above. It asks before it edits a file, unless you change that under the box, and before risky commands."
         : (Ai.engines.code === "claude" ? "Claude Code" : Ai.engineNames[Ai.engines.code]) + " in the folder above. It asks before it runs a command or edits a file, unless you change that under the box."
 
@@ -80,7 +87,6 @@ Item {
         ControlBox {
             id: block
             readonly property var part: parent.part
-            property bool copied: false
             height: codeHead.height + codeText.implicitHeight + Theme.spaceS + Theme.spaceM
             sunken: true
             ground: Theme.meterTrack
@@ -94,29 +100,12 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: block.part.lang || "code"
                 }
-                AiCaption {
+                AiAction {
                     anchors.right: parent.right
                     anchors.rightMargin: Theme.spaceM
                     anchors.verticalCenter: parent.verticalCenter
-                    text: block.copied ? "󰄬 Copied" : "󰆏 Copy"
-                    color: copyMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                    MouseArea {
-                        id: copyMouse
-                        anchors.fill: parent
-                        anchors.margins: -Theme.spaceS
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            Quickshell.execDetached(["wl-copy", "--", block.part.code])
-                            block.copied = true
-                            copiedTimer.restart()
-                        }
-                    }
-                    Timer {
-                        id: copiedTimer
-                        interval: 1500
-                        onTriggered: block.copied = false
-                    }
+                    label: "󰆏 Copy"
+                    copies: block.part.code
                 }
                 Rectangle {
                     anchors.bottom: parent.bottom
@@ -152,7 +141,6 @@ Item {
                 mermaid: ["󰙅", "Diagram"], markdown: ["󰍔", "Document"], md: ["󰍔", "Document"]
             })
             readonly property var kind: kinds[part.type] || ["󰈔", part.type]
-            property bool copied: false
             height: Theme.spaceM * 2 + Theme.rowHeightDense * 2 + Theme.spaceS
             sunken: true
             ground: Theme.meterTrack
@@ -202,34 +190,16 @@ Item {
                     model: [
                         { label: "󰏌 Open", act: "open" },
                         { label: "󰖟 Browser", act: "browser" },
-                        { label: card.copied ? "󰄬 Copied" : "󰆏 Copy", act: "copy" }
+                        { label: "󰆏 Copy", act: "copy" }
                     ]
-                    AiCaption {
+                    AiAction {
                         required property var modelData
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.label
-                        color: actMouse.containsMouse ? Theme.textStrong : Theme.subtext
-                        MouseArea {
-                            id: actMouse
-                            anchors.fill: parent
-                            anchors.margins: -Theme.spaceS
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (parent.modelData.act === "copy") {
-                                    Quickshell.execDetached(["wl-copy", "--", card.part.code])
-                                    card.copied = true
-                                    artifactCopied.restart()
-                                } else Ai.openArtifact(card.part, parent.modelData.act === "browser")
-                            }
-                        }
+                        label: modelData.label
+                        copies: modelData.act === "copy" ? card.part.code : ""
+                        onClicked: if (modelData.act !== "copy") Ai.openArtifact(card.part, modelData.act === "browser")
                     }
                 }
-            }
-            Timer {
-                id: artifactCopied
-                interval: 1500
-                onTriggered: card.copied = false
             }
         }
     }
@@ -352,6 +322,14 @@ Item {
 
                         AiCaption {
                             text: "YOU"
+                            width: parent.width
+
+                            AiAction {
+                                anchors.right: parent.right
+                                visible: entry.index === root.lastSent && !root.session.busy
+                                label: "󰏫 Edit"
+                                onClicked: root.editRequested(entry.text, entry.images)
+                            }
                         }
 
                         AiSelectable {
@@ -455,6 +433,13 @@ Item {
                                 }
                             }
                         }
+                    }
+
+                    AiAction {
+                        visible: entry.final
+                        x: Theme.spaceL
+                        label: "󰆏 Copy reply"
+                        copies: entry.text
                     }
                 }
             }

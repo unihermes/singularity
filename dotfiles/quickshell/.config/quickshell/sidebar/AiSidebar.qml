@@ -2,7 +2,7 @@
 // screen, under the bar. Pinning keeps it open when clicking elsewhere;
 // SUPER+I, its × and Escape still close it. Ctrl+P toggles the pin, Ctrl+R
 // reloads, Ctrl+N starts over, Ctrl+H toggles history, Ctrl+M opens the provider list
-// and Ctrl+D moves it between the edge and the centre.
+// and Ctrl+D moves it between the edge and the centre; Ctrl+/ lists them all (AiKeys).
 // Chat and Code are tabs over one shape: Code's folder, the
 // conversation or a list in its place (past sessions, folders), a prompt
 // waiting for an answer, and the composer. Files dropped anywhere on it attach to the next message.
@@ -78,7 +78,7 @@ PanelWindow {
         onTriggered: {
             if (!root.open) return
             if (pressWatch.active) { root.clickPending = true; return }
-            if (root.pointerInside) root.takeKeys(transcript.visible && transcript.holdsClick())
+            if (root.pointerInside) root.takeKeys(askCard.typing || (transcript.visible && transcript.holdsClick()))
             else if (Ai.pinned) root.giveKeysBack()
             else Ai.dismiss()
         }
@@ -106,15 +106,21 @@ PanelWindow {
         function onRawEvent(event) { root.handleHyprEvent(event) }
     }
 
-    // what the middle shows: talk | past | projects
+    // what the middle shows: talk | past | projects | keys
     property string view: "talk"
     property bool choosingEngine: false
+    // the one the arrow keys are on while the list is open
+    property string enginePick: ""
+    onChoosingEngineChanged: enginePick = Ai.engines[Ai.tab]
     readonly property var engineChoices: Ai.enginesFor(Ai.tab)
     readonly property bool canSwitchEngine: engineChoices.length > 1
     function stepEngine(d) {
-        if (session.busy) return
         var n = engineChoices.length
-        var e = engineChoices[(engineChoices.indexOf(Ai.engines[Ai.tab]) + d + n) % n]
+        enginePick = engineChoices[(engineChoices.indexOf(enginePick) + d + n) % n]
+    }
+    function takeEngine(e) {
+        choosingEngine = false
+        if (e === Ai.engines[Ai.tab]) return
         Ai.setEngine(Ai.tab, e)
         Ai.refreshModels(e)
     }
@@ -251,6 +257,32 @@ PanelWindow {
             onActivated: root.togglePlacement()
         }
 
+        // Ctrl+1 and Ctrl+2 are Chat and Code, Ctrl+Shift+M the model menu, Ctrl+/ the shortcuts
+        Shortcut {
+            sequence: "Ctrl+1"
+            context: Qt.WindowShortcut
+            enabled: root.open
+            onActivated: Ai.setTab("chat")
+        }
+        Shortcut {
+            sequence: "Ctrl+2"
+            context: Qt.WindowShortcut
+            enabled: root.open
+            onActivated: Ai.setTab("code")
+        }
+        Shortcut {
+            sequence: "Ctrl+Shift+M"
+            context: Qt.WindowShortcut
+            enabled: root.open
+            onActivated: composer.choosePick("model")
+        }
+        Shortcut {
+            sequence: "Ctrl+/"
+            context: Qt.WindowShortcut
+            enabled: root.open
+            onActivated: root.view = root.view === "keys" ? "talk" : "keys"
+        }
+
         Absorber {}
 
         SectionRuns {
@@ -268,13 +300,9 @@ PanelWindow {
             edge: engineHeading.iconItem
             menuWidth: Theme.fit(150)
             choices: root.engineChoices.map(e => ({ value: e, text: Ai.engineNames[e], icon: Qt.resolvedUrl("icons/" + e + ".svg") }))
-            current: Ai.engines[Ai.tab]
+            current: root.enginePick
             onDismissed: root.choosingEngine = false
-            onPicked: value => {
-                root.choosingEngine = false
-                Ai.setEngine(Ai.tab, value)
-                Ai.refreshModels(value)
-            }
+            onPicked: value => root.takeEngine(value)
         }
 
         Column {
@@ -380,6 +408,12 @@ PanelWindow {
                     session: root.session
                     available: Ai.available
                     tab: Ai.tab
+                    onEditRequested: (text, images) => composer.editSent(text, images)
+                }
+
+                AiKeys {
+                    anchors.fill: parent
+                    visible: root.view === "keys"
                 }
 
                 // this tab's earlier conversations
@@ -496,6 +530,9 @@ PanelWindow {
 
             // the first prompt waiting on an answer
             AiAsk {
+                id: askCard
+                active: root.open
+                onDone: composer.focusInput()
                 visible: root.session.asks.length > 0
                 ask: root.session.asks.length > 0 ? root.session.asks[0] : null
                 session: root.session
@@ -511,9 +548,12 @@ PanelWindow {
                 onEscapePressed: Ai.shown = false
                 onNewConversation: root.startOver()
                 onShowPast: root.view = "past"
+                onShowKeys: root.view = "keys"
+                onSent: root.view = "talk"
                 onTogglePast: root.view = root.view === "past" ? "talk" : "past"
                 engineListOpen: root.choosingEngine && root.canSwitchEngine
                 onEngineStep: d => root.stepEngine(d)
+                onEngineTaken: root.takeEngine(root.enginePick)
                 onEngineListClosed: root.choosingEngine = false
             }
         }

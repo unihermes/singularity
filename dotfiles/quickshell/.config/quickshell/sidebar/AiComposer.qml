@@ -1,6 +1,6 @@
 // Where a message is written: what's attached to it (a click takes one
 // off), the slash commands matching a / typed at the start (the sidebar's
-// own: /clear, /new, /model, /mode, /past, /compact; then the CLI's), the
+// own: /clear, /new, /model, /mode, /past, /keys, /compact; then the CLI's), the
 // box (Enter sends, or queues while a turn runs, Shift+Enter is a new line, Ctrl+L or /clear starts
 // over; ! runs a shell command) under a line saying what it's doing,
 // then a line with 󰐕 for attaching, the model, reasoning and, on Code,
@@ -21,19 +21,47 @@ Column {
     // /past
     signal showPast()
     signal togglePast()
-    // the sidebar's provider list: while open, Up and Down step it, Enter or Escape close it
+    // /keys
+    signal showKeys()
+    signal sent()
+    // the sidebar's provider list: while open, Up and Down step it, Enter takes it, Escape closes it
     property bool engineListOpen: false
     signal engineStep(int d)
+    signal engineTaken()
     signal engineListClosed()
     property bool historyShown: false
 
     property bool attaching: false
-    property bool choosingModel: false
-    property bool choosingReasoning: false
-    onSessionChanged: { choosingModel = false; choosingReasoning = false }
+    // the menu that's open: "model", "reasoning", "mode" or none. The arrow
+    // keys move `pending`; Enter or a click takes it.
+    property string choosing: ""
+    property string pending: ""
+    onSessionChanged: choosing = ""
+    readonly property var choices: choosing === "model" ? Ai.modelChoicesFor(Ai.tab)
+        : choosing === "reasoning" ? Ai.reasoningFor(Ai.tab).map(v => ({ value: v, text: v === "" ? "Default" : v[0].toUpperCase() + v.slice(1) }))
+        : choosing === "mode" ? Ai.modesFor("code") : []
 
-    function modelValues() { return Ai.modelChoicesFor(Ai.tab).map(c => c.value) }
-    function reasoningValues() { return Ai.reasoningFor(Ai.tab) }
+    function choosePick(what) {
+        if (choosing === what) { choosing = ""; return }
+        if (what === "model") Ai.refreshModels(Ai.engines[Ai.tab])
+        pending = what === "model" ? Ai.models[Ai.modelKey(Ai.tab)] || ""
+            : what === "reasoning" ? Ai.reasoning[Ai.modelKey(Ai.tab)] || "" : Ai.shownMode
+        choosing = what
+        focusInput()
+    }
+    function step(d) {
+        var n = choices.length
+        if (n === 0) return
+        var at = choices.findIndex(c => c.value === pending)
+        pending = choices[at === -1 ? (d > 0 ? 0 : n - 1) : (at + d + n) % n].value
+    }
+    function take(value) {
+        var what = choosing
+        choosing = ""
+        if (what === "model") Ai.setModel(Ai.modelKey(Ai.tab), value)
+        else if (what === "reasoning") Ai.setReasoning(Ai.modelKey(Ai.tab), value)
+        else if (what === "mode") Ai.setCodeMode(value)
+    }
     function focusInput() { input.forceActiveFocus() }
     // typing that started elsewhere in the sidebar lands here
     function typeInto(text) {
@@ -52,6 +80,7 @@ Column {
             : "opus, sonnet, haiku or default", takes: true },
         { name: "mode", hint: "ask, edits, plan or auto", takes: true, tab: "code" },
         { name: "past", hint: "Earlier conversations" },
+        { name: "keys", hint: "Keyboard shortcuts" },
         { name: "compact", hint: "Summarise the conversation so far" }
     ].filter(c => !c.tab || c.tab === Ai.tab)
     readonly property var commands: ownCommands.concat(root.session.slashCommands
@@ -132,7 +161,15 @@ Column {
             root.showPast()
             return
         }
-        if (Ai.send(input.text)) input.text = ""
+        if (cmd === "keys") {
+            input.text = ""
+            root.showKeys()
+            return
+        }
+        if (Ai.send(input.text)) {
+            input.text = ""
+            root.sent()
+        }
     }
 
     // a queued message back into the box, ahead of what's there
@@ -141,6 +178,14 @@ Column {
         input.text = q.text + (input.text.trim() ? "\n\n" + input.text : "")
         input.cursorPosition = q.text.length
         root.session.attachments = q.attachments.concat(root.session.attachments)
+        input.forceActiveFocus()
+    }
+    // a sent message back into the box with its screenshots, ahead of what's
+    // there; it goes out as a new message
+    function editSent(text, images) {
+        input.text = text + (input.text.trim() ? "\n\n" + input.text : "")
+        input.cursorPosition = text.length
+        if (images !== "") Ai.attachFiles(images.split("\n").map(p => "file://" + encodeURIComponent(p)))
         input.forceActiveFocus()
     }
     // Stop: what was queued comes back into the box
@@ -360,35 +405,14 @@ Column {
 
     AiPicker {
         parent: root.popupLayer
-        visible: root.choosingModel
-        target: modelButton
+        visible: root.choosing !== ""
+        target: root.choosing === "mode" ? modeButton : root.choosing === "reasoning" ? reasoningButton : modelButton
         above: true
-        menuWidth: Theme.fit(Ai.hermes(Ai.tab) ? 300 : 230)
-        choices: Ai.modelChoicesFor(Ai.tab)
-        current: Ai.models[Ai.modelKey(Ai.tab)] || ""
-        onDismissed: { root.choosingModel = false; root.focusInput() }
-        onPicked: value => {
-            Ai.setModel(Ai.modelKey(Ai.tab), value)
-            root.choosingModel = false
-            root.focusInput()
-        }
-    }
-
-    AiPicker {
-        parent: root.popupLayer
-        visible: root.choosingReasoning
-        target: reasoningButton
-        above: true
-        menuWidth: Theme.fit(150)
-        choices: root.reasoningValues()
-            .map(v => ({ value: v, text: v === "" ? "Default" : v[0].toUpperCase() + v.slice(1) }))
-        current: Ai.reasoning[Ai.modelKey(Ai.tab)] || ""
-        onDismissed: { root.choosingReasoning = false; root.focusInput() }
-        onPicked: value => {
-            Ai.setReasoning(Ai.modelKey(Ai.tab), value)
-            root.choosingReasoning = false
-            root.focusInput()
-        }
+        menuWidth: Theme.fit(root.choosing !== "model" ? 150 : Ai.hermes(Ai.tab) ? 300 : 230)
+        choices: root.choices
+        current: root.pending
+        onDismissed: { root.choosing = ""; root.focusInput() }
+        onPicked: value => { root.take(value); root.focusInput() }
     }
 
     // Status and conversation actions share the line above the input.
@@ -498,7 +522,7 @@ Column {
                     width: parent.width
                     elide: Text.ElideRight
                     text: root.session.busy ? "Queue a message…"
-                        : Ai.tab === "chat" && !root.session.empty && (Ai.codex("chat") || Ai.engines.chat === "claude") ? "Reply…"
+                        : !root.session.empty ? "Reply…"
                         : Ai.tab === "code" && Ai.engines.code === "claude" ? "Ask Claude Code…"
                         : "Ask " + Ai.engineNames[Ai.engines[Ai.tab]] + "…"
                     color: Theme.subtext
@@ -507,7 +531,7 @@ Column {
 
                 Keys.onEscapePressed: {
                     if (root.engineListOpen) { root.engineListClosed(); return }
-                    if (root.choosingModel || root.choosingReasoning) { root.choosingModel = false; root.choosingReasoning = false; return }
+                    if (root.choosing !== "") { root.choosing = ""; return }
                     if (!root.suggestionsDismissed && root.suggestions.length > 0) root.suggestionsDismissed = true
                     else root.escapePressed()
                 }
@@ -515,39 +539,29 @@ Column {
                     if (root.engineListOpen) {
                         var up = event.key === Qt.Key_Up, down = event.key === Qt.Key_Down
                         if (up || down) root.engineStep(down ? 1 : -1)
-                        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.engineListClosed()
+                        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.engineTaken()
                         if (up || down || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                             event.accepted = true
                             return
                         }
                     }
-                    var list = root.choosingModel ? root.modelValues() : []
-                    if (root.choosingModel) {
-                        if (list.length > 0 && (event.key === Qt.Key_Down || event.key === Qt.Key_Up)) {
-                            var at = Math.max(0, list.indexOf(Ai.models[Ai.modelKey(Ai.tab)] || ""))
-                            Ai.setModel(Ai.modelKey(Ai.tab), list[(at + (event.key === Qt.Key_Down ? 1 : list.length - 1)) % list.length])
+                    if (root.choosing !== "") {
+                        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+                            root.step(event.key === Qt.Key_Down ? 1 : -1)
                             event.accepted = true
                             return
                         }
                         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
-                            root.choosingModel = false
+                            root.take(root.pending)
                             event.accepted = true
                             return
                         }
                     }
-                    if (root.choosingReasoning) {
-                        if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-                            var levels = root.reasoningValues()
-                            var levelAt = Math.max(0, levels.indexOf(Ai.reasoning[Ai.modelKey(Ai.tab)] || ""))
-                            Ai.setReasoning(Ai.modelKey(Ai.tab), levels[(levelAt + (event.key === Qt.Key_Down ? 1 : levels.length - 1)) % levels.length])
-                            event.accepted = true
-                            return
-                        }
-                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
-                            root.choosingReasoning = false
-                            event.accepted = true
-                            return
-                        }
+                    if (event.key === Qt.Key_Backtab && Ai.tab === "code") {
+                        root.choosing = ""
+                        Ai.cycleMode()
+                        event.accepted = true
+                        return
                     }
                     if (!root.suggestionsDismissed && root.suggestions.length > 0) {
                         var n = root.suggestions.length
@@ -600,21 +614,22 @@ Column {
             FlyoutChip {
                 id: modelButton
                 width: Math.min(implicitWidth, composerControls.width)
-                text: Ai.modelText(Ai.tab) + (root.choosingModel ? " ▴" : " ▾")
-                onClicked: { Ai.refreshModels(Ai.engines[Ai.tab]); root.choosingModel = !root.choosingModel; root.choosingReasoning = false; root.focusInput() }
+                text: Ai.modelText(Ai.tab) + (root.choosing === "model" ? " ▴" : " ▾")
+                onClicked: root.choosePick("model")
             }
             FlyoutChip {
                 id: reasoningButton
                 visible: !Ai.ollama(Ai.tab) && !Ai.hermes(Ai.tab)
-                text: "Reasoning: " + (Ai.reasoning[Ai.modelKey(Ai.tab)] || "Default") + " ▾"
+                text: "Reasoning: " + (Ai.reasoning[Ai.modelKey(Ai.tab)] || "Default") + (root.choosing === "reasoning" ? " ▴" : " ▾")
                 enabled: !root.session.busy
-                onClicked: { root.choosingReasoning = !root.choosingReasoning; root.choosingModel = false; root.focusInput() }
+                onClicked: root.choosePick("reasoning")
             }
             FlyoutChip {
+                id: modeButton
                 visible: Ai.tab === "code"
-                text: Ai.label(Ai.modeChoices, Ai.shownMode)
+                text: Ai.label(Ai.modeChoices, Ai.shownMode) + (root.choosing === "mode" ? " ▴" : " ▾")
                 selected: Ai.shownMode !== "default"
-                onClicked: Ai.cycleMode()
+                onClicked: root.choosePick("mode")
             }
         }
 

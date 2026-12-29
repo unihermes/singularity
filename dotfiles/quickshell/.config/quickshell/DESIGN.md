@@ -781,6 +781,9 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   its first line), a run of them close together, that opens in place to
   its diff or command and its output. Scrolling up reveals a Latest chip to
   return to the end and resume following replies.
+  Edit, on the last message sent, puts it and its screenshots back in the box to go out
+  as a new message; Copy reply sits under a finished reply.
+- **Shortcuts** (`AiKeys.qml`): Ctrl+/ or /keys lists them in the conversation's place.
 - **Files dropped** anywhere on the panel (from a file manager) attach to
   the next message: an image scaled like a screenshot, text as text,
   anything else as its path; the panel shows "Drop to attach" while one
@@ -790,15 +793,17 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   that tab.
 - **A prompt waiting** sits in its own section over the composer:
   what it wants, the command or plan in full, then Allow, the CLI's own
-  "don't ask again" and Deny (Approve / Keep planning for a plan, a chip
-  per option for a question).
+  "don't ask again" and Deny (Approve / Keep planning for a plan), numbered for
+  Alt+1 to 3; Alt+Enter is the first. A question's options are boxes with what
+  each means, picked by a click or Alt+number, over a field for another answer.
+  It names the tab's provider, and reads "1 of 3" when more wait behind it.
 - **Composer:** attachments as chips (hover reads Remove), the slash
   commands matching a / typed at the start (↑↓ pick, Tab or Enter take:
-  /clear, /new, /model, /mode, /past and /compact, then the CLI's own),
+  /clear, /new, /model, /mode, /past, /keys and /compact, then the CLI's own),
   the box (Enter sends, Shift+Enter a new line, Ctrl+L, Ctrl+N or /clear
   start over), then 󰐕 (Area, Window, Screen, Paste, Selected), the model
-  (the one running when left on Default) as a dropdown, Code's mode as a
-  chip a click steps through, what it's doing (pulsing) or the context used, Send or
+  (the one running when left on Default), reasoning and Code's mode as menus
+  (↑↓ move, Enter takes; Shift+Tab steps the mode without its menu), what it's doing (pulsing) or the context used, Send or
   Stop. The controls wrap onto another line when space is tight; Send and
   Stop stay at the right, and long model and attachment names elide.
 - **Mockups:** both engines receive the same instruction to return self-contained
