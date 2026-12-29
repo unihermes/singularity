@@ -8,6 +8,7 @@
 import Quickshell
 import QtQuick
 import "../services"
+import "../controls"
 
 FlyoutPanel {
     id: calendarFlyout

@@ -2,7 +2,7 @@
 // dropdown (SettingsDropdown.labelItem): the value is the Loader's.
 import QtQuick
 import "../../services"
-import "../../flyouts"
+import "../../controls"
 
 Item {
     id: root

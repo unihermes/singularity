@@ -139,7 +139,7 @@ comparison tables below describe the original five styles.
   use the same outlined track and preserve its rounded end as the fill changes.
   A display scaled under 1 can't blur (looks.lua), so the bar and Dock there use
   an `unblurred-` namespace and lift their ground (`Theme.unfrosted`).
-- Glass's Control Centre home (`flyouts/ControlCentreGlass.qml`) is a compact
+- Glass's Control Centre home (`controlcentre/ControlCentreGlass.qml`) is a compact
   Apple-style mosaic: connectivity, Focus and Night Light, Keep Awake and Capture,
   capsule Display and Sound sliders, and a media card. Disc buttons toggle;
   labels open focused pages in the same flyout. No profile banner or app search.
@@ -314,7 +314,7 @@ groove and line, so Channel no longer reads as Double.
 - `channelWidth` (3px) is the room every style keeps inside a frame's edge.
 - Corners are rounded and concentric with what sits inside.
 - Draw it with `PanelFrame`. A frame joined across shapes (a flyout
-  grown from its bar group) uses `flyouts/GrownFrame.qml`, which builds the
+  grown from its bar group) uses `controls/GrownFrame.qml`, which builds the
   path with `services/ChannelPath.js`. Where widths change, inside corners get
   a fillet of `channelFillet` (7px). A flyout keeps its own width unless it's
   within a fillet and corner of its group's; that close it takes the

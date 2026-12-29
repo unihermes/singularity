@@ -5,7 +5,7 @@
 
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Item {
     id: view

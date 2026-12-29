@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import QtQuick
 import "../services"
+import "../controls"
 import "../services/BtKind.js" as BtKind
 
 FlyoutPanel {

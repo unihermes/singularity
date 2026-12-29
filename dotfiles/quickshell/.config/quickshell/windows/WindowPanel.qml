@@ -6,7 +6,7 @@
 
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 PanelFrame {
     ground: Theme.panelTint

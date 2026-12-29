@@ -8,7 +8,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "../services"
-import "../flyouts"
+import "../controls"
 
 OverlayWindow {
     id: win

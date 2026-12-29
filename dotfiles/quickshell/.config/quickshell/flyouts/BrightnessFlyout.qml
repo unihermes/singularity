@@ -3,6 +3,7 @@
 // "Schedule and warmth" (root's state; its schedule runs in shell.qml).
 
 import "../services"
+import "../controls"
 import "../services/TimeWindow.js" as TimeWindow
 import QtQuick
 

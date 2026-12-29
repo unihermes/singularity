@@ -11,8 +11,8 @@ import Quickshell.Widgets
 import QtQuick
 import "../../services/Looks.js" as Looks
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 SettingsTab {
     id: colourTab

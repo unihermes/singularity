@@ -16,6 +16,9 @@ import "bar"
 import "windows"
 import "sidebar"
 import "desktop"
+import "controlcentre"
+import "controls"
+import "overlays"
 import "services/TimeWindow.js" as TimeWindow
 import Quickshell
 import Quickshell.Io

@@ -4,9 +4,8 @@
 
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import "../../settings"
-import "../system"
+import "../../controls"
 
 SystemPage {
     id: page

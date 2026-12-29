@@ -2,6 +2,7 @@
 // the apps using them, then the microphone's mute.
 
 import "../services"
+import "../controls"
 import Quickshell.Services.Pipewire
 import QtQuick
 

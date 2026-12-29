@@ -2,7 +2,7 @@
 // for the flip, so the setting stays the one place it's kept.
 
 import QtQuick
-import "../../flyouts"
+import "../../controls"
 
 Switch {
     property bool on: false

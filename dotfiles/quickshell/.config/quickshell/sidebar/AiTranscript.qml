@@ -12,7 +12,7 @@ import QtQuick
 import "../services"
 import "../services/Markdown.js" as Markdown
 import "../services/AiSteps.js" as Steps
-import "../flyouts"
+import "../controls"
 
 Item {
     id: root

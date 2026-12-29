@@ -10,7 +10,7 @@ import Quickshell.Widgets
 import QtQuick
 import "../services"
 import "../services/FastfetchLogos.js" as FastfetchLogos
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page

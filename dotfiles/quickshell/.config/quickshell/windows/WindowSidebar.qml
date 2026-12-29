@@ -7,8 +7,8 @@
 
 import QtQuick
 import "../services"
-import "../flyouts"
 import "../settings"
+import "../controls"
 
 Item {
     id: root

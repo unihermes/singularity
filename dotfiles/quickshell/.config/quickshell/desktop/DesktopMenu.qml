@@ -4,7 +4,7 @@
 
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 FlyoutPanel {
     id: menu

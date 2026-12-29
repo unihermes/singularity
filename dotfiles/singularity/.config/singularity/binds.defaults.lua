@@ -134,7 +134,7 @@ hl.bind(mod .. " + K",      hl.dsp.exec_cmd("qs ipc call keybinds open"))     --
 -- --- Session ---
 -- through logind, so hypridle's lock_cmd runs it
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))  -- Lock the screen
--- lock, suspend, log out, reboot, shut down; flyouts/PowerMenu.qml
+-- lock, suspend, log out, reboot, shut down; overlays/PowerMenu.qml
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("qs ipc call power menu"))  -- Open the power menu
 
 -- --- Screenshot ---

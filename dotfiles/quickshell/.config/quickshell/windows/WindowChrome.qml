@@ -3,7 +3,7 @@
 // row is WindowHeader.qml.
 
 import QtQuick
-import "../flyouts"
+import "../controls"
 
 Item {
     id: root

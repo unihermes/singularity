@@ -129,13 +129,13 @@ def build(fresh):
     patch("bar/Bar.qml", ("    screen: bar.screenScope.modelData",
                           "    screen: bar.screenScope.modelData\n    exclusionMode: ExclusionMode.Ignore"))
     # keys by IPC, as the open flyout or window would get them
-    patch("flyouts/KeyNav.qml", ("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n"),
+    patch("controls/KeyNav.qml", ("import Quickshell\n", "import Quickshell\nimport Quickshell.Io\n"),
           ("    // --- moving", KEYS + "    // --- moving"))
     # it would take the user's keyboard
-    patch("flyouts/Welcome.qml", ("focusMode: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None",
+    patch("overlays/Welcome.qml", ("focusMode: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None",
                                   "focusMode: WlrKeyboardFocus.None"))
     # its focus grab would take the user's clicks
-    patch("flyouts/DismissGrab.qml", ("active: panel.open", "active: false"))
+    patch("controls/DismissGrab.qml", ("active: panel.open", "active: false"))
     # the windows as layers on the virtual screen: a toplevel opens on the user's
     for name in ("System", "SettingsWindow", "KeybindsWindow", "NotesWindow"):
         path = QS / "windows" / f"{name}.qml"

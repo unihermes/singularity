@@ -4,8 +4,8 @@
 import Quickshell
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 SettingsDropdown {
     // the Appearance page this sits on, found by walking up

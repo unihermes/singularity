@@ -12,7 +12,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Item {
     id: view

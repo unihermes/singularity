@@ -11,7 +11,6 @@ import QtQuick
 import "../services"
 import "../services/Format.js" as Format
 import "../settings"
-import "../flyouts"
 // the pages are loaded by URL below, but naming the directory here is what
 // registers its types -- without it a page cannot reach its own siblings
 import "system"

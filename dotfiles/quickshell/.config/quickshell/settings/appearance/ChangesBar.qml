@@ -8,8 +8,8 @@
 import Quickshell
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 Column {
     id: cb

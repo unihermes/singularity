@@ -3,7 +3,7 @@
 // in two clicks, to the trash; the one that's open can't.
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Column {
     id: root

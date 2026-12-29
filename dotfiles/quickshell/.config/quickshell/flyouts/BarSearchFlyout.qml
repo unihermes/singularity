@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../services"
+import "../controls"
 import "../services/SettingsIndex.js" as SettingsIndex
 
 FlyoutPanel {

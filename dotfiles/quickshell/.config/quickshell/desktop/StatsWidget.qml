@@ -6,7 +6,7 @@
 import QtQuick
 import "../services"
 import "../services/Format.js" as Format
-import "../flyouts"
+import "../controls"
 
 WidgetCard {
     id: root

@@ -6,10 +6,9 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import "../../settings"
 // the page's own building blocks next door; QML needs the directory named
-import "../system"
+import "../../controls"
 
 SystemPage {
     id: page
@@ -37,7 +36,7 @@ SystemPage {
                   note: "The look's palette and the Appearance page's presets" },
                 { label: "BarModules.qml", path: home + "/.config/quickshell/bar/BarModules.qml",
                   note: "What each bar module is and what clicking it does" },
-                { label: "ControlCentre.qml", path: home + "/.config/quickshell/flyouts/ControlCentre.qml",
+                { label: "ControlCentre.qml", path: home + "/.config/quickshell/controlcentre/ControlCentre.qml",
                   note: "The flyout this window opens from" },
                 { label: "appearance.json", path: Settings.stateDir + "/appearance.json",
                   note: "Saved appearance state — written by the shell, not by hand" },

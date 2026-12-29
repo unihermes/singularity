@@ -11,7 +11,7 @@ import QtQuick
 import Quickshell
 import "../../services"
 import "../../services/Format.js" as Format
-import "../../flyouts"
+import "../../controls"
 
 Column {
     id: root

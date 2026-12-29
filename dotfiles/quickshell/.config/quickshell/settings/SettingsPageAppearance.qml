@@ -14,7 +14,6 @@ import Quickshell.Io
 import QtQuick
 import "../services/HyprTables.js" as HyprTables
 import "../services"
-import "../flyouts"
 import "appearance"
 
 SettingsPage {

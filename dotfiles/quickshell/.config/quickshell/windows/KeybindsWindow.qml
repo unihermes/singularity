@@ -6,7 +6,6 @@ import Quickshell
 import QtQuick
 import "../services"
 import "../settings"
-import "../flyouts"
 
 FloatingWindow {
     id: root

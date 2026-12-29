@@ -1,7 +1,7 @@
 // The sidebar's keyboard shortcuts (Ctrl+/ or /keys), in the conversation's place.
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 ListView {
     id: root

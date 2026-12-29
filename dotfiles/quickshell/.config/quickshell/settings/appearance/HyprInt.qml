@@ -3,7 +3,6 @@
 import Quickshell
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import ".."
 
 SettingsField {

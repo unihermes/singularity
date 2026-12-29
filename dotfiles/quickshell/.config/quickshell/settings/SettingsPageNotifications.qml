@@ -6,9 +6,9 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../services"
-import "../flyouts"
 import "../services/TimeWindow.js" as TimeWindow
 import "appearance"
+import "../controls"
 
 SettingsPage {
     id: page

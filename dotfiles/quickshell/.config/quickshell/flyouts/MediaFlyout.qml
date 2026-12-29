@@ -12,6 +12,7 @@ import Quickshell.Widgets
 import QtQuick
 import Quickshell
 import "../services"
+import "../controls"
 
 FlyoutPanel {
     id: mediaFlyout

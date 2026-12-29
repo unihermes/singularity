@@ -11,8 +11,8 @@ import Quickshell
 import QtQuick
 import "../../services/Styles.js" as Styles
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 SettingsTab {
     id: shapeTab

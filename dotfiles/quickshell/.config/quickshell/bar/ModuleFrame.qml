@@ -14,7 +14,7 @@
 import QtQuick
 import QtQuick.Effects
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Item {
     id: root

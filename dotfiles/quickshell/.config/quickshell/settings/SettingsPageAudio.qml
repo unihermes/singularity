@@ -11,7 +11,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page

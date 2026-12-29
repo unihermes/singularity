@@ -491,7 +491,7 @@ Singleton {
     readonly property string windowScope: Settings.altTabScope === "all" ? "all" : Settings.windowScope
     readonly property string windowMark: resolved.windowMark
     readonly property string iconTint: Settings.iconTint
-    // under panels and solid chips -- see Looks.js and flyouts/Shadow.qml
+    // under panels and solid chips -- see Looks.js and controls/Shadow.qml
     readonly property string shadow: resolved.shadow
     // the bar's audio visualizer -- see Looks.js
     readonly property string vizStyle: Settings.vizStyle

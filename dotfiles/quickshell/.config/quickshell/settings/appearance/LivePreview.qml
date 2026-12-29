@@ -12,9 +12,9 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import "../../bar"
 import ".."
+import "../../controls"
 
 ClippingRectangle {
     id: lp

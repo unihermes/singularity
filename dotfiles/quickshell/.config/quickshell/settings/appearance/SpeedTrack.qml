@@ -7,8 +7,8 @@
 import QtQuick
 import Quickshell
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 SettingsField {
     id: tr

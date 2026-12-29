@@ -6,6 +6,7 @@ import Quickshell.Services.UPower
 import QtQuick
 import Quickshell
 import "../services"
+import "../controls"
 import "../services/Format.js" as Format
 
 FlyoutPanel {

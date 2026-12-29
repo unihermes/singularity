@@ -6,8 +6,8 @@
 import Quickshell
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 SettingsTab {
     id: typeTab

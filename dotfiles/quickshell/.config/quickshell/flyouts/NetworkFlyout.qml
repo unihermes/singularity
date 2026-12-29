@@ -9,6 +9,7 @@
 
 import QtQuick
 import "../services"
+import "../controls"
 import "../services/Format.js" as Format
 
 FlyoutPanel {

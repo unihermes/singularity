@@ -11,6 +11,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import "../services"
+import "../controls"
 
 FlyoutPanel {
     id: root

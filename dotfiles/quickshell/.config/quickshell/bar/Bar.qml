@@ -3,7 +3,7 @@
 // per screen and hands it that screen's scope.
 
 import "../services"
-import "../flyouts"
+import "../controls"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland

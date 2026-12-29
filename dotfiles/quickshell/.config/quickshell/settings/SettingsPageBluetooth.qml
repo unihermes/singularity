@@ -12,7 +12,7 @@ import Quickshell.Bluetooth
 import QtQuick
 import "../services"
 import "../services/BtKind.js" as BtKind
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page

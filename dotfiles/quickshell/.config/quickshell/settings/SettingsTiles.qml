@@ -10,7 +10,7 @@
 import QtQuick
 import Quickshell
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Grid {
     id: root

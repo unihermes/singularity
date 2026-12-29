@@ -12,7 +12,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 PanelWindow {
     id: root

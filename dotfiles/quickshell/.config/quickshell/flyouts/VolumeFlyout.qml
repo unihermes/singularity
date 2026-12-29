@@ -8,6 +8,7 @@
 // apps, and moving an app to another output.
 
 import "../services"
+import "../controls"
 import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick

@@ -23,7 +23,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 import "../services/Calc.js" as Calc
 
 OverlayWindow {

@@ -13,7 +13,7 @@
 // reaches its edge.
 
 import "../services"
-import "../flyouts"
+import "../controls"
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland

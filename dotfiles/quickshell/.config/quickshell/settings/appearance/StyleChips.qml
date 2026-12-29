@@ -8,7 +8,7 @@
 import QtQuick
 import "../../services/Styles.js" as Styles
 import "../../services"
-import "../../flyouts"
+import "../../controls"
 
 Column {
     id: chips

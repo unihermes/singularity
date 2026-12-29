@@ -12,7 +12,7 @@ import "../services/HyprBinds.js" as HyprBinds
 import "../services/HyprPresets.js" as HyprPresets
 import "../services/KeybindGroups.js" as KeybindGroups
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Column {
     id: root

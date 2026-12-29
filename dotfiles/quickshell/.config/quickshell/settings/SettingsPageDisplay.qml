@@ -13,7 +13,7 @@ import Quickshell.Io
 import QtQuick
 import "../services/HyprTables.js" as HyprTables
 import "../services"
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page

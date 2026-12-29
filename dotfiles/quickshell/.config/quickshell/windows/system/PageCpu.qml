@@ -7,9 +7,8 @@ import Quickshell
 import QtQuick
 import "../../services"
 import "../../services/Format.js" as Format
-import "../../flyouts"
 // the page's own building blocks next door; QML needs the directory named
-import "../system"
+import "../../controls"
 
 SystemPage {
     id: page

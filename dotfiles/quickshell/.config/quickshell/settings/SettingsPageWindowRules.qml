@@ -12,7 +12,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page

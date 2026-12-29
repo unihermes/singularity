@@ -5,7 +5,6 @@
 import QtQuick
 import "../../services"
 import "../../services/Format.js" as Format
-import "../system"
 
 Item {
     id: root

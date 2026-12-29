@@ -6,7 +6,7 @@
 import Quickshell
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Rectangle {
     id: root

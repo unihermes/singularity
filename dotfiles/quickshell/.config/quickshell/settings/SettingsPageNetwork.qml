@@ -9,7 +9,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page

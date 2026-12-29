@@ -1,4 +1,4 @@
-// Which control an arrow key goes to (flyouts/KeyNav.qml): the next line that
+// Which control an arrow key goes to (controls/KeyNav.qml): the next line that
 // way, and on it the one least to the side. Controls are rects { x, y, w, h } on one plane; the answer is an
 // index into `rects`, -1 for none.
 

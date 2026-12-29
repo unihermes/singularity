@@ -1,7 +1,7 @@
 // A sidebar picker anchored to the control that opened it.
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Item {
     id: root

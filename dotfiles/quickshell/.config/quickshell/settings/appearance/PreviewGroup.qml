@@ -5,8 +5,8 @@
 import Quickshell
 import QtQuick
 import "../../services"
-import "../../flyouts"
 import ".."
+import "../../controls"
 
 Item {
     default property alias chips: chipRow.data

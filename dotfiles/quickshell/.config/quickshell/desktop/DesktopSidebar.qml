@@ -8,7 +8,7 @@ import QtQuick
 import QtQuick.Effects
 import "../services"
 import "../services/Format.js" as Format
-import "../flyouts"
+import "../controls"
 
 PanelWindow {
     id: win

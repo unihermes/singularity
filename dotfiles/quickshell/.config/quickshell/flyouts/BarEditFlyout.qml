@@ -7,6 +7,7 @@
 import QtQuick
 import Quickshell
 import "../services"
+import "../controls"
 import "../services/Styles.js" as Styles
 
 FlyoutPanel {

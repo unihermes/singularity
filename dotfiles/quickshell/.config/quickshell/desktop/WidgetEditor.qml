@@ -15,7 +15,7 @@ import Quickshell.Wayland
 import QtQuick
 import "../services"
 import "../services/WidgetPlacement.js" as Placement
-import "../flyouts"
+import "../controls"
 
 OverlayWindow {
     id: root

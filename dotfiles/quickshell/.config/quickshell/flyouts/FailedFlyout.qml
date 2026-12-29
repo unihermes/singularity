@@ -7,6 +7,7 @@ import Quickshell.Io
 import QtQuick
 import Quickshell
 import "../services"
+import "../controls"
 
 FlyoutPanel {
     id: root

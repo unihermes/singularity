@@ -10,7 +10,7 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import "../services"
-import "../flyouts"
+import "../controls"
 import "../services/Mosaic.js" as Mosaic
 
 Item {

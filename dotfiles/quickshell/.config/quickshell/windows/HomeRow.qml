@@ -4,7 +4,7 @@
 import QtQuick
 import Quickshell
 import "../services"
-import "../flyouts"
+import "../controls"
 
 Item {
     id: root

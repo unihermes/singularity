@@ -16,7 +16,7 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import "../services"
 import "../settings"
-import "../flyouts"
+import "../controls"
 import "../services/SettingsIndex.js" as SettingsIndex
 import "../services/Styles.js" as Styles
 

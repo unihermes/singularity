@@ -4,6 +4,7 @@
 
 import QtQuick
 import "../services"
+import "../controls"
 
 FlyoutPanel {
     id: root

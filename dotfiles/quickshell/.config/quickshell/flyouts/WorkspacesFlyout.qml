@@ -6,6 +6,7 @@
 // workspace grid and Settings.
 
 import "../services"
+import "../controls"
 import Quickshell.Hyprland
 import QtQuick
 

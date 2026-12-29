@@ -15,7 +15,7 @@ import Quickshell.Io
 import QtQuick
 import "../services"
 import "../services/Format.js" as Format
-import "../flyouts"
+import "../controls"
 
 SettingsPage {
     id: page
