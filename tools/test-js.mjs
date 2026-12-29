@@ -1079,6 +1079,20 @@ assert(H.count("toggle_special") == 1 and last.name == "bring_to_top", "raised a
 `)
 })
 
+test("Window rules are switched only on a change", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+W.applyLayoutRules()
+local config, switches = H.config, H.monocleRule.switches
+W.applyLayoutRules()
+assert(H.config == config and H.monocleRule.switches == switches, "same layout: nothing set again")
+W.setMonocle(H.ws, false)
+W.applyLayoutRules()
+assert(H.config.input.follow_mouse == 1 and not H.monocleRule.enabled, "dwindle")
+`)
+})
+
 test("A filled window made fullscreen is still filled after another window had focus", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")

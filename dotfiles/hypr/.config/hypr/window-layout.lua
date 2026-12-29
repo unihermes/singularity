@@ -387,9 +387,11 @@ function W.applyLayoutRules(announce)
     if ws and ws.special then return end
     local on = monocleOn(ws)
     -- Monocle routes pointer input on hover while keyboard focus waits for a click.
-    hl.config({ input = { follow_mouse = on and 2 or 1 } })
-    R.monocleRule:set_enabled(on)
-    for _, f in ipairs(R.fullscreenRules) do f.rule:set_enabled(on and (not f.app or f.app.on)) end
+    -- Setting it sets up every keyboard and pointer again, so only on a change.
+    local follow = on and 2 or 1
+    if hl.get_config("input.follow_mouse") ~= follow then hl.config({ input = { follow_mouse = follow } }) end
+    W.switchRule(R.monocleRule, on)
+    for _, f in ipairs(R.fullscreenRules) do W.switchRule(f.rule, on and (not f.app or f.app.on)) end
     if announce or (rulesMonocle ~= nil and rulesMonocle ~= on) then
         hl.exec_cmd("qs ipc call layout set " .. (on and "monocle" or "dwindle"))
     end

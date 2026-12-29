@@ -82,6 +82,12 @@ function W.suspendFullscreen(win)
     setProp(addr, "sync_fullscreen", "1")
 end
 
+-- Switches a window rule. Hyprland re-applies every rule to every window on
+-- each set_enabled, changed or not, so only a change is passed on.
+function W.switchRule(rule, on)
+    if rule:is_enabled() ~= on then rule:set_enabled(on) end
+end
+
 -- WHAT A WINDOW IS ----------------------------------------------------------
 -- A popout (a dialog, prompt or popup) stays over the window it came from,
 -- outside the layout. A menu is an X11 app's. A window with a "rule-float" or

@@ -49,14 +49,12 @@ local function syncAppRules(closing)
     local open = {}
     for _, w in ipairs(W.windows()) do
         if w.address ~= closing then
-            for _, app in ipairs(appRules) do
-                if hasTag(w, app.tag) then open[app.tag] = true end
-            end
+            for _, t in ipairs(W.tagsOf(w)) do open[t:gsub("%*$", "")] = true end
         end
     end
     for _, app in ipairs(appRules) do
         app.on = launchPending[app.tag] or not open[app.tag]
-        app.rule:set_enabled(app.on)
+        if app.rule then W.switchRule(app.rule, app.on) end
     end
     W.applyLayoutRules()
 end

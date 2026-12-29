@@ -292,7 +292,7 @@ local fullscreenRules = {}
 
 -- An entry naming a class and no title is an app rule: for the window you
 -- open, not its popups, so window-apps.lua switches it. Records are
--- { tag, rule, on, size }.
+-- { tag, rule, on, size }, with no rule for an entry that is only tags.
 local appRules = {}
 
 -- a short stable tag for an app rule's class (tags outlive a reload)
@@ -326,6 +326,11 @@ do
             match.class = match.class or "negative:^(org\\.quickshell)$"
             local name = "settings-rule-" .. n
             local rule = { name = name, match = match }
+            -- the entry's tags stay on while its rule is switched off, so they
+            -- are a rule apart; a call with the same name adds to it
+            local function addTag(tag)
+                hl.window_rule({ name = name .. "-tags", match = match, tag = "+" .. tag })
+            end
             if r.float or r.pin or r.fullscreen then rule.maximize = false end
             -- a pinned window (picture-in-picture) keeps its app's spot
             if r.float or r.pin then
@@ -338,23 +343,22 @@ do
             if ws and ws >= 1 and ws <= S.maxWorkspaces then
                 rule.workspace = tostring(math.floor(ws))
                 -- so followOwner leaves it where the entry put it
-                hl.window_rule({ name = name .. "-ws", match = match, tag = "+rule-ws" })
+                addTag("rule-ws")
             end
-            local applied = hl.window_rule(rule)
+            -- a Fills entry sets nothing itself: its tags do the work
+            local applied = (rule.float or rule.workspace or rule.maximize ~= nil) and hl.window_rule(rule) or nil
             local app = not match.title and { tag = classTag(match.class), rule = applied, on = true,
                 size = r.float and r.size or nil } or nil
             if app then
-                hl.window_rule({ name = name .. "-app", match = match, tag = "+" .. app.tag })
+                addTag(app.tag)
                 table.insert(appRules, app)
             end
             -- a floating entry can sit on a side (window-layout.lua places it);
             -- one by title is then a window of the app's, not a popup
             local place = r.float and (r.place == "left" or r.place == "right") and r.place
-            if place then hl.window_rule({ name = name .. "-place", match = match, tag = "+place-" .. place }) end
+            if place then addTag("place-" .. place) end
             -- an entry by title is for an app's popups: one icon in the bar
-            if match.title and not place then
-                hl.window_rule({ name = name .. "-popout", match = match, tag = "+popout" })
-            end
+            if match.title and not place then addTag("popout") end
             -- its own rule, switched off in dwindle (applyLayoutRules)
             if r.fullscreen then
                 table.insert(fullscreenRules, { app = app,
@@ -364,7 +368,7 @@ do
             -- nothing of it, so it opens at its own size
             local intent = (r.float or r.pin) and "rule-float" or r.fullscreen and "rule-full"
                 or not match.title and not r.own and "rule-fill"
-            if intent then hl.window_rule({ name = name .. "-intent", match = match, tag = "+" .. intent }) end
+            if intent then addTag(intent) end
         end
     end
 end

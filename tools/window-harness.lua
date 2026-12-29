@@ -76,9 +76,11 @@ local commands = {
 }
 
 function H.load()
-    local rule = { set_enabled = function() end }
+    H.monocleRule = { enabled = true, switches = 0 }
+    function H.monocleRule:is_enabled() return self.enabled end
+    function H.monocleRule:set_enabled(on) self.enabled, self.switches = on, self.switches + 1 end
     package.loaded["window-rules"] = {
-        monocleRule = rule, fullscreenRules = {}, appRules = {},
+        monocleRule = H.monocleRule, fullscreenRules = {}, appRules = {},
         edgeGaps = function() return H.gaps end, SCRATCH_CLASS = "scratch",
         isPrompt = function(class) return class == "prompt" end, BROWSER_CLASSES = { firefox = true },
     }
@@ -97,6 +99,7 @@ function H.load()
         timer = function(fn) H.timers[#H.timers + 1] = fn end,
         exec_cmd = function() end,
         config = function(c) H.config = c end,
+        get_config = function() return H.config.input and H.config.input.follow_mouse end,
         get_windows = function() return H.windows end,
         get_window = find,
         get_active_window = function() return H.active end,
