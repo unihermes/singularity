@@ -1,7 +1,7 @@
 # Discord (Equicord) CSS
 
 Kept for reference; nothing installs these. The Singularity theme itself is
-written by the shell (`services/AppearanceSync.qml`, `renderDiscord`), so it
+written by the shell (`services/themes/Discord.js`), so it
 isn't here.
 
 - `quickCss.css`: Equicord's QuickCSS (Settings > Equicord > QuickCSS), in
