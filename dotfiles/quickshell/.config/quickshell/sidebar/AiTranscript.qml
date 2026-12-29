@@ -33,6 +33,15 @@ Item {
         return -1
     }
 
+    // the kind of the row above, past thinking without text
+    function kindBefore(index) {
+        for (var i = index - 1; i >= 0; i--) {
+            var e = root.session.entries.get(i)
+            if (e.kind !== "reasoning" || e.text.trim() !== "") return e.kind
+        }
+        return ""
+    }
+
     // each row's run of steps, or null (AiSteps.js)
     property var runs: []
     // the runs folded or unfolded by hand, by their first row
@@ -295,11 +304,14 @@ Item {
             // a run of tool calls sits close together; anything else gets room
             readonly property real gap: index === 0 ? 0
                 : run !== null && !opensRun && kind !== "tool" ? Theme.spaceM
-                : kind === "tool" && (root.session.entries.get(index - 1) || {}).kind === "tool" ? Theme.spaceXs : Theme.spaceL
+                : kind === "tool" && root.kindBefore(index) === "tool" ? Theme.spaceXs : Theme.spaceL
+            // thinking that came without its text: a label while it lasts,
+            // then no row at all
+            readonly property bool wordless: kind === "reasoning" && text.trim() === ""
             readonly property bool breakBefore: kind === "user" && index > 0
 
             width: list.width - Theme.scrollGutter
-            visible: shown || opensRun
+            visible: (shown || opensRun) && !(wordless && !streaming)
             height: !visible ? 0 : gap + turnDivider.height + (opensRun ? runHead.height : 0)
                 + (shown ? loader.height + foot : 0)
 
@@ -512,6 +524,7 @@ Item {
                     }
 
                     Item {
+                        visible: !entry.wordless
                         width: parent.width
                         height: reasoningText.implicitHeight
 
@@ -525,7 +538,8 @@ Item {
                             x: Theme.spaceL
                             width: parent.width - x
                             textFormat: TextEdit.PlainText
-                            text: entry.text
+                            // no blank lines between its paragraphs or after them
+                            text: entry.text.trim().replace(/\n\s*\n/g, "\n")
                             color: Theme.subtext
                             font.italic: true
                             font.pixelSize: Theme.fontSmall
