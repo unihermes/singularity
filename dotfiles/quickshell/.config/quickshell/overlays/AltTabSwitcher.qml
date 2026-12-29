@@ -15,6 +15,9 @@ import "../controls"
 OverlayWindow {
     id: root
 
+    // the ShellRoot, whose altTab* signals carry the binds
+    required property var shellRoot
+
     readonly property bool open: scope.openFlyout === "alttab"
 
     // captured once by begin(): live focus history would reshuffle the row
@@ -24,8 +27,80 @@ OverlayWindow {
     property int selected: 0
 
     // the gesture this switcher belongs to (alttab.lua's altTabWatchGen),
-    // -1 when none was sent; see shell.qml
+    // -1 when none was sent. By it a release that beats its switcher applies to
+    // that gesture only.
     property int gen: -1
+    // the gesture the open switcher belongs to; -1 when none
+    property int openGen: -1
+    // a gesture whose ALT release arrived before its switcher opened;
+    // no switcher opens for it. -1 for none.
+    property int pendingCommitGen: -1
+    // the last gesture committed, to drop duplicate releases
+    property int committedGen: -1
+
+    // -1 when unparseable (a hand-run `qs ipc call`)
+    function parseGen(raw) {
+        const n = parseInt(raw)
+        return isNaN(n) ? -1 : n
+    }
+
+    // a Hyprland reload restarts ids at 1: forget the old numbering
+    function checkEpoch(g) {
+        if (g < 0 || g >= committedGen) return
+        committedGen = -1
+        pendingCommitGen = -1
+    }
+
+    // ALT+Tab on the focused monitor: the first Tab opens the switcher,
+    // later ones step it.
+    Connections {
+        target: root.shellRoot
+
+        // the focus test is in each handler: an `enabled` binding
+        // re-evaluated mid-dispatch missed signals
+        function onAltTabTab(clientsJson) {
+            if (!root.scope.isFocusedScreen()) return
+            if (root.open) {
+                root.step(1)
+                return
+            }
+            root.begin(clientsJson)
+            if (root.windows.length <= 1) return
+
+            root.checkEpoch(root.gen)
+            root.openGen = root.gen
+
+            // its release already came: commit (a fast tap's swap)
+            // instead of opening. `>=`: the release carries the last Tab's id.
+            if (root.gen >= 0 && root.pendingCommitGen >= root.gen) {
+                root.pendingCommitGen = -1
+                root.commit()
+                return
+            }
+            root.scope.openFlyout = "alttab"
+        }
+        function onAltTabStep(delta, gen) {
+            if (root.open) root.step(delta)
+        }
+        function onAltTabCommit(gen) {
+            const g = root.parseGen(gen)
+            if (!root.open) {
+                root.checkEpoch(g)
+                // remembered for the case above (focused screen,
+                // gestures not yet committed)
+                if (root.scope.isFocusedScreen() && g > root.committedGen)
+                    root.pendingCommitGen = Math.max(root.pendingCommitGen, g)
+                return
+            }
+            // any release closes an open switcher
+            root.pendingCommitGen = -1
+            root.commit()
+        }
+        function onAltTabCancel() {
+            root.pendingCommitGen = -1
+            if (root.open) root.cancel()
+        }
+    }
 
     // MRU order, starting on 1 so a tap swaps back and forth. `clientsJson`
     // is {"gen": N, "clients": <hyprctl clients -j>} (an object: `qs ipc call`
@@ -77,9 +152,9 @@ OverlayWindow {
     function commit() {
         const win = windows[selected]
         scope.openFlyout = ""
-        // marks the gesture done, so shell.qml drops the other release route
-        scope.altTabCommittedGen = Math.max(scope.altTabCommittedGen, scope.altTabOpenGen)
-        scope.altTabOpenGen = -1
+        // marks the gesture done, so the other release route is dropped
+        committedGen = Math.max(committedGen, openGen)
+        openGen = -1
         if (win) {
             const addr = win.address
             const addr_str = "address:0x" + addr
@@ -107,8 +182,8 @@ OverlayWindow {
     // come isn't kept as one waiting for a switcher.
     function cancel() {
         scope.openFlyout = ""
-        scope.altTabCommittedGen = Math.max(scope.altTabCommittedGen, scope.altTabOpenGen)
-        scope.altTabOpenGen = -1
+        committedGen = Math.max(committedGen, openGen)
+        openGen = -1
     }
 
     visible: open && windows.length > 0

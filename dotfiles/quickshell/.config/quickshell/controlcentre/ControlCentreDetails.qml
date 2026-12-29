@@ -278,13 +278,13 @@ CcDevicePages {
                 width: parent.width
                 spacing: Theme.spaceS
         ControlRow {
-            icon: "󰖔"; title: "Night Light"; checked: root.cc.shellRoot.nightLight
-            usable: root.cc.shellRoot.hasHyprsunset
-            caption: root.cc.shellRoot.hasHyprsunset ? (root.cc.tabbed ? "Warmer colours" : "Warmer display colours") : "Hyprsunset unavailable"
-            onClicked: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
+            icon: "󰖔"; title: "Night Light"; checked: NightLight.on
+            usable: NightLight.available
+            caption: NightLight.available ? (root.cc.tabbed ? "Warmer colours" : "Warmer display colours") : "Hyprsunset unavailable"
+            onClicked: NightLight.on = !NightLight.on
         }
         FlyoutSliderRow {
-            visible: root.cc.shellRoot.nightLight
+            visible: NightLight.on
             label: "Warmth"; suffix: " K"; step: 250
             value: Settings.nightLightKelvin
             minimum: Settings.limits.nightLightKelvin.min; maximum: Settings.limits.nightLightKelvin.max
@@ -303,9 +303,9 @@ CcDevicePages {
             checked: Notifications.dnd; onClicked: Notifications.toggleDnd()
         }
         ControlRow {
-            icon: "󰅶"; title: "Keep Awake"; caption: root.cc.shellRoot.keepAwake ? "No sleep" : "Allow idle sleep"
-            checked: root.cc.shellRoot.keepAwake
-            onClicked: root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake
+            icon: "󰅶"; title: "Keep Awake"; caption: Session.keepAwake ? "No sleep" : "Allow idle sleep"
+            checked: Session.keepAwake
+            onClicked: Session.keepAwake = !Session.keepAwake
         }
         ControlRow {
             icon: "󰊴"; title: "Game Mode"; caption: GameMode.active ? "On" : "Off"

@@ -1,6 +1,6 @@
 // Lock, suspend, log out and the rest, for the Control Centre and power
-// menu, plus one-off reboots into another OS or the firmware. `resumed()`
-// for services that keep time (Qt's timers stop during sleep).
+// menu, plus Keep Awake and one-off reboots into another OS or the firmware.
+// `resumed()` for services that keep time (Qt's timers stop during sleep).
 
 pragma Singleton
 
@@ -10,6 +10,10 @@ import QtQuick
 
 Singleton {
     id: root
+
+    // Keep Awake, from the Control Centre (Bar.qml inhibits idle while it's on).
+    // Never saved, so idle isn't left inhibited overnight.
+    property bool keepAwake: false
 
     // offered once logind says it can (install.sh's hibernation step)
     property bool canHibernate: false

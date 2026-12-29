@@ -762,6 +762,6 @@ PanelWindow {
     // window is mapped, hence the bar
     IdleInhibitor {
         window: bar
-        enabled: bar.shellRoot.keepAwake
+        enabled: Session.keepAwake
     }
 }

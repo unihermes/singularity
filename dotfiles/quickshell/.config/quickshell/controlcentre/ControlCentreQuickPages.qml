@@ -314,15 +314,15 @@ CcDevicePages {
         QuickToggle {
             width: parent.width
             menu: false
-            icon: root.cc.shellRoot.nightLight ? "󰖔" : "󰖙"; title: "Night Light"
-            caption: root.cc.shellRoot.hasHyprsunset ? root.cc.shellRoot.nightLight ? Settings.nightLightKelvin + " K" : "Off"
+            icon: NightLight.on ? "󰖔" : "󰖙"; title: "Night Light"
+            caption: NightLight.available ? NightLight.on ? Settings.nightLightKelvin + " K" : "Off"
                 : "Hyprsunset unavailable"
-            lit: root.cc.shellRoot.nightLight
-            usable: root.cc.shellRoot.hasHyprsunset
-            onToggled: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
+            lit: NightLight.on
+            usable: NightLight.available
+            onToggled: NightLight.on = !NightLight.on
         }
         Level {
-            visible: root.cc.shellRoot.nightLight
+            visible: NightLight.on
             icon: "󰖙"
             readonly property int lo: Settings.limits.nightLightKelvin.min
             readonly property int hi: Settings.limits.nightLightKelvin.max
@@ -346,10 +346,10 @@ CcDevicePages {
         }
         QuickToggle {
             width: parent.width; menu: false
-            icon: root.cc.shellRoot.keepAwake ? "󰅶" : "󰾪"; title: "Keep Awake"
-            caption: root.cc.shellRoot.keepAwake ? "No sleep" : "Allow idle sleep"
-            lit: root.cc.shellRoot.keepAwake
-            onToggled: root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake
+            icon: Session.keepAwake ? "󰅶" : "󰾪"; title: "Keep Awake"
+            caption: Session.keepAwake ? "No sleep" : "Allow idle sleep"
+            lit: Session.keepAwake
+            onToggled: Session.keepAwake = !Session.keepAwake
         }
         QuickToggle {
             width: parent.width; menu: false

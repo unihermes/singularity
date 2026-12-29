@@ -1,7 +1,7 @@
 //@ pragma AppId org.quickshell
 
-// The shell's entry point: session-wide state (Keep Awake, Night Light,
-// lock keys), the IPC targets binds and scripts call, and one Scope per
+// The shell's entry point: the lock keys' state, the IPC targets binds and
+// scripts call, and one Scope per
 // screen holding its bar and flyouts. Only one flyout is open at a time:
 // `openFlyout` holds its name.
 //
@@ -20,7 +20,6 @@ import "controlcentre"
 import "controls"
 import "overlays"
 import "services/ai"
-import "services/TimeWindow.js" as TimeWindow
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -40,98 +39,9 @@ ShellRoot {
     readonly property string wallpaper: Wallpaper.current
     // and BtBattery, so the AirPods' battery channel opens as they connect:
     // opening it later (the Bluetooth flyout or page) plays their chime;
-    // and Channels, so the ChatMix dial is read from the start
-    Component.onCompleted: { BtBattery.parts; Channels.chatmix }
-
-    // Keep Awake, from the Control Centre. On the root so every screen agrees;
-    // session-only so idle is never left inhibited overnight.
-    property bool keepAwake: false
-    // Night Light, from the Control Centre: on while hyprsunset runs (stopping it
-    // restores normal gamma). Session-only, like Keep Awake.
-    property bool nightLight: false
-    // the temperature in force: eases from a slight tint (NIGHT_START_K) down to
-    // Settings.nightLightKelvin over Settings.nightLightRamp minutes after it
-    // turns on, in steps of 50 K so each retune is a visible change
-    readonly property int nightStartK: 5500
-    property double nightLightSince: 0
-    property int nightLightKelvin: nightStartK
-    function updateNightKelvin() {
-        const target = Settings.nightLightKelvin
-        const ramp = Settings.nightLightRamp * 60000
-        const frac = !nightLight || ramp <= 0 ? 1 : Math.min(1, (Date.now() - nightLightSince) / ramp)
-        const start = Math.max(target, nightStartK)
-        nightLightKelvin = Math.round((start + (target - start) * frac) / 50) * 50
-    }
-    onNightLightChanged: { nightLightSince = nightLight ? Date.now() : 0; updateNightKelvin() }
-    Connections {
-        target: Settings
-        function onNightLightKelvinChanged() { root.updateNightKelvin() }
-        function onNightLightRampChanged() { root.updateNightKelvin() }
-    }
-    // one cheap check a minute, only while the light is on and still deepening
-    Timer {
-        interval: 60000
-        repeat: true
-        running: root.nightLight && Settings.nightLightRamp > 0
-            && root.nightLightKelvin > Settings.nightLightKelvin
-        onTriggered: root.updateNightKelvin()
-    }
-    // retuned in place: a restart would flash the screen cold
-    onNightLightKelvinChanged: if (nightLightProc.running)
-        Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", String(nightLightKelvin)])
-    // false until the probe below finds the binary
-    property bool hasHyprsunset: false
-
-    // Night Light's schedule. Acts only when the window opens or closes, so a
-    // hand toggle holds until the next edge; rechecked on waking.
-    readonly property var nightWindow: Settings.nightLightSchedule === "sun"
-        ? [Weather.sunsetMin >= 0 ? Weather.sunsetMin : 1140, Weather.sunriseMin >= 0 ? Weather.sunriseMin : 420]
-        : [Settings.nightLightFrom, Settings.nightLightTo]
-    // the window's state at the last check; undefined makes the next one act
-    property var nightScheduled: undefined
-
-    function checkNightSchedule() {
-        if (Settings.nightLightSchedule === "off") { nightScheduled = undefined; return }
-        const want = TimeWindow.contains(nightWindow[0], nightWindow[1], new Date())
-        if (want === nightScheduled) return
-        nightScheduled = want
-        nightLight = want
-    }
-    onNightWindowChanged: checkNightSchedule()
-
-    // a schedule just picked or retimed applies straight away
-    Connections {
-        target: Settings
-        function onNightLightScheduleChanged() { root.nightScheduled = undefined; root.checkNightSchedule() }
-        function onNightLightFromChanged() { root.nightScheduled = undefined; root.checkNightSchedule() }
-        function onNightLightToChanged() { root.nightScheduled = undefined; root.checkNightSchedule() }
-    }
-    Connections {
-        target: Session
-        function onResumed() { root.checkNightSchedule() }
-    }
-    Timer {
-        interval: 20000
-        repeat: true
-        running: Settings.nightLightSchedule !== "off"
-        triggeredOnStart: true
-        onTriggered: root.checkNightSchedule()
-    }
-
-    // also kills a hyprsunset left behind by an earlier shell
-    Process {
-        running: true
-        command: ["sh", "-c", "pkill -x hyprsunset; command -v hyprsunset"]
-        onExited: code => root.hasHyprsunset = (code === 0)
-    }
-
-    Process {
-        id: nightLightProc
-        command: ["hyprsunset", "-t", String(root.nightLightKelvin)]
-        running: root.nightLight && root.hasHyprsunset
-        // exited on its own (crash, refused gamma): the toggle follows
-        onExited: if (root.nightLight) root.nightLight = false
-    }
+    // Channels, so the ChatMix dial is read from the start; and NightLight, for
+    // its schedule
+    Component.onCompleted: { BtBattery.parts; Channels.chatmix; NightLight.on }
 
     // Standalone windows, one each per session, built on first open
     LazyWindow { id: system; System {} }
@@ -432,8 +342,7 @@ ShellRoot {
 
     // ALT+Tab. Every Tab of a held ALT re-runs alttab-ipc.sh: tab() opens the
     // switcher or steps it, commit() on ALT's release. `gen` is the gesture
-    // id from alttab.lua, so a release that beats its switcher applies to
-    // that gesture only.
+    // id from alttab.lua. AltTabSwitcher.qml, one per screen, takes these.
     signal altTabTab(string clientsJson)
     signal altTabStep(int delta, string gen)
     signal altTabCommit(string gen)
@@ -611,83 +520,6 @@ ShellRoot {
                 openFlyout = "launcher"
             }
 
-            // the gesture the open switcher belongs to; -1 when none
-            property int altTabOpenGen: -1
-
-            // a gesture whose ALT release arrived before its switcher opened;
-            // no switcher opens for it. -1 for none.
-            property int altTabPendingCommitGen: -1
-
-            // the last gesture committed, to drop duplicate releases
-            property int altTabCommittedGen: -1
-
-            // -1 when unparseable (a hand-run `qs ipc call`)
-            function altTabGen(raw) {
-                const n = parseInt(raw)
-                return isNaN(n) ? -1 : n
-            }
-
-            // a Hyprland reload restarts ids at 1: forget the old numbering
-            function altTabCheckEpoch(gen) {
-                if (gen < 0 || gen >= altTabCommittedGen) return
-                altTabCommittedGen = -1
-                altTabPendingCommitGen = -1
-            }
-
-            // ALT+Tab on the focused monitor: the first Tab opens the switcher,
-            // later ones step it.
-            Connections {
-                target: root
-
-                // the focus test is in each handler: an `enabled` binding
-                // re-evaluated mid-dispatch missed signals
-                function onAltTabTab(clientsJson) {
-                    if (!screenScope.isFocusedScreen()) return
-                    if (screenScope.openFlyout === "alttab") {
-                        altTab.step(1)
-                        return
-                    }
-                    altTab.begin(clientsJson)
-                    if (altTab.windows.length <= 1) return
-
-                    screenScope.altTabCheckEpoch(altTab.gen)
-                    screenScope.altTabOpenGen = altTab.gen
-
-                    // its release already came: commit (a fast tap's swap)
-                    // instead of opening. `>=`: the release carries the last Tab's id.
-                    if (altTab.gen >= 0 && screenScope.altTabPendingCommitGen >= altTab.gen) {
-                        screenScope.altTabPendingCommitGen = -1
-                        altTab.commit()
-                        return
-                    }
-                    screenScope.openFlyout = "alttab"
-                }
-                function onAltTabStep(delta, gen) {
-                    if (screenScope.openFlyout !== "alttab") return
-                    altTab.step(delta)
-                }
-                function onAltTabCommit(gen) {
-                    const g = screenScope.altTabGen(gen)
-                    if (screenScope.openFlyout !== "alttab") {
-                        screenScope.altTabCheckEpoch(g)
-                        // remembered for the case above (focused screen,
-                        // gestures not yet committed)
-                        if (screenScope.isFocusedScreen() && g > screenScope.altTabCommittedGen)
-                            screenScope.altTabPendingCommitGen = Math.max(
-                                screenScope.altTabPendingCommitGen, g)
-                        return
-                    }
-                    // any release closes an open switcher
-                    screenScope.altTabPendingCommitGen = -1
-                    altTab.commit()
-                }
-                function onAltTabCancel() {
-                    screenScope.altTabPendingCommitGen = -1
-                    if (screenScope.openFlyout !== "alttab") return
-                    altTab.cancel()
-                }
-            }
-
         Bar {
             id: bar
             screenScope: screenScope
@@ -759,8 +591,8 @@ ShellRoot {
 
         // ALT+Tab
         AltTabSwitcher {
-            id: altTab
             scope: screenScope
+            shellRoot: root
         }
 
         // ALT+Tab's and the overview's backdrop, on every screen while
@@ -790,7 +622,7 @@ ShellRoot {
         LazyFlyout { name: "calendar"; scope: screenScope; CalendarFlyout { scope: screenScope } }
 
         // brightness
-        LazyFlyout { name: "brightness"; scope: screenScope; BrightnessFlyout { scope: screenScope; shellRoot: root } }
+        LazyFlyout { name: "brightness"; scope: screenScope; BrightnessFlyout { scope: screenScope } }
 
         // volume
         LazyFlyout { name: "volume"; scope: screenScope; VolumeFlyout { scope: screenScope } }
@@ -871,7 +703,6 @@ ShellRoot {
             name: "controlcentre"; scope: screenScope
             ControlCentre {
                 scope: screenScope
-                shellRoot: root
                 settingsWin: settingsWindow
                 systemWin: system
                 keybindsWin: keybindsWindow

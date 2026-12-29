@@ -21,7 +21,6 @@ FlyoutPanel {
     // first module in the bar -- run it into the left corner
     edgeMargin: Theme.glass ? Theme.edgeMargin : 0
 
-    required property var shellRoot
     required property var settingsWin
     required property var systemWin
     required property var keybindsWin

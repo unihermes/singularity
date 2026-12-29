@@ -91,12 +91,12 @@ Column {
             }
             GlassLinkTile {
                 width: parent.width
-                icon: root.cc.shellRoot.nightLight ? "󰖔" : "󰖙"
+                icon: NightLight.on ? "󰖔" : "󰖙"
                 title: "Night Light"
-                caption: root.cc.shellRoot.nightLight ? Settings.nightLightKelvin + " K" : "Off"
-                lit: root.cc.shellRoot.nightLight
-                usable: root.cc.shellRoot.hasHyprsunset
-                onToggled: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
+                caption: NightLight.on ? Settings.nightLightKelvin + " K" : "Off"
+                lit: NightLight.on
+                usable: NightLight.available
+                onToggled: NightLight.on = !NightLight.on
                 onOpened: root.cc.page = "display"
             }
         }
@@ -114,12 +114,12 @@ Column {
         spacing: root.spacing
         GlassLinkTile {
             width: root.cell
-            icon: root.cc.shellRoot.keepAwake ? "󰅶" : "󰾪"
+            icon: Session.keepAwake ? "󰅶" : "󰾪"
             title: "Keep Awake"
-            caption: root.cc.shellRoot.keepAwake ? "No sleep" : "Off"
-            lit: root.cc.shellRoot.keepAwake
-            onToggled: root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake
-            onOpened: root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake
+            caption: Session.keepAwake ? "No sleep" : "Off"
+            lit: Session.keepAwake
+            onToggled: Session.keepAwake = !Session.keepAwake
+            onOpened: Session.keepAwake = !Session.keepAwake
         }
         GlassLinkTile {
             width: root.cell

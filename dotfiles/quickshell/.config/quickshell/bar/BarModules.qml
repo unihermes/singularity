@@ -255,7 +255,7 @@ Item {
         visible: (ddc ? level >= 0 : Brightness.available) && Settings.widgetVisible("brightness")
         fixedWidth: Theme.levelChipWidth
         // the moon while Night Light is on
-        icon: shellRoot.nightLight ? "󰖔" : "󰃠"
+        icon: NightLight.on ? "󰖔" : "󰃠"
         word: "LUX"
         fillValue: level / 100
         active: screenScope.openFlyout === "brightness"

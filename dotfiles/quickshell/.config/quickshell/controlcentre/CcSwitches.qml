@@ -31,14 +31,14 @@ QtObject {
           caption: Notifications.dnd ? "Banners held" : "Off",
           on: Notifications.dnd, usable: true, page: "focus",
           toggle: () => Notifications.toggleDnd() },
-        { key: "night", icon: root.cc.shellRoot.nightLight ? "󰖔" : "󰖙", title: "Night Light",
-          caption: root.cc.shellRoot.nightLight ? Settings.nightLightKelvin + " K" : "Off",
-          on: root.cc.shellRoot.nightLight, usable: root.cc.shellRoot.hasHyprsunset, page: "display",
-          toggle: () => { root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight } },
-        { key: "awake", icon: root.cc.shellRoot.keepAwake ? "󰅶" : "󰾪", title: "Keep Awake",
-          caption: root.cc.shellRoot.keepAwake ? "No sleep" : "Off",
-          on: root.cc.shellRoot.keepAwake, usable: true, page: "",
-          toggle: () => { root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake } },
+        { key: "night", icon: NightLight.on ? "󰖔" : "󰖙", title: "Night Light",
+          caption: NightLight.on ? Settings.nightLightKelvin + " K" : "Off",
+          on: NightLight.on, usable: NightLight.available, page: "display",
+          toggle: () => { NightLight.on = !NightLight.on } },
+        { key: "awake", icon: Session.keepAwake ? "󰅶" : "󰾪", title: "Keep Awake",
+          caption: Session.keepAwake ? "No sleep" : "Off",
+          on: Session.keepAwake, usable: true, page: "",
+          toggle: () => { Session.keepAwake = !Session.keepAwake } },
     ]
     function get(key) { return list.find(e => e.key === key) }
 }

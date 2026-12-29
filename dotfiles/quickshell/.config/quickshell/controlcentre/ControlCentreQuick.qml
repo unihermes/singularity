@@ -131,12 +131,12 @@ Column {
         }
         QuickToggle {
             width: root.cell
-            icon: root.cc.shellRoot.nightLight ? "󰖔" : "󰖙"
+            icon: NightLight.on ? "󰖔" : "󰖙"
             title: "Night Light"
-            caption: root.cc.shellRoot.nightLight ? Settings.nightLightKelvin + " K" : "Off"
-            lit: root.cc.shellRoot.nightLight
-            usable: root.cc.shellRoot.hasHyprsunset
-            onToggled: root.cc.shellRoot.nightLight = !root.cc.shellRoot.nightLight
+            caption: NightLight.on ? Settings.nightLightKelvin + " K" : "Off"
+            lit: NightLight.on
+            usable: NightLight.available
+            onToggled: NightLight.on = !NightLight.on
             onOpened: root.cc.page = "display"
         }
         QuickToggle {
@@ -162,12 +162,12 @@ Column {
         }
         QuickToggle {
             width: root.cell
-            icon: root.cc.shellRoot.keepAwake ? "󰅶" : "󰾪"
+            icon: Session.keepAwake ? "󰅶" : "󰾪"
             title: "Keep Awake"
-            caption: root.cc.shellRoot.keepAwake ? "No sleep" : "Off"
-            lit: root.cc.shellRoot.keepAwake
+            caption: Session.keepAwake ? "No sleep" : "Off"
+            lit: Session.keepAwake
             menu: false
-            onToggled: root.cc.shellRoot.keepAwake = !root.cc.shellRoot.keepAwake
+            onToggled: Session.keepAwake = !Session.keepAwake
         }
         QuickToggle {
             width: root.cell

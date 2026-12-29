@@ -1,6 +1,6 @@
 // A labelled slider per display it can set, this bar's own first, then
 // Night Light as one switch row, its warmth, ramp and schedule folded under
-// "Schedule and warmth" (root's state; its schedule runs in shell.qml).
+// "Schedule and warmth" (services/NightLight.qml).
 
 import "../services"
 import "../controls"
@@ -11,8 +11,6 @@ FlyoutPanel {
     id: brightnessFlyout
     flyout: "brightness"
     menuWidth: Theme.flyoutMenuWidth
-
-    required property var shellRoot
 
     // the warmth, ramp and schedule under Night Light, folded each time this opens
     property bool nightOpen: false
@@ -68,15 +66,15 @@ FlyoutPanel {
     FlyoutDivider {}
 
     FlyoutAction {
-        icon: shellRoot.nightLight ? "󰖔" : "󰖙"
+        icon: NightLight.on ? "󰖔" : "󰖙"
         label: "Night Light"
-        status: !shellRoot.hasHyprsunset ? "hyprsunset not installed"
+        status: !NightLight.available ? "hyprsunset not installed"
             : Settings.nightLightSchedule === "off" ? ""
-            : shellRoot.nightLight ? "Until " + brightnessFlyout.time(shellRoot.nightWindow[1])
-            : "From " + brightnessFlyout.time(shellRoot.nightWindow[0])
-        enabled: shellRoot.hasHyprsunset
-        checked: shellRoot.nightLight
-        onActivated: shellRoot.nightLight = !shellRoot.nightLight
+            : NightLight.on ? "Until " + brightnessFlyout.time(NightLight.hours[1])
+            : "From " + brightnessFlyout.time(NightLight.hours[0])
+        enabled: NightLight.available
+        checked: NightLight.on
+        onActivated: NightLight.on = !NightLight.on
     }
 
     FlyoutRow {
@@ -89,7 +87,7 @@ FlyoutPanel {
     // Same reasoning as the Control Centre's Warmth: only shown while there's an
     // effect to see.
     FlyoutStepper {
-        visible: brightnessFlyout.nightOpen && shellRoot.nightLight
+        visible: brightnessFlyout.nightOpen && NightLight.on
         label: "Warmth"
         labelInset: Theme.iconCell + Theme.spaceL
         valueWidth: 52
@@ -101,7 +99,7 @@ FlyoutPanel {
     }
 
     FlyoutStepper {
-        visible: brightnessFlyout.nightOpen && shellRoot.nightLight
+        visible: brightnessFlyout.nightOpen && NightLight.on
         label: "Ramp"
         labelInset: Theme.iconCell + Theme.spaceL
         valueWidth: 52
@@ -118,7 +116,7 @@ FlyoutPanel {
     // 07:00 until it loads), or two set times
     FlyoutSegmented {
         visible: brightnessFlyout.nightOpen
-        enabled: shellRoot.hasHyprsunset
+        enabled: NightLight.available
         model: [{ value: "off", text: "Manual" }, { value: "sun", text: "Sunset" }, { value: "custom", text: "Custom" }]
         current: Settings.nightLightSchedule
         onPicked: v => Settings.setNightLightSchedule(v)
