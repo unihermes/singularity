@@ -711,7 +711,7 @@ Claude's app share one card, the next replacing it
 
 ### Claude sidebar
 
-Built 2026-10-24 (SUPER+I, `sidebar/`, `services/Ai.qml`). Not a flyout: a
+Built 2026-10-24 (SUPER+I, `sidebar/`, `services/ai/Ai.qml`). Not a flyout: a
 panel down the right edge of the focused screen, under the bar, in the
 panel's frame with sections. It stays out until SUPER+I, its ×, Escape or
 a click off it, the bars included, unless pinned. Pin releases the focus grab
@@ -728,7 +728,7 @@ uses a 1040px base width, stays within the screen's usable area,
 and fades with a short vertical motion. Both placements keep the same
 conversation, keyboard shortcuts, pin and click-away behavior.
 
-- **Codex** (`services/CodexSession.qml`, `codex app-server`): Chat and
+- **Codex** (`services/ai/CodexSession.qml`, `codex app-server`): Chat and
   Code can run on Codex instead, the Claude/Codex heading with its icon
   switching the tab (each engine keeps its own conversation, model and
   past sessions). The same transcript, attachments and prompt cards: its
@@ -745,14 +745,14 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   Code has the same prompt cards, with Ask first and Accept edits: Auto's safety check runs
   only on Anthropic's servers. A model that repeats the same
   command three times is told to stop.
-- **Antigravity** (`services/AntigravitySession.qml`, Google's `agy acp` through
+- **Antigravity** (`services/ai/AntigravitySession.qml`, Google's `agy acp` through
   `scripts/antigravity.py`) has the same transcript, attachments, cards, model, reasoning, plan
   mode, usage and past conversations. It runs with settings of its own that ask before every
   edit (`agy` in a terminal keeps the user's); Accept edits and Auto accept the ones inside
   the folder, except files that run or unlock things (`.git`, `.ssh`, shell startup files).
   A plan shows as a reply. `sudo` in its commands asks for the password in a window
   (`scripts/sudo/sudo`, then `sudo-askpass`), except in Auto, whose sandbox rules sudo out.
-- **Hermes** (`services/HermesSession.qml`, `hermes acp`): its model menu lists what Hermes offers
+- **Hermes** (`services/ai/HermesSession.qml`, `hermes acp`): its model menu lists what Hermes offers
   (`scripts/hermes-models.py`), with the provider; the chip shows the model alone.
 - **Heading** CLAUDE, CODEX, OLLAMA, HERMES or ANTIGRAVITY, with Reload, Pin, Center/Dock and × as bare glyphs, each with its name and key on hover (`HoverTip`). Chat
   and Code follow as a segmented strip, a ● on a tab with something unread.
@@ -772,7 +772,7 @@ conversation, keyboard shortcuts, pin and click-away behavior.
 - **The conversation** takes the rest (redrawn 2026-12-28): what you sent in an accent-tinted
   bubble at the right, its screenshots small under it. A rule with the prompt's time separates
   turns. Reasoning, when the engine provides it, is dim italics under a THINKING caption and
-  quiet rail. A turn's notes and tool calls share one box (`services/AiSteps.js`), open while it
+  quiet rail. A turn's notes and tool calls share one box (`services/ai/AiSteps.js`), open while it
   works and folded to "3 steps · the last one" once the reply is in; a stopped turn's stays
   open. The reply sits under its engine's icon and name with a rule, brighter than the notes.
   Replies are markdown you can select

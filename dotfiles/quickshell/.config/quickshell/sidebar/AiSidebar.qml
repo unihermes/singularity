@@ -1,4 +1,4 @@
-// The Claude sidebar (services/Ai.qml): a panel down the right edge of one
+// The Claude sidebar (services/ai/Ai.qml): a panel down the right edge of one
 // screen, under the bar. Pinning keeps it open when clicking elsewhere;
 // SUPER+I, its × and Escape still close it. Ctrl+P toggles the pin, Ctrl+R
 // reloads, Ctrl+N starts over, Ctrl+H toggles history, Ctrl+M opens the provider list
@@ -13,6 +13,7 @@ import Quickshell.Hyprland
 import QtQuick
 import "../services"
 import "../controls"
+import "../services/ai"
 
 PanelWindow {
     id: root

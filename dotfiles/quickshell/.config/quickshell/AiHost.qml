@@ -2,8 +2,8 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import "services"
 import "sidebar"
+import "services/ai"
 
 ShellRoot {
     id: root

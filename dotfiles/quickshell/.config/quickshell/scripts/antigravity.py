@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Antigravity's CLI (agy) for the sidebar (services/AntigravitySession.qml).
+"""Antigravity's CLI (agy) for the sidebar (services/ai/AntigravitySession.qml).
 
   antigravity.py acp      become its ACP server, with the sidebar's settings
   antigravity.py models   the account's models: [{ value, text, levels }]

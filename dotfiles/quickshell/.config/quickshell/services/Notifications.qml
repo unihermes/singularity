@@ -14,6 +14,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import QtQuick
 import "TimeWindow.js" as TimeWindow
+import "ai"
 
 Singleton {
     id: root

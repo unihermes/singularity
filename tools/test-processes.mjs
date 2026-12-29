@@ -63,7 +63,7 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
     for (const blocked of ['busy', 'asking', 'unhosted', 'write failure', '']) {
         const events = []
         let saved
-        const s = functions(source('Ai.qml'), {
+        const s = functions(source('ai/Ai.qml'), {
             hosted: blocked !== 'unhosted', busy: blocked === 'busy', asking: blocked === 'asking',
             stateWriteFailed: false,
             tab: 'code', codeDir: '/project', models: { codeCodex: 'gpt-6-astra' }, reasoning: {},
@@ -97,7 +97,7 @@ test('Sidebar reload waits for saved state and excludes active sessions and fail
 })
 
 test('Each tab and engine keeps a session, model and saved id under its own key', () => {
-    const text = source('Ai.qml')
+    const text = source('ai/Ai.qml')
     const table = name => vm.runInNewContext('(' + text.split(`readonly property var ${name}: (`)[1].split(/\)\n/)[0] + ')',
         new Proxy({}, { has: () => true, get: (_, id) => typeof id === 'string' ? { id, resumed: [], resume(v) { this.resumed.push(v) } } : undefined }))
     const engineNames = table('engineNames'), sessions = table('sessions'), tabs = ['chat', 'code'], loaded = []
@@ -117,8 +117,8 @@ test('Each tab and engine keeps a session, model and saved id under its own key'
 })
 
 test('A removed Code folder stays off the list until it is opened again', () => {
-    const list = source('Ai.qml').split('readonly property var projects: {')[1].split('\n    }')[0]
-    const s = functions(source('Ai.qml'), { home: '/home/u', hosted: false,
+    const list = source('ai/Ai.qml').split('readonly property var projects: {')[1].split('\n    }')[0]
+    const s = functions(source('ai/Ai.qml'), { home: '/home/u', hosted: false,
         pinnedDirs: ['/home/u/pinned'], hiddenDirs: [], recentProjects: [{ path: '/home/u/recent' }, { path: '/home/u/pinned' }] })
     const paths = () => Array.from(vm.runInContext(`(() => {${list}})()`, s), r => r.path)
     s.removeDir('/home/u/pinned')
@@ -233,9 +233,9 @@ function session(engine) {
         }, setProperty: (i, key, value) => { rows.get(i)[key] = value } }
     const proc = { running: false, ready: false, write: line => writes.push(JSON.parse(line)), signal: n => signals.push(n) }
     // the others keep their process in RpcSession
-    const server = source(engine === 'Claude' ? 'ClaudeSession.qml' : 'RpcSession.qml')
+    const server = source(engine === 'Claude' ? 'ai/ClaudeSession.qml' : 'ai/RpcSession.qml')
     const acp = ['Hermes', 'Antigravity'].includes(engine)
-    const s = functions([source('AiSession.qml'), server, acp ? source('AcpSession.qml') : '', source(`${engine}Session.qml`)].join('\n'), {
+    const s = functions([source('ai/AiSession.qml'), server, acp ? source('ai/AcpSession.qml') : '', source(`ai/${engine}Session.qml`)].join('\n'), {
         rows, transcript: rows, proc, errors: { text: '' }, console: { warn() {} },
         queue: [], killing: false, stopping: false, initialized: false, resuming: false, threadReady: false,
         pending: {}, waiting: [], itemRows: {}, reasoningSource: {}, toolRows: {}, streamed: {}, streamIndex: {}, streamMsg: '', thinkingRows: [],
@@ -249,7 +249,7 @@ function session(engine) {
         label: engine, envelope: acp ? { jsonrpc: '2.0' } : {}, initParams: {},
         readyNotice: engine === 'Codex' ? 'initialized' : '',
         signInHint: '', sessionMeta: null, granted: {}, agentMode: 'default', effort: '', firstModel: '', firstEffort: '',
-        ownFiles: '/home/me/.gemini/antigravity-cli/brain/', guarded: new RegExp(source('AntigravitySession.qml').match(/guarded: \/(.+)\/\n/)[1]),
+        ownFiles: '/home/me/.gemini/antigravity-cli/brain/', guarded: new RegExp(source('ai/AntigravitySession.qml').match(/guarded: \/(.+)\/\n/)[1]),
         hermesMode: 'default', autoModel: '', autoFull: '', replaying: false, skipping: false, callRows: {}, textRow: -1, textKind: '', turnStart: 0,
         kindNames: { execute: 'Bash', edit: 'Edit' },
         approval: 'never', sandbox: 'workspace-write', sandboxPolicy: {}, instructions: '',
@@ -394,7 +394,7 @@ test('Codex accepts file edits itself under Accept edits, and still asks for com
     c.read({ id: 9, method: 'item/fileChange/requestApproval', params: {} })
     assert.deepEqual(c.s.asks.map(a => a.id), [8, 9])
     // "on-request" never asks once the sandbox is off
-    assert.match(source('CodexSession.qml'), /"acceptEdits" \? "untrusted"/)
+    assert.match(source('ai/CodexSession.qml'), /"acceptEdits" \? "untrusted"/)
 })
 test('Claude restarts for a new effort once the running turn is over', () => {
     const c = session('Claude')
@@ -447,9 +447,9 @@ test('Codex reset/resume drops old responses, clears canceled resume state and w
 test('Claude queued history keeps its target through either event order and discards canceled requests', () => {
     for (const order of ['output-first', 'exit-first']) {
         const historyProc = { job: null, running: false, collected: false, exited: false }
-        const s = functions(source('Ai.qml'), { resumeQueue: [], historyProc, py: 'ai.py' })
+        const s = functions(source('ai/Ai.qml'), { resumeQueue: [], historyProc, py: 'ai.py' })
         s.root = s
-        const history = source('Ai.qml').split('        id: historyProc')[1].split('    Process {')[0]
+        const history = source('ai/Ai.qml').split('        id: historyProc')[1].split('    Process {')[0]
         const output = handler(history, 'onStreamFinished', s)
         // Model unqualified Process properties in the real exit handler.
         Object.defineProperty(s, 'exited', { get: () => historyProc.exited, set: v => { historyProc.exited = v } })
@@ -509,7 +509,7 @@ test('Session reset excludes late shell-command output from the next conversatio
         c.s.shellContext = 'old context'
         c.s.reset()
         c.s.commandLine('late command output')
-        const command = source('AiSession.qml').split('        id: commandProc')[1]
+        const command = source('ai/AiSession.qml').split('        id: commandProc')[1]
         handler(command, 'onExited', c.s)(0, 0)
         assert.equal(c.data.length, 0)
         assert.equal(c.s.shellContext, '')
@@ -575,7 +575,7 @@ test('Native Quickshell loads the adapters and completes chained atomic writes',
     try {
         for (const name of ['AiSession.qml', 'RpcSession.qml', 'ClaudeSession.qml', 'CodexSession.qml', 'AcpSession.qml', 'HermesSession.qml',
             'AntigravitySession.qml', 'AtomicFileWrite.qml']) {
-            fs.writeFileSync(path.join(dir, name), source(name))
+            fs.writeFileSync(path.join(dir, name), source(name === 'AtomicFileWrite.qml' ? name : `ai/${name}`))
         }
         fs.writeFileSync(path.join(dir, 'qmldir'), [
             'singleton AtomicFileWrite 1.0 AtomicFileWrite.qml',

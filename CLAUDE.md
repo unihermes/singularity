@@ -31,7 +31,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   `services/WidgetPlacement.js`.
 - `qs/AiHost.qml`: separate sidebar process (`scripts/ai_host.py`), no file watching, so
   restart it to apply sidebar changes (after its active turns finish).
-- `qs/sidebar/`: the Claude sidebar (SUPER+I): `services/Ai.qml`, `ClaudeSession.qml` (Ollama too) on
+- `qs/sidebar/`: the Claude sidebar (SUPER+I), run by `services/ai/`: `Ai.qml`, `ClaudeSession.qml` (Ollama too) on
   `AiSession.qml`; `CodexSession.qml` on `RpcSession.qml`, which is on it too;
   `HermesSession.qml` / `AntigravitySession.qml` on `AcpSession.qml`, on `RpcSession.qml`; helpers in `scripts/ai.py`, `scripts/antigravity.py`.
 - `dotfiles/hypr/.config/hypr/`: `hyprland.lua` requires one module per concern; `windows`

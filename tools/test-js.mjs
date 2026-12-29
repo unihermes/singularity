@@ -1657,7 +1657,7 @@ test("Spread puts windows side by side, inside the area, at one scale", () => {
 })
 
 test("the sidebar's steps run from the first note to the last tool call", () => {
-    const S = load("AiSteps.js")
+    const S = load("ai/AiSteps.js")
     const row = (kind, o = {}) => Object.assign({ kind, toolId: "", final: false, detail: "" }, o)
     const runs = rows => Array.from(S.find(i => rows[i], rows.length), r => r ? [r.start, r.end, r.steps, r.last, r.done] : null)
     const turn = [row("user"), row("reasoning"), row("assistant"), row("tool", { toolId: "a", detail: "ls" }),

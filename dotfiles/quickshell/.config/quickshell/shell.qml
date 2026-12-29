@@ -19,6 +19,7 @@ import "desktop"
 import "controlcentre"
 import "controls"
 import "overlays"
+import "services/ai"
 import "services/TimeWindow.js" as TimeWindow
 import Quickshell
 import Quickshell.Io

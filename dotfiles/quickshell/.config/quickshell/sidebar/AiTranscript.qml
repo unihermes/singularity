@@ -11,8 +11,9 @@ import Quickshell
 import QtQuick
 import "../services"
 import "../services/Markdown.js" as Markdown
-import "../services/AiSteps.js" as Steps
+import "../services/ai/AiSteps.js" as Steps
 import "../controls"
+import "../services/ai"
 
 Item {
     id: root

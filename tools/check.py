@@ -24,7 +24,7 @@ JOBS = min(4, os.cpu_count() or 1)
 # a change to one of these runs everything
 RUNNER = r"^(tools/check\.py|tools/git-hooks/pre-commit)$"
 
-HOST = r"quickshell/(scripts/ai_host\.py|AiHost\.qml|services/(Ai|Notifications)\.qml)$|^tools/test-(ai-host\.py|notification-routing\.mjs)$"
+HOST = r"quickshell/(scripts/ai_host\.py|AiHost\.qml|services/(ai/Ai|Notifications)\.qml)$|^tools/test-(ai-host\.py|notification-routing\.mjs)$"
 
 
 def helper(name):
@@ -52,7 +52,7 @@ CHECKS = {
                  "node --test tools/test-settings.mjs"),
     "processes": ("write queue, AI lifecycle order; an offscreen QML smoke test when qs is installed",
                   r"quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$"
-                  r"|services/(AtomicFileWrite|Files|Ai|AiSession|RpcSession|ClaudeSession|CodexSession|AcpSession|HermesSession|AntigravitySession)\.qml$"
+                  r"|services/(AtomicFileWrite|Files|ai/\w+)\.qml$"
                   r"|tools/(test-processes|qml-harness)\.mjs$",
                   "node --test tools/test-processes.mjs"),
     "notification-routing": ("sidebar and desktop notification routing", HOST,

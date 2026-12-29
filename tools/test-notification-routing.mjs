@@ -44,7 +44,7 @@ test('desktop and phone notifications keep their normal activation', () => {
 })
 
 test('sidebar completion notifications use the source service and retain their routing marker', () => {
-    const ai = fs.readFileSync(new URL('../dotfiles/quickshell/.config/quickshell/services/Ai.qml', import.meta.url), 'utf8')
+    const ai = fs.readFileSync(new URL('../dotfiles/quickshell/.config/quickshell/services/ai/Ai.qml', import.meta.url), 'utf8')
     for (const engine of ['claude', 'codex']) {
         const note = {}
         const ctx = vm.createContext({ shown: false, chatNote: note, codeNote: note,

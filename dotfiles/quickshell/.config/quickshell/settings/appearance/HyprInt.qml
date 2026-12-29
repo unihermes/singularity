@@ -2,7 +2,6 @@
 
 import Quickshell
 import QtQuick
-import "../../services"
 import ".."
 
 SettingsField {

@@ -10,6 +10,7 @@ import Quickshell.Widgets
 import QtQuick
 import "../services"
 import "../controls"
+import "../services/ai"
 
 Item {
     id: barModules

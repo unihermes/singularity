@@ -17,6 +17,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
+import ".."
 
 Singleton {
     id: root

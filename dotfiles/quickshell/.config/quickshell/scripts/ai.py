@@ -2,7 +2,7 @@
 # Singularity - Quickshell
 # ~/.config/quickshell/scripts/ai.py
 #
-# The Claude sidebar's helpers (services/Ai.qml). Each prints one JSON value.
+# The Claude sidebar's helpers (services/ai/Ai.qml). Each prints one JSON value.
 #
 #   ai.py shot area|window|screen [OUTPUT]   a screenshot to send, scaled to
 #                                            what the model reads (1568px)
