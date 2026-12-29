@@ -44,7 +44,7 @@ CHECKS = {
                        r"quickshell/settings/|services/SettingsIndex\.js$|^tools/check-settings-index\.py$",
                        "python3 tools/check-settings-index.py"),
     "js": ("plain-JS modules, Hyprland readers and writers, the window-*.lua modules on tools/window-harness.lua (needs lua)",
-           r"quickshell/services/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$"
+           r"quickshell/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$"
            r"|hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$|^wallpapers/",
            "node --test tools/test-js.mjs"),
     "settings": ("settings setters, stored-value repair, layout defaults",

@@ -2,7 +2,8 @@
 // `-- --- Section ---` markers, each opening in place to edit, with Add a
 // bind… per group; then SUGGESTED, presets from HyprPresets.js to tick and
 // write at once. One search covers both; Press keys finds a combo.
-// Parsing/rewriting is HyprBinds.js, the safe write HyprLuaWrite.qml.
+// What is open, being edited or ticked is held here; keybinds/ has the pieces
+// that show it. Parsing/rewriting is HyprBinds.js, the safe write HyprLuaWrite.qml.
 // Nothing is written if the file changed on disk since it was parsed.
 
 import Quickshell
@@ -13,17 +14,10 @@ import "../services/HyprPresets.js" as HyprPresets
 import "../services/KeybindGroups.js" as KeybindGroups
 import "../services"
 import "../controls"
+import "keybinds"
 
 Column {
     id: root
-
-    // hl.bind options, as a person would say them
-    readonly property var flagLabels: ({
-        locked: "works when locked", repeating: "repeats when held", mouse: "mouse",
-        release: "on release", long_press: "hold", non_consuming: "passes key on",
-    })
-    // the ones the editor offers as toggles, in the order they're written
-    readonly property var flagOrder: ["locked", "repeating", "mouse", "release", "long_press", "non_consuming"]
 
     width: parent ? parent.width : 0
     spacing: Theme.spaceM
@@ -421,468 +415,8 @@ Column {
         search.forceFocus()
     }
 
-    function modsText(mods) {
-        var out = []
-        if (mods & Qt.MetaModifier) out.push("SUPER")
-        if (mods & Qt.ControlModifier) out.push("CTRL")
-        if (mods & Qt.AltModifier) out.push("ALT")
-        if (mods & Qt.ShiftModifier) out.push("SHIFT")
-        return out.join(" + ")
-    }
-
-    // Qt key -> xkb keysym name; shifted symbols map to their unshifted key
-    readonly property var keyNames: ({
-        [Qt.Key_Return]: "Return", [Qt.Key_Enter]: "Return", [Qt.Key_Space]: "space",
-        [Qt.Key_Tab]: "Tab", [Qt.Key_Backtab]: "Tab", [Qt.Key_Escape]: "Escape",
-        [Qt.Key_Backspace]: "BackSpace", [Qt.Key_Delete]: "Delete", [Qt.Key_Insert]: "Insert",
-        [Qt.Key_Home]: "Home", [Qt.Key_End]: "End", [Qt.Key_PageUp]: "Page_Up", [Qt.Key_PageDown]: "Page_Down",
-        [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down",
-        [Qt.Key_Print]: "Print", [Qt.Key_Pause]: "Pause",
-        [Qt.Key_Equal]: "equal", [Qt.Key_Plus]: "equal", [Qt.Key_Minus]: "minus", [Qt.Key_Underscore]: "minus",
-        [Qt.Key_Comma]: "comma", [Qt.Key_Less]: "comma", [Qt.Key_Period]: "period", [Qt.Key_Greater]: "period",
-        [Qt.Key_Slash]: "slash", [Qt.Key_Question]: "slash", [Qt.Key_Backslash]: "backslash", [Qt.Key_Bar]: "backslash",
-        [Qt.Key_Semicolon]: "semicolon", [Qt.Key_Colon]: "semicolon",
-        [Qt.Key_Apostrophe]: "apostrophe", [Qt.Key_QuoteDbl]: "apostrophe",
-        [Qt.Key_BracketLeft]: "bracketleft", [Qt.Key_BraceLeft]: "bracketleft",
-        [Qt.Key_BracketRight]: "bracketright", [Qt.Key_BraceRight]: "bracketright",
-        [Qt.Key_QuoteLeft]: "grave", [Qt.Key_AsciiTilde]: "grave",
-        [Qt.Key_Exclam]: "1", [Qt.Key_At]: "2", [Qt.Key_NumberSign]: "3", [Qt.Key_Dollar]: "4",
-        [Qt.Key_Percent]: "5", [Qt.Key_AsciiCircum]: "6", [Qt.Key_Ampersand]: "7",
-        [Qt.Key_Asterisk]: "8", [Qt.Key_ParenLeft]: "9", [Qt.Key_ParenRight]: "0",
-        [Qt.Key_VolumeUp]: "XF86AudioRaiseVolume", [Qt.Key_VolumeDown]: "XF86AudioLowerVolume",
-        [Qt.Key_VolumeMute]: "XF86AudioMute", [Qt.Key_MicMute]: "XF86AudioMicMute",
-        [Qt.Key_MonBrightnessUp]: "XF86MonBrightnessUp", [Qt.Key_MonBrightnessDown]: "XF86MonBrightnessDown",
-        [Qt.Key_MediaPlay]: "XF86AudioPlay", [Qt.Key_MediaTogglePlayPause]: "XF86AudioPlay",
-        [Qt.Key_MediaPause]: "XF86AudioPause", [Qt.Key_MediaStop]: "XF86AudioStop",
-        [Qt.Key_MediaNext]: "XF86AudioNext", [Qt.Key_MediaPrevious]: "XF86AudioPrev",
-    })
-
-    function keyName(key) {
-        if (key >= Qt.Key_A && key <= Qt.Key_Z) return String.fromCharCode(key)
-        if (key >= Qt.Key_0 && key <= Qt.Key_9) return String.fromCharCode(key)
-        if (key >= Qt.Key_F1 && key <= Qt.Key_F35) return "F" + (key - Qt.Key_F1 + 1)
-        return keyNames[key] || ""
-    }
-
-    readonly property var modifierKeys: [Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_Meta,
-        Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_AltGr, Qt.Key_Hyper_L, Qt.Key_Hyper_R]
-
-    // --- pieces ----------------------------------------------------------
-
-    component Label: Text {
-        color: Theme.text
-        font.family: Theme.textFont(QsWindow.window)
-        font.weight: Theme.bodyWeight(QsWindow.window)
-        font.pixelSize: Theme.fontBody
-        elide: Text.ElideRight
-    }
-
-    // the editor's label column, narrower than a page's: its controls are
-    // text fields that want the room
-    readonly property int editLabelWidth: Theme.fit(170)
     // the keycaps column, in both lists
     readonly property int keysWidth: Theme.fit(150)
-
-    // a field's stand-in while keys are recorded: the held modifiers, or the prompt
-    component CaptureBox: ControlBox {
-        property string prompt
-        sunken: true
-        ground: Theme.base
-        edge: Theme.strokeFocus
-
-        Label {
-            anchors.fill: parent
-            anchors.leftMargin: Theme.spaceL
-            verticalAlignment: Text.AlignVCenter
-            color: root.captureMods !== "" ? Theme.textStrong : Theme.subtext
-            text: root.captureMods !== "" ? root.captureMods + " + …" : parent.prompt
-        }
-    }
-
-    // takes the keys while recording: held modifiers show in captureMods,
-    // Escape alone cancels, and the first other key gives the combination
-    component KeySink: Item {
-        property bool active
-        signal chord(string keys)
-        signal cancelled()
-        Keys.onPressed: event => {
-            event.accepted = true
-            var mods = event.modifiers
-            if (root.modifierKeys.indexOf(event.key) >= 0) {
-                root.captureMods = root.modsText(mods)
-                return
-            }
-            if (event.key === Qt.Key_Escape && !(mods & ~Qt.KeypadModifier)) {
-                cancelled()
-                return
-            }
-            var name = root.keyName(event.key)
-            if (name === "") return
-            var m = root.modsText(mods)
-            chord(m !== "" ? m + " + " + name : name)
-        }
-        Keys.onReleased: event => {
-            event.accepted = true
-            if (active) root.captureMods = root.modsText(event.modifiers)
-        }
-    }
-
-    // The presets' heading: the name, the rule, a note, and one chip.
-    component PackHeading: Item {
-        id: head
-        property string text: ""
-        property string note: ""
-        property string allText: "All"
-        signal allClicked()
-
-        width: parent ? parent.width : 0
-        height: Theme.rowHeightTall
-
-        FlyoutHeading {
-            anchors.left: parent.left
-            anchors.right: noteLabel.left
-            anchors.rightMargin: Theme.spaceL
-            anchors.verticalCenter: parent.verticalCenter
-            text: head.text
-        }
-
-        Label {
-            id: noteLabel
-            anchors.right: allChip.left
-            anchors.rightMargin: Theme.spaceM
-            anchors.verticalCenter: parent.verticalCenter
-            color: Theme.subtext
-            font.pixelSize: Theme.fontSmall
-            text: head.note
-        }
-
-        FlyoutChip {
-            id: allChip
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: head.allText
-            onClicked: head.allClicked()
-        }
-    }
-
-    // The editor, in the slot of whatever opened it; its fields hold root's
-    // edit* values, so a rebuild keeps what was typed.
-    component BindEditor: SettingsIndent {
-
-        // combo: typed, or recorded from the keyboard
-        SettingsField {
-            labelWidth: root.editLabelWidth
-            label: "Keys"
-            hint: root.capturing ? "Escape to type it instead" : ""
-            searchable: false
-
-            Item {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: Theme.rowHeightTall
-
-                FlyoutInput {
-                    id: keysInput
-                    anchors.left: parent.left
-                    anchors.right: recordChip.left
-                    anchors.rightMargin: Theme.spaceM
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !root.capturing
-                    echoPassword: false
-                    placeholder: "SUPER + SHIFT + T"
-                    text: root.editKeys
-                    onTextChanged: { root.editKeys = text; root.editError = "" }
-                    onAccepted: cmdInput.forceFocus()
-                    onEscapePressed: root.closeEditor()
-                }
-
-                // stands in for the field while recording
-                CaptureBox {
-                    anchors.fill: keysInput
-                    visible: root.capturing
-                    prompt: "Press a combination"
-                }
-
-                KeySink {
-                    id: captureSink
-                    active: root.capturing
-                    onCancelled: {
-                        root.capturing = false
-                        keysInput.forceFocus()
-                    }
-                    onChord: keys => {
-                        root.editKeys = keys
-                        root.capturing = false
-                        if (cmdInput.visible) cmdInput.forceFocus()
-                        else descInput.forceFocus()
-                    }
-                }
-
-                Connections {
-                    target: root
-                    function onCapturingChanged() { if (root.capturing) captureSink.forceActiveFocus() }
-                }
-
-                FlyoutChip {
-                    id: recordChip
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.capturing ? "Stop" : "Record"
-                    selected: root.capturing
-                    onClicked: {
-                        if (root.capturing) { root.capturing = false; keysInput.forceFocus() }
-                        else root.startCapture()
-                    }
-                }
-            }
-        }
-
-        // what it does: a shell command, or a Lua action (a dispatcher, a
-        // function from the config); one spread over lines is kept as written
-        SettingsField {
-            labelWidth: root.editLabelWidth
-            label: "Does"
-            hint: root.editCmdKept ? "Kept as written" : ""
-            searchable: false
-
-            Item {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: root.editCmdKept ? keptText.implicitHeight : Theme.rowHeightTall
-
-                Label {
-                    id: keptText
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    visible: root.editCmdKept
-                    wrapMode: Text.Wrap
-                    elide: Text.ElideNone
-                    maximumLineCount: 4
-                    color: Theme.subtext
-                    font.pixelSize: Theme.fontSmall
-                    text: root.editRow ? root.editRow.cmdSrc : ""
-                }
-
-                FlyoutInput {
-                    id: cmdInput
-                    anchors.left: parent.left
-                    anchors.right: kindPick.left
-                    anchors.rightMargin: Theme.spaceM
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !root.editCmdKept
-                    echoPassword: false
-                    placeholder: root.editKind === "lua" ? "hl.dsp.window.close()" : "alacritty -e btop"
-                    text: root.editCmd
-                    onTextChanged: { root.editCmd = text; root.editError = "" }
-                    onAccepted: descInput.forceFocus()
-                    onEscapePressed: root.closeEditor()
-                }
-
-                // a shell command run through hl.dsp.exec_cmd(), or Lua
-                FlyoutSegmented {
-                    id: kindPick
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !root.editCmdKept
-                    fill: false
-                    model: [{ value: "exec", text: "Command" }, { value: "lua", text: "Lua" }]
-                    current: root.editKind
-                    onPicked: v => { root.editKind = v; root.editError = "" }
-                }
-            }
-        }
-
-        SettingsField {
-            labelWidth: root.editLabelWidth
-            label: "Description"
-            searchable: false
-
-            FlyoutInput {
-                id: descInput
-                anchors.left: parent.left
-                anchors.right: parent.right
-                echoPassword: false
-                // what the list shows when there's no comment
-                placeholder: (root.editRow ? root.editRow.autoDesc : "What it does") + " · saved as a comment"
-                text: root.editDesc
-                onTextChanged: root.editDesc = text
-                onAccepted: root.save()
-                onEscapePressed: root.closeEditor()
-            }
-        }
-
-        // hl.bind's options, as toggles -- unless the call's table holds
-        // something these chips can't say, in which case it's left alone
-        SettingsField {
-            labelWidth: root.editLabelWidth
-            label: "Options"
-            hint: root.editFlagsSimple ? "" : "Kept as written"
-            searchable: false
-
-            Flow {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                spacing: Theme.spaceS
-                visible: root.editFlagsSimple
-
-                Repeater {
-                    model: root.flagOrder
-                    FlyoutChip {
-                        required property var modelData
-                        text: root.flagLabels[modelData] || modelData
-                        selected: root.editFlags[modelData] === true
-                        onClicked: root.toggleFlag(modelData)
-                    }
-                }
-            }
-
-            Label {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                visible: !root.editFlagsSimple
-                color: Theme.subtext
-                font.pixelSize: Theme.fontSmall
-                text: root.editOptsSrc
-            }
-        }
-
-        SettingsField {
-            labelWidth: root.editLabelWidth
-            label: "Section"
-            searchable: false
-
-            SettingsDropdown {
-                anchors.left: parent.left
-                width: Theme.fit(260)
-                model: root.editCategories
-                current: root.editCategory
-                onPicked: v => root.editCategory = v
-            }
-        }
-
-        // conflict warning, validation, luac's complaint
-        Label {
-            width: parent.width
-            visible: text !== ""
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            color: Theme.alert
-            font.pixelSize: Theme.fontSmall
-            text: {
-                if (root.editError !== "") return root.editError
-                if (root.conflicts.length === 0) return ""
-                var c = root.conflicts[0]
-                return HyprBinds.normalizeKeys(root.editKeys) + " is already bound: " + c.desc
-                    + " (line " + c.line + ")"
-                    + (root.conflicts.length > 1 ? " and " + (root.conflicts.length - 1) + " more" : "")
-                    + (root.conflictAck !== "" ? " · Save again to bind it anyway" : "")
-            }
-        }
-
-        Item {
-            width: parent.width
-            height: Theme.rowHeightTall
-
-            Row {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spaceM
-
-                FlyoutChip {
-                    visible: root.editMode === "edit"
-                    text: "Delete"
-                    confirmText: "Delete this bind?"
-                    enabled: !root.busy
-                    onClicked: root.remove()
-                }
-                FlyoutChip { text: "Cancel"; onClicked: root.closeEditor() }
-                FlyoutChip {
-                    text: root.conflicts.length > 0
-                        && root.conflictAck === HyprBinds.normalizeKeys(root.editKeys)
-                        ? "Save anyway" : root.editMode === "add" ? "Add" : "Save"
-                    enabled: !root.busy
-                    selected: true
-                    onClicked: root.save()
-                }
-            }
-        }
-
-        // a Timer rather than Qt.callLater: a save rebuilds the list, and an
-        // editor made and dropped in that rebuild takes its timer with it
-        Timer {
-            running: true
-            interval: 0
-            onTriggered: {
-                if (root.capturing) captureSink.forceActiveFocus()
-                else if (root.editFocus === "keys") keysInput.forceFocus()
-                else if (root.editFocus === "cmd" && cmdInput.visible) cmdInput.forceFocus()
-                else descInput.forceFocus()
-            }
-        }
-    }
-
-    // what a bind that can't be edited here runs, and why not
-    component BindReadout: SettingsIndent {
-        id: ro
-        // set by the Loader's component; undefined for the moment between
-        // the readout being built and the row arriving, or the row going
-        property var row: null
-
-        SettingsField {
-            labelWidth: root.editLabelWidth
-            label: "Does"
-            hint: ro.row ? ro.row.reason : ""
-            searchable: false
-
-            Label {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                wrapMode: Text.Wrap
-                elide: Text.ElideNone
-                maximumLineCount: 4
-                color: Theme.text
-                font.pixelSize: Theme.fontSmall
-                text: ro.row ? ro.row.cmdSrc : ""
-            }
-        }
-        Item {
-            width: parent.width
-            height: Theme.rowHeightTall
-
-            FlyoutChip {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Open at line " + (ro.row ? ro.row.line : "")
-                icon: "󰏌"
-                onClicked: if (ro.row) root.openConf(ro.row.line)
-            }
-        }
-    }
-
-    // "Add a bind…": the last row of a group, or of an empty lookup
-    component AddRow: Column {
-        id: add
-        property string slot: ""
-        property string section: ""
-        property string keys: ""
-        property string label: "Add a bind…"
-        width: parent ? parent.width : 0
-
-        FlyoutRow {
-            leadingIcon: "󰐕"
-            label: add.label
-            highlighted: root.editSlot === add.slot
-            trailing: root.editSlot === add.slot ? "󰅀" : "󰅂"
-            enabled: root.model !== null && !root.busy
-            onActivated: root.openAdd(add.slot, add.section, add.keys)
-        }
-        Loader {
-            width: parent.width
-            active: root.editSlot === add.slot
-            visible: active
-            sourceComponent: Component { BindEditor {} }
-        }
-    }
 
     // --- layout ----------------------------------------------------------
 
@@ -912,12 +446,14 @@ Column {
         }
 
         CaptureBox {
+            body: root
             anchors.fill: search
             visible: root.finding
             prompt: "Press the keys to look up · Escape to stop"
 
             KeySink {
                 id: findSink
+                body: root
                 active: root.finding
                 onCancelled: root.stopFind()
                 onChord: keys => {
@@ -949,7 +485,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spaceM
 
-            Label {
+            BindLabel {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.subtext
                 font.pixelSize: Theme.fontSmall
@@ -970,7 +506,7 @@ Column {
         width: parent.width
         height: Theme.headingHeight
 
-        Label {
+        BindLabel {
             anchors.left: parent.left
             anchors.right: undoChip.left
             anchors.rightMargin: Theme.spaceL
@@ -995,7 +531,7 @@ Column {
             onClicked: root.undo()
         }
 
-        Label {
+        BindLabel {
             id: confLink
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
@@ -1092,7 +628,7 @@ Column {
                                         }
                                     }
 
-                                    Label {
+                                    BindLabel {
                                         anchors.left: keysCell.right
                                         anchors.leftMargin: Theme.spaceL
                                         anchors.verticalCenter: parent.verticalCenter
@@ -1103,7 +639,7 @@ Column {
 
                                     // a lock on the ones that can't be edited
                                     // here; on hover, a pencil or their line
-                                    Label {
+                                    BindLabel {
                                         id: endCell
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
@@ -1132,13 +668,14 @@ Column {
                                     active: row.open
                                     visible: active
                                     sourceComponent: row.modelData.editable ? editorComp : readoutComp
-                                    Component { id: editorComp; BindEditor {} }
-                                    Component { id: readoutComp; BindReadout { row: row.modelData } }
+                                    Component { id: editorComp; BindEditor { body: root } }
+                                    Component { id: readoutComp; BindReadout { body: root; row: row.modelData } }
                                 }
                             }
                         }
 
                         AddRow {
+                            body: root
                             // the group can go before its rows do, on a re-sort
                             slot: group.modelData ? "add:" + group.modelData.name : ""
                             section: group.modelData ? group.modelData.section : ""
@@ -1147,7 +684,7 @@ Column {
                 }
 
                 // nothing found
-                Label {
+                BindLabel {
                     visible: root.model !== null && root.groups.length === 0 && root.findKeys === ""
                     width: parent.width
                     topPadding: Theme.spaceXl
@@ -1157,225 +694,14 @@ Column {
                 }
                 // a combo nothing uses: offer it
                 AddRow {
+                    body: root
                     visible: root.model !== null && root.groups.length === 0 && root.findKeys !== ""
                     slot: "find"
                     keys: root.findKeys
                     label: "Add a bind on " + root.findKeys + "…"
                 }
 
-                // ---- suggestions ----
-                Item { width: 1; height: Theme.spaceL }
-                PackHeading {
-                    text: "SUGGESTED"
-                    note: root.presetBound + " of " + root.presetTotal + " already added"
-                    allText: root.hideBound ? "Show added" : "Hide added"
-                    onAllClicked: root.hideBound = !root.hideBound
-                }
-
-                Repeater {
-                    model: root.presetGroups
-
-                    // a pack: one row (what it's for, how many are left to
-                    // add) that opens to its binds; a search opens them all
-                    Column {
-                        id: pack
-                        required property var modelData
-                        readonly property bool open: root.openPacks[modelData.name] === true
-                            || root.query.trim() !== "" || root.findKeys !== ""
-                        width: listCol.width
-                        spacing: Theme.spaceXs
-
-                        FlyoutRow {
-                            label: pack.modelData.name
-                            note: pack.modelData.note
-                            highlighted: pack.open
-                            trailing: (pack.modelData.bound === pack.modelData.total ? "all " + pack.modelData.total + " added"
-                                : (pack.modelData.total - pack.modelData.bound) + " of " + pack.modelData.total + " to add")
-                                + "  " + (pack.open ? "󰅀" : "󰅂")
-                            onActivated: {
-                                var o = Object.assign({}, root.openPacks)
-                                o[pack.modelData.name] = !pack.open
-                                root.openPacks = o
-                            }
-                        }
-
-                        Item {
-                            visible: pack.open
-                            width: parent.width
-                            height: packAll.height
-
-                            FlyoutChip {
-                                id: packAll
-                                anchors.right: parent.right
-                                text: root.packFullySelected(pack.modelData) ? "Deselect all" : "Select all"
-                                onClicked: root.select(root.addable(pack.modelData), !root.packFullySelected(pack.modelData))
-                            }
-                        }
-
-                        Repeater {
-                            model: pack.open ? pack.modelData.items : []
-
-                            Column {
-                                id: pItem
-                                required property var modelData
-                                readonly property bool open: root.editSlot === "preset:" + modelData.id
-                                width: pack.width
-
-                            Item {
-                                id: pRow
-                                readonly property var modelData: pItem.modelData
-                                readonly property bool ticked: root.selection[modelData.id] === true
-                                readonly property bool done: modelData.state === "bound"
-                                readonly property bool unavailable: modelData.missing.length > 0
-
-                                width: pack.width
-                                height: Theme.rowHeight + Theme.spaceXs
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: -Theme.spaceS
-                                    anchors.rightMargin: -Theme.spaceS
-                                    radius: Theme.radiusInner
-                                    color: pRow.ticked ? Theme.selectedFill
-                                        : pMouse.containsMouse ? Theme.hoverFill : "transparent"
-                                    border.width: pRow.ticked ? Theme.controlBorder(Theme.selectedStroke) : 0
-                                    border.color: Theme.selectedStroke
-                                }
-
-                                // first, so the pencil's own area below sits
-                                // above it and gets the click
-                                MouseArea {
-                                    id: pMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (root.busy) return
-                                        root.toggleSelect(pRow.modelData)
-                                    }
-                                }
-
-                                // tick box, or a check for what's already there
-                                Text {
-                                    id: mark
-                                    anchors.left: parent.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: Theme.fs(20)
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: pRow.done ? "󰄬" : pRow.ticked ? "󰄲" : "󰄱"
-                                    color: pRow.done ? Theme.good
-                                        : pRow.ticked ? Theme.textStrong : Theme.muted
-                                    font.family: Theme.fontIcon
-                                    font.pixelSize: Theme.fontIconSize
-                                }
-
-                                Item {
-                                    id: pKeys
-                                    anchors.left: mark.right
-                                    anchors.leftMargin: Theme.spaceM
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: root.keysWidth - mark.width - Theme.spaceM
-                                    height: pCaps.height
-                                    clip: true
-
-                                    Keycaps {
-                                        id: pCaps
-                                        keys: pRow.modelData.keys
-                                        dim: pRow.done
-                                        alert: pRow.modelData.state === "taken"
-                                    }
-                                }
-
-                                Label {
-                                    id: pDesc
-                                    anchors.left: pKeys.right
-                                    anchors.leftMargin: Theme.spaceL
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.min(implicitWidth, (pState.x - x) * 0.6)
-                                    text: pRow.modelData.desc
-                                    color: pRow.unavailable ? Theme.textDisabled : Theme.text
-                                }
-                                Label {
-                                    anchors.left: pDesc.right
-                                    anchors.leftMargin: Theme.spaceM
-                                    anchors.right: pState.left
-                                    anchors.rightMargin: Theme.spaceM
-                                    anchors.baseline: pDesc.baseline
-                                    text: pRow.modelData.action
-                                    color: Theme.subtext
-                                    font.pixelSize: Theme.fontCaption
-                                }
-
-                                // what the config already says about it
-                                Label {
-                                    id: pState
-                                    anchors.right: pEdit.left
-                                    anchors.rightMargin: Theme.spaceL
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    // capped, so a long "taken by" doesn't
-                                    // squeeze the rest out of the line
-                                    width: Math.min(implicitWidth, Theme.fs(200))
-                                    horizontalAlignment: Text.AlignRight
-                                    font.pixelSize: Theme.fontSmall
-                                    color: pRow.unavailable || pRow.modelData.state === "taken"
-                                        ? Theme.alert : Theme.subtext
-                                    text: pRow.unavailable ? "needs " + pRow.modelData.missing.join(", ")
-                                        : pRow.modelData.state === "bound" ? "added"
-                                        : pRow.modelData.state === "taken"
-                                            ? "taken: " + pRow.modelData.other.desc.toLowerCase()
-                                        : pRow.modelData.state === "elsewhere"
-                                            ? "already on " + pRow.modelData.other.keys
-                                        // the ordinary case, only while pointed at
-                                        : pMouse.containsMouse || editMouse.containsMouse
-                                            ? "goes in " + pRow.modelData.section : ""
-                                }
-
-                                // open it in the editor instead of ticking it
-                                Text {
-                                    id: pEdit
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: Theme.fs(18)
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: "󰏫"
-                                    visible: !pRow.done && (pMouse.containsMouse || editMouse.containsMouse || pItem.open)
-                                    color: editMouse.containsMouse || pItem.open ? Theme.textStrong : Theme.subtext
-                                    font.family: Theme.fontIcon
-                                    font.pixelSize: Theme.fontIconSize
-
-                                    MouseArea {
-                                        id: editMouse
-                                        anchors.fill: parent
-                                        anchors.margins: -Theme.spaceS
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: if (!root.busy) root.openPreset(pRow.modelData)
-                                    }
-                                }
-                            }
-
-                            Loader {
-                                width: parent.width
-                                active: pItem.open
-                                visible: active
-                                sourceComponent: Component { BindEditor {} }
-                            }
-                            }
-                        }
-                    }
-                }
-
-                Label {
-                    visible: root.model !== null && root.presetGroups.length === 0
-                    width: parent.width
-                    topPadding: Theme.spaceM
-                    bottomPadding: Theme.spaceXl
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.subtext
-                    text: root.query !== "" || root.findKeys !== "" ? "No presets match"
-                        : root.hideBound ? "Every preset here is already in your config · Show added to see them"
-                        : "No presets"
-                }
+                PresetList { width: parent.width; body: root; keysWidth: root.keysWidth }
             }
         }
 
@@ -1397,7 +723,7 @@ Column {
         ground: Theme.fieldFill
         edge: root.selectedTaken > 0 ? Theme.alert : Theme.stroke
 
-        Label {
+        BindLabel {
             anchors.left: parent.left
             anchors.leftMargin: Theme.spaceXl
             anchors.right: selectionActions.left
