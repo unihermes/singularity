@@ -1,5 +1,5 @@
 -- A synchronous stand-in for Hyprland's Lua API, to run the real
--- window-*.lua modules from tools/test-js.mjs. Run from the repo root with a
+-- window-*.lua modules from tools/test-hypr.mjs. Run from the repo root with a
 -- temporary HOME and XDG_RUNTIME_DIR (the modules read and write state files).
 --
 --   local H = dofile("tools/window-harness.lua")

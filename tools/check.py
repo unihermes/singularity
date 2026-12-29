@@ -43,16 +43,30 @@ CHECKS = {
     "settings-index": ("Settings fields vs the search index",
                        r"quickshell/settings/|services/SettingsIndex\.js$|^tools/check-settings-index\.py$",
                        "python3 tools/check-settings-index.py"),
-    "js": ("plain-JS modules, Hyprland readers and writers, the window-*.lua modules on tools/window-harness.lua (needs lua)",
-           r"quickshell/.*\.js$|services/(SystemStats|Files|Apps|Media)\.qml$|tools/(test-js|merge-binds)\.mjs$"
-           r"|hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$|^wallpapers/",
+    "js": ("the plain-JS modules: calculator, time windows, outlines, layouts, Markdown, search",
+           r"quickshell/.*\.js$|^tools/(test-js|js-harness)\.mjs$",
            "node --test tools/test-js.mjs"),
+    "looks": ("looks, styles and settings, and the themes written for other apps",
+              r"quickshell/.*\.js$|services/Settings\.qml$|fastfetch/config\.jsonc$|^wallpapers/|^tools/(test-looks|js-harness|contour-logo)\.mjs$",
+              "node --test tools/test-looks.mjs"),
+    "keybinds": ("the readers and writers of Hyprland's tables and binds, the Keybinds page's groups",
+                 r"services/(Hypr\w+|KeybindGroups)\.js$|hypr/(looks|input)\.lua$|binds\.defaults\.lua$"
+                 r"|^tools/(test-keybinds|js-harness|merge-binds)\.mjs$",
+                 "node --test tools/test-keybinds.mjs"),
+    "services": ("functions in the services: sampling, files, media, recorder, startup apps, display",
+                 r"services/(SystemStats|Files|Media|Recorder|Autostart)\.qml$|services/HyprTables\.js$"
+                 r"|settings/SettingsPage(Shell|Display)\.qml$|^tools/(test-services|js-harness|qml-harness)\.mjs$",
+                 "node --test tools/test-services.mjs"),
+    "hypr": ("the window-*.lua modules on tools/window-harness.lua, the lid, the login apps (needs lua)",
+             r"hypr/\.config/hypr/.*\.lua$|binds\.defaults\.lua$|singularity/autostart\.sh$"
+             r"|^tools/(window-harness\.lua|(test-hypr|js-harness)\.mjs)$",
+             "node --test tools/test-hypr.mjs"),
     "settings": ("settings setters, stored-value repair, layout defaults",
                  r"services/(Settings\.qml|SettingsValues\.js)$|tools/(test-settings|qml-harness)\.mjs$",
                  "node --test tools/test-settings.mjs"),
     "processes": ("write queue, AI lifecycle order; an offscreen QML smoke test when qs is installed",
                   r"quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$"
-                  r"|services/(AtomicFileWrite|Files|ai/\w+)\.qml$"
+                  r"|services/(AtomicFileWrite|Files|Apps|ai/\w+)\.qml$"
                   r"|tools/(test-processes|qml-harness)\.mjs$",
                   "node --test tools/test-processes.mjs"),
     "notification-routing": ("sidebar and desktop notification routing", HOST,
