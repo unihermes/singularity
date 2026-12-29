@@ -60,7 +60,7 @@ if S.platform.type == "desktop" and #nvidia > 0 and driver then
     hl.env("NVD_BACKEND", "direct")
     -- nvidia-vaapi-driver opens /dev/nvidia* itself, which Zen's and
     -- Floorp's media decoder (RDD) sandbox forbids, so without this their
-    -- video falls back to CPU decoding (see browserPrefs in AppearanceSync).
+    -- video falls back to CPU decoding (see prefs() in the shell's themes/Browsers.js).
     hl.env("MOZ_DISABLE_RDD_SANDBOX", "1")
     -- The driver's shader cache stops growing at 1 GiB; a big game's
     -- pipelines (Overwatch's ~2.3 GB) then compile again on every launch,

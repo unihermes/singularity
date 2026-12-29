@@ -18,7 +18,7 @@ local function rgb(hex)
   return tonumber(hex:sub(2, 3), 16), tonumber(hex:sub(4, 5), 16), tonumber(hex:sub(6, 7), 16)
 end
 
--- a + (b - a) * t per channel, the same as AppearanceSync's mix()
+-- a + (b - a) * t per channel, the same as themes/Common.js's mix()
 function M.mix(a, b, t)
   local ar, ag, ab = rgb(a)
   local br, bg, bb = rgb(b)

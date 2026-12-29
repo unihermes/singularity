@@ -1,6 +1,6 @@
-// Tests for the shell's plain-JS modules (services/*.js): the calculator,
-// time windows, number formats, style resolution, the channel outline, and
-// the readers/writers of the Hyprland config's tables and binds.
+// Tests for the shell's plain-JS modules (services/): the calculator,
+// time windows, the app themes, number formats, style resolution, the channel
+// outline, and the readers/writers of the Hyprland config's tables and binds.
 //
 // load() runs each QML JS module as the engine would: pragma stripped,
 // imports first, own context, a minimal `Qt` stub.
@@ -50,7 +50,12 @@ const hypr = (name) => fs.readFileSync(path.join(repo, "dotfiles/hypr/.config/hy
 const looks = hypr("looks.lua"), input = hypr("input.lua")
 const binds = fs.readFileSync(path.join(repo, "dotfiles/singularity/.config/singularity/binds.defaults.lua"), "utf8")
 
-const Qt = { formatDateTime: (d) => d.toISOString() }
+// a colour as QML's: channels 0..1, and its hex as a string
+const colour = (r, g, b, a = 1) => ({ r, g, b, a, toString: () =>
+    "#" + (a < 1 ? [a, r, g, b] : [r, g, b]).map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("") })
+const Qt = { formatDateTime: (d) => d.toISOString(), rgba: colour,
+    lighter: (c, by) => colour(...[c.r, c.g, c.b].map(v => Math.min(1, v * by))),
+    darker: (c, by) => colour(...[c.r, c.g, c.b].map(v => v / by)) }
 const loaded = {}
 
 function load(name) {
@@ -59,7 +64,7 @@ function load(name) {
     const ctx = { Qt, Math, Number, String, JSON, Date, Array, Object, RegExp, isFinite, parseInt, parseFloat }
     src = src.replace(/^\.pragma library\s*$/m, "")
     src = src.replace(/^\.import "([^"]+)" as (\w+)\s*$/mg, (_, file, as) => {
-        ctx[as] = load(file)
+        ctx[as] = load(path.join(path.dirname(name), file))
         return ""
     })
     vm.createContext(ctx)
@@ -1654,6 +1659,47 @@ test("Spread puts windows side by side, inside the area, at one scale", () => {
     // left stays left
     const two = S.layout([{ x: 960, y: 0, w: 900, h: 1000 }, { x: 0, y: 0, w: 900, h: 1000 }], area, 40, 0.8)
     assert.ok(two[1].x < two[0].x)
+})
+
+test("The app themes are drawn in the look's colours", () => {
+    const hex = h => colour(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255))
+    const { palette, accent, alert } = load("Looks.js").looks.singularity
+    const theme = { isLight: false, panelOpacity: 0.8, radius: 6, radiusSmall: 3, radiusInner: 4,
+        sectionRadius: 5, panelFrameRadius: 8, borderWidth: 1, frameInset: 2, spaceS: 4, spaceM: 6, spaceL: 8, headingSpacing: 1, headingPrefix: "//",
+        headingShape: "text", fontText: "Sans", fs: n => n, alpha: (c, a) => colour(c.r, c.g, c.b, a) }
+    for (const role in palette) theme[role] = hex(palette[role])
+    theme.accent = hex(accent); theme.alert = hex(alert); theme.good = hex("#5fae6b")
+    for (const name of ["textOnAccent", "headingColor", "headingMarkColor", "strokeFocus", "stroke", "sectionLine",
+        "panelFill", "hoverFill", "selectedFill", "frameLine", "frameStroke"]) theme[name] = theme.bright
+    const settings = { lockClockSize: "huge", lockClockPlace: "corner", lockDate: true, systemFontFamily: "Sans",
+        iconTheme: "it's", cursorTheme: "c", cursorSize: 20 }
+    const T = load("themes/Terminals.js"), gtk = load("themes/Gtk.js"), qt = load("themes/QtApps.js"), Y = load("themes/Yazi.js")
+    const files = {
+        alacritty: T.alacritty(theme), ghostty: T.ghostty(theme), nvim: T.nvim(theme), shell: T.shell(theme),
+        claude: load("themes/Claude.js").json(theme), zathura: load("themes/Zathura.js").colours(theme),
+        hyprlock: load("themes/Hyprlock.js").variables(theme, settings), yazi: Y.flavor(theme),
+        discord: load("themes/Discord.js").css(theme, "Sans", "/* sheet */"), ...gtk.css(theme),
+        qtColours: qt.colours(theme), qtSheet: qt.sheet(theme), qtConf: qt.conf(settings, "/state"),
+        gtkCommand: gtk.command(theme, settings, "/state").join("\n"),
+        prefs: load("themes/Browsers.js").prefs(theme).join("\n"), chrome: load("themes/Browsers.js").chrome(theme).join("\n"),
+    }
+    for (const [name, text] of Object.entries(files)) assert.doesNotMatch(text, /undefined|NaN|\[object/, name)
+    assert.match(files.ghostty, new RegExp("background = " + palette.base))
+    assert.equal(files.qtColours.split("\n")[1].split(", ").length, 21)
+    assert.equal(JSON.parse(files.claude).base, "dark")
+    assert.match(files.gtkCommand, /icon-theme 'it'\\''s'/)
+    assert.equal(Y.pick("my own"), null)
+    assert.equal(Y.pick(Y.pick("")), Y.pick(""))
+})
+
+test("The browsers' block is swapped in place, in the profile they open", () => {
+    const B = load("themes/Browsers.js")
+    const once = B.withBlock("mine\n", "// ", "", ["one"]), twice = B.withBlock(once, "// ", "", ["two"])
+    assert.match(once, /^mine\n\/\/ singularity: begin[^\n]*\none\n\/\/ singularity: end\n$/)
+    assert.equal(twice, once.replace("\none\n", "\ntwo\n"))
+    assert.equal(B.activeProfile("/b", "[X]\nDefault=p1\n", ""), "/b/p1")
+    assert.equal(B.activeProfile("/b", "", "[Profile0]\nPath=a\n\n[Profile1]\nPath=/abs\nDefault=1\n"), "/abs")
+    assert.equal(B.activeProfile("/b", "", ""), "")
 })
 
 test("the sidebar's steps run from the first note to the last tool call", () => {
