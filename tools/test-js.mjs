@@ -1079,6 +1079,43 @@ assert(H.count("toggle_special") == 1 and last.name == "bring_to_top", "raised a
 `)
 })
 
+test("An app's window opened under its splash reopens as it was last left", () => {
+    runWindowLua(String.raw`
+local H = dofile("tools/window-harness.lua")
+local W = H.load()
+require("windows")
+local area = W.fillArea({}, H.mon)
+local n = 0
+local function launch(entry, tags)
+    n = n + 1
+    W.sizes.discord = entry and { normal = entry } or nil
+    H.windows, H.timers = {}, {}
+    local splash = H.window({ address = "splash" .. n, class = "discord", title = "Discord Updater", pid = n,
+        size = { x = 300, y = 350 } })
+    H.active = splash
+    H.hooks["window.open"](splash)
+    local main = H.window({ address = "main" .. n, class = "discord", title = "Discord", pid = n, tags = tags or {} })
+    H.active = main
+    H.hooks["window.open"](main)
+    assert(H.has(main, "popout"), "held while the splash is up")
+    splash.mapped = false
+    H.hooks["window.close"](splash)
+    assert(H.has(main, "monocle") and not H.has(main, "popout"), "the app's main window")
+    return main
+end
+local main = launch({ fill = true })
+assert(W.isFitted(main, area), "filled")
+H.active = main
+W.stateOf(main.address).openedAt = 0
+W.rememberWindow(main)
+assert(W.sizes.discord.normal.fill, "still remembered as filled")
+assert(launch({ fullscreen = true }).fullscreen == 2, "fullscreen")
+main = launch({ fx = 0.1, fy = 0.1, fw = 0.5, fh = 0.6 }, { "rule-fill*" })
+assert(math.abs(main.size.x - area.w * 0.5) < 2 and math.abs(main.size.y - area.h * 0.6) < 2, "its shape, over Fills")
+assert(W.isFitted(launch(nil, { "rule-fill*" }), area), "a Fills app's first time")
+`)
+})
+
 test("Window rules are switched only on a change", () => {
     runWindowLua(String.raw`
 local H = dofile("tools/window-harness.lua")

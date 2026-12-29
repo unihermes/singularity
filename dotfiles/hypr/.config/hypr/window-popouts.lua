@@ -460,7 +460,8 @@ end
 
 -- A splash (Discord's, Steam's) is up when the real window opens, so
 -- holdPopup takes it for a popout; if the splash closes within SPLASH_SECS,
--- leaving no main window, promote it.
+-- leaving no main window, promote it and open it as one, at its remembered
+-- shape.
 local function promoteAfterSplash(closed)
     for _, w in ipairs(W.windows()) do
         local held = w.address ~= closed.address and W.windowState[w.address] and W.windowState[w.address].heldFrom
@@ -475,7 +476,7 @@ local function promoteAfterSplash(closed)
             end
             if not hasMain then
                 tag("address:" .. w.address, "-owner_" .. closed.address)
-                promoteWindow(w.address)
+                W.onOpen(promotePopout(hl.get_window("address:" .. w.address) or w))
             end
         end
     end
