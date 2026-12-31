@@ -256,6 +256,17 @@ Item {
 
         property bool follow: true
 
+        // the end by the last row that has a height: put at an empty one, the
+        // list takes every row for empty and shows none
+        function toEnd() {
+            for (var i = count - 1; i > 0; i--) {
+                var e = root.session.entries.get(i), run = root.runs[i]
+                if (run && run.start !== i && !root.runOpen(run)) continue
+                if (e.kind !== "reasoning" || e.streaming || e.text.trim() !== "") break
+            }
+            if (i >= 0) positionViewAtIndex(i, ListView.End)
+        }
+
         // a wheel notch moves a fixed step, a touchpad twice its own distance
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
@@ -269,8 +280,8 @@ Item {
             }
         }
         onMovementEnded: follow = atYEnd
-        onCountChanged: if (follow) Qt.callLater(positionViewAtEnd)
-        onContentHeightChanged: if (follow && !moving) Qt.callLater(positionViewAtEnd)
+        onCountChanged: if (follow) Qt.callLater(toEnd)
+        onContentHeightChanged: if (follow && !moving) Qt.callLater(toEnd)
         // a fresh conversation starts at the end again
         Connections {
             target: root.session
@@ -311,8 +322,10 @@ Item {
             readonly property bool breakBefore: kind === "user" && index > 0
 
             width: list.width - Theme.scrollGutter
-            visible: (shown || opensRun) && !(wordless && !streaming)
-            height: !visible ? 0 : gap + turnDivider.height + (opensRun ? runHead.height : 0)
+            // not read back from `visible`, which is also false while the sidebar is hidden
+            readonly property bool present: (shown || opensRun) && !(wordless && !streaming)
+            visible: present
+            height: !present ? 0 : gap + turnDivider.height + (opensRun ? runHead.height : 0)
                 + (shown ? loader.height + foot : 0)
 
             // this row's part of the box round its run
@@ -746,7 +759,7 @@ Item {
         onClicked: {
             autoscroll.stop()
             list.follow = true
-            list.positionViewAtEnd()
+            list.toEnd()
         }
     }
 
