@@ -326,7 +326,7 @@ OverlayWindow {
                             implicitHeight: implicitWidth
                             opacity: card.active || root.previews ? 1 : 0.55
 
-                            readonly property string iconPath: Apps.iconForClass(card.cls)
+                            readonly property string iconPath: Apps.iconForClass(card.cls, card.ipc.title)
 
                             IconImage {
                                 anchors.fill: parent

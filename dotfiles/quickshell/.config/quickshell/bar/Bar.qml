@@ -287,7 +287,7 @@ PanelWindow {
                 // an X11 app's menu (window-rules.lua's tag)
                 if (tags.indexOf("menu") >= 0) continue
                 var win = {
-                    source: Apps.iconForClass(cls),
+                    source: Apps.iconForClass(cls, ipc.title),
                     // drawn instead when nothing resolved, so a
                     // window is never silently missing from the strip
                     glyph: Apps.glyphForWindow(cls, ipc.title),

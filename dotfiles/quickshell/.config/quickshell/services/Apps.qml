@@ -239,10 +239,16 @@ Singleton {
     // then the class as an icon name, then its last segment lowercased. A
     // Steam game (steam_app_ID) takes the steam_icon_ID Steam installs with
     // its shortcut, and a knownApp its own icon. The shell's own windows get
-    // none; they draw a glyph. The scratchpad terminal (SCRATCH_CLASS) takes
+    // none and draw a glyph, but for Settings (found by `title`), which has a
+    // tile in tessera. The scratchpad terminal (SCRATCH_CLASS) takes
     // the terminal app's icon.
-    function iconForClass(cls) {
-        if (!cls || String(cls) === "org.quickshell") return ""
+    function iconForClass(cls, title) {
+        if (!cls) return ""
+        // by the name only tessera's app tiles have: preferences-system is
+        // also a flat icon at small sizes
+        if (String(cls) === "org.quickshell")
+            return Settings.iconTheme === "tessera" && String(title || "").toLowerCase() === "settings"
+                ? root.iconPath("systemsettings", true) : ""
         var c = byClass(cls)
         if (c.icon === undefined) {
             var known = knownApp(cls)
