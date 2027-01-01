@@ -466,10 +466,12 @@ Singleton {
     // what the Names style calls each workspace, "" where it has none
     readonly property var workspaceNames: Settings.workspaceNames.split(",").map(s => s.trim())
     readonly property string clockStyle: Settings.clockStyle
+    // the two-line clock's text: a little over the bar's labels, as far as
+    // both lines leave a margin in the bar
+    readonly property real stackLineHeight: (barHeight - 6) / 2
+    readonly property int stackLabelSize: Math.min(Math.round(barLabelSize * 1.1), Math.round(stackLineHeight))
     // one format per clock style; thin spaces around the divider (a mono
     // space is too wide)
-    // the two-line clock's text, a little over the bar's labels
-    readonly property int stackLabelSize: Math.round(barLabelSize * 1.1)
     readonly property var clockFormats: ({
         stamp: "HH:mm:ss\u2009|\u2009MM/dd/yy",
         time:  "HH:mm",

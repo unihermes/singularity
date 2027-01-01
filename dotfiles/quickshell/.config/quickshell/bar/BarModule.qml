@@ -164,7 +164,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             // shifted down by the gap between line box and ink centres, so
             // digits don't sit high
-            anchors.verticalCenterOffset: root.stacked ? 0 : root.inkNudge(labelInk)
+            anchors.verticalCenterOffset: root.stacked ? -1 : root.inkNudge(labelInk)
             visible: text !== ""
             text: root.levelText || root.glassLevel ? Math.round(root.fillValue * 100) + "%" : root.label
             width: root.labelMaxWidth > 0 ? Math.min(implicitWidth, root.labelMaxWidth) : implicitWidth
@@ -175,12 +175,18 @@ Item {
             font.pixelSize: root.stacked ? Theme.stackLabelSize : Theme.barLabelSize
             font.weight: root.labelBold || root.glassLevel ? Theme.weightStrong : Theme.weightBody
             horizontalAlignment: Text.AlignHCenter
-            lineHeight: root.stacked ? 0.95 : 1
+            // two lines keep clear of the bar's edges, whatever the font's own spacing
+            lineHeight: root.stacked ? Math.min(0.95, Theme.stackLineHeight / labelMetrics.height) : 1
         }
     }
 
     // a label of two lines (the clock's Stack style), set a size smaller
     readonly property bool stacked: label.indexOf("\n") !== -1
+
+    FontMetrics {
+        id: labelMetrics
+        font: labelText.font
+    }
 
     TextMetrics {
         id: wordMetrics
