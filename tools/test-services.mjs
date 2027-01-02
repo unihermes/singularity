@@ -33,10 +33,36 @@ test('Lightweight CPU sampling skips cores and full sampling primes fresh deltas
     assert.equal(s.cores.length, 0)
     s.sampleCpu()
     assert.equal(s.cores.length, 1)
-    assert.ok(s.cores[0] > 0)
+    assert.ok(Math.abs(s.cores[0] - 0.2) < 1e-10, 'the first sample, with nothing to compare, stays out of the mean')
     s.sampling = false
     s.sampleCpu()
     assert.equal(s.corePrev.length, 0)
+})
+
+test('Filesystems keep a mount point or share with spaces whole', () => {
+    const s = functions(qmlSource('SystemStats.qml'), {})
+    const list = s.parseDf('/dev/sda1 /run/media/u/My Passport exfat 2000 500\n'
+        + '/dev/nvme0n1p2 / ext4 1000 400\n//nas/My Files /mnt/nas cifs 500 1\n\n')
+    assert.deepEqual(JSON.parse(JSON.stringify(list)), [
+        { source: '/dev/sda1', target: '/run/media/u/My Passport', fstype: 'exfat', size: 2000, used: 500 },
+        { source: '/dev/nvme0n1p2', target: '/', fstype: 'ext4', size: 1000, used: 400 },
+        { source: '//nas/My Files', target: '/mnt/nas', fstype: 'cifs', size: 500, used: 1 },
+    ])
+})
+
+test('The gateway and DNS are read with no default route, or one without a gateway', () => {
+    const text = qmlSource('SystemStats.qml')
+    const awk = text.match(/ip route show default 2>\/dev\/null \| awk '(.*?)'\\n"/)[1].replaceAll('\\"', '"')
+    const split = vm.runInNewContext(text.match(/text\.split\((\/\^---.*?)\)/)[1])
+    for (const [route, gateway] of [
+        ['', ''], ['default dev proton scope link\n', ''],
+        ['default via 192.168.1.1 dev wlan0 metric 600\ndefault via 10.0.0.1 dev eth0\n', '192.168.1.1'],
+    ]) {
+        const out = spawnSync('awk', [awk], { input: route, encoding: 'utf8' }).stdout
+        const parts = `[]\n---\n${out}---\n127.0.0.53\n---\n`.split(split)
+        assert.equal(parts[1].trim(), gateway)
+        assert.equal(parts[2].trim(), '127.0.0.53')
+    }
 })
 
 test("Recorder groups Minecraft versions under Minecraft", () => {

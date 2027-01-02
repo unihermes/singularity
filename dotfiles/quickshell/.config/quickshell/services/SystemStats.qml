@@ -247,7 +247,7 @@ Singleton {
             } else if (/^cpu\d+$/.test(f[0])) {
                 var n = nextPrev.length
                 var c = busy(f, corePrev[n])
-                nextCores.push(smooth("cpu" + n, Math.max(0, c.frac)))
+                nextCores.push(c.frac >= 0 ? smooth("cpu" + n, c.frac) : 0)
                 nextPrev.push(c.sample)
             }
         }
@@ -635,6 +635,14 @@ Singleton {
     }
 
     // every real filesystem; pseudo-filesystems excluded by type
+    // either name can hold spaces, the mount point's or a network share's
+    function parseDf(text) {
+        return text.split("\n").map(line => /^(.+?)\s+(\/.*?)\s+(\S+)\s+(\d+)\s+(\d+)$/.exec(line.trim()))
+            .filter(m => m).map(m => ({ source: m[1], target: m[2], fstype: m[3],
+                                        size: Number(m[4]), used: Number(m[5]) }))
+            .sort((a, b) => b.size - a.size)
+    }
+
     Process {
         id: dfProc
         command: ["sh", "-c",
@@ -642,16 +650,7 @@ Singleton {
             + "-x efivarfs -x squashfs -x overlay -x ramfs 2>/dev/null | tail -n +2"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var out = []
-                var lines = text.trim().split("\n")
-                for (var i = 0; i < lines.length; i++) {
-                    var f = lines[i].trim().split(/\s+/)
-                    if (f.length < 5) continue
-                    out.push({ source: f[0], target: f[1], fstype: f[2],
-                               size: Number(f[3]), used: Number(f[4]) })
-                }
-                out.sort((a, b) => b.size - a.size)
-                root.filesystems = out
+                root.filesystems = root.parseDf(text)
             }
         }
     }
@@ -662,7 +661,7 @@ Singleton {
         netInfoProc.command = ["sh", "-c",
             "ip -j addr show 2>/dev/null || echo '[]'\n"
             + "echo ---\n"
-            + "ip route show default 2>/dev/null | awk '{print $3; exit}'\n"
+            + "ip route show default 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == \"via\") print $(i + 1); exit}'\n"
             + "echo ---\n"
             // /etc/resolv.conf rather than resolvectl: it is there whether
             // or not systemd-resolved is, and it is what glibc actually uses
@@ -679,7 +678,7 @@ Singleton {
         command: ["true"]
         stdout: StdioCollector {
             onStreamFinished: {
-                var parts = text.split("\n---\n")
+                var parts = text.split(/^---$/m)
                 var addrs
                 try { addrs = JSON.parse(parts[0] || "[]") } catch (e) { addrs = [] }
                 var out = []
