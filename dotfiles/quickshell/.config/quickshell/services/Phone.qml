@@ -9,7 +9,8 @@
 //
 // Pairing for Wi-Fi: pair() makes a QR code for the phone's "Pair device
 // with QR code" screen, watches mDNS for the phone offering that pairing,
-// and pairs. Polls adb only while scrcpy and adb are installed.
+// and pairs. adb tells of phones as they come and go (track-devices, and
+// track-services for Wi-Fi), so nothing is polled but a connected one's battery.
 
 pragma Singleton
 
@@ -58,45 +59,81 @@ Singleton {
 
     // --- devices ---
 
-    Timer {
-        running: root.available
-        interval: 4000
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!list.running) list.running = true
-    }
-
-    property int polls: 0
-
-    // scan runs after list, so only one adb at a time starts the server
     Process {
-        id: list
-        command: ["adb", "devices", "-l"]
+        id: track
+        running: root.available && !trackRetry.running
+        command: ["adb", "track-devices", "-l"]
         environment: root.adbEnv
-        onExited: {
-            // the wireless-debugging offer is only looked for every third poll,
-            // and not at all while a phone is connected
-            root.polls++
-            if (!root.connected && root.polls % 3 === 0 && !scan.running) scan.running = true
-        }
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var out = []
-                text.split("\n").slice(1).forEach(line => {
-                    var f = line.trim().split(/\s+/)
-                    if (f.length < 2) return
-                    var model = (line.match(/model:(\S+)/) || [])[1] || ""
-                    out.push({ serial: f[0], state: f[1], model: model.replace(/_/g, " "),
-                               wifi: f[0].indexOf(":") !== -1 || f[0].indexOf("_adb-tls-connect") !== -1 })
-                })
-                if (!root.mirroring && !shot.running && !join.running) {
-                    out.filter(d => d.wifi).forEach(d => Quickshell.execDetached({ command: ["adb", "disconnect", d.serial], environment: root.adbEnv }))
-                    out = out.filter(d => !d.wifi)
+        // the list again on each change, its length in hex before it, with no
+        // newline after an empty one
+        property string unread: ""
+        // adb's server is up, which only one adb at a time should start
+        property bool heard: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => {
+                track.heard = true
+                track.unread += data
+                for (;;) {
+                    var end = 4 + parseInt(track.unread.slice(0, 4), 16)
+                    if (!(track.unread.length >= end)) return
+                    root.listed = root.parseDevices(track.unread.slice(4, end))
+                    track.unread = track.unread.slice(end)
                 }
-                if (JSON.stringify(out) !== JSON.stringify(root.devices)) root.devices = out
             }
         }
+        // adb's server was stopped
+        onExited: {
+            heard = false
+            unread = ""
+            root.listed = []
+            trackRetry.restart()
+        }
     }
+    Timer { id: trackRetry; interval: 5000 }
+
+    // what adb lists, and `devices` without the Wi-Fi ones nothing here uses,
+    // which it leaves. Later, as join's own callback starts what uses its phone.
+    property var listed: []
+    readonly property bool inUse: mirroring || shot.running || join.running
+    onListedChanged: Qt.callLater(settle)
+    onInUseChanged: Qt.callLater(settle)
+
+    function parseDevices(text) {
+        var out = []
+        text.split("\n").forEach(line => {
+            var f = line.trim().split(/\s+/)
+            if (f.length < 2) return
+            var model = (line.match(/model:(\S+)/) || [])[1] || ""
+            out.push({ serial: f[0], state: f[1], model: model.replace(/_/g, " "),
+                       wifi: f[0].indexOf(":") !== -1 || f[0].indexOf("_adb-tls-connect") !== -1 })
+        })
+        return out
+    }
+
+    function settle() {
+        var out = listed
+        if (!inUse) {
+            out.filter(d => d.wifi).forEach(d => Quickshell.execDetached({ command: ["adb", "disconnect", d.serial], environment: adbEnv }))
+            out = out.filter(d => !d.wifi)
+        }
+        if (JSON.stringify(out) !== JSON.stringify(devices)) devices = out
+    }
+
+    // a word at each change to what's offered over Wi-Fi, which scan then
+    // reads; not while a phone is connected
+    Process {
+        running: track.heard && !root.connected && !offersRetry.running
+        command: ["adb", "mdns", "track-services", "--proto-text"]
+        environment: root.adbEnv
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: offersRead.restart()
+        }
+        onExited: if (!root.connected) offersRetry.restart()
+    }
+    Timer { id: offersRetry; interval: 30000; onTriggered: offersRead.restart() }
+    Timer { id: offersRead; interval: 300; onTriggered: scan.running ? restart() : scan.running = true }
 
     Process {
         id: scan

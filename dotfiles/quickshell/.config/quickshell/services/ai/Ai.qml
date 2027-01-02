@@ -90,7 +90,7 @@ Singleton {
         o[t] = e
         engines = o
         current.unseen = false
-        if (hosted && e === "antigravity") readUsage()
+        if (hosted) readUsage()
         save()
     }
 
@@ -111,11 +111,11 @@ Singleton {
     // Antigravity's limits: [{ label, used, resets }]
     property var antigravityUsage: []
 
+    // the engines a tab is on, since Codex and agy start up for each reading
     function readUsage() {
-        if (!usageProc.running) usageProc.running = true
-        if (codexAvailable && !codexUsageProc.running) codexUsageProc.running = true
-        // only while a tab is on it, since agy starts up for each reading
-        if (antigravityAvailable && tabs.some(t => antigravity(t)) && !antigravityUsageProc.running) antigravityUsageProc.running = true
+        if (tabs.some(t => engines[t] === "claude")) usageProc.running = true
+        if (codexAvailable && tabs.some(t => codex(t))) codexUsageProc.running = true
+        if (antigravityAvailable && tabs.some(t => antigravity(t))) antigravityUsageProc.running = true
     }
     // a helper's output, null when it isn't JSON
     function parsed(text) {
@@ -765,7 +765,7 @@ Singleton {
         var w = info.unifiedWindows || {}
         if (w.five_hour) fiveHour = w.five_hour.utilization
         if (w.seven_day) sevenDay = w.seven_day.utilization
-        readUsage()
+        usageProc.running = true
     }
 
     ClaudeSession {

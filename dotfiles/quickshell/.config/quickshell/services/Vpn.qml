@@ -119,8 +119,26 @@ Singleton {
         running: root.available
         interval: 3000
         repeat: true
-        triggeredOnStart: true
-        onTriggered: status.run()
+        onTriggered: root.checkLink()
+    }
+
+    // Its counter alone is read here; the rest (status) as it comes up or goes,
+    // and until the helper has written its mode.
+    FileView {
+        id: rxFile
+        path: "/sys/class/net/" + root.iface + "/statistics/rx_bytes"
+        blockLoading: true
+        printErrors: false
+    }
+    function checkLink() {
+        rxFile.reload()
+        var rx = rxFile.text().trim()
+        if ((rx !== "") !== up || (up && mode === "")) { status.run(); return }
+        if (up) noteAnswer(rx)
+    }
+    function noteAnswer(rx) {
+        answered = up && parseInt(rx) > 0
+        stalled = up && !answered && Date.now() - upSince > 20000
     }
 
     // once a start, after the servers are read: back on (at login, or after
@@ -145,9 +163,8 @@ Singleton {
                 root.mode = root.up ? v.mode || "" : ""
                 root.upServer = root.up ? v.server || "" : ""
                 root.killSwitchOn = v.ks === "1"
-                root.answered = root.up && parseInt(v.rx) > 0
                 if (root.up && !wasUp) root.upSince = Date.now()
-                root.stalled = root.up && !root.answered && Date.now() - root.upSince > 20000
+                root.noteAnswer(v.rx)
                 if (!root.up) root.port = 0
                 if (!root.restored && root.listed && !root.busy) {
                     root.restored = true

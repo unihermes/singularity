@@ -77,7 +77,7 @@ conversation, keyboard shortcuts, pin and click-away behavior.
   resets (the time today, the weekday this week, else the date); alert
   colour from 90%. Read by `ai.py usage` (Claude's usage endpoint with
   Claude Code's token; Codex's app server; `agy usage`) every two minutes while
-  the sidebar shows, and after each reply's rate-limit event.
+  the sidebar shows, for the engines a tab is on, and after each reply's rate-limit event.
 - **Code's folder** as a row (a click lists the folders in its place,
   with a field for any other). Remove, on a listed folder's hover, takes it off the
   list until it's opened again; the folder and its conversations stay.
