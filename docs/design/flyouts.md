@@ -142,7 +142,8 @@ Every bar flyout keeps to these (settled 2026-10-20):
   now, Clean up, two clicks). VPN has the same tabs. Volume, Network and Clock
   have a segmented strip instead (`FlyoutSegmented.tabs`, asked for
   2027-01-01): every tab named, equal widths, the open one's accent filling
-  the strip's height; Battery's power profiles fill the same way (`flush`). Turned down: the heading and card as one
+  the strip's height, the strip as wide as the section frames; Battery's
+  power profiles fill the same way (`flush`). Turned down: the heading and card as one
   line, Home as rows, a foot strip.
 - **Failed services** (picked 2026-10-21): the alert sign with the count
   as an alert-coloured badge, only while something has failed. The

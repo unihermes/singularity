@@ -76,8 +76,10 @@ Item {
     }
     function stops(within) { return collect(within || dropdown() || scope, []) }
 
+    // an item drawn past its own bounds names what the ring goes round (keyBox)
     function rectOf(item) {
-        var r = item.mapToItem(root, 0, 0, item.width, item.height)
+        var box = item.keyBox || item
+        var r = box.mapToItem(root, 0, 0, box.width, box.height)
         return { x: r.x, y: r.y, w: r.width, h: r.height }
     }
 

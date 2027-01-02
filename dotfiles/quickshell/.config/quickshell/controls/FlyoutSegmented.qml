@@ -27,7 +27,8 @@ Item {
     // their text at the right (a Settings field)
     property bool fill: label === ""
 
-    // a flyout's tabs: stands between a sectioned flyout's frames, clear of them
+    // a flyout's tabs: in a sectioned flyout a frame of their own, as wide as
+    // the others
     property bool tabs: false
     readonly property bool isSectionBreak: tabs
     readonly property bool sectioned: {
@@ -35,6 +36,24 @@ Item {
             if (p.sectioned !== undefined) return p.sectioned === true
         return false
     }
+    readonly property bool framed: tabs && sectioned && Theme.sectionFramed
+    // how far a section's frame goes past its rows (FlyoutPanel)
+    readonly property int bleedX: framed ? Theme.channelWidth + Theme.spaceM : 0
+    readonly property int bleedY: framed ? Theme.channelWidth + Theme.spaceXs : 0
+    // the room over (-1) or under (1) the strip: a heading leaves a frame's
+    // room itself, another frame needs it
+    function roomAt(step) {
+        var kids = parent ? parent.children : []
+        var at = -1
+        for (var i = 0; i < kids.length; i++) if (kids[i] === root) at = i
+        for (var j = at + step; at >= 0 && j >= 0 && j < kids.length; j += step)
+            if (kids[j].visible && kids[j].height > 0)
+                return kids[j].isFlyoutHeading === true ? -bleedY : bleedY
+        return -bleedY
+    }
+    readonly property int roomOver: framed ? roomAt(-1) : 0
+    readonly property int roomUnder: framed ? roomAt(1) : 0
+    readonly property Item keyBox: framed ? strip : null
     // the chosen one's fill covers the strip's line, top to bottom
     property bool flush: tabs
 
@@ -60,7 +79,7 @@ Item {
 
     width: (fill || label !== "") && parent ? parent.width : implicitWidth
     implicitWidth: asDropdown ? dropdown.implicitWidth : segs.implicitWidth + root.edge * 2
-    implicitHeight: Theme.rowHeightTall + (tabs && sectioned && Theme.sectionFramed ? Theme.spaceS * 2 : 0)
+    implicitHeight: framed ? Theme.rowHeight + roomOver + roomUnder : Theme.rowHeightTall
     opacity: enabled ? 1 : 0.5
 
     Text {
@@ -108,10 +127,11 @@ Item {
         id: strip
         visible: !root.asDropdown
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        width: root.fill ? parent.width : segs.implicitWidth + root.edge * 2
+        anchors.rightMargin: -root.bleedX
+        y: root.framed ? root.roomOver : Math.round((parent.height - height) / 2)
+        width: root.fill ? parent.width + root.bleedX * 2 : segs.implicitWidth + root.edge * 2
         height: Theme.rowHeight
-        radius: root.kind === "solid" || root.kind === "glass" ? Theme.radius : Theme.radiusInner
+        radius: root.framed ? Theme.sectionRadius : root.kind === "solid" || root.kind === "glass" ? Theme.radius : Theme.radiusInner
         color: root.loose ? "transparent"
             : root.kind === "solid" ? Theme.meterTrack
             : root.kind === "glass" ? Theme.ink(0.05, 0.06)
