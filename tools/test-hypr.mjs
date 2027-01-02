@@ -475,7 +475,8 @@ assert(onScreen(p), "a parked window comes back on screen")
 
 test("A shut lid turns off the built-in input devices and no others", () => {
     const result = spawnSync("lua", ["-"], { cwd: repo, encoding: "utf8", input: String.raw`
-package.loaded.shared = { allows = function() return true end }
+local S = { allows = function() return true end, touchOff = {} }
+package.loaded.shared = S
 local lid, enabled, binds = "open", {}, {}
 io.popen = function() return { read = function() return "state: " .. lid end, close = function() end } end
 io.open = function()
@@ -496,6 +497,9 @@ load(); check(nil)
 binds["switch:on:Lid Switch"](); check(false)
 binds["switch:off:Lid Switch"](); check(true)
 lid = "closed"; load(); check(false)
+S.touchOff["ven_0488:00-0488:102d-touchpad"] = true
+binds["switch:off:Lid Switch"]()
+assert(enabled["at-translated-set-2-keyboard"] and not enabled["ven_0488:00-0488:102d-touchpad"], "one turned off by hand stays off")
 ` })
     assert.equal(result.status, 0, result.stderr)
 })

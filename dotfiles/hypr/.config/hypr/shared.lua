@@ -53,6 +53,10 @@ end
 -- overrides.lua, without touching the saved settings.
 S.gameMode = S.state("game-mode", "") == "on"
 S.animOff  = S.animFactor == 0 or S.gameMode
+-- The touchscreens turned off in the Control Centre, by name: input.lua turns
+-- them off, and lid-input.lua leaves them off when the lid opens.
+S.touchOff = {}
+for name in S.state("touch-off", ""):gmatch("%S+") do S.touchOff[name] = true end
 -- This machine's display fixes by EDID model, a Lua file returning
 --   { pcTimings  = { ["DELL P2418HZm"] = "modeline 138.50 ..." },
 --     toneCurves = { ["DELL P2418HZm"] = 0.7 } }

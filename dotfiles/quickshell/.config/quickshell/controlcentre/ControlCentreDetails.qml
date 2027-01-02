@@ -292,6 +292,18 @@ CcDevicePages {
         }
             }
         }
+        GlassPage {
+            visible: Touchscreen.available
+            Column {
+                width: parent.width
+                spacing: Theme.spaceS
+        ControlRow {
+            icon: "󰝁"; title: "Touchscreen"; checked: Touchscreen.on
+            caption: Touchscreen.on ? "On" : "Ignores touch"
+            onClicked: Touchscreen.toggle()
+        }
+            }
+        }
     }
 
     Column {

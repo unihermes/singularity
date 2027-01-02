@@ -57,7 +57,8 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   the rest. Bluetooth lists paired devices and can scan and pair;
   scans started here stop when leaving the page or closing. Sound has volume,
   mute, output and input selection and microphone mute. Display controls this
-  monitor's DDC brightness or the backlight, with Night Light and Warmth.
+  monitor's DDC brightness or the backlight, with Night Light and Warmth,
+  and turns the touchscreen off (`Touchscreen`; only where there is one).
   Unsupported hardware has an empty state or disabled control. Every
   page's Settings is a gear at the top right, as on a module flyout (picked 2026-12-24,
   `ControlCentre.settingsPage`): on the page's heading, or on the CONTROL CENTRE heading over the

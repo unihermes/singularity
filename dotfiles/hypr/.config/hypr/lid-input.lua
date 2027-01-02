@@ -31,7 +31,7 @@ end
 -- also called by lid.sh through `hyprctl eval`, once the lid has settled
 function singularityLidInput(closed)
     for _, name in ipairs(builtIn()) do
-        hl.device({ name = name, enabled = not closed })
+        hl.device({ name = name, enabled = not closed and not S.touchOff[name] })
     end
 end
 

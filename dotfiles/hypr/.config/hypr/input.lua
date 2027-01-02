@@ -44,6 +44,10 @@ hl.gesture({
     action    = "workspace",
 })
 
+for name in pairs(require("shared").touchOff) do
+    hl.device({ name = name, enabled = false })
+end
+
 -- Every click, passed on untouched, tells the shell one happened: a sticky
 -- note on the desktop or the sidebar lets go of the keyboard when one lands
 -- off it. Hyprland leaves the keys with them when the window clicked is the

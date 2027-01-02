@@ -329,6 +329,15 @@ CcDevicePages {
             value: Math.round((Settings.nightLightKelvin - lo) / (hi - lo) * 100)
             onMoved: v => Settings.set("nightLightKelvin", Math.round((lo + v / 100 * (hi - lo)) / 250) * 250)
         }
+        QuickToggle {
+            visible: Touchscreen.available
+            width: parent.width
+            menu: false
+            icon: "󰝁"; title: "Touchscreen"
+            caption: Touchscreen.on ? "On" : "Ignores touch"
+            lit: Touchscreen.on
+            onToggled: Touchscreen.toggle()
+        }
     }
 
     // --- focus ---------------------------------------------------
