@@ -16,8 +16,9 @@ Item {
     id: root
 
     property string label: ""
-    // [{ value, text, icon }] (icon: an optional icon-font glyph before the
-    // text), or plain values named by labelFor
+    // [{ value, text, icon, count }] (icon: an optional icon-font glyph before
+    // the text; count: quieter after it, none for 0 or ""), or plain values
+    // named by labelFor
     property var model: []
     property var labelFor: v => String(v)
     property var current
@@ -25,6 +26,17 @@ Item {
     // equal segments across the row when there's no label; else they hug
     // their text at the right (a Settings field)
     property bool fill: label === ""
+
+    // a flyout's tabs: stands between a sectioned flyout's frames, clear of them
+    property bool tabs: false
+    readonly property bool isSectionBreak: tabs
+    readonly property bool sectioned: {
+        for (var p = parent; p; p = p.parent)
+            if (p.sectioned !== undefined) return p.sectioned === true
+        return false
+    }
+    // the chosen one's fill covers the strip's line, top to bottom
+    property bool flush: tabs
 
     signal picked(var value)
     // Left and Right (KeyNav); as a dropdown it's pressed instead
@@ -36,6 +48,7 @@ Item {
 
     function valueOf(m) { return m !== null && typeof m === "object" && "value" in m ? m.value : m }
     function textOf(m) { return m !== null && typeof m === "object" && "text" in m ? m.text : labelFor(m) }
+    function countOf(m) { return m !== null && typeof m === "object" && m.count ? String(m.count) : "" }
     function iconOf(m) { return m !== null && typeof m === "object" && m.icon ? m.icon : "" }
 
     // in the windows, more than four choices are a dropdown instead
@@ -47,7 +60,7 @@ Item {
 
     width: (fill || label !== "") && parent ? parent.width : implicitWidth
     implicitWidth: asDropdown ? dropdown.implicitWidth : segs.implicitWidth + root.edge * 2
-    implicitHeight: Theme.rowHeightTall
+    implicitHeight: Theme.rowHeightTall + (tabs && sectioned && Theme.sectionFramed ? Theme.spaceS * 2 : 0)
     opacity: enabled ? 1 : 0.5
 
     Text {
@@ -75,6 +88,8 @@ Item {
     readonly property bool loose: kind === "rail"
     readonly property int edge: loose ? 0
         : kind === "solid" || kind === "glass" ? Theme.spaceXs : Theme.borderWidth
+    // how far the chosen fill reaches past its segment, over the strip's line
+    readonly property int reach: flush && !loose && kind !== "solid" && kind !== "glass" ? edge : 0
 
     SettingsDropdown {
         id: dropdown
@@ -136,7 +151,7 @@ Item {
                     ChoiceFace {
                         id: face
                         anchors.fill: parent
-                        anchors.margins: root.loose || root.edge === 0 || root.kind === "channel" || root.kind === "solid" || root.kind === "glass" ? 0 : 1
+                        anchors.margins: root.reach > 0 ? -root.reach : root.loose || root.edge === 0 || root.kind === "channel" || root.kind === "solid" || root.kind === "glass" ? 0 : 1
                         radius: root.loose ? Theme.radiusSmall : Theme.inside(strip.radius, root.edge + anchors.margins)
                         on: seg.on
                         hot: seg.hot
@@ -146,6 +161,7 @@ Item {
                     // the hairline between joined segments
                     Rectangle {
                         visible: seg.index > 0 && !root.loose
+                            && !(root.flush && (seg.on || root.valueOf(root.model[seg.index - 1]) === root.current))
                             && root.kind !== "solid" && root.kind !== "glass"
                         width: Theme.borderWidth
                         height: parent.height - Theme.spaceS * 2
@@ -171,6 +187,15 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.textOf(seg.modelData)
                             color: face.ink
+                            font.family: Theme.textFont(QsWindow.window)
+                            font.weight: Theme.bodyWeight(QsWindow.window)
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        Text {
+                            visible: text !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.countOf(seg.modelData)
+                            color: seg.on || seg.hot ? face.ink : Theme.subtext
                             font.family: Theme.textFont(QsWindow.window)
                             font.weight: Theme.bodyWeight(QsWindow.window)
                             font.pixelSize: Theme.fontSmall

@@ -103,7 +103,8 @@ FlyoutPanel {
         onActivated: calendarFlyout.tab = "timer"
     }
 
-    PageTabs {
+    FlyoutSegmented {
+        tabs: true
         model: (Calendar.configured ? [
             { value: "month", icon: "󰃭", text: "Month" },
             { value: "today", icon: "󰃶", text: calendarFlyout.picked === null ? "Today" : "Day" },

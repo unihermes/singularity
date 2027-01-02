@@ -92,7 +92,8 @@ FlyoutPanel {
         HoverHandler { id: cardHover }
     }
 
-    PageTabs {
+    FlyoutSegmented {
+        tabs: true
         model: netFlyout.tabs
         current: netFlyout.tab
         onPicked: v => netFlyout.picked = v

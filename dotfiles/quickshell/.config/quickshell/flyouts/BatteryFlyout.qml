@@ -205,6 +205,7 @@ FlyoutPanel {
     }
 
     FlyoutSegmented {
+        flush: true
         visible: PpdProfile.profile !== ""
         model: PpdProfile.choices
         current: PpdProfile.profile

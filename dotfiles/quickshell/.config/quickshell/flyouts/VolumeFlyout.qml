@@ -47,7 +47,8 @@ FlyoutPanel {
         onSettingsClicked: scope.openSettings("audio")
     }
 
-    PageTabs {
+    FlyoutSegmented {
+        tabs: true
         model: [{ value: "output", icon: "󰕾", text: "Output" }, { value: "input", icon: "󰍬", text: "Input" },
                 { value: "apps", icon: "󰀻", text: "Apps", count: Audio.playingApps.length }]
         current: volumeFlyout.tab
