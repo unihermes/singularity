@@ -20,6 +20,8 @@
   the desktop shows it fills with the accent. It hides every window on
   every workspace and screen, and it never animates, neither the windows
   nor its own fill, whatever the animation settings.
+- **Stacked clock:** its two lines are sized to the bar's height less a margin
+  (`Theme.stackLineHeight`), so they line up with the chips beside them.
 - Icon-only, by design; no text readouts beside icons, except under Plain.
 - **Open windows** default to 18px app icons with 3px padding each side.
   Appearance > Bar > Open windows has Window icon size and Window icon

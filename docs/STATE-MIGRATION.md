@@ -22,7 +22,8 @@ identity: Claude indexes history by the spelling of this path and Codex stores
 it in threads. The compatibility link follows cache relocation, while provider
 history stays in the providers' own stores (`~/.claude` and `~/.codex`). No
 provider history is rewritten or deleted. Preserve the Chat working files when
-clearing caches. Code conversations retain their project cwd.
+clearing caches, and `jobs/` while an upgrade, repair or recording runs: the next
+shell finds it there (`KeptProcess`). Code conversations retain their project cwd.
 
 A second shell started with only the XDG variables changed counts as a move: the real
 folders are migrated into it. `tools/test-shell.py` gives its copy a home of its own instead.

@@ -14,7 +14,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   open flyout (`toggleFlyout`, `openFlyout`).
 - `qs/services/`: `Theme.qml` (every size/colour token), `Settings.qml` (persisted settings),
   `Looks.js` / `Styles.js` (looks and styles), `AppearanceSync.qml` (when other apps' themes are written; the
-  text of each is in `themes/`).
+  text of each is in `themes/`). State: `DiskCache.qml` (a cache file), `SessionCache.qml` (kept until the next
+  login), `KeptProcess.qml` (a command a shell reload mustn't cut short).
 - `qs/bar/`: `Bar.qml` (window, `widgetItem(key)`, `editing`), `BarModules.qml` (every module; the
   big ones in `WorkspacesModule`, `WindowsModule`, `TrayModule`). App menus: `AppMenuModule` +
   `flyouts/AppMenuFlyout.qml`, fed by `services/AppMenus.qml` (D-Bus via `scripts/appmenu.py`,
@@ -29,6 +30,8 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   in step with the pages, and list settings that do nothing under a style or choice in `services/SettingsUse.js`
   (they hide). Keybinds: `services/KeybindGroups.js`, the page `KeybindsBody.qml`, its editor and
   presets in `keybinds/`.
+- `qs/windows/`: the Settings, System, Notes and Keybinds windows and their shared parts (`Window*.qml`);
+  System's pages in `system/`.
 - `qs/desktop/`: desktop widgets, their edit mode and right-click menu; placement in
   `services/WidgetPlacement.js`.
 - `qs/AiHost.qml`: separate sidebar process (`scripts/ai_host.py`), no file watching, so
@@ -48,6 +51,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   line, `note` and `quiet` only log it (`scripts/lib.sh`). New apps and steps are opt-in (`#+`, `optin`).
 - Tessera icons: a separate repo, `unihermes/singularity-icons`, cloned to `~/.local/share/icons/tessera` by
   `sync_icons` (`scripts/lib.sh`); commit icon changes there. The kora additions stay in `dotfiles/singularity/`.
+- Fastfetch logos: `services/FastfetchLogos.js`; `tools/contour-logo.mjs` and `tools/cherenkov-logo.mjs` draw two of them.
 - `wallpapers/<series>/`: the images; `series.tsv` titles the series for install.sh's menu
   (`scripts/install/wallpapers.sh`) and the shell. File names are unique across series (Looks.js uses them).
 - `system/`: root-owned files that install.sh's `put` copies to the same path under `/` (`put_new`: only
