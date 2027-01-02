@@ -1,6 +1,6 @@
-// The top of the Control Centre's tabbed homes, over every page: the account
-// line, then the pages as icon tabs, the open one with its name (PageTabs).
-// The account line ends in a gear for the open page's Settings.
+// The top of the Control Centre's tabbed homes, over every page: the heading,
+// the account line, then the pages as icon tabs, the open one with its name (PageTabs).
+// The heading ends in a gear for the open page's Settings.
 import Quickshell
 import QtQuick
 import "../services"
@@ -24,6 +24,12 @@ Column {
     ]
     readonly property string current: cc.page === "widgets" ? "appearance" : cc.page
 
+    FlyoutHeading {
+        text: "CONTROL CENTRE"
+        settingsIcon: root.cc.settingsPage !== ""
+        onSettingsClicked: root.cc.openPageSettings()
+    }
+
     HeadCard {
         compact: true
         glyph: "󰣇"
@@ -35,12 +41,6 @@ Column {
             font.family: Theme.textFont(QsWindow.window)
             font.weight: Theme.bodyWeight(QsWindow.window)
             font.pixelSize: Theme.fontBody
-        }
-        // the open page's Settings, as a module flyout's heading has it
-        IconButton {
-            visible: root.cc.settingsPage !== ""
-            icon: "󰒓"
-            onClicked: root.cc.openPageSettings()
         }
     }
 

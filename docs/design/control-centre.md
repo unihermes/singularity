@@ -28,10 +28,10 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
 - **One frame for the tabbed styles** (2026-12-23, `ControlCentre.tabbed`: every
   style but Pane, Glass and Ubuntu; picked for Terminal over a side rail, details
   opening in place and the crumb, then carried to the rest): a narrow panel with
-  the name and uptime on the top line, the pages as icon tabs under it on every
+  the heading (2027-01-01; a card for the name was turned down), the name and uptime on the line under it, the pages as icon tabs under it on every
   page (`CcTabs` on the shared `PageTabs`, Home first, the open one with its name), hairlines in place of
   headings, and Apps, Screenshot, Settings and Lock as an icon strip at the foot
-  (`CcFoot`); the top line always shows the uptime, whatever is hovered. Bar Widgets
+  (`CcFoot`); the name's line always shows the uptime, whatever is hovered. Bar Widgets
   finishes Look; looks and long choices go three to a line. Pane has its
   navigation, Glass and Ubuntu their own headers, so they have neither strip.
 - **Homes by style** (picked 2026-12-10, `Theme.ccHome`; only Home differs):
@@ -60,7 +60,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   monitor's DDC brightness or the backlight, with Night Light and Warmth.
   Unsupported hardware has an empty state or disabled control. Every
   page's Settings is a gear at the top right, as on a module flyout (picked 2026-12-24,
-  `ControlCentre.settingsPage`): on the page's heading, or on the account line under the
+  `ControlCentre.settingsPage`): on the page's heading, or on the CONTROL CENTRE heading over the
   tabs. Device pages' own buttons fill the line (`FlyoutChipLine`). Focus has Quiet, Keep Awake and
   Game Mode. Screen tools lists capture tools and the standalone windows.
 - **Taskbar search** (Pane, `BarSearchFlyout`): the taskbar's box opens its
