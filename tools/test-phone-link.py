@@ -42,6 +42,25 @@ class ClipboardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sent, ['x' * (1 << 20), 'after'])
 
 
+    async def test_a_cut_clipboard_from_the_phone_is_not_sent_back(self):
+        daemon = phone.Daemon.__new__(phone.Daemon)
+        daemon.clip_last = 'x' * (phone.CLIP_MAX + 5)
+        daemon.clip_time = 0
+        sent = []
+        daemon.paired = {'phone': {}}
+        daemon.links = {'phone': SimpleNamespace(send=lambda kind, body: sent.append(body['content']))}
+        create = asyncio.create_subprocess_exec
+
+        async def source(*args, **kwargs):
+            return await create(sys.executable, '-c',
+                'import base64\nfor text in (b"initial", b"x" * (1 << 20), b"mine"):\n'
+                ' print(base64.b64encode(text).decode(), flush=True)', **kwargs)
+
+        with patch.object(phone.asyncio, 'create_subprocess_exec', side_effect=source):
+            await asyncio.wait_for(daemon.watch_clipboard(), 5)
+        self.assertEqual(sent, ['mine'])
+
+
 class PairingTests(unittest.IsolatedAsyncioTestCase):
     async def test_another_key_under_the_same_id_takes_over_no_pairing(self):
         ident = {'deviceId': 'a' * 32, 'deviceName': 'Phone', 'protocolVersion': 7}

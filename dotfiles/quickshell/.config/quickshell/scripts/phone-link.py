@@ -54,6 +54,8 @@ PAIR_TIMEOUT = 30
 TAKE_TIMEOUT = 120
 STALL_TIMEOUT = 60
 MAX_NOTIFICATIONS = 50
+# how much of this computer's clipboard goes to the phone, in bytes
+CLIP_MAX = 1 << 20
 CARRY_FOR = 300
 # quiet seconds after the last notification a reconnected phone resends,
 # before the ones it didn't resend count as gone
@@ -690,7 +692,7 @@ class Daemon:
         try:
             # a line per change: the text as base64 (empty for a picture)
             proc = await asyncio.create_subprocess_exec(
-                "wl-paste", "--no-newline", "--type", "text", "--watch", "sh", "-c", "head -c 1048576 | base64 -w0; echo",
+                "wl-paste", "--no-newline", "--type", "text", "--watch", "sh", "-c", f"head -c {CLIP_MAX} | base64 -w0; echo",
                 # One base64 line can encode the full 1 MiB clipboard cap.
                 limit=2 << 20,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, preexec_fn=die_with_parent)
@@ -705,7 +707,8 @@ class Daemon:
                     first = False
                     self.clip_last = self.clip_last or text
                     continue
-                if not text or text == self.clip_last:
+                # one longer than the cap comes back cut, which isn't a change
+                if not text or text.encode() == (self.clip_last or "").encode()[:CLIP_MAX]:
                     continue
                 self.clip_last = text
                 self.clip_time = int(time.time() * 1000)

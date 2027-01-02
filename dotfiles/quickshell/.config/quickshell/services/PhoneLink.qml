@@ -50,7 +50,7 @@ Singleton {
 
     Process {
         id: proc
-        running: Settings.phoneLinkOn
+        running: Settings.phoneLinkOn && !retry.running
         command: [Quickshell.env("HOME") + "/.config/quickshell/scripts/phone-link.py"]
         stdinEnabled: true
         stdout: SplitParser {
@@ -58,13 +58,21 @@ Singleton {
                 var m
                 try { m = JSON.parse(line) } catch (e) { return }
                 if (m.event === "state") root.devices = m.devices
-                else if (m.event === "ready") { root.hostName = m.name; root.error = "" }
+                else if (m.event === "ready") { root.hostName = m.name; root.error = ""; retry.fails = 0 }
                 else if (m.event === "error") root.error = m.text
                 else if (m.event === "cancelled") Notifications.removePhone(m.nid)
                 else if (m.event === "current") Notifications.keepPhone(m.nids)
             }
         }
         onRunningChanged: if (!running) root.devices = []
+        onExited: if (Settings.phoneLinkOn) { retry.fails++; retry.restart() }
+    }
+
+    // started again if it dies, further apart while it keeps failing
+    Timer {
+        id: retry
+        property int fails: 0
+        interval: Math.min(300000, 2500 * Math.pow(2, fails))
     }
 
     Process {
