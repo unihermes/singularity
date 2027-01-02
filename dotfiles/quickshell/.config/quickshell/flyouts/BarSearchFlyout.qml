@@ -93,7 +93,7 @@ FlyoutPanel {
                 width: tops.cell
                 height: Theme.fs(76)
                 radius: Theme.radiusInner
-                color: topMouse.containsMouse ? Theme.hoverFill : Theme.overlay
+                color: topMouse.containsMouse ? Theme.hoverSolid : Theme.overlay
                 border.width: topMouse.containsMouse ? Theme.borderWidth : 0
                 border.color: Theme.muted
                 Column {

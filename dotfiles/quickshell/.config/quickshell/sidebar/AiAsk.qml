@@ -238,7 +238,7 @@ Column {
                             width: q.width
                             height: words.implicitHeight + Theme.spaceS * 2
                             hot: optionMouse.containsMouse
-                            ground: picked ? Theme.alpha(Theme.accent, 0.24) : hot ? Theme.hoverFill : Theme.fieldFill
+                            ground: picked ? Theme.alpha(Theme.accent, 0.24) : hot ? Theme.hoverSolid : Theme.fieldFill
 
                             AiCaption {
                                 id: number

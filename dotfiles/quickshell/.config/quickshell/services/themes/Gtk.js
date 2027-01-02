@@ -75,7 +75,7 @@ function css(theme) {
             + "  outline-offset: -" + (theme.frameInset + bw) + "px;\n" : "")
         + "}\n"
         + "toast button.circular { color: " + C.hex(theme.subtext) + "; background: none; }\n"
-        + "toast button.circular:hover { color: " + C.hex(theme.text) + "; background-color: " + C.hex(theme.hoverFill) + "; }\n"
+        + "toast button.circular:hover { color: " + C.hex(theme.text) + "; background-color: " + C.hex(theme.hoverSolid) + "; }\n"
     // no client-side shadow: Hyprland draws its own, and on X11 GTK3
     // paints it inside the window, where the border and blur go round it
     var decoration = "decoration {\n  box-shadow: none;\n  margin: 0;\n}\n"

@@ -121,7 +121,7 @@ OverlayWindow {
                         width: root.list ? Theme.fs(460) : root.full ? Theme.fs(160) : Theme.fs(104)
                         height: root.list ? Theme.fs(54) : width
                         on: selected
-                        ground: selected ? Theme.selectedFill : Theme.fieldFill
+                        ground: selected ? Theme.selectedSolid : Theme.fieldFill
 
                         // a list row: a large icon, the label over what it
                         // does, and the key at the far end in a keycap

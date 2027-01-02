@@ -215,7 +215,7 @@ Column {
                 width: parent.width
                 height: queuedText.implicitHeight + Theme.spaceS * 2
                 hot: queuedMouse.containsMouse
-                ground: hot ? Theme.hoverFill : Theme.fieldFill
+                ground: hot ? Theme.hoverSolid : Theme.fieldFill
 
                 Text {
                     id: queuedText
@@ -273,7 +273,7 @@ Column {
                     + attRow.spacing + Theme.spaceM * 2)
                 height: Theme.fit(36)
                 hot: attMouse.containsMouse
-                ground: hot ? Theme.hoverFill : Theme.fieldFill
+                ground: hot ? Theme.hoverSolid : Theme.fieldFill
 
                 Row {
                     id: attRow

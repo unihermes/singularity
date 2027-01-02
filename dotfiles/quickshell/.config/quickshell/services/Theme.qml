@@ -102,6 +102,16 @@ Singleton {
     function ink(lightA: real, darkA: real): color {
         return isLight ? Qt.rgba(0, 0, 0, lightA) : Qt.rgba(1, 1, 1, darkA)
     }
+    // the faintest wash that looks like `c` on a solid panel, so a lit control
+    // on a see-through one lets as much through as the panel round it
+    function washOf(c: color): color {
+        if (panelOpacity >= 1) return c
+        var need = (to, from) => to > from ? (to - from) / (1 - from) : from > 0 ? (from - to) / from : 0
+        var a = Math.max(need(c.r, panel.r), need(c.g, panel.g), need(c.b, panel.b))
+        if (a <= 0) return Qt.rgba(c.r, c.g, c.b, 0)
+        var part = (to, from) => Math.max(0, Math.min(1, from + (to - from) / a))
+        return Qt.rgba(part(c.r, panel.r), part(c.g, panel.g), part(c.b, panel.b), a)
+    }
 
     // --- semantic colours -----------------------------------------------------
     // named for the state; components prefer these over the ramp
@@ -109,7 +119,7 @@ Singleton {
     // emphasised text: values, titles, hovered labels
     readonly property color textStrong:    bright
     // a row or button under the pointer
-    readonly property color hoverFill:     overlay
+    readonly property color hoverFill:     washOf(overlay)
     // a bare chip under the pointer or open on a see-through bar (Glass, the
     // taskbar): a wash of the foreground, which an opaque grey would clash with
     readonly property bool washed: glass || moduleTaskbar
@@ -121,8 +131,12 @@ Singleton {
     function unfrostedTone(c) { return Qt.darker(c, 1.2) }
     function unfrosted(a) { return a + (1 - a) * 0.6 }
     // a smaller control under the pointer, or a chip/tab that's lit
-    readonly property color hoverFillSoft: glass ? washHover : surface
-    readonly property color selectedFill:  glass ? washActive : overlay
+    readonly property color hoverFillSoft: glass ? washHover : washOf(surface)
+    readonly property color selectedFill:  glass ? washActive : washOf(overlay)
+    // the same two where no panel is behind (a field, a card over the
+    // wallpaper) and for other apps' themes
+    readonly property color hoverSolid:    overlay
+    readonly property color selectedSolid: glass ? washActive : overlay
     readonly property color selectedStroke: hasAccent ? accent : muted
     // text on an accent fill: white unless the accent is too bright (by
     // perceived brightness), or as Appearance pins it. Not named onAccent:

@@ -315,7 +315,7 @@ test("The app themes are drawn in the look's colours", () => {
     for (const role in palette) theme[role] = hex(palette[role])
     theme.accent = hex(accent); theme.alert = hex(alert); theme.good = hex("#5fae6b")
     for (const name of ["textOnAccent", "headingColor", "headingMarkColor", "strokeFocus", "stroke", "sectionLine",
-        "panelFill", "hoverFill", "selectedFill", "frameLine", "frameStroke"]) theme[name] = theme.bright
+        "panelFill", "hoverSolid", "selectedSolid", "frameLine", "frameStroke"]) theme[name] = theme.bright
     const settings = { lockClockSize: "huge", lockClockPlace: "corner", lockDate: true, systemFontFamily: "Sans",
         iconTheme: "it's", cursorTheme: "c", cursorSize: 20 }
     const T = load("themes/Terminals.js"), gtk = load("themes/Gtk.js"), qt = load("themes/QtApps.js"), Y = load("themes/Yazi.js")

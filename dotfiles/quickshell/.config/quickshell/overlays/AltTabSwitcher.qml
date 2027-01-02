@@ -299,7 +299,7 @@ OverlayWindow {
                         width: root.cardW
                         height: root.cardH
                         on: active
-                        ground: active ? Theme.selectedFill : Theme.surface
+                        ground: active ? Theme.selectedSolid : Theme.surface
 
                         // No Behavior on colour here: the highlight has to keep up
                         // with held-Tab autorepeat, and a fade would smear it.

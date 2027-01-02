@@ -59,7 +59,7 @@ function css(theme, font, sheet) {
         glow: theme.glow ? "0 0 8px " + C.rgba(theme.accent, 0.7) : "none",
         popup: C.hex(popup), muted: C.hex(theme.muted), subtext: C.hex(theme.subtext),
         bright: C.hex(theme.bright), accent: C.hex(theme.accent), "on-accent": C.hex(theme.textOnAccent),
-        hover: C.hex(theme.hoverFill), selected: C.hex(theme.selectedFill),
+        hover: C.hex(theme.hoverSolid), selected: C.hex(theme.selectedSolid),
         stroke: C.rgba(theme.stroke, theme.stroke.a),
         "section-line": C.rgba(theme.sectionLine, theme.sectionLine.a),
         heading: C.hex(shape === "tag" ? theme.textOnAccent : theme.headingColor), mark: C.hex(theme.headingMarkColor),

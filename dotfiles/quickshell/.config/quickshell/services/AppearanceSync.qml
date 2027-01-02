@@ -237,7 +237,7 @@ Scope {
         // windows' frames fill Hyprland's clip and every other window matches
         "rounding": String(Theme.windowRadius),
         // the tab bar over grouped windows
-        "groupbar": [Settings.tabBar === "accent" ? Theme.accent : Theme.selectedFill, Theme.bar,
+        "groupbar": [Settings.tabBar === "accent" ? Theme.accent : Theme.selectedSolid, Theme.bar,
                      Settings.tabBar === "accent" ? Theme.textOnAccent : Theme.text, Theme.subtext, Theme.accent]
             .map(c => C.hyprColour(Theme.alpha(c, 1))).join(" "),
         // the windows' gap from the screen's edges, which a floating bar keeps too

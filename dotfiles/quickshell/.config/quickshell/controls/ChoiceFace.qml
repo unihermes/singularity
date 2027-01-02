@@ -23,7 +23,7 @@ Rectangle {
     color: !on ? (hot ? Theme.hoverFillSoft : "transparent")
         : filled ? Theme.accent
         : ticked ? Theme.selectedFill
-        : kind === "double" ? Theme.overlay
+        : kind === "double" ? Theme.selectedFill
         : Theme.isLight ? Qt.rgba(1, 1, 1, 0.7) : Qt.rgba(1, 1, 1, 0.2)
     border.width: !on ? 0 : kind === "double" ? Theme.borderWidth : 0
     border.color: Theme.accent

@@ -134,7 +134,7 @@ Item {
                 height: modelData.lh * root.k - root.gap
                 z: drag.pressed ? 2 : 1
                 radius: Theme.radiusSmall
-                color: drag.pressed || drag.containsMouse ? Theme.hoverFill : off ? "transparent" : Theme.panel
+                color: drag.pressed || drag.containsMouse ? Theme.hoverSolid : off ? "transparent" : Theme.panel
                 border.width: off ? 0 : Math.max(1, Theme.borderWidth)
                 border.color: Theme.frameStroke
 

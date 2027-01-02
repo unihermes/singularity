@@ -120,7 +120,7 @@ ShellRoot {
                 base: Theme.base, bar: Theme.bar, panel: Theme.panel, surface: Theme.surface,
                 overlay: Theme.overlay, border: Theme.border, muted: Theme.muted, subtext: Theme.subtext,
                 text: Theme.text, bright: Theme.bright, accent: Theme.accent, good: Theme.good, alert: Theme.alert,
-                "hover-fill": Theme.hoverFill, "selected-fill": Theme.selectedFill,
+                "hover-fill": Theme.hoverSolid, "selected-fill": Theme.selectedSolid,
                 "selected-stroke": Theme.selectedStroke, "stroke": Theme.stroke,
                 "frame-line": Theme.frameLine, "channel-edge": Theme.channelEdge
             }

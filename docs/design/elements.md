@@ -22,6 +22,9 @@
 ## Rows and selection
 
 - **Hover:** overlay fill, with the text going white.
+  On a see-through panel the hover and selected fills are washes that let as much
+  through as the panel (`Theme.washOf`); `hoverSolid` and `selectedSolid` are for
+  fields, cards straight over the wallpaper, and other apps' themes.
 - **Selected or current:** a short 2px accent tick on the left edge and a soft
   accent tint (18%), with the text going white; hover stays the overlay fill.
 - Readout rows (`trailingIsValue`, `enabled: false`): grey label and white
