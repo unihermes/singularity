@@ -247,7 +247,10 @@ Item {
         border.color: Theme.hasAccent ? Qt.lighter(Theme.accent, 1.4) : Theme.bright
     }
 
+    // on the item round the controls: on this one, which lies over them, it
+    // would keep the pointer's hover from every control below
     HoverHandler {
+        parent: root.parent
         property point at: Qt.point(-1, -1)
         onPointChanged: {
             var p = point.position
