@@ -260,7 +260,7 @@ Singleton {
         "number": "Number", "row": "Row", "list": "List", "grid": "Grid", "strip": "Strip",
         "dim": "Dimmed", "clear": "Clear", "solid": "Solid", "banner": "Banner", "centre": "Centre",
         "arch": "Arch", "menu": "Menu", "dashboard": "Dashboard", "cog": "Cog", "home": "Home",
-        "star": "Star", "blackhole": "Black hole", "vortex": "Vortex", "galaxy": "Galaxy", "pulsar": "Pulsar", "lorenz": "Lorenz", "contours": "Contours", "horizon": "Event horizon",
+        "star": "Star", "blackhole": "Black hole", "vortex": "Vortex", "galaxy": "Galaxy", "pulsar": "Pulsar", "lorenz": "Lorenz", "contours": "Contours", "cherenkov": "Cherenkov ring", "horizon": "Event horizon",
         "radar": "Radar", "moon": "Moon", "atom": "Atom", "apple": "Apple", "windows": "Windows", "ubuntu": "Ubuntu", "terminal": "Terminal",
         "rocket": "Rocket", "ghost": "Ghost", "planet": "Planet", "sparkle": "Sparkle",
         "infinity": "Infinity", "white": "White", "smaller": "Smaller", "same": "Same",

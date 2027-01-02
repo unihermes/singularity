@@ -295,13 +295,15 @@ test("fastfetch's logo is swapped in its config, and is as tall as the info", ()
         assert.deepEqual([...Logos.rows(out, "blackhole")], [...rows], key)
         assert.deepEqual(parse(out).modules, parse(config).modules)
         const tones = Logos.tones(config, key)
-        // a shade for every drawn cell and only those; contours fills every row
+        // a shade for every drawn cell and only those; contours and cherenkov fill every row
         assert.deepEqual(tones.map(r => r.replace(/[0-7]/g, "x")),
                          rows.map(r => [...r].map(c => c === "\u2800" ? " " : "x").join("")), key)
-        if (key === "contours") assert.ok(tones.every(r => r.trim()), key)
+        if (["contours", "cherenkov"].includes(key)) assert.ok(tones.every(r => r.trim()), key)
     }
-    const drawn = spawnSync("node", [path.join(repo, "tools/contour-logo.mjs"), "js=1"], { encoding: "utf8" })
-    assert.deepEqual(drawn.stdout.match(/[\u2800-\u28ff]{2,}/g), [...Logos.logos.contours])
+    for (const [tool, key] of [["contour-logo.mjs", "contours"], ["cherenkov-logo.mjs", "cherenkov"]]) {
+        const drawn = spawnSync("node", [path.join(repo, "tools", tool), "js=1"], { encoding: "utf8" })
+        assert.deepEqual(drawn.stdout.match(/[\u2800-\u28ff]{2,}/g), [...Logos.logos[key]])
+    }
 })
 
 test("The app themes are drawn in the look's colours", () => {
