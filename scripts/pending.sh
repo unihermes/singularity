@@ -72,7 +72,7 @@ fi
 qs=dotfiles/quickshell/.config/quickshell
 if [[ -d $qs/sidebar ]] && pid=$(pgrep -u "$UID" -of '^qs .*/AiHost\.qml$'); then
   started=$(stat -c %Y "/proc/$pid" 2>/dev/null || date +%s)
-  if [[ -n $(find "$qs/AiHost.qml" "$qs/sidebar" "$qs"/services/{Ai,*Session}.qml "$qs/scripts/ai.py" \
+  if [[ -n $(find "$qs/AiHost.qml" "$qs/sidebar" "$qs/services/ai" "$qs"/scripts/{ai,antigravity}.py \
       -type f -newermt "@$started" -print -quit) ]]; then
     printf 'sidebar\tlog out and back in for the new version of the chat sidebar\n'
   fi

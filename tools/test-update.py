@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -85,6 +86,26 @@ class UpdatePull(unittest.TestCase):
         self.assertEqual(self.git(self.clone, "rev-list", "--count", "HEAD..@{u}"), "0\n")
         self.assertTrue((self.clone / "untracked").exists())
         self.assert_settled()
+
+    def test_says_when_the_sidebar_is_out_of_date(self):
+        self.script("bin/pgrep", f"#!/bin/sh\necho {os.getpid()}\n")
+        qs = self.clone / "dotfiles/quickshell/.config/quickshell"
+        for name in ("AiHost.qml", "sidebar/A.qml", "services/ai/Ai.qml", "services/Session.qml", "scripts/ai.py", "scripts/antigravity.py"):
+            (qs / name).parent.mkdir(parents=True, exist_ok=True)
+            (qs / name).write_text("")
+            os.utime(qs / name, (1, 1))
+
+        def told():
+            result = subprocess.run(["scripts/pending.sh"], cwd=self.clone, env=self.env,
+                                    check=True, capture_output=True, text=True)
+            self.assertEqual(result.stderr, "")
+            return "sidebar\t" in result.stdout
+
+        later = time.time() + 1000
+        os.utime(qs / "services/Session.qml", (later, later))
+        self.assertFalse(told())
+        os.utime(qs / "services/ai/Ai.qml", (later, later))
+        self.assertTrue(told())
 
     def test_says_when_the_installer_has_to_run(self):
         def record(*mode):
