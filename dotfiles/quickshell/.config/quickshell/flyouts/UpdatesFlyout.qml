@@ -1,6 +1,7 @@
 // A card saying where things stand with Check and Update at its end, then
-// a tile per kind (Repositories, AUR, Singularity's commits, Clean up), each
-// opening a page of its own with its list and its action, then Settings.
+// the pages as icon tabs: Home, a tile per kind, then a page each for
+// Repositories, AUR, Singularity's commits and Clean up, with its list and
+// its action.
 
 import QtQuick
 import "../services"
@@ -19,23 +20,19 @@ FlyoutPanel {
     function scanHealth() { if (Health.lastScan === "" && !Health.scanning) Health.scan() }
     onOpenChanged: if (open) scanHealth(); else page = ""
 
-    // "" is the overview; "repo", "aur", "singularity" or "clean" a page
+    // "" is Home; "repo", "aur", "singularity" or "clean" a page
     property string page: ""
-    readonly property var pageTitles: ({ repo: "REPOSITORIES", aur: "AUR", singularity: "SINGULARITY", clean: "CLEAN UP" })
     Component.onCompleted: if (open) scanHealth()
 
     FlyoutHeading {
-        crumb: root.page === "" ? "" : "UPDATES"
-        text: root.page === "" ? "UPDATES" : root.pageTitles[root.page]
-        onCrumbClicked: root.page = ""
-        settingsIcon: root.page === ""
+        text: "UPDATES"
+        settingsIcon: true
         onSettingsClicked: scope.openSettings("updates")
     }
 
     // where things stand, with Check (and Update while there are some)
     HeadCard {
         id: card
-        visible: root.page === ""
         readonly property bool some: Updates.count > 0
         glyph: some || Updates.lastChecked === null ? "󰚰" : "󰄬"
         glyphColor: some ? Theme.accent : Updates.lastChecked === null ? Theme.muted : Theme.good
@@ -57,7 +54,8 @@ FlyoutPanel {
         }
         FlyoutChip {
             anchors.verticalCenter: parent.verticalCenter
-            visible: card.some
+            // a page has its own
+            visible: card.some && root.page === ""
             text: Updates.repoBehind > 0 ? "Update packages" : "Update"
             selected: true
             onClicked: {
@@ -71,7 +69,17 @@ FlyoutPanel {
     readonly property var repoPackages: Updates.packages.filter(p => !p.aur)
     readonly property var aurPackages: Updates.packages.filter(p => p.aur)
 
-    FlyoutDivider { visible: root.page === "" }
+    PageTabs {
+        model: [
+            { value: "", icon: "󰋜", text: "Home" },
+            { value: "repo", icon: "󰏖", text: "Repositories", count: root.repoPackages.length },
+            { value: "aur", icon: "󰏗", text: "AUR", count: root.aurPackages.length },
+            { value: "singularity", icon: "󰜘", text: "Singularity", count: Updates.repoBehind },
+            { value: "clean", icon: "󰃢", text: "Clean up" },
+        ]
+        current: root.page
+        onPicked: v => root.page = v
+    }
 
     // a tile per kind, its count big; each opens its page
     TileGrid {
@@ -193,7 +201,4 @@ FlyoutPanel {
             scope.openFlyout = ""
         }
     }
-
-    FlyoutDivider { visible: root.page === "" }
-
 }

@@ -29,7 +29,7 @@ the bar, resets to the top on page changes, and keeps Pane's navigation visible.
   style but Pane, Glass and Ubuntu; picked for Terminal over a side rail, details
   opening in place and the crumb, then carried to the rest): a narrow panel with
   the name and uptime on the top line, the pages as icon tabs under it on every
-  page (`CcTabs`, Home first, the open one with its name), hairlines in place of
+  page (`CcTabs` on the shared `PageTabs`, Home first, the open one with its name), hairlines in place of
   headings, and Apps, Screenshot, Settings and Lock as an icon strip at the foot
   (`CcFoot`); the top line always shows the uptime, whatever is hovered. Bar Widgets
   finishes Look; looks and long choices go three to a line. Pane has its

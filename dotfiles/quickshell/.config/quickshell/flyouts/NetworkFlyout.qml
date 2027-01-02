@@ -24,9 +24,9 @@ FlyoutPanel {
     // "" when none; an SSID while its passphrase is being typed
     property string pendingSsid: ""
     // Wired only while the cable is up, then first; the tab picked, else the first
-    readonly property var tabs: (Network.wired ? [{ value: "wired", text: "Wired" }] : [])
-        .concat(Network.device !== "" ? [{ value: "wifi", text: "Wi-Fi" }] : [])
-        .concat([{ value: "details", text: "Details" }])
+    readonly property var tabs: (Network.wired ? [{ value: "wired", icon: "󰛳", text: "Wired" }] : [])
+        .concat(Network.device !== "" ? [{ value: "wifi", icon: "󰤨", text: "Wi-Fi" }] : [])
+        .concat([{ value: "details", icon: "󰋽", text: "Details" }])
     property string picked: ""
     readonly property string tab: tabs.some(t => t.value === picked) ? picked : tabs[0].value
     // the joined network's own entry in the scan, for its security and bars
@@ -92,7 +92,7 @@ FlyoutPanel {
         HoverHandler { id: cardHover }
     }
 
-    FlyoutSegmented {
+    PageTabs {
         model: netFlyout.tabs
         current: netFlyout.tab
         onPicked: v => netFlyout.picked = v

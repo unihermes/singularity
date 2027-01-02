@@ -91,7 +91,7 @@ FlyoutPanel {
         }
     }
 
-    FlyoutDivider {}
+    FlyoutDivider { visible: Timers.active && !calendarFlyout.onTimer }
 
     // a running timer, kept on top while another tab is open; a click goes to it
     FlyoutRow {
@@ -103,18 +103,16 @@ FlyoutPanel {
         onActivated: calendarFlyout.tab = "timer"
     }
 
-    FlyoutSegmented {
+    PageTabs {
         model: (Calendar.configured ? [
-            { value: "month", text: "Month" },
-            { value: "today", text: calendarFlyout.picked === null ? "Today" : "Day" },
-        ] : [{ value: "month", text: "Month" }]).concat([
-            { value: "timer", text: Timers.active ? "Timer ●" : "Timer" },
+            { value: "month", icon: "󰃭", text: "Month" },
+            { value: "today", icon: "󰃶", text: calendarFlyout.picked === null ? "Today" : "Day" },
+        ] : [{ value: "month", icon: "󰃭", text: "Month" }]).concat([
+            { value: "timer", icon: "󰔛", text: "Timer", count: Timers.active ? "●" : "" },
         ])
         current: calendarFlyout.tab
         onPicked: v => calendarFlyout.tab = v
     }
-
-    FlyoutDivider {}
 
     // --- month ----------------------------------------------------------------
 

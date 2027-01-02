@@ -37,7 +37,7 @@ back. Always the Nerd glyphs (`Theme.fontIcon`), never a typed `>`.
 | A page from a window's Home | 󰅂, muted until hovered | `HomeRow` |
 | Page on show in a window's sidebar | the chosen fill, no chevron | `WindowSidebar` |
 | Row the arrow keys are on | fill + tick + grey 󰅂 | Launcher, Settings search hits |
-| Tab on show | accent fill, no chevron | Settings tabs, `FlyoutSegmented` |
+| Tab on show | accent fill, no chevron | Settings tabs, `PageTabs` (a flyout's pages), `FlyoutSegmented` |
 | Goes deeper in the same flyout or window | 󰅂 | submenus, tray submenus, other System pages, Open Health |
 | Leaves for another window | 󰁔 | More in Settings, System's "Settings" |
 | Opens in place | 󰅂 → 󰅀 | expandable rows, "12 more" |

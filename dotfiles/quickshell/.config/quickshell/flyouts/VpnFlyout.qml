@@ -67,9 +67,10 @@ FlyoutPanel {
         }
     }
 
-    FlyoutSegmented {
+    PageTabs {
         visible: Vpn.servers.length > 0
-        model: [{ value: "servers", text: "Servers  " + Vpn.servers.length }, { value: "settings", text: "Settings" }]
+        model: [{ value: "servers", icon: "󰒋", text: "Servers", count: Vpn.servers.length },
+                { value: "settings", icon: "󰒓", text: "Settings" }]
         current: root.tab
         onPicked: v => root.tab = v
     }

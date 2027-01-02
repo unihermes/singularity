@@ -135,11 +135,13 @@ Every bar flyout keeps to these (settled 2026-10-20):
 - **Updates** (picked 2026-10-21): always on the bar: the packages
   waiting as a count beside the icon, Singularity's commits as a badge, a
   quiet tick when there's nothing, the icon turning while an update runs.
-  The flyout: where things stand as a card with ↻ and Update at its end;
-  a row per kind with its count (Repositories, AUR, Singularity, Clean
-  up), each opening a page of its own (breadcrumb back) with its list and
-  its action (Update N packages, Pull now, Clean up, two clicks); then
-  Settings.
+  The flyout: where things stand as a card with ↻ (and Update on Home) at
+  its end, over every page; icon tabs with counts (`PageTabs`, picked
+  2027-01-01): Home, a tile per kind, then Repositories, AUR, Singularity
+  and Clean up, each with its list and its action (Update N packages, Pull
+  now, Clean up, two clicks). Volume, Network, VPN and Clock have the same
+  tabs in place of text strips. Turned down: the heading and card as one
+  line, Home as rows, a foot strip.
 - **Failed services** (picked 2026-10-21): the alert sign with the count
   as an alert-coloured badge, only while something has failed. The
   flyout: a row per unit (system or user); a click opens it in place with

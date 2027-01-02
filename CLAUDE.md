@@ -21,7 +21,7 @@ you need. `--match <regex>` filters names (also Markdown headings); `--largest` 
   else `AppMenuTables.js`).
 - `qs/controls/`: what the rest is built from: `FlyoutPanel.qml` (shared flyout shell), `PanelFrame.qml`,
   `SectionRuns.qml`, `KeyNav.qml` (arrow keys and their ring), rows and controls (`FlyoutRow`,
-  `FlyoutHeading`, `FlyoutSegmented`, `Switch`, `Slider`, ...). Imports only `services/`.
+  `FlyoutHeading`, `PageTabs`, `FlyoutSegmented`, `Switch`, `Slider`, ...). Imports only `services/`.
 - `qs/flyouts/`: one `*Flyout.qml` per bar module. `qs/controlcentre/`: `ControlCentre.qml`, a home per layout
   and its parts. `qs/overlays/`: power menu, ALT+Tab, workspace overview, toasts, popups, Welcome.
 - `qs/launcher/`: `Launcher.qml` and one `Launcher*.qml` per layout; Mosaic packing in `services/Mosaic.js`.
