@@ -633,15 +633,26 @@ Singleton {
 
     // --- quiet hours ----------------------------------------------------------
     // acts only as the window opens or closes (the close undoes only its own
-    // DND); checked by the wall clock and on waking
+    // DND); checked by the wall clock and on waking. Kept across reloads, which
+    // would otherwise turn DND back on after it was turned off by hand.
 
     property var quietState: undefined
+    SessionCache { id: quietCache; name: "quiet-hours" }
+    // nothing acts before the kept state is in
+    property bool quietRestored: false
+    Component.onCompleted: {
+        quietState = quietCache.recall().quiet
+        quietRestored = true
+        checkQuiet()
+    }
 
     function checkQuiet() {
+        if (!quietRestored) return
         const want = Settings.notifQuiet
             && TimeWindow.contains(Settings.notifQuietFrom, Settings.notifQuietTo, new Date())
         if (want === quietState) return
         quietState = want
+        quietCache.keep({ quiet: want })
         if (want) {
             if (!Settings.notifDnd) {
                 Settings.setNotifDnd(true)

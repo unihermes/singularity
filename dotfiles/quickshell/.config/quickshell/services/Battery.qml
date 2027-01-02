@@ -38,12 +38,23 @@ Singleton {
     readonly property var warnLevels: [lowLevel, criticalLevel]
     // the lowest level warned about since the charger was last in
     property int warned: 101
+    onWarnedChanged: if (restored) cache.keep({ warned: warned })
+    // nothing acts before the kept level is in
+    property bool restored: false
+    SessionCache { id: cache; name: "battery" }
+    Component.onCompleted: {
+        warned = cache.recall().warned || warned
+        restored = true
+        checkLow()
+    }
 
     onPercentChanged: checkLow()
     onDischargingChanged: { checkLow(); sample() }
 
     function checkLow() {
-        if (!discharging) { warned = 101; return }
+        // no state yet, as the shell starts, doesn't re-arm them
+        if (!restored || !present || device.state === UPowerDeviceState.Unknown) return
+        if (device.state !== UPowerDeviceState.Discharging) { warned = 101; return }
         var hit = warnLevels.filter(l => percent <= l && l < warned)
         if (hit.length === 0) return
         warned = hit[hit.length - 1]
