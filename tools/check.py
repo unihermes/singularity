@@ -66,7 +66,7 @@ CHECKS = {
                  "node --test tools/test-settings.mjs"),
     "processes": ("write queue, AI lifecycle order; an offscreen QML smoke test when qs is installed",
                   r"quickshell/(sidebar/(AiSidebar|NotificationSidebar)|AiHost)\.qml$"
-                  r"|services/(AtomicFileWrite|Files|Apps|ai/\w+)\.qml$"
+                  r"|services/(AtomicFileWrite|KeptProcess|Files|Apps|ai/\w+)\.qml$|scripts/kept-run\.sh$"
                   r"|tools/(test-processes|qml-harness)\.mjs$",
                   "node --test tools/test-processes.mjs"),
     "notification-routing": ("sidebar and desktop notification routing", HOST,

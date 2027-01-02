@@ -904,6 +904,46 @@ ShellRoot {
     } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
 
+test('A kept process outlives the shell, and the next one hears it end', {
+    skip: spawnSync('qs', ['--version']).error?.code === 'ENOENT'
+}, () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'singularity-kept-'))
+    try {
+        for (const name of ['KeptProcess.qml', 'Paths.qml']) fs.writeFileSync(path.join(dir, name), source(name))
+        fs.writeFileSync(path.join(dir, 'qmldir'), 'singleton Paths 1.0 Paths.qml\nKeptProcess 1.0 KeptProcess.qml\n')
+        fs.mkdirSync(path.join(dir, 'scripts'))
+        fs.copyFileSync(new URL('../dotfiles/quickshell/.config/quickshell/scripts/kept-run.sh', import.meta.url), path.join(dir, 'scripts/kept-run.sh'))
+        fs.writeFileSync(path.join(dir, 'shell.qml'), `import Quickshell
+import QtQuick
+import "."
+ShellRoot {
+    KeptProcess {
+        name: "test"
+        follow: true
+        onReadyChanged: {
+            console.log("READY", running, JSON.stringify(info))
+            if (!running) start(["sh", "-c", "trap 'echo told; echo why >&2; exit 3' USR1; while :; do sleep 0.05; done"], { file: "a b" })
+            else kill(10)
+        }
+        onLine: text => console.log("LINE", text)
+        onEnded: (info, code, errors) => { console.log("ENDED", JSON.stringify(info), code, errors); Qt.quit() }
+    }
+}`)
+        fs.mkdirSync(path.join(dir, 'runtime'), { mode: 0o700 })
+        const env = { ...process.env, HOME: dir, QT_QPA_PLATFORM: 'offscreen', XDG_CACHE_HOME: path.join(dir, 'cache'), XDG_RUNTIME_DIR: path.join(dir, 'runtime') }
+        delete env.WAYLAND_DISPLAY
+        const shell = timeout => {
+            const run = spawnSync('qs', ['-p', dir, '--no-color'], { env, encoding: 'utf8', timeout, killSignal: 'SIGKILL' })
+            return run.stdout + run.stderr
+        }
+        assert.match(shell(1500), /READY false \{\}/)
+        const second = shell(5000)
+        assert.match(second, /READY true \{"file":"a b"\}/)
+        assert.match(second, /ENDED \{"file":"a b"\} 3 why/)
+        assert.deepEqual(fs.readdirSync(path.join(dir, 'cache/singularity/jobs/test')).sort(), ['err', 'lock', 'out'])
+    } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
+
 test('Notification scene unload waits for close and cancels when reopened', () => {
     const text = fs.readFileSync(new URL('../dotfiles/quickshell/.config/quickshell/sidebar/NotificationSidebar.qml', import.meta.url), 'utf8')
     for (const reopen of [true, false]) {

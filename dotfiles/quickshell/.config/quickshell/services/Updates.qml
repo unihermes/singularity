@@ -27,7 +27,7 @@ Singleton {
     property var lastUpgrade: null
     // how many packages that upgrade changed
     property int lastUpgradeCount: 0
-    readonly property bool updating: updateProc.running
+    readonly property bool updating: updateJob.running
     // when the timer next checks: an interval after the last check, which
     // restarts it; null while checking only by hand
     readonly property var nextCheck: Settings.updateInterval > 0 && lastChecked !== null && every.running
@@ -51,8 +51,7 @@ Singleton {
     // what install.sh's choices turned off
     property var repoNewPackages: []
     property bool repoChecking: false
-    // set when update.sh starts; it calls `updates finished` when it ends
-    property bool repoUpdating: false
+    readonly property bool repoUpdating: repoJob.running
 
     function refreshRepo() {
         if (repoProc.running) return
@@ -61,13 +60,10 @@ Singleton {
         readVersion()
     }
 
-    // In a detached terminal: a pull that changes the shell reloads it, and a
-    // Process child would go down with the old one.
     function updateRepo() {
         if (repoUpdating || repoPath === "" || repoBehind === 0) return
-        repoUpdating = true
-        Quickshell.execDetached([Settings.terminal, "--class", "singularity.update", "-e", "bash", "-c",
-            "trap 'qs ipc call updates finished >/dev/null 2>&1' EXIT; trap exit HUP TERM; cd \"$1\" && ./update.sh; "
+        repoJob.start([Settings.terminal, "--class", "singularity.update", "-e", "bash", "-c",
+            "cd \"$1\" && ./update.sh; "
             + "if [ $? -eq 0 ]; then todo=$(./scripts/pending.sh | cut -f2- | sed 's/^./\\U&/'); "
             + "notify-send -a Updates 'Singularity updated' \"${todo:-Pulled, relinked and installed}\"; "
             + "else echo; echo 'Update failed -- see above.'; read -rsn1 -p 'press any key to close'; fi",
@@ -104,10 +100,10 @@ Singleton {
     // Settings.updateIgnore. The terminal closes on success and stays on
     // failure; the list is re-checked after.
     function update() {
-        if (updateProc.running) return
+        if (updating) return
         var flags = " --noconfirm --answerdiff None" + (Settings.updateAur ? "" : " --repo")
             + (Settings.updateIgnore.length > 0 ? " --ignore " + Settings.updateIgnore.join(",") : "")
-        updateProc.command = [Settings.terminal, "--class", "singularity.update", "-e", "sh", "-c",
+        updateJob.start([Settings.terminal, "--class", "singularity.update", "-e", "sh", "-c",
             "yay -Syu --devel" + flags + " --sudoloop --answerclean None --answeredit None --removemake; rc=$?; "
             + (Settings.updateAur ? root.staleQuickshell + "; "
                 // by repository: the bare name matches a repo package that provides it
@@ -115,8 +111,7 @@ Singleton {
                 + "if [ $rc -eq 0 ] && [ -n \"$qsp\" ]; then yay -S --rebuild --noconfirm --answerdiff None "
                 + "--answerclean None --answeredit None --removemake \"$qsp\"; rc=$?; fi; " : "")
             + "if [ $rc -eq 0 ]; then notify-send -a Updates 'System updated' 'All packages are up to date'; "
-            + "else echo; echo 'Update failed -- see above.'; read -rsn1 -p 'press any key to close'; fi"]
-        updateProc.running = true
+            + "else echo; echo 'Update failed -- see above.'; read -rsn1 -p 'press any key to close'; fi"])
     }
 
     CommandProbe { id: availProbe; name: "checkupdates" }
@@ -249,16 +244,22 @@ Singleton {
         target: "updates"
         // `qs ipc call updates check`
         function check(): void { root.refresh() }
-        function finished(): void {
-            root.repoUpdating = false
+    }
+
+    // the terminals, apart from the shell: a pull that changes it reloads it,
+    // and an upgrade cut off midway leaves the system half upgraded
+    KeptProcess {
+        id: updateJob
+        name: "update"
+        onEnded: root.refresh()
+    }
+    KeptProcess {
+        id: repoJob
+        name: "repo-update"
+        onEnded: {
             root.refresh()
             Health.scan()
         }
-    }
-
-    Process {
-        id: updateProc
-        onExited: root.refresh()
     }
 
     // the checks on a timer, only while the bar's Updates shows them;

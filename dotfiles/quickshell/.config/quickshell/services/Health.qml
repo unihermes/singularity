@@ -123,10 +123,10 @@ Singleton {
 
     // a terminal held open after the command; the scan follows its closing
     function terminal(id, script) {
+        if (!term.ready) return
         busyRepair = id
-        term.command = [Settings.terminal, "--class", "singularity.repair", "-e", "sh", "-c",
-            script + "; echo; read -rsn1 -p 'press any key to close'"]
-        term.running = true
+        term.start([Settings.terminal, "--class", "singularity.repair", "-e", "sh", "-c",
+            script + "; echo; read -rsn1 -p 'press any key to close'"], { id: id })
     }
 
     Process {
@@ -138,10 +138,11 @@ Singleton {
         }
     }
 
-    Process {
+    KeptProcess {
         id: term
-        command: ["true"]
-        onExited: {
+        name: "repair"
+        onRunningChanged: if (running) root.busyRepair = info.id || ""
+        onEnded: {
             root.busyRepair = ""
             root.scan()
         }

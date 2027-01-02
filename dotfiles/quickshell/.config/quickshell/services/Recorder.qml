@@ -11,6 +11,7 @@
 // Files are named "<game> <date> - <time> Recording" or "... Replay".
 // `qs ipc call recorder toggle|save`, from SUPER+SHIFT+S and SUPER+R, which
 // stay live in games (game-keys.lua). Each says what it did in a toast.
+// Both run apart from the shell (KeptProcess), so a reload cuts neither off.
 
 pragma Singleton
 
@@ -29,12 +30,14 @@ Singleton {
     readonly property string recordDir: Settings.recordDir || defaultRecordDir
     readonly property string replayDir: Settings.replayDir || defaultReplayDir
 
-    readonly property bool recording: recordProc.running
+    readonly property bool recording: recordJob.running
     // seconds since the recording started, ticking while it runs
     property int elapsed: 0
-    readonly property bool replaying: replayProc.running
-    // the game the running replay is of, which names its folder
-    property string replayGame: ""
+    readonly property bool replaying: replayJob.running
+    // what the running replay is of: { game (which names its folder), window,
+    // monitor, codec, seconds, dir }
+    readonly property var replay: replaying ? replayJob.info : ({})
+    readonly property string replayGame: replay.game || ""
 
     // what was just done, for the focused screen's toast (shell.qml)
     signal toast(string icon, string text)
@@ -65,29 +68,39 @@ Singleton {
     }
 
     readonly property var focusedGame: isGame(Hyprland.activeToplevel) ? Hyprland.activeToplevel : null
-    readonly property bool anyGame: Hyprland.toplevels.values.some(t => isGame(t))
+    // the replay's own game is still open, by its window or one that took its place
+    readonly property bool replayOpen: Hyprland.toplevels.values.some(t => isGame(t)
+        && (t.address === replay.window || folderFor(t) === replayGame))
     readonly property bool wantReplay: available && Settings.replayOn
 
     onFocusedGameChanged: armReplay()
-    // the screen the replay records; a game moved to another screen (as
-    // game-keys.lua moves a new one to the primary) restarts it there
-    property string replayMonitor: ""
     readonly property string gameMonitor: focusedGame && focusedGame.monitor ? focusedGame.monitor.name : ""
-    onGameMonitorChanged: if (gameMonitor !== "" && gameMonitor !== replayMonitor) restartReplay()
-    onWantReplayChanged: wantReplay ? armReplay() : stopReplay()
-    onAnyGameChanged: if (!anyGame) stopReplay()
-    // a new length, codec, screen or folder takes a fresh buffer
-    function restartReplay() {
-        if (!replayProc.running) return
-        replayProc.rearm = true
-        stopReplay()
+    onGameMonitorChanged: refreshReplay()
+    onWantReplayChanged: wantReplay ? armReplay() : restartReplay()
+    // its game closed, or replay was turned off as no shell was up; the next
+    // game takes a buffer of its own. A while for the windows to be listed, as
+    // the shell starts.
+    Timer {
+        interval: 2000
+        running: root.replaying && !root.replayStopping && (!root.replayOpen || !Settings.replayOn)
+        onTriggered: root.restartReplay()
+    }
+    // A new length, codec, folder or screen takes a fresh buffer (game-keys.lua
+    // moves a new game to the primary screen). Compared with what the replay
+    // runs on, as they all arrive anew after a reload.
+    function refreshReplay() {
+        if (!replaying) return
+        if (replay.seconds !== Settings.replaySeconds || replay.dir !== replayDir
+            || (codecKnown && replay.codec !== codec)
+            || (gameMonitor !== "" && folderFor(focusedGame) === replayGame && replay.monitor !== gameMonitor)) restartReplay()
     }
     Connections {
         target: Settings
-        function onReplaySecondsChanged() { root.restartReplay() }
+        function onReplaySecondsChanged() { root.refreshReplay() }
     }
-    onCodecChanged: restartReplay()
-    onReplayDirChanged: restartReplay()
+    onCodecChanged: refreshReplay()
+    onCodecKnownChanged: { armReplay(); refreshReplay() }
+    onReplayDirChanged: refreshReplay()
 
     // a replay length as Settings names it: "30 s", "1:30", "2 min"
     function lengthLabel(s) {
@@ -96,14 +109,18 @@ Singleton {
 
     // whether this GPU encodes AV1, from the recorder's --info
     property bool av1Supported: false
+    property bool codecKnown: false
     readonly property string codec: av1Supported && Settings.recordCodec === "av1" ? "av1" : "h264"
 
-    onAvailableChanged: if (available) info.running = true
+    onAvailableChanged: if (available) infoProc.running = true
     Process {
-        id: info
+        id: infoProc
         command: ["gpu-screen-recorder", "--info"]
         stdout: StdioCollector {
-            onStreamFinished: root.av1Supported = text.split("\n").indexOf("av1") !== -1
+            onStreamFinished: {
+                root.av1Supported = text.split("\n").indexOf("av1") !== -1
+                root.codecKnown = true
+            }
         }
     }
 
@@ -113,10 +130,12 @@ Singleton {
     }
 
     // gpu-screen-recorder in a shell that makes its folder first; exec, so
-    // signals reach the recorder itself
-    function launch(proc, dir, args) {
-        proc.command = ["sh", "-c", 'mkdir -p "$0" && exec gpu-screen-recorder "$@"', dir].concat(args)
-        proc.running = true
+    // signals reach the recorder itself. Hyprland going (a logout) ends it too.
+    function launch(job, dir, args, info) {
+        job.start(["sh", "-c", 'mkdir -p "$0" || exit\n'
+            + 'read -r h < "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.lock"\n'
+            + '[ -n "$h" ] && (waitpid -c 1 "$h" $$; kill -0 "$h" || kill -INT $$) >/dev/null 2>&1 &\n'
+            + 'exec gpu-screen-recorder "$@"', dir].concat(args), info)
     }
 
     // --- recording ---
@@ -125,13 +144,14 @@ Singleton {
 
     function startRecording() {
         var mon = Hyprland.focusedMonitor
-        if (!available || recording || !mon) return
+        if (!available || !recordJob.ready || recording || !mon) return
         var t = Hyprland.activeToplevel
         var game = folderFor(t && t.monitor === mon ? t : null)
         var dir = recordDir + "/" + game
-        recordProc.file = dir + "/" + fileName(game, "Recording", new Date())
+        var file = dir + "/" + fileName(game, "Recording", new Date())
         elapsed = 0
-        launch(recordProc, dir, capture(mon.name, "default_output|default_input").concat(["-o", recordProc.file]))
+        launch(recordJob, dir, capture(mon.name, "default_output|default_input").concat(["-o", file]),
+            { file: file, since: Date.now() })
         toast("󰑊", "Recording")
     }
 
@@ -140,18 +160,17 @@ Singleton {
     Timer { id: recordDelay; interval: 300; onTriggered: root.startRecording() }
 
     // SIGINT: finish the file and quit
-    function stopRecording() { if (recording) recordProc.signal(2) }
+    function stopRecording() { recordJob.kill(2) }
 
-    Process {
-        id: recordProc
-        property string file: ""
-        stderr: StdioCollector { id: recordErr }
-        onExited: code => {
+    KeptProcess {
+        id: recordJob
+        name: "recording"
+        onEnded: (info, code, errors) => {
             if (code === 0) {
                 root.toast("󰓛", "Recording saved")
-                root.announce("Recording saved", file)
+                root.announce("Recording saved", info.file)
             }
-            else root.failed("Recording failed", recordErr.text)
+            else root.failed("Recording failed", errors)
         }
     }
 
@@ -159,54 +178,57 @@ Singleton {
         running: root.recording
         interval: 1000
         repeat: true
-        onTriggered: root.elapsed++
+        triggeredOnStart: true
+        onTriggered: root.elapsed = Math.round((Date.now() - recordJob.info.since) / 1000)
     }
 
     // --- instant replay ---
 
     function armReplay() {
         var g = focusedGame
-        if (!wantReplay || !g || replayProc.running || !g.monitor) return
-        replayGame = folderFor(g)
-        replayMonitor = g.monitor.name
+        if (!wantReplay || !codecKnown || !replayJob.ready || replaying || !g || !g.monitor) return
+        var game = folderFor(g), dir = replayDir + "/" + game
         // the Game and Chat channels' sinks (pipewire's channels.conf)
-        launch(replayProc, replayDir + "/" + replayGame,
-            capture(replayMonitor, "channel.game.monitor|channel.chat.monitor")
-            .concat(["-r", String(Settings.replaySeconds), "-replay-storage", "ram",
-                     "-o", replayDir + "/" + replayGame]))
+        launch(replayJob, dir, capture(g.monitor.name, "channel.game.monitor|channel.chat.monitor")
+            .concat(["-r", String(Settings.replaySeconds), "-replay-storage", "ram", "-o", dir]),
+            { game: game, window: g.address, monitor: g.monitor.name, codec: codec,
+              seconds: Settings.replaySeconds, dir: replayDir })
     }
 
-    // SIGINT ends a replay without saving it
-    function stopReplay() { if (replayProc.running) replayProc.signal(2) }
+    // SIGINT ends a replay without saving it; as it ends, armReplay starts the
+    // next one if it's still wanted
+    property bool replayStopping: false
+    function restartReplay() {
+        if (!replaying || replayStopping) return
+        replayStopping = true
+        replayJob.kill(2)
+    }
 
     // SIGUSR1 writes the buffer out; the recorder names the file itself and
     // prints its path
     function save() {
-        if (replayProc.running) replayProc.signal(10)
+        if (replaying) replayJob.kill(10)
         else toast("󰑙", !available ? "Recorder not installed" : wantReplay ? "No game to replay" : "Instant replay off")
     }
 
-    Process {
-        id: replayProc
-        // stopped for a new length, so started again on exit
-        property bool rearm: false
-        stdout: SplitParser {
-            onRead: line => {
-                var file = line.trim()
-                if (!/\.mp4$/.test(file)) return
-                var dir = file.slice(0, file.lastIndexOf("/"))
-                var game = dir.slice(dir.lastIndexOf("/") + 1)
-                root.toast("󰑙", "Replay saved")
-                root.announce("Replay saved", file, dir + "/" + root.fileName(game, "Replay", new Date()))
-            }
+    KeptProcess {
+        id: replayJob
+        name: "replay"
+        follow: true
+        onReadyChanged: { root.armReplay(); root.refreshReplay() }
+        onLine: text => {
+            var file = text.trim()
+            if (!/\.mp4$/.test(file)) return
+            var dir = file.slice(0, file.lastIndexOf("/"))
+            var game = dir.slice(dir.lastIndexOf("/") + 1)
+            root.toast("󰑙", "Replay saved")
+            root.announce("Replay saved", file, dir + "/" + root.fileName(game, "Replay", new Date()))
         }
-        stderr: StdioCollector { id: replayErr }
-        onExited: code => {
-            if (code !== 0) root.failed("Instant replay stopped", replayErr.text)
-            if (rearm) {
-                rearm = false
-                root.armReplay()
-            }
+        onEnded: (info, code, errors) => {
+            var stopped = root.replayStopping
+            root.replayStopping = false
+            if (stopped) root.armReplay()
+            else if (code !== 0) root.failed("Instant replay stopped", errors)
         }
     }
 
